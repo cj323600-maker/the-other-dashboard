@@ -321,6 +321,9 @@ function readMacro(doc){var o=[];
         base=((lt.match(/전년(?: 동월)?\(([^)]+)\)/)||[])[1]||""),last=tl[tl.length-1].textContent.trim().split(" "),unit=((lt.match(/단위\s*(\S+)/)||[])[1]||"");
     var dd=last[0];if(/^\d\d\.\d\d$/.test(dd))dd=(+dd.slice(3))+"월";
     o.push({nm:nm,per:(lt.match(/최근 (1년|24개월)/)||[])[1]==="24개월"?"월별":"주별",d:dd,v:last.slice(1).join(" "),yo:yo,base:base,unit:unit,path:pth.getAttribute("d")});});
+  // 2026-12-01 사용자 지시: 전년 대비 아래에 전주 대비(월별 지표는 전월 대비). 일보 국제 동향 카드(.itl)의 둘째 줄을 이름으로 맞춰 읽음
+  var wk={};[].forEach.call(doc.querySelectorAll(".itl"),function(c){var n=c.querySelector(".ih b"),s=c.querySelectorAll(".iv small");if(n&&s.length>1)wk[n.textContent.replace(/\s+/g," ").trim()]=s[1].textContent.replace(/\s+/g," ").trim();});
+  o.forEach(function(m){m.wk=wk[m.nm.trim()]||"";});
   return o.length?o:null;}
 function readRounds(s){var re=/\["\d\d\.\d\d\.\d\d", (\d+), (\d+), "(\d{4})-(\d\d)-(\d\d)", \d+, \d+\]/g,m,o=[];while((m=re.exec(s)))o.push({d:(+m[4])+"/"+(+m[5]),k:m[3]+m[4]+m[5],n:+m[1],w:+m[2]});o.sort(function(a,b){return a.k<b.k?-1:1;});return o.length>=5?o.slice(-5):null;}
 function readSumm(doc){var s=doc.querySelector(".summ");if(!s)return null;var o=[];
@@ -345,9 +348,9 @@ function duo(){
     h+='</tbody></table>'+(WSUM.etc?'<div class="wn">경매 합계 주 목표에는 팀에 나누지 않은 출품 '+WSUM.etc[1]+'대 · 낙찰 '+WSUM.etc[2]+'대가 들어 있음</div>':'')+'<div class="go">주간보고 전체 보기 →</div>';}
   else h+='<div class="skl" style="width:80%;margin-top:14px" aria-label="불러오는 중"></div><div class="skl" style="width:95%"></div><div class="skl" style="width:70%"></div>';
   h+='</a><a class="pn sm mx3" href="#daily"><h4>국제 동향</h4>';
-  if(MACRO){h+='<div class="ps">일간보고 기준 · 꺾은선은 최근 1년(월별 지표는 2년) · 값은 지금 값과 전년 대비</div><div class="mxr">';
+  if(MACRO){h+='<div class="ps">일간보고 기준 · 꺾은선은 최근 1년(월별 지표는 2년) · 값은 지금 값 · 전년 대비 · 전주 대비(월별 지표는 전월 대비)</div><div class="mxr">';
     MACRO.forEach(function(m){var c=/^\+/.test(m.yo)?"up":(/^▼/.test(m.yo)?"dn":"");
-      h+='<div class="mr"><div class="mn">'+esc(m.nm)+'<small>'+esc(m.d)+' · '+m.per+'</small></div><div class="sp"><svg viewBox="0 0 360 150" preserveAspectRatio="none" aria-hidden="true"><path d="'+esc(m.path)+'" fill="none" stroke="#1F5FBF" stroke-width="5" vector-effect="non-scaling-stroke" style="stroke-width:1.8px"/></svg></div><div class="mv"><b>'+esc(m.v)+'</b><small class="'+c+'">전년 대비 '+esc(m.yo||"–")+'</small></div></div>';});
+      h+='<div class="mr"><div class="mn">'+esc(m.nm)+'<small>'+esc(m.d)+' · '+m.per+'</small></div><div class="sp"><svg viewBox="0 0 360 150" preserveAspectRatio="none" aria-hidden="true"><path d="'+esc(m.path)+'" fill="none" stroke="#1F5FBF" stroke-width="5" vector-effect="non-scaling-stroke" style="stroke-width:1.8px"/></svg></div><div class="mv"><b>'+esc(m.v)+'</b><small class="'+c+'">전년 대비 '+esc(m.yo||"–")+'</small>'+(m.wk?'<small class="'+(/▼/.test(m.wk)?"dn":/\+/.test(m.wk)?"up":"")+'">'+esc(m.wk)+'</small>':'')+'</div></div>';});
     h+='</div><div class="go">그래프 자세히는 일간보고에서 확인 →</div>';}
   else h+='<div class="skl" style="width:80%;margin-top:14px" aria-label="불러오는 중"></div><div class="skl" style="width:95%"></div><div class="skl" style="width:70%"></div>';
   return h+'</a></div>';}
