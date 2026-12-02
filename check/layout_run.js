@@ -1,0 +1,58 @@
+// 규격 점검 자동 실행(node + playwright). 엔진은 check/layout.js(점검 화면과 같은 파일).
+// 게시본: node check/layout_run.js <계기: push|schedule|workflow_dispatch|local>   → check/layout.json 에 기록
+// 로컬 파일: node check/layout_run.js --files 이름=경로.html …                     → 화면에 결과만 출력(기록 안 함), 이상이 있으면 종료 코드 1
+const fs = require('fs'), path = require('path');
+const L = require('./layout.js');
+const SRC = fs.readFileSync(path.join(__dirname, 'layout.js'), 'utf8');
+let chromium;
+try { ({chromium} = require('playwright')); } catch (e) { console.error('playwright 없음: npm i playwright && npx playwright install chromium'); process.exit(2); }
+
+async function scanOne(browser, url, local) {
+  const byW = [];
+  for (const w of L.WIDTHS) {
+    const p = await browser.newPage({viewport: {width: w, height: L.HEIGHT}});
+    try {
+      if (local) await p.route(/^https?:/, r => r.abort());   // 로컬 파일: 바깥 글꼴 · 기록 요청 차단
+      await p.goto(url, {waitUntil: local ? 'domcontentloaded' : 'load', timeout: 60000});
+      await p.waitForTimeout(3500);
+      await p.addScriptTag({content: SRC});
+      const r = await p.evaluate(() => window.RLAYOUT.scanWindow(window));
+      byW.push({w, r});
+    } catch (e) { byW.push({w, err: String(e.message || e).slice(0, 120)}); }
+    await p.close();
+  }
+  return L.summarize(byW);
+}
+
+(async () => {
+  const args = process.argv.slice(2);
+  const browser = await chromium.launch();
+  if (args[0] === '--files') {
+    let bad = 0;
+    for (const a of args.slice(1)) {
+      const [nm, f] = a.includes('=') ? a.split(/=(.+)/) : [path.basename(a), a];
+      const s = await scanOne(browser, 'file://' + path.resolve(f), true);
+      bad += s.bad;
+      console.log(`${nm}: ${s.bad ? '규격 이상 ' + s.bad + '건' : '이상 없음'}`);
+      s.items.slice(0, 15).forEach(x => console.log('  - ' + x));
+    }
+    await browser.close();
+    console.log(`규격 이상 합계 ${bad}`);
+    process.exitCode = bad ? 1 : 0;
+    return;
+  }
+  const trig = args[0] || 'local';
+  const pages = [];
+  const q = L.PAGES.slice();
+  const worker = async () => { while (q.length) { const pg = q.shift(); const s = await scanOne(browser, L.H + pg[2] + (pg[2].includes('?') ? '&' : '?') + 'lc=1&t=' + Date.now(), false); pages.push({k: pg[0], name: pg[1], bad: s.bad, items: s.items.slice(0, 20)}); } };
+  await Promise.all([worker(), worker(), worker()]);
+  pages.sort((a, b) => L.PAGES.findIndex(x => x[0] === a.k) - L.PAGES.findIndex(x => x[0] === b.k));
+  await browser.close();
+  const c = {pages: pages.length, ok: pages.filter(p => !p.bad).length, bad: pages.filter(p => p.bad).length};
+  const rec = {at: new Date().toISOString(), trigger: trig, widths: L.WIDTHS, c, pages};
+  const fp = path.join(__dirname, 'layout.json');
+  const old = fs.existsSync(fp) ? JSON.parse(fs.readFileSync(fp, 'utf8')) : {runs: []};
+  const runs = (old.runs || []).concat([{at: rec.at, trigger: trig, c, bad: pages.filter(p => p.bad).map(p => p.name)}]).slice(-200);
+  fs.writeFileSync(fp, JSON.stringify({latest: rec, runs}, null, 1));
+  console.log(trig, JSON.stringify(c), pages.filter(p => p.bad).map(p => p.name + ' ' + p.bad + '건').join(', ') || '규격 이상 없음');
+})();

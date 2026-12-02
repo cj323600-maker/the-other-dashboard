@@ -26,7 +26,8 @@ h2{font-size:16px;margin:22px 0 8px}h2 small{font-size:12.5px;color:var(--mut);f
 .vals{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.vals span{white-space:nowrap}.vals b{font-variant-numeric:tabular-nums}
 .vals .src{color:var(--mut)}
 .pill{justify-self:end;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
-.pill.ok{background:var(--ok-s);color:var(--ok)}.pill.bad{background:var(--bad-s);color:var(--bad)}.pill.wait{background:var(--wait-s);color:var(--wait)}.pill.info{background:#EEF2F5;color:var(--mut)}
+.pill.ok{background:var(--ok-s);color:var(--ok)}.pill.bad{background:var(--bad-s);color:var(--bad)}.pill.wait{background:var(--wait-s);color:var(--wait)}.lyi{font-size:12.5px;color:var(--bad);line-height:1.5;word-break:break-all}.lyi div{margin:1px 0}.lyok{font-size:12.5px;color:var(--mut)}
+.pill.info{background:#EEF2F5;color:var(--mut)}
 .note{font-size:12px;color:var(--mut);margin-top:8px}
 .err{color:var(--bad);font-size:13px}
 @media(max-width:760px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr) auto}.vals{grid-column:1/-1}.w{padding:16px 12px 40px}}
@@ -115,18 +116,20 @@ canvas.sk-w{padding:10px;box-sizing:border-box}
   D.addEventListener("toggle",later,true);addEventListener("load",function(){run();new MutationObserver(later).observe(D.body,{childList:true,subtree:true});});
 })();</script><script src="https://cj323600-maker.github.io/the-other-dashboard/track/track.js" defer></script><!--/SKIN--></head>
 <body><div class="w">
-<div class="top"><div><h1>보고서 점검 프로그램</h1><div class="sub" id="sub">ERP 게시본 8개의 갱신 상태와 공통 숫자를 자동 대조 · 화면을 연 동안 1분마다 게시본 변경을 감시해 바뀌면 다시 점검 · 파일 업데이트(배포) 때와 매시 정각에도 자동 점검</div></div><span class="conf">[대외비]</span></div>
+<div class="top"><div><h1>보고서 점검 프로그램</h1><div class="sub" id="sub">ERP 게시본 8개의 갱신 상태 · 공통 숫자 대조와 15개 화면의 규격(폭별 넘침 · 잘림)을 자동 점검 · 화면을 연 동안 1분마다 게시본 변경을 감시해 바뀌면 다시 점검 · 파일 업데이트(배포) 때와 매시 정각에도 자동 점검</div></div><span class="conf">[대외비]</span></div>
 <div class="live" id="live"><span class="dot" id="dot"></span><span id="lv">점검 시작</span><span class="m" id="lm"></span></div>
 <div class="sum" id="sum"><div class="k"><div class="l">불러오는 중</div><div class="v">–</div></div></div>
 <h2>갱신 상태 <small>각 보고서의 데이터 마지막 날짜 vs 마땅히 반영돼 있어야 할 날짜</small></h2>
 <div class="box" id="fresh"></div>
 <h2>숫자 일치 <small>같은 숫자가 나오는 보고서끼리 대조 · 기준값은 출품 및 낙찰 추이 회차 자료 합산</small></h2>
 <div class="box" id="nums"></div>
+<h2>화면 규격 <small>15개 화면 × 폭 320 · 390 · 768 · 1,500 · 1,920px × 탭마다(접이식을 편 상태) · 쪽 가로 넘침 · 화면 밖 요소 · 표 칸 밖 글자 · 잘린 글자</small></h2>
+<div class="box" id="lay"><div class="row"><div class="t">불러오는 중</div></div></div>
 <h2>자동 점검 기록 <small>파일 업데이트(배포)와 매시 정각에 GitHub에서 자동 실행 · 최근 30회</small></h2>
 <div class="box" style="padding:4px 12px"><table class="h"><thead><tr><th>점검 시각</th><th>계기</th><th>결과</th><th class="hide">불일치 · 갱신 필요 항목</th></tr></thead><tbody id="hist"><tr><td colspan="4">불러오는 중</td></tr></tbody></table></div>
 <p class="note" id="foot"></p>
 </div>
-<script src="engine.js?v=20261117b"></script>
+<script src="engine.js?v=20261117b"></script><script src="layout.js?v=20261202"></script>
 <script>
 (function(){
 "use strict";
@@ -166,6 +169,52 @@ function hist(){
   }).catch(function(){$("hist").innerHTML='<tr><td colspan="4">기록을 불러오지 못함</td></tr>';});
 }
 $("foot").textContent="기대 날짜: 경매 결과 반영 보고서는 직전 경매일(수요일 19시 이후), 일간보고는 직전 영업일, 주간보고는 경매 다음 날 17시 이후 그 주차, 월간보고는 매월 6일부터 전월. 값을 찾지 못한 항목은 불일치로 본다. 매칭 테이블 낙찰은 경매운영팀 시뮬레이터 자료라 갱신 날짜만 본다.";
+
+// ── 화면 규격(2026-12-02): 숨긴 창에 게시본을 폭별로 띄워 검사. 화면을 열면 전체 1회, 그 뒤 1분마다 게시본 변경을 보고 바뀐 화면만 다시 검사.
+var LY=window.RLAYOUT,LYR={},LYLM={},LYQ=[],LYBUSY=false,LYBOT=null,LYSELF=/[?&]lc=1/.test(location.search);
+function lyRender(){
+  if(!LY)return;
+  var done=0,bad=0;
+  $("lay").innerHTML=LY.PAGES.map(function(pg){
+    var r=LYR[pg[0]],st,body;
+    if(!r){var b=LYBOT&&LYBOT.latest&&LYBOT.latest.pages.filter(function(x){return x.k===pg[0];})[0];
+      st=LYQ.indexOf(pg)>=0||r===undefined?'<span class="pill info">'+(LYCUR===pg[0]?"점검 중":"대기")+'</span>':'';
+      body=b?'<div class="lyok">자동 점검('+tmLabel(LYBOT.latest.at)+') '+(b.bad?'규격 이상 '+b.bad+'건':'이상 없음')+'</div>':'<div class="lyok">점검 전</div>';
+      return'<div class="row"><div class="t">'+esc(pg[1])+'<small>'+esc(pg[2])+'</small></div><div>'+body+'</div>'+st+'</div>';}
+    done++;if(r.bad)bad++;
+    body=r.bad?'<div class="lyi">'+r.items.slice(0,8).map(function(x){return'<div>'+esc(x)+'</div>';}).join("")+(r.items.length>8?'<div>외 '+(r.items.length-8)+'건</div>':'')+'</div>':'<div class="lyok">폭 5개 × 탭 '+r.n+'개 상태 이상 없음 · '+hm(r.at)+'</div>';
+    return'<div class="row"><div class="t">'+esc(pg[1])+'<small>'+esc(pg[2])+'</small></div><div>'+body+'</div><span class="pill '+(r.bad?"bad":"ok")+'">'+(r.bad?"규격 이상 "+r.bad+"건":"이상 없음")+'</span></div>';
+  }).join("");
+  var k=document.getElementById("lysum");
+  var html='<div class="l">화면 규격 이상 (화면)</div><div class="v">'+bad+'<small>개 / '+done+'개 점검'+(done<LY.PAGES.length?' · 진행 중':'')+'</small></div>';
+  if(!k){k=document.createElement("div");k.id="lysum";$("sum").appendChild(k);}else if(!k.parentNode||k.parentNode.id!=="sum")$("sum").appendChild(k);
+  k.className="k "+(bad?"bad":"ok");k.innerHTML=html;
+}
+function tmLabel(at){var d=new Date(at);return(d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes());}
+var LYCUR=null,LYSTEP=0;
+function lyNext(){
+  if(LYBUSY||!LYQ.length)return;LYBUSY=true;var pg=LYQ.shift();LYCUR=pg[0];LYSTEP=0;lyRender();
+  LY.browserScan(pg,function(){LYSTEP++;}).then(function(byW){
+    var s=LY.summarize(byW),n=0;byW.forEach(function(x){if(x.r)n=Math.max(n,x.r.length);});
+    LYR[pg[0]]={bad:s.bad,items:s.items,n:n,at:new Date()};LYBUSY=false;LYCUR=null;lyRender();lyNext();
+  });
+}
+function lyAll(){if(!LY||LYSELF)return;LYQ=LY.PAGES.slice();lyNext();}
+function lyWatch(){
+  if(!LY||LYSELF)return;
+  LY.PAGES.forEach(function(pg){
+    fetch(LY.H+pg[2]+(pg[2].indexOf("?")<0?"?":"&")+"t="+Date.now(),{method:"HEAD",cache:"no-store"}).then(function(r){
+      var v=r.headers.get("last-modified")||"";
+      if(LYLM[pg[0]]!==undefined&&v&&LYLM[pg[0]]!==v&&LYQ.indexOf(pg)<0&&LYCUR!==pg[0]){LYQ.push(pg);lyNext();}
+      if(v)LYLM[pg[0]]=v;
+    },function(){});
+  });
+}
+function lyBot(){fetch("layout.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j){LYBOT=j;lyRender();}}).catch(function(){});}
+var _render=render;render=function(x){_render(x);lyRender();};
+var _status=status;status=function(){_status();if(!LY||LYSELF)return;var n=Object.keys(LYR).length,t=LY.PAGES.length;$("lm").textContent+=(LYCUR?" · 화면 규격 점검 중 "+(n+1)+"/"+t+"("+(LY.PAGES.filter(function(p){return p[0]===LYCUR;})[0]||[,""])[1]+" 폭 "+(LYSTEP+1)+"/"+LY.WIDTHS.length+")":(n===t?" · 화면 규격 "+t+"개 점검 완료":""));};
+if(LYSELF){$("lay").innerHTML='<div class="row"><div class="t">점검 화면 자신을 검사하는 중에는 규격 점검을 하지 않음</div></div>';}
+else{lyBot();lyAll();lyWatch();setInterval(function(){lyWatch();lyBot();},60000);}
 check();hist();watch();
 setInterval(function(){next--;if(next<=0){next=60;watch();hist();}status();},1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden){watch();}});

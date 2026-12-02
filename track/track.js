@@ -5,7 +5,7 @@
 (function () {
   var EP = "";   // 구글 앱스 스크립트 웹 앱 주소(…/exec). 설치 후 채움
   window.KAA_TRACK_EP = EP;   // 접속 기록 화면이 같은 주소를 씀
-  if (!EP || window.__kaaTrack || location.protocol === 'about:') return; window.__kaaTrack = 1;   // 회원사 분석 안쪽 화면(srcdoc)은 겉 화면이 기록
+  if (!EP || window.__kaaTrack || location.protocol === 'about:' || /[?&]lc=1/.test(location.search) || navigator.webdriver) return;   // 2026-12-02: 규격 점검(?lc=1 · 자동 브라우저)은 기록 안 함 window.__kaaTrack = 1;   // 회원사 분석 안쪽 화면(srcdoc)은 겉 화면이 기록
   var LS = { get: function (k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var top = true; try { top = window.self === window.top; } catch (e) { top = false; }
   var P = location.pathname, H = location.hostname;
