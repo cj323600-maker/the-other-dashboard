@@ -183,7 +183,7 @@ let TOP=TOP0; window.TOPW=window.TOPW||{}; if(TOP0) TOPW[TOP0.meta.nw]=TOP0;
 let GN=(TOP&&TOP.meta.gl)||{}, GWK=(TOP&&TOP.meta.gw)||{}, GDS=(TOP&&TOP.meta.gd)||{};
 /* 2026-12-02 사용자 지시: 기간 조절(최근 4~16개 회차). 기본 8개 회차는 이 파일 안, 나머지는 topw/N.js를 누를 때 불러옴 */
 function setW(N){const go=()=>{TOP=TOPW[N]; GWK=TOP.meta.gw; GDS=TOP.meta.gd; GN=TOP.meta.gl; tsel=null; ttr=null; render();};
-  if(TOPW[N]) return go(); const sc=document.createElement('script'); sc.src='topw/'+N+'.js?v=261202060713'; sc.onload=go; sc.onerror=()=>{const e=document.querySelector('.wsl .wlb'); if(e) e.textContent='기간 자료를 불러오지 못했습니다';}; document.head.appendChild(sc);}
+  if(TOPW[N]) return go(); const sc=document.createElement('script'); sc.src='topw/'+N+'.js?v=261202061310'; sc.onload=go; sc.onerror=()=>{const e=document.querySelector('.wsl .wlb'); if(e) e.textContent='기간 자료를 불러오지 못했습니다';}; document.head.appendChild(sc);}
 function wPaint(N){const M=TOP.meta, S=M.series, k=S.length-N; document.querySelectorAll('.wsl .wb').forEach((e,i)=>e.classList.toggle('on',i>=k)); const l=document.querySelector('.wsl .wlb b'); if(l) l.textContent=`최근 ${N}개 회차 · ${S[k][0]}~${S[S.length-1][0]}`;}
 function wChart(mm){const M=TOP.meta, S=M.series, N=M.nw, k=S.length-N, ix=mm==='내수'?3:mm==='수출'?4:2, mx=Math.max(...S.map(x=>x[1]));
   return `<div class="wsl"><div class="wlh"><span class="wlb">기간 <b>최근 ${N}개 회차 · ${S[k][0]}~${S[S.length-1][0]}</b></span></div>
@@ -225,12 +225,13 @@ function renderTop(){const W=wide(), mm=(mk==='수출'||mk==='내수')?mk:'전�
     const tb2=(k,h,cars)=>{const L=tcut(t,k,cars.filter(c=>tok(c,k)));if(tf[k]!=null&&!L.some(x=>x[0]===tf[k]))L.push([tf[k],0,null]);return L.length?`<div class="sh4">${h}</div><table class="sg tfz"><thead><tr><th>구분</th><th>낙찰 (대)</th><th>낙찰가 범위 (만원)</th><th>낙찰가 중앙값 (만원)</th></tr></thead><tbody>`+L.map(x=>`<tr class="tfr${tf[k]===x[0]?' on':''}" data-tf="${k}" data-tv="${x[0].replace(/"/g,'&quot;')}"><th>${tf[k]===x[0]?'✓ ':''}${x[0]}</th><td>${f(x[1])}</td><td>${x[2]?(x[2][0]===x[2][2]?f(x[2][0]):f(x[2][0])+'~'+f(x[2][2])):'-'}</td><td class="md">${x[2]?f(x[2][1]):'-'}</td></tr>`).join('')+`</tbody></table>`:'';};
     if(t) pop+=`<div class="tpd d2" data-tclose="1"></div><div class="tp tp2" role="dialog" aria-modal="true"><button class="tpx" data-tclose="1" aria-label="닫기">×</button>
      <small class="tpb">${r.model} ${r.y}년식 · ${GN[r.g]} · ${r.st}주 연속</small><h3>${t.trim}</h3>
-     ${(()=>{const C=t.cars.filter(c=>tok(c)),P=C.map(c=>c[9]),p=RNG(P),on=TFD.filter(([k])=>tf[k]!=null),cm=new Map();C.forEach(c=>cm.set(c[5],(cm.get(c[5])||0)+1));const col=[...cm.entries()].sort((x,y)=>y[1]-x[1]).slice(0,4);
+     ${(()=>{const LM=+String(TOP.meta.rounds[TOP.meta.rounds.length-1]).split('/')[0],DK=c=>{const [m,d]=c[0].split('/').map(Number);return (m>LM?m-12:m)*100+d;};   /* 2026-12-02 사용자 지시: 경매일 최신 순(같은 날은 낙찰가 높은 순), 해가 바뀌어도 순서 유지 */
+      const C=t.cars.filter(c=>tok(c)).sort((x,y)=>DK(y)-DK(x)||y[9]-x[9]),P=C.map(c=>c[9]),p=RNG(P),on=TFD.filter(([k])=>tf[k]!=null),cm=new Map();C.forEach(c=>cm.set(c[5],(cm.get(c[5])||0)+1));const col=[...cm.entries()].sort((x,y)=>y[1]-x[1]).slice(0,4);
       const a2=[...P].sort((x,y)=>x-y),mv=P.length?(P.length%2?[a2[(P.length-1)/2]]:[a2[P.length/2-1],a2[P.length/2]]):[];
       return `<div class="tfb${on.length?' on':''}">${on.length?`<span>고른 조건</span>${on.map(([k])=>`<button class="tfc" data-tf="${k}" data-tv="${tf[k].replace(/"/g,'&quot;')}">${tf[k]} ×</button>`).join('')}<b>${f(C.length)}대 / ${f(t.w)}대</b><button class="tfa" data-tfa="1">조건 모두 풀기</button>`:'<span>아래 표의 줄을 누르면 그 조건의 차만 남고 다른 표 · 낙찰된 차 목록 · 위 숫자 칸이 함께 바뀝니다. 여러 조건을 겹쳐 고를 수 있습니다.</span>'}</div>
      <div class="fx"><div><span>낙찰가 범위</span><b>${pr(p)}</b><small>낙찰 ${f(C.length)}대${on.length?' / '+f(t.w)+'대':''}</small></div><div><span>낙찰가 중앙값</span><b style="color:#5BA2FF">${p?f(p[1])+'만원':'-'}</b><small>${mm==='전체'?'전체 낙찰':mm+' 회원 낙찰'}${on.length?' · 고른 조건':''}</small></div><div><span>많은 색상</span><b style="font-size:17px">${col.slice(0,2).map(x=>x[0]).join(' · ')||'-'}</b><small>${col.map(x=>x[0]+' '+f(x[1])+'대').join(' · ')}</small></div></div>
      <div class="tp2c"><div>${tb2('sun','옵션 · 선루프 유무별 낙찰가',t.cars)}${tb2('acc','사고 · 도장 구분별 낙찰가',t.cars)}${tb2('fuel','유종별 낙찰가',t.cars)}</div><div>${tb2('gr','평가등급별 낙찰가',t.cars)}${tb2('km','주행거리별 낙찰가',t.cars)}</div></div>
-     <div class="sh4">낙찰된 차 ${f(C.length)}대${on.length?' (고른 조건 · 전체 '+f(t.w)+'대)':''} <small>낙찰가 높은 순 · 중앙값 표시 = 낙찰가가 중앙값인 차</small></div>
+     <div class="sh4">낙찰된 차 ${f(C.length)}대${on.length?' (고른 조건 · 전체 '+f(t.w)+'대)':''} <small>경매일 최신 순 · 같은 날은 낙찰가 높은 순 · 중앙값 표시 = 낙찰가가 중앙값인 차</small></div>
      <div class="tw2"><table class="sg ct"><thead><tr><th>경매일</th><th>주행거리 (만 km)</th><th>평가등급</th><th>사고 · 도장 구분</th><th>선루프</th><th>색상</th><th>유종</th><th>낙찰가 (만원)</th><th>산 곳</th></tr></thead><tbody>`+C.map(c=>{const j=mv.indexOf(c[9]),isM=j>=0;if(isM)mv.splice(j,1);return `<tr${isM?' class="mdr"':''}><td>${c[0]}</td><td>${c[1].toFixed(1)}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]?'있음':'없음'}</td><td>${c[5]}</td><td>${c[6]}</td><td class="md">${f(c[7])}${isM?' <i class="mdt">중앙값</i>':''}</td><td>${c[8]}</td></tr>`}).join('')+`</tbody></table></div>`;})()}</div>`;
   }
   const el=document.getElementById('app'); el.className='app t1'+(W?' w':'');
@@ -365,7 +366,7 @@ function sheet(u){const t=u.v==='강함', c=u.v==='약함'||u.v==='중단';
    <details class="more"><summary>많이 사 간 나라 · 회원사 · 연식 1년 단위 표</summary>${u.ct.length?`<div class="sh4">많이 사 간 나라 (대)</div>`+u.ct.map(x=>`<div class="br"><span>${x[0]}</span><u><i style="width:${x[1]/mxc*100}%"></i></u><b>${f(x[1])}대</b></div>`).join(''):''}
    ${buyers(u.tb,u.w)}${segT(u.seg)}</details><button class="lnk" data-pop="${u.nm}|${u.yr}">${u.nm} ${u.yr} 판정 세부 근거 보기 ›</button><button class="cls" data-close="1">닫기</button></div>`;}
 // 세부 근거 팝업: 상세 화면을 한 번만 미리 불러 두고(숨김), 누르면 차종만 바꿔 바로 보여 줌(2026-11-26 사용자 지적: 매번 새로 불러와 느림)
-let popReady=false, popWant=null; const POPV='261202060713';
+let popReady=false, popWant=null; const POPV='261202061310';
 const popUrl=k=>'./index.html?v='+POPV+'#pop='+encodeURIComponent(k);
 function popFrame(){let d=document.getElementById('popf'); if(!d){d=document.createElement('div'); d.id='popf'; d.className='off wait'; d.innerHTML=`<div class="pl">세부 근거를 불러오는 중</div><iframe title="차량 선정 세부 근거"></iframe><button data-popx="1" aria-label="세부 근거 닫기">닫기 ✕</button>`; document.body.appendChild(d);
     const fr=d.querySelector('iframe'); fr.addEventListener('load',()=>{popReady=true; d.classList.remove('wait'); if(popWant&&!decodeURIComponent(fr.src).endsWith('#pop='+popWant)) fr.src=popUrl(popWant);}); fr.src=popUrl(popWant||'_');} return d;}
