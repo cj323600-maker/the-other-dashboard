@@ -47,8 +47,8 @@ function run(get, now) {
     addFresh("주간보고", wd ? md(wd) + " 경매 주" : "찾지 못함", md(wneed) + " 경매 주", !wd ? "bad" : (wd >= wneed ? "ok" : "bad"), "재무 확정(경매 다음 날 16시) 반영 후 기대 주차");
     var mo = T.monthly && T.monthly.match(/(\d{1,2})월 마감/), pm = new Date(today.getFullYear(), today.getMonth() - (today.getDate() >= 6 ? 1 : 2), 1);
     addFresh("월간보고", mo ? mo[1] + "월 마감" : "찾지 못함", (pm.getMonth() + 1) + "월 마감", mo && +mo[1] >= pm.getMonth() + 1 ? "ok" : "bad", "매월 6일부터 전월 마감본");
-    var km = T.kmarket && T.kmarket.match(/~ (\d{4})년 (\d{1,2})월 · 주간 속보 (\d{4})년 (\d{1,2})월 (\d)일 주/);
-    addFresh("국내 경매장 시장", km ? km[2] + "월 월간 · " + km[4] + "월 " + km[5] + "주 속보" : "찾지 못함", "협회 공개 일정", km ? "info" : "bad", "협회 자료 공개 시점에 따라 갱신(참고)");
+    var km = T.kmarket && T.kmarket.match(/~ (\d{4})년 (\d{1,2})월 · 주간 속보 (\d{4})년 (\d{1,2})월 (\d{1,2})일 주/);
+    addFresh("국내 경매장 시장", km ? km[2] + "월 월간 · " + km[4] + "월 " + km[5] + "일 주 속보" : "찾지 못함", "협회 공개 일정", km ? "info" : "bad", "협회 자료 공개 시점에 따라 갱신(참고)");
     if (L) {
       var wN = T.weekly && T.weekly.match(/출품 ([\d,]+) \/ [\d,]+대\([\d.]+%\) · 낙찰 ([\d,]+) \/ [\d,]+대/), dW = wd ? RD.filter(function (r) { return r.d === wd; })[0] : null;
       if (dW) { addNum("주간보고 회차 출품", md(wd) + " 경매 · 단위 대", [{s: "추이", v: dW.n}, {s: "주보", v: wN && num(wN[1])}]); var wW = wN && num(wN[2]); addNum("주간보고 회차 낙찰", md(wd) + " 경매 · 단위 대" + cn(dW.w, wW), [{s: "추이", v: dW.w}, {s: "주보", v: wW}], 0, cj(dW.w, wW)); }
