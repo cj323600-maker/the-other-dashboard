@@ -1,0 +1,126 @@
+{
+ "latest": {
+  "at": "2026-12-02T13:02:41.133Z",
+  "trigger": "push",
+  "widths": [
+   320,
+   390,
+   768,
+   1500,
+   1920
+  ],
+  "c": {
+   "pages": 15,
+   "ok": 14,
+   "bad": 1
+  },
+  "pages": [
+   {
+    "k": "daily",
+    "name": "일간보고",
+    "bad": 1,
+    "items": [
+     "320px 팀별 탭: 표 칸 밖 글자 6곳(td.nc '48.9%' 2px · td.nc '47.0%' 3px)"
+    ]
+   },
+   {
+    "k": "weekly",
+    "name": "주간보고",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "monthly",
+    "name": "월간보고",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "member",
+    "name": "회원사 분석",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "trend",
+    "name": "출품 및 낙찰 추이",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "matching",
+    "name": "수요공급분석 테이블",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "matching_m",
+    "name": "수요공급분석 테이블(폰 화면)",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "matching_g",
+    "name": "수요공급분석 테이블(사용 안내)",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "market",
+    "name": "수출시장 환경모니터",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "kmarket",
+    "name": "국내 경매장 시장",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "live",
+    "name": "KAI 라이브 옥션",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "portal",
+    "name": "ERP 포털 홈",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "check",
+    "name": "보고서 점검 프로그램",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "precheck",
+    "name": "원천 파일 사전 점검기",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "access",
+    "name": "접속 기록",
+    "bad": 0,
+    "items": []
+   }
+  ]
+ },
+ "runs": [
+  {
+   "at": "2026-12-02T13:02:41.133Z",
+   "trigger": "push",
+   "c": {
+    "pages": 15,
+    "ok": 14,
+    "bad": 1
+   },
+   "bad": [
+    "일간보고"
+   ]
+  }
+ ]
+}
