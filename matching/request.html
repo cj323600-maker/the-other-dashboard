@@ -1,60 +1,61 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>수요공급분석 테이블 · 요청 시안</title>
 <style>
-:root{--bg:#17171C;--card:#202027;--in:#191920;--line:#2C2C35;--tx:#F2F3F5;--mut:#B0B3BD;--b1:#3182F6;--or:#F2A65A}
+:root{--bg:#17171C;--card:#202027;--in:#191920;--line:#2C2C35;--tx:#F2F3F5;--mut:#B0B3BD;--b1:#3182F6}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 .wrap{max-width:1500px;margin:0 auto;padding:18px 16px 40px}
 h1{font-size:20px;margin:0 0 2px}.sub{color:var(--mut);font-size:12.5px;margin-bottom:12px}
 .tag{display:inline-block;border:1px solid #FF6B60;color:#FF6B60;border-radius:4px;font-size:11px;padding:0 5px;margin-left:6px;vertical-align:middle}
-.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.tabs button,.btn,.chip{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 13px;cursor:pointer}
-.tabs button.on{background:var(--b1);border-color:var(--b1);font-weight:700}
-.btn.p{background:var(--b1);border-color:var(--b1);font-weight:700}.btn.s{padding:3px 9px;font-size:12px;border-radius:7px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
-.top .card{cursor:pointer}.top .card.on{outline:2px solid #fff;outline-offset:-1px}
-.top em{font-style:normal;font-size:12px;font-weight:700;color:var(--b1)}.top .w2 em{color:var(--or)}.top .w3 em{color:var(--mut)}
-.top b{display:block;font-size:24px;line-height:1.25;font-variant-numeric:tabular-nums}.top p{margin:2px 0 0;color:var(--mut);font-size:12.5px}
-.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}
-h2{font-size:15px;margin:0 0 10px}h2 small,h3 small{font-weight:400;color:var(--mut);font-size:12px;margin-left:6px}h3{font-size:13px;margin:14px 0 6px}
-.row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.6fr) 62px;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
-.row.on{background:#2A2A34}.row .nm{font-weight:600;font-size:13.5px}.row .ev{color:var(--mut);font-size:12px}.row .rt{text-align:right;font-variant-numeric:tabular-nums}
-.row .rt b{display:block;font-size:14px}.row .rt span{font-size:11px;color:var(--mut)}
-.pill{display:inline-block;font-size:11px;border-radius:5px;padding:0 6px;margin-right:5px;font-weight:700}
-.pill.dec{background:#1E3A6B;color:#9CC2FF}.pill.sup{background:#4A3418;color:#F2C48C}.pill.chk{background:#34363F;color:#C9CCD4}
-.ev3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-.st{background:var(--in);border:1px solid var(--line);border-radius:10px;padding:10px}.st span{color:var(--mut);font-size:12px;display:block}
-.st b{font-size:17px;font-variant-numeric:tabular-nums}.st i{font-style:normal;color:var(--mut);font-size:12px}
-.say{background:var(--in);border-left:3px solid var(--b1);border-radius:6px;padding:10px 12px;font-size:13.5px}
-table{width:100%;border-collapse:collapse;font-size:12.5px}th{color:var(--mut);font-weight:500;font-size:11.5px;text-align:center;padding:5px 4px;border-bottom:1px solid var(--line)}
-td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums;vertical-align:top}td.l,th.l{text-align:left}
-.flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.chip{padding:4px 10px;font-size:12.5px;border-radius:20px}.chip.on{background:#fff;color:#17171C;border-color:#fff;font-weight:700}
-.sta{display:inline-block;border-radius:5px;padding:0 6px;font-size:11.5px;font-weight:700;white-space:nowrap}
-.sta.a{background:#34363F;color:#E3E5EA}.sta.b{background:#1E3A6B;color:#9CC2FF}.sta.c{background:#fff;color:#17171C}.sta.d{background:#4A3418;color:#F2C48C}
-.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}
-.form label{font-size:11.5px;color:var(--mut);display:block}.form .w{grid-column:span 2}.form .f{grid-column:1/-1}
-input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--line);border-radius:8px;padding:7px 8px}
-.led{overflow-x:auto}.led table{min-width:860px}.note{color:var(--mut);font-size:11.5px;margin-top:10px}.hide{display:none}
-.arrow{color:var(--mut);padding:0 3px}.acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
-@media(max-width:1100px){.main{grid-template-columns:1fr}}
-@media(max-width:700px){.top,.ev3{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}.wrap{padding:14px 10px 30px}.card{padding:12px}.row{grid-template-columns:minmax(0,1fr) 58px}.row .ev{grid-column:1/-1;grid-row:2}
- .led table{min-width:0}.led thead{display:none}.led tr{display:block;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px;background:var(--in)}.led td{display:block;border:0;text-align:left;padding:2px 0}.led td:before{content:attr(data-h) " ";color:var(--mut);font-size:11.5px}.acts{justify-content:flex-start}}
-html.emb h1,html.emb .sub,html.emb .tabs{display:none}html.emb .wrap{padding:0 0 4px;max-width:none}html.emb body{background:transparent}
+button,input,select{font:inherit;color:var(--tx)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 13px;font-size:14px;cursor:pointer;font-weight:600}
+.chip.on{background:#fff;color:#17171C;border-color:#fff;font-weight:800}
+details.nw{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+details.nw>summary{list-style:none;cursor:pointer;padding:13px 16px;font-size:16px;font-weight:800;color:#7DB6FF}details.nw>summary::-webkit-details-marker{display:none}
+details.nw[open]>summary{border-bottom:1px solid var(--line)}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 16px 4px}
+.form label{font-size:13px;color:var(--mut);display:block;margin-bottom:3px;font-weight:600}.form .w{grid-column:span 2}
+input,select{width:100%;background:var(--in);border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:15px}
+.go{margin:10px 16px 16px;background:var(--b1);border:0;border-radius:11px;padding:11px 20px;font-weight:800;font-size:15.5px;cursor:pointer}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.col{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.col>header{padding:13px 16px;display:flex;align-items:baseline;gap:8px}
+.col>header b{font-size:19px;font-weight:800}.col>header em{font-style:normal;margin-left:auto;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.col>header span{font-size:13px;opacity:.9;font-weight:600}
+.c0>header{background:#1C4FA0}.c1>header{background:#8A5A12}.c2>header{background:#34363F}
+.it{padding:14px 16px;border-top:1px solid var(--line)}
+.it .tm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:800}
+.it .tm i{font-style:normal;background:#26262E;border-radius:7px;padding:2px 9px}.it .tm i.to{background:#1B2A45;color:#9CC2FF}.it .tm u{text-decoration:none;color:var(--mut)}
+.it .tm s{text-decoration:none;margin-left:auto;font-size:12px;font-weight:700;color:#C9CCD4;background:#34363F;border-radius:5px;padding:0 6px}
+.it h3{margin:8px 0 2px;font-size:17px;font-weight:800;line-height:1.3}
+.it p{margin:0;font-size:14.5px;color:#D5D8DE}
+.it .rp{margin-top:6px;background:var(--in);border-radius:8px;padding:6px 10px;font-size:14px;color:#F2C48C}
+.it .nb{display:flex;gap:8px;margin-top:9px}
+.it .nb div{flex:1;background:var(--in);border-radius:10px;padding:7px 10px}.it .nb span{display:block;font-size:12px;color:var(--mut);font-weight:600}.it .nb b{font-size:16.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.acts button{flex:1;min-width:76px;background:#2A2A34;border:1px solid #3A3A45;border-radius:10px;padding:9px 6px;font-size:14.5px;font-weight:700;cursor:pointer}
+.acts button.p{background:var(--b1);border-color:var(--b1)}
+.none{padding:22px 16px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.rst{margin-top:12px;background:none;border:1px solid var(--line);border-radius:9px;padding:6px 12px;font-size:13px;color:var(--mut);cursor:pointer}
+@media(max-width:1100px){.cols{grid-template-columns:1fr}}
+@media(max-width:700px){.form{grid-template-columns:1fr 1fr}.wrap{padding:14px 10px 30px}}
+@media(max-width:380px){.form{grid-template-columns:1fr}.form .w{grid-column:auto}}
+html.emb h1,html.emb .sub{display:none}html.emb .wrap{padding:0 0 4px;max-width:none}html.emb body{background:transparent}
 </style><script>if(/[?&]e=1/.test(location.search))document.documentElement.classList.add('emb');</script></head><body><div class="wrap">
 <h1>요청 장부<span class="tag">대외비</span></h1>
 <div class="sub">수요공급분석 테이블 · 팀끼리 주고받는 요청</div>
 <div id="p2">
- <div class="card" style="margin-bottom:12px"><h2>요청 등록 <small>이 탭에서 바로 적는다 · 저장 연결 전이라 지금은 이 기기에만 저장</small></h2>
+ <details class="nw" id="nw"><summary>＋ 새 요청 쓰기</summary>
   <div class="form">
    <div><label>보내는 팀</label><select id="fa"></select></div><div><label>받는 팀</label><select id="fb"></select></div>
    <div><label>대수 (대) 또는 곳</label><input id="fq" placeholder="예: 14대"></div><div><label>기한 (경매일)</label><input id="fd" value="12/9"></div>
    <div class="w"><label>대상 (차 · 출품처 · 회원)</label><input id="fo" placeholder="예: E클래스(5세대) 2020년식"></div>
    <div class="w"><label>요청 내용</label><input id="fm" placeholder="예: 다음 회차 14대 출품 예정, 살 회원 붙여 주기"></div>
-  </div><button class="btn p" id="add">요청 보내기</button></div>
- <div class="card"><h2>요청 장부 <small>보낸 팀 → 받는 팀 · 받은 팀이 수락 · 완료를 누른다</small></h2>
-  <div class="flt" id="flt"></div><div class="led"><table><thead><tr><th>번호</th><th class="l">보낸 팀 → 받는 팀</th><th class="l">대상</th><th class="l">요청 내용 · 회신</th><th>대수</th><th>기한</th><th>상태</th><th>결과 (다음 회차 자동)</th><th>처리</th></tr></thead><tbody id="led"></tbody></table></div>
-  <div class="note">"예시" 표시가 붙은 줄은 12/2 회의에서 나온 요구를 모양만 옮겨 적은 것이고 실제 요청이 아니다. 결과 칸은 본 화면에서 다음 회차 경매 데이터로 자동으로 채운다(저장 연결 뒤 표시). <button class="btn s" id="rst">처음 상태로</button></div></div>
+  </div><button class="go" id="add">요청 보내기</button></details>
+ <div class="bar" id="flt"></div>
+ <div class="cols" id="led"></div>
+ <button class="rst" id="rst">처음 상태로</button>
 </div>
 </div>
 <script>
@@ -67,16 +68,19 @@ var KEY='kaa_req_demo_v1',SEED=[
  {a:'전략기획',b:'회원운영',o:'사던 회원이 줄어든 차',m:'빠진 회원 명단 안내(수급 판정 탭에서 차마다 보냄)',q:'11종',d:NEXT,s:0,r:'',x:1}],L,lf='전체';
 function load(){try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!L)L=JSON.parse(JSON.stringify(SEED))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}}
-var ST=['요청','수락','완료','보류'],SC=['a','b','c','d'];
-function led(){var h='<span style="color:var(--mut);font-size:12.5px">팀 고르기</span>';['전체'].concat(TEAMS).forEach(function(t){h+='<button class="chip'+(t==lf?' on':'')+'" data-t="'+t+'">'+t+'</button>'});document.getElementById('flt').innerHTML=h;
- var b='';L.forEach(function(x,i){if(lf!='전체'&&x.a!=lf&&x.b!=lf)return;
-  b+='<tr><td data-h="번호">'+(i+1)+'</td><td class="l" data-h="보낸 팀 → 받는 팀"><b>'+x.a+'</b><span class="arrow">→</span><b>'+x.b+'</b>'+(x.x?' <span class="pill chk">예시</span>':'')+'</td><td class="l" data-h="대상">'+x.o+'</td><td class="l" data-h="요청 내용">'+x.m+(x.r?'<div style="color:var(--mut)">회신: '+x.r+'</div>':'')+'</td><td data-h="대수">'+x.q+'</td><td data-h="기한">'+x.d+'</td><td data-h="상태"><span class="sta '+SC[x.s]+'">'+ST[x.s]+'</span></td><td data-h="결과">'+(x.s==2?'다음 회차 집계 뒤 표시':'-')+'</td><td data-h="처리"><div class="acts">'+(x.s==0?'<button class="btn s" data-a="1" data-i="'+i+'">수락</button><button class="btn s" data-a="3" data-i="'+i+'">보류</button>':x.s==1?'<button class="btn s" data-a="2" data-i="'+i+'">완료</button>':'')+'<button class="btn s" data-a="r" data-i="'+i+'">회신 적기</button></div></td></tr>'});
- document.getElementById('led').innerHTML=b||'<tr><td colspan="9">해당 요청 없음</td></tr>'}
+var CN=[['새 요청','받는 팀 답 기다림'],['진행 중','받는 팀이 수락함'],['끝남','완료 · 보류']];
+function item(x,i){var st=x.s==3?'<s>보류</s>':x.s==2?'<s>완료</s>':'';
+ return '<div class="it"><div class="tm"><i>'+x.a+'</i><u>→</u><i class="to">'+x.b+'</i>'+(x.x?'<s>예시</s>':'')+st+'</div><h3>'+x.o+'</h3><p>'+x.m+'</p>'+(x.r?'<div class="rp">회신: '+x.r+'</div>':'')+
+  '<div class="nb"><div><span>대수 · 곳</span><b>'+x.q+'</b></div><div><span>기한 (경매일)</span><b>'+x.d+'</b></div></div><div class="acts">'+
+  (x.s==0?'<button class="p" data-a="1" data-i="'+i+'">수락</button><button data-a="3" data-i="'+i+'">보류</button>':x.s==1?'<button class="p" data-a="2" data-i="'+i+'">완료</button>':'')+'<button data-a="r" data-i="'+i+'">회신 적기</button></div></div>'}
+function led(){var h='';['전체'].concat(TEAMS).forEach(function(t){h+='<button class="chip'+(t==lf?' on':'')+'" data-t="'+t+'">'+t+'</button>'});document.getElementById('flt').innerHTML=h;
+ var c=['','',''],n=[0,0,0];L.forEach(function(x,i){if(lf!='전체'&&x.a!=lf&&x.b!=lf)return;var k=x.s>=2?2:x.s;c[k]+=item(x,i);n[k]++});
+ document.getElementById('led').innerHTML=CN.map(function(t,k){return '<section class="col c'+k+'"><header><b>'+t[0]+'</b><span>'+t[1]+'</span><em>'+n[k]+'건</em></header>'+(c[k]||'<div class="none">해당 요청 없음</div>')+'</section>'}).join('')}
 function push(o){L.unshift(o);save();led()}
 document.getElementById('flt').addEventListener('click',function(e){if(e.target.dataset.t){lf=e.target.dataset.t;led()}});
 document.getElementById('led').addEventListener('click',function(e){var a=e.target.dataset.a;if(!a)return;var x=L[+e.target.dataset.i];if(a=='r'){var t=prompt('회신 내용',x.r||'');if(t!==null)x.r=t}else x.s=+a;save();led()});
 document.getElementById('add').onclick=function(){var v=function(i){return document.getElementById(i).value.trim()};if(!v('fo')||!v('fm')){alert('대상과 요청 내용을 적어 주세요');return}
- push({a:v('fa'),b:v('fb'),o:v('fo'),m:v('fm'),q:v('fq')||'-',d:v('fd')||NEXT,s:0,r:''});document.getElementById('fo').value='';document.getElementById('fm').value='';document.getElementById('fq').value=''};
+ push({a:v('fa'),b:v('fb'),o:v('fo'),m:v('fm'),q:v('fq')||'-',d:v('fd')||NEXT,s:0,r:''});document.getElementById('fo').value='';document.getElementById('fm').value='';document.getElementById('fq').value='';document.getElementById('nw').open=false};
 document.getElementById('rst').onclick=function(){L=JSON.parse(JSON.stringify(SEED));save();led()};
 ['fa','fb'].forEach(function(id,k){document.getElementById(id).innerHTML=TEAMS.map(function(t,i){return '<option'+(i==(k?6:0)?' selected':'')+'>'+t+'</option>'}).join('')});
 load();(function(){try{var q=JSON.parse(localStorage.getItem('kaa_req_inbox')||'[]');if(q.length){q.forEach(function(o){L.unshift(o)});localStorage.removeItem('kaa_req_inbox');save()}}catch(e){}})();led();
