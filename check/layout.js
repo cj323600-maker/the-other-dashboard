@@ -13,7 +13,7 @@
     ["member", "회원사 분석", "Country-dashboard/"], ["trend", "출품 및 낙찰 추이", "Auction-dashboard/"],
     ["matching", "수요공급분석 테이블", "the-other-dashboard/matching/"], ["matching_m", "수요공급분석 테이블(폰 화면)", "the-other-dashboard/matching/m.html"],
     ["matching_g", "수요공급분석 테이블(사용 안내)", "the-other-dashboard/matching/guide.html"],
-    ["matching_p", "수요공급분석 테이블(가격대 탭)", "the-other-dashboard/matching/price.html"], ["matching_r", "수요공급분석 테이블(요청 장부 탭)", "the-other-dashboard/matching/request.html"],
+    ["matching_r", "수요공급분석 테이블(요청 장부 탭)", "the-other-dashboard/matching/request.html"],
     ["market", "수출시장 환경모니터", "the-other-dashboard/market/"], ["kmarket", "국내 경매장 시장", "the-other-dashboard/kmarket/"],
     ["live", "KAI 라이브 옥션", "KAI-Live-auction-dashboard./"], ["portal", "ERP 포털 홈", "the-other-dashboard/"],
     ["check", "보고서 점검 프로그램", "the-other-dashboard/check/"], ["precheck", "원천 파일 사전 점검기", "the-other-dashboard/precheck/"],
