@@ -74,7 +74,7 @@ function run(get, now) {
     var gIso = dd ? dd[1] + "-" + dd[2] + "-" + dd[3] : null, gDue = gIso ? new Date(+dd[1], +dd[2] - 1, +dd[3] + 1, 18, 0) : null;
     var gWait = !!(gIso && wd && gIso > wd && new Date(+dd[1], +dd[2] - 1, +dd[3]).getDay() === 3 && now < gDue && !(dg && wg && +dg[2] === +wg[1]));   // 경매일 일보는 그 주 예상까지 넣음, 주보는 재무 확정(다음 날 16시) 뒤
     addNum("이번 달 누적 매출이익(재무 확정)", "일보 월 누적 전사 = 주보 월 누적 · 단위 억원" + (wwait && !wg ? " · 주보 재무 입력 대기" : "") + (gWait ? " · " + md(gIso) + " 경매분은 재무 확정 후 주보 반영(" + md(iso(gDue)) + " 18시까지 대기)" : ""), [{s: "일보", v: dg && +dg[2]}, {s: "주보", v: wg ? +wg[1] : (wwait ? "입력 대기" : null)}], 2, (wwait && !wg) || gWait || (!dg && T.daily && /이번 달 경매가 끝난 회차가 아직 없습니다/.test(T.daily)) ? "wait" : undefined);
-    var di = T.daily && T.daily.match(/재무 재고 평가액\((\d+\/\d+)\) ([\d.]+)억원/), wi = T.weekly && T.weekly.match(/재고 평가액 ([\d.]+)억원/);
+    var di = T.daily && T.daily.match(/재무 재고 평가액\((\d+\/\d+)\) ([\d.]+)억원/), wi = T.weekly && T.weekly.match(/재고 평가액 (\d[\d,]*\.\d\d)억원/);  // 2026-12-03: 카드 값(소수 둘째 자리)만 읽음. 재무 입력 대기 주보에서는 그래프 점 설명(소수 첫째 자리)이 잡혀 불일치로 뜨던 것 수정
     addNum("재무 재고 평가액", "일보 재고 자산 각주 = 주보 · 단위 억원" + (wwait && !wi ? " · 주보 재무 입력 대기" : ""), [{s: "일보" + (di ? "(" + di[1] + ")" : ""), v: di && +di[2]}, {s: "주보", v: wi ? +wi[1] : (wwait ? "입력 대기" : null)}], 2, wwait && !wi ? "wait" : undefined);
     var c = {ok: 0, bad: 0, wait: 0, info: 0}; R.concat(F).forEach(function (x) { c[x.j]++; });
     return {F: F, R: R, c: c, err: ERR, L: L && L.d, at: now.toISOString()};
