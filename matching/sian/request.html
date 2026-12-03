@@ -1,0 +1,120 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수요공급분석 테이블 · 요청 시안</title>
+<style>
+:root{--bg:#17171C;--card:#202027;--in:#191920;--line:#2C2C35;--tx:#F2F3F5;--mut:#B0B3BD;--b1:#3182F6;--or:#F2A65A}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:1500px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:20px;margin:0 0 2px}.sub{color:var(--mut);font-size:12.5px;margin-bottom:12px}
+.tag{display:inline-block;border:1px solid #FF6B60;color:#FF6B60;border-radius:4px;font-size:11px;padding:0 5px;margin-left:6px;vertical-align:middle}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button,.btn,.chip{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 13px;cursor:pointer}
+.tabs button.on{background:var(--b1);border-color:var(--b1);font-weight:700}
+.btn.p{background:var(--b1);border-color:var(--b1);font-weight:700}.btn.s{padding:3px 9px;font-size:12px;border-radius:7px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.top .card{cursor:pointer}.top .card.on{outline:2px solid #fff;outline-offset:-1px}
+.top em{font-style:normal;font-size:12px;font-weight:700;color:var(--b1)}.top .w2 em{color:var(--or)}.top .w3 em{color:var(--mut)}
+.top b{display:block;font-size:24px;line-height:1.25;font-variant-numeric:tabular-nums}.top p{margin:2px 0 0;color:var(--mut);font-size:12.5px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}
+h2{font-size:15px;margin:0 0 10px}h2 small,h3 small{font-weight:400;color:var(--mut);font-size:12px;margin-left:6px}h3{font-size:13px;margin:14px 0 6px}
+.row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.6fr) 62px;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.row.on{background:#2A2A34}.row .nm{font-weight:600;font-size:13.5px}.row .ev{color:var(--mut);font-size:12px}.row .rt{text-align:right;font-variant-numeric:tabular-nums}
+.row .rt b{display:block;font-size:14px}.row .rt span{font-size:11px;color:var(--mut)}
+.pill{display:inline-block;font-size:11px;border-radius:5px;padding:0 6px;margin-right:5px;font-weight:700}
+.pill.dec{background:#1E3A6B;color:#9CC2FF}.pill.sup{background:#4A3418;color:#F2C48C}.pill.chk{background:#34363F;color:#C9CCD4}
+.ev3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.st{background:var(--in);border:1px solid var(--line);border-radius:10px;padding:10px}.st span{color:var(--mut);font-size:12px;display:block}
+.st b{font-size:17px;font-variant-numeric:tabular-nums}.st i{font-style:normal;color:var(--mut);font-size:12px}
+.say{background:var(--in);border-left:3px solid var(--b1);border-radius:6px;padding:10px 12px;font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{color:var(--mut);font-weight:500;font-size:11.5px;text-align:center;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums;vertical-align:top}td.l,th.l{text-align:left}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.chip{padding:4px 10px;font-size:12.5px;border-radius:20px}.chip.on{background:#fff;color:#17171C;border-color:#fff;font-weight:700}
+.sta{display:inline-block;border-radius:5px;padding:0 6px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.sta.a{background:#34363F;color:#E3E5EA}.sta.b{background:#1E3A6B;color:#9CC2FF}.sta.c{background:#fff;color:#17171C}.sta.d{background:#4A3418;color:#F2C48C}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.form label{font-size:11.5px;color:var(--mut);display:block}.form .w{grid-column:span 2}.form .f{grid-column:1/-1}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--line);border-radius:8px;padding:7px 8px}
+.led{overflow-x:auto}.led table{min-width:860px}.note{color:var(--mut);font-size:11.5px;margin-top:10px}.hide{display:none}
+.arrow{color:var(--mut);padding:0 3px}.acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+@media(max-width:1100px){.main{grid-template-columns:1fr}}
+@media(max-width:700px){.top,.ev3{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}.wrap{padding:14px 10px 30px}.card{padding:12px}.row{grid-template-columns:minmax(0,1fr) 58px}.row .ev{grid-column:1/-1;grid-row:2}
+ .led table{min-width:0}.led thead{display:none}.led tr{display:block;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px;background:var(--in)}.led td{display:block;border:0;text-align:left;padding:2px 0}.led td:before{content:attr(data-h) " ";color:var(--mut);font-size:11.5px}.acts{justify-content:flex-start}}
+</style></head><body><div class="wrap">
+<h1>수급 판정 · 요청 주고받기<span class="tag">대외비</span><span class="tag" style="border-color:var(--or);color:var(--or)">시안</span></h1>
+<div class="sub">수요공급분석 테이블 · 최근 8개 회차 10/14~12/2 · 비교 = 직전 8개 회차 8/19~10/7 · 회원 이력 = 8/19부터</div>
+<div class="tabs"><button id="t1" class="on">회원운영팀 요청 28종</button><button id="t2">요청 장부</button></div>
+
+<div id="p1">
+ <div class="top">
+  <div class="card w1" data-w="dec"><em>회원운영팀 요청 · 사던 회원이 줄어든 차</em><b>11종 · 모자란 낙찰 101대</b><p>낙찰 회원 수가 직전 8개 회차보다 줄었다. 빠진 회원 명단을 붙여 다시 부르기를 요청한다.</p></div>
+  <div class="card w2" data-w="sup"><em>회원운영팀 + 출품 조직 · 출품이 회원보다 빨리 늘어난 차</em><b>15종 · 모자란 낙찰 86대</b><p>낙찰 회원은 그대로거나 늘었는데 출품이 20% 이상 늘었다. 새 회원 모집과 출품 속도 조절을 함께 요청한다.</p></div>
+  <div class="card w3" data-w="chk"><em>요청 보류 · 원인 확인 필요</em><b>2종 · 모자란 낙찰 11대</b><p>회원 수도 출품도 큰 변화가 없다. 회원운영팀에 보내지 않고 차량 상태 · 시세를 먼저 확인한다.</p></div>
+ </div>
+ <div class="main">
+  <div class="card"><h2>대상 차 <small>모자란 낙찰이 많은 순 · 누르면 근거</small></h2><div id="list"></div></div>
+  <div class="card" id="det"></div>
+ </div>
+ <div class="note">대상 28종 · 모자란 낙찰 198대는 지금 수급 판정 탭의 회원운영팀 요청과 같은 차다(낙찰률 45% 미만 · 희망가 문제 아님). 이 시안은 그 차를 낙찰 회원 수와 출품의 변화로 다시 세 갈래로 나눈 것이다. 모자란 낙찰 = 출품 × 55% − 낙찰. 빠진 회원 = 8/19 이후 이 차를 낙찰했고 최근 8개 회차에는 낙찰이 없는 회원.</div>
+</div>
+
+<div id="p2" class="hide">
+ <div class="card" style="margin-bottom:12px"><h2>요청 등록 <small>이 탭에서 바로 적는다 · 시안은 이 기기에만 저장</small></h2>
+  <div class="form">
+   <div><label>보내는 팀</label><select id="fa"></select></div><div><label>받는 팀</label><select id="fb"></select></div>
+   <div><label>대수 (대) 또는 곳</label><input id="fq" placeholder="예: 14대"></div><div><label>기한 (경매일)</label><input id="fd" value="12/9"></div>
+   <div class="w"><label>대상 (차 · 출품처 · 회원)</label><input id="fo" placeholder="예: E클래스(5세대) 2020년식"></div>
+   <div class="w"><label>요청 내용</label><input id="fm" placeholder="예: 다음 회차 14대 출품 예정, 살 회원 붙여 주기"></div>
+  </div><button class="btn p" id="add">요청 보내기</button></div>
+ <div class="card"><h2>요청 장부 <small>보낸 팀 → 받는 팀 · 받은 팀이 수락 · 완료를 누른다</small></h2>
+  <div class="flt" id="flt"></div><div class="led"><table><thead><tr><th>번호</th><th class="l">보낸 팀 → 받는 팀</th><th class="l">대상</th><th class="l">요청 내용 · 회신</th><th>대수</th><th>기한</th><th>상태</th><th>결과 (다음 회차 자동)</th><th>처리</th></tr></thead><tbody id="led"></tbody></table></div>
+  <div class="note">"예시" 표시가 붙은 줄은 12/2 회의에서 나온 요구를 모양만 옮겨 적은 것이고 실제 요청이 아니다. 결과 칸은 본 화면에서 다음 회차 경매 데이터로 자동으로 채운다(시안에서는 비어 있음). <button class="btn s" id="rst">시안 처음 상태로</button></div></div>
+</div>
+</div>
+<script>
+var R=[{"k":"스타리아 2021년식","runs":102,"w":37,"rate":36.3,"q":19,"nb":29,"pr":70,"pw":32,"pb":25,"lap":19,"lapw":24,"lapx":12,"reg":["중동","CIS/중앙아시아"],"lst":[["(주)리버",5,"수출","10/1"],["주식회사 스카이월드모터스",2,"수출","10/7"],["주식회사 싼카",1,"수출","8/26"],["주식회사 진흥무역코리아",1,"수출","8/26"],["(주)모인트레이딩",1,"수출","8/19"],["차카",1,"내수","8/19"]],"why":"sup","med":1680,"ex":21,"dm":16},{"k":"신형 스포티지 2016년식","runs":85,"w":29,"rate":34.1,"q":18,"nb":22,"pr":77,"pw":40,"pb":24,"lap":15,"lapw":18,"lapx":9,"reg":["미주","CIS/중앙아시아"],"lst":[["(주)지에치트레이딩",4,"수출","9/9"],["오토프라임",1,"내수","8/26"],["(주)오토샵 코리아",1,"수출","8/26"],["티지 코리아 무역",1,"수출","8/19"],["주식회사 비에이치비코리아",1,"수출","10/7"],["월드자동차상사",1,"내수","10/7"]],"why":"dec","med":530,"ex":25,"dm":4},{"k":"팰리세이드 2021년식","runs":103,"w":41,"rate":39.8,"q":16,"nb":33,"pr":105,"pw":53,"pb":36,"lap":30,"lapw":38,"lapx":22,"reg":["CIS/중앙아시아","중동"],"lst":[["나이스모터스",3,"수출","10/7"],["주식회사 케이엠글로벌23",2,"수출","8/26"],["주식회사 포트트레이딩",2,"수출","8/19"],["주식회사 산이아무역",2,"수출","10/1"],["에이치엠카(HM-Car)",2,"수출","9/22"],["제이와이인터내셔널",2,"수출","9/16"]],"why":"dec","med":1930,"ex":28,"dm":13},{"k":"스포티지 R 2012년식","runs":84,"w":33,"rate":39.3,"q":13,"nb":17,"pr":49,"pw":28,"pb":20,"lap":14,"lapw":16,"lapx":10,"reg":["미주","중동"],"lst":[["오토파크 트레이딩",2,"수출","9/22"],["베스트카스타 유한회사",2,"수출","9/9"],["주식회사 비비엠",1,"수출","8/26"],["(주)리버",1,"수출","8/26"],["창대모터스",1,"내수","10/7"],["네바퀴자동차매매상사",1,"내수","10/7"]],"why":"dec","med":340,"ex":27,"dm":6},{"k":"신형 K5(DL3) 2022년식","runs":66,"w":23,"rate":34.8,"q":13,"nb":18,"pr":60,"pw":25,"pb":19,"lap":17,"lapw":20,"lapx":9,"reg":["CIS/중앙아시아","중동"],"lst":[["엔유알오토 주식회사(NUR AUTO)",3,"수출","10/1"],["세이프웨이오토 주식회사",2,"수출","10/7"],["와이티모터스 주식회사",1,"내수","8/26"],["주식회사 벡스오토",1,"수출","8/26"],["다모아모터스",1,"내수","8/26"],["일등자동차",1,"내수","8/19"]],"why":"dec","med":1440,"ex":17,"dm":6},{"k":"신형 G90 2022년식","runs":50,"w":16,"rate":32.0,"q":12,"nb":11,"pr":39,"pw":14,"pb":12,"lap":10,"lapw":10,"lapx":2,"reg":["CIS/중앙아시아","중동"],"lst":[["지니어스BAY",1,"내수","8/19"],["차차모터스",1,"내수","10/1"],["(주)하나로모터스",1,"내수","10/1"],["신원자동차매매상사",1,"내수","9/22"],["주식회사 화이트웨이",1,"내수","9/16"],["주식회사 제일쉬핑",1,"수출","9/9"]],"why":"dec","med":4470,"ex":0,"dm":16},{"k":"E클래스(5세대) 2020년식","runs":46,"w":16,"rate":34.8,"q":9,"nb":13,"pr":18,"pw":11,"pb":10,"lap":10,"lapw":11,"lapx":5,"reg":["중동","CIS/중앙아시아"],"lst":[["주식회사 으뜸자동차",2,"내수","9/2"],["주식회사 아쉬라프",1,"수출","8/19"],["주식회사 신세계자동차",1,"내수","10/7"],["주식회사 현대무역상사",1,"수출","10/7"],["(주)요요모터스",1,"내수","9/22"],["(주)유카 전주지점",1,"내수","9/22"]],"why":"sup","med":1840,"ex":7,"dm":9},{"k":"디 올뉴니로EV 2023년식","runs":16,"w":0,"rate":0.0,"q":9,"nb":0,"pr":19,"pw":6,"pb":6,"lap":6,"lapw":6,"lapx":0,"reg":[],"lst":[["(주)카스갤러리",1,"내수","8/26"],["주식회사 뉴대한모터스",1,"내수","8/26"],["와이티모터스 주식회사",1,"내수","8/19"],["한결모터스",1,"내수","10/1"],["기쁜중고차",1,"내수","9/16"],["그랜드상사",1,"내수","9/2"]],"why":"dec","med":null,"ex":0,"dm":0},{"k":"디 올뉴스포티지 2022년식","runs":65,"w":27,"rate":41.5,"q":9,"nb":21,"pr":35,"pw":18,"pb":15,"lap":12,"lapw":12,"lapx":5,"reg":["CIS/중앙아시아"],"lst":[["(주)디에이모터스",1,"내수","8/26"],["경기모터스",1,"내수","8/19"],["디에이치모터스",1,"내수","10/1"],["주식회사 카라바(KARABA Co.,Ltd)",1,"수출","10/1"],["탑코리아",1,"수출","10/1"],["글로벌모터스",1,"내수","9/22"]],"why":"sup","med":1720,"ex":20,"dm":7},{"k":"더 뉴카니발(YP) 2018년식","runs":56,"w":23,"rate":41.1,"q":8,"nb":20,"pr":39,"pw":25,"pb":22,"lap":19,"lapw":22,"lapx":9,"reg":["미주","CIS/중앙아시아"],"lst":[["주식회사 디에스오토",3,"내수","10/1"],["망고카 주식회사",2,"수출","9/22"],["주식회사 유라시아모터스",1,"수출","8/26"],["인천무역",1,"수출","8/26"],["참좋은자동차",1,"내수","8/26"],["경기모터스",1,"내수","8/19"]],"why":"dec","med":720,"ex":7,"dm":16},{"k":"더 올뉴G80 2021년식","runs":64,"w":27,"rate":42.2,"q":8,"nb":21,"pr":61,"pw":37,"pb":21,"lap":16,"lapw":23,"lapx":2,"reg":["중동","아프리카"],"lst":[["(주)리버",6,"수출","10/7"],["(주)엔에스",2,"내수","10/7"],["카미팅모터스",2,"내수","9/9"],["오토랜드",1,"내수","8/26"],["신한모터스",1,"내수","8/19"],["무한상사",1,"내수","10/7"]],"why":"chk","med":2580,"ex":8,"dm":19},{"k":"쏘나타 디 엣지 2025년식","runs":18,"w":3,"rate":16.7,"q":7,"nb":3,"pr":12,"pw":3,"pb":3,"lap":3,"lapw":3,"lapx":0,"reg":[],"lst":[["주식회사 차담진에스제이",1,"내수","9/22"],["카플러스",1,"내수","9/22"],["(주)유니앤모터스",1,"내수","9/2"]],"why":"sup","med":2420,"ex":0,"dm":3},{"k":"G4 렉스턴 2018년식","runs":22,"w":6,"rate":27.3,"q":6,"nb":6,"pr":12,"pw":2,"pb":2,"lap":2,"lapw":2,"lapx":1,"reg":["아프리카"],"lst":[["수호종합상사",1,"수출","8/26"],["주식회사 대한모터스",1,"내수","10/7"]],"why":"sup","med":640,"ex":3,"dm":3},{"k":"A6(4세대) 2018년식","runs":30,"w":12,"rate":40.0,"q":5,"nb":7,"pr":11,"pw":9,"pb":7,"lap":5,"lapw":6,"lapx":4,"reg":["CIS/중앙아시아","유럽"],"lst":[["주식회사 벡스오토",2,"수출","9/22"],["신화모터스",1,"내수","8/26"],["(주)퀵사",1,"수출","10/7"],["유어카 컴퍼니",1,"수출","10/7"],["케이케이글로벌트레이딩 주식회사",1,"수출","10/7"]],"why":"sup","med":1000,"ex":10,"dm":2},{"k":"G90 2021년식","runs":18,"w":5,"rate":27.8,"q":5,"nb":4,"pr":8,"pw":4,"pb":4,"lap":3,"lapw":3,"lapx":0,"reg":[],"lst":[["차차",1,"내수","8/19"],["신한모터스",1,"내수","10/7"],["오토허브 엠파크지점",1,"내수","9/9"]],"why":"sup","med":2230,"ex":0,"dm":5},{"k":"뉴 G80 2024년식","runs":26,"w":9,"rate":34.6,"q":5,"nb":8,"pr":7,"pw":4,"pb":4,"lap":3,"lapw":3,"lapx":1,"reg":["중동"],"lst":[["조은자동차매매상사",1,"내수","10/1"],["(주)강변모터스",1,"내수","10/1"],["주식회사 데절트코리아오토",1,"수출","9/2"]],"why":"sup","med":4460,"ex":0,"dm":9},{"k":"더 뉴 K3 2022년식","runs":31,"w":12,"rate":38.7,"q":5,"nb":12,"pr":38,"pw":18,"pb":17,"lap":15,"lapw":16,"lapx":8,"reg":["CIS/중앙아시아","중동"],"lst":[["도이치중고차수출무역",2,"수출","10/1"],["주식회사 하나트레이딩",1,"수출","8/19"],["주식회사 헌터카트레이딩",1,"수출","10/7"],["케이에스자동차",1,"내수","10/1"],["나래모터스",1,"내수","10/1"],["킹카",1,"내수","9/22"]],"why":"dec","med":1160,"ex":7,"dm":5},{"k":"EV3 2024년식","runs":20,"w":7,"rate":35.0,"q":4,"nb":7,"pr":9,"pw":2,"pb":2,"lap":2,"lapw":2,"lapx":0,"reg":[],"lst":[["으뜸자동차",1,"내수","8/26"],["코오롱오토옥션 주식회사",1,"내수","9/22"]],"why":"sup","med":2720,"ex":0,"dm":7},{"k":"올 뉴K7 2019년식","runs":22,"w":8,"rate":36.4,"q":4,"nb":8,"pr":16,"pw":6,"pb":6,"lap":6,"lapw":6,"lapx":0,"reg":[],"lst":[["남수원모터스",1,"내수","8/26"],["글로벌모터스",1,"내수","10/1"],["주식회사 디에스오토",1,"내수","10/1"],["케이에스자동차",1,"내수","9/22"],["신한모터스",1,"내수","9/9"],["창대모터스",1,"내수","9/2"]],"why":"sup","med":740,"ex":1,"dm":7},{"k":"C클래스(4세대) 2015년식","runs":19,"w":7,"rate":36.8,"q":3,"nb":6,"pr":10,"pw":3,"pb":3,"lap":3,"lapw":3,"lapx":1,"reg":["아시아"],"lst":[["주식회사 하리바무역(HARIVA CO. LTD)",1,"수출","8/19"],["롯데렌탈(주)",1,"내수","10/1"],["(주)대진상사",1,"내수","9/2"]],"why":"sup","med":930,"ex":6,"dm":1},{"k":"K3 2013년식","runs":25,"w":11,"rate":44.0,"q":3,"nb":7,"pr":6,"pw":5,"pb":3,"lap":2,"lapw":3,"lapx":2,"reg":["아프리카","중동"],"lst":[["트리폴리무역 주식회사",2,"수출","9/16"],["주식회사 파르하트",1,"수출","9/9"]],"why":"sup","med":360,"ex":11,"dm":0},{"k":"K3 2014년식","runs":18,"w":7,"rate":38.9,"q":3,"nb":7,"pr":14,"pw":10,"pb":6,"lap":4,"lapw":5,"lapx":2,"reg":["중동","아프리카"],"lst":[["(주)지에치트레이딩",2,"수출","9/9"],["서진모터스",1,"내수","10/7"],["오션블루",1,"수출","9/16"],["제일드림카",1,"내수","9/9"]],"why":"sup","med":320,"ex":5,"dm":2},{"k":"LF쏘나타 뉴라이즈 2017년식","runs":20,"w":8,"rate":40.0,"q":3,"nb":7,"pr":13,"pw":8,"pb":8,"lap":7,"lapw":7,"lapx":2,"reg":["CIS/중앙아시아"],"lst":[["스마일 오토모빌",1,"내수","10/7"],["세이프웨이오토 주식회사",1,"수출","10/7"],["우성자동차매매상사",1,"내수","10/7"],["주식회사 아즈코트레이딩",1,"수출","10/1"],["(주)더이룸카",1,"내수","9/22"],["예은상사",1,"내수","9/16"]],"why":"dec","med":490,"ex":6,"dm":2},{"k":"레이 2012년식","runs":16,"w":6,"rate":37.5,"q":3,"nb":6,"pr":15,"pw":6,"pb":6,"lap":5,"lapw":5,"lapx":0,"reg":[],"lst":[["주식회사 고릴라모터스",1,"내수","8/26"],["주식회사 차차모터스",1,"내수","8/19"],["(주)서진",1,"내수","10/7"],["주식회사 오토월드코리아",1,"내수","9/22"],["네바퀴자동차매매상사",1,"내수","9/2"]],"why":"chk","med":270,"ex":1,"dm":5},{"k":"A6(5세대) 2020년식","runs":16,"w":7,"rate":43.8,"q":2,"nb":6,"pr":11,"pw":6,"pb":6,"lap":6,"lapw":6,"lapx":5,"reg":["유럽","CIS/중앙아시아"],"lst":[["(유)행운자동차",1,"내수","10/7"],["망고카 주식회사",1,"수출","10/1"],["레드캡모터스",1,"수출","10/1"],["(주)세라오토허브",1,"수출","10/1"],["나이스모터스",1,"수출","9/16"],["서북인터내셔널 주식회사",1,"수출","9/9"]],"why":"sup","med":1940,"ex":5,"dm":2},{"k":"QM6 2017년식","runs":18,"w":8,"rate":44.4,"q":2,"nb":8,"pr":18,"pw":11,"pb":10,"lap":10,"lapw":11,"lapx":5,"reg":["CIS/중앙아시아","아프리카"],"lst":[["두손모터스2",2,"내수","9/16"],["주식회사 진흥무역코리아",1,"수출","8/26"],["지나인오토트레이더스(G9 AUTO TRADERS)",1,"수출","8/19"],["주식회사 베네코",1,"수출","10/7"],["주식회사 대한모터스",1,"내수","10/7"],["주식회사 제시카",1,"내수","9/16"]],"why":"dec","med":520,"ex":5,"dm":3},{"k":"더 뉴QM6 2019년식","runs":17,"w":7,"rate":41.2,"q":2,"nb":7,"pr":17,"pw":10,"pb":10,"lap":10,"lapw":10,"lapx":4,"reg":["CIS/중앙아시아"],"lst":[["주식회사 스카이월드모터스",1,"수출","8/26"],["서진모터스",1,"내수","8/26"],["도밍고 무역",1,"수출","8/19"],["서영 모터스",1,"내수","8/19"],["주식회사 대한모터스",1,"내수","8/19"],["오토케이지트레이딩(주)",1,"수출","8/19"]],"why":"dec","med":950,"ex":2,"dm":5},{"k":"익스플로러(6세대) 2020년식","runs":17,"w":7,"rate":41.2,"q":2,"nb":6,"pr":7,"pw":2,"pb":1,"lap":0,"lapw":0,"lapx":0,"reg":[],"lst":[],"why":"sup","med":1520,"ex":4,"dm":3}],W={dec:'회원 감소',sup:'출품 급증',chk:'원인 확인'},fw=null,sel=0,NEXT='12/9';
+var TEAMS=['출품영업','FC','법인영업','플랫폼매입','코오롱인증중고차(시너지)','경매운영','회원운영','전략기획'];
+function f(n){return n.toLocaleString('ko-KR')}function pc(a,b){return b?(a/b*100).toFixed(1):'-'}
+function dl(a,b){var d=a-b;return d>0?'+'+f(d):d<0?'▼'+f(-d):'변화 없음'}
+function ev(x){return '낙찰 회원 '+x.pb+' → '+x.nb+'곳 · 출품 '+x.pr+' → '+x.runs+'회 · 빠진 회원 '+x.lap+'곳'}
+function list(){var h='';R.forEach(function(x,i){if(fw&&x.why!=fw)return;h+='<div class="row'+(i==sel?' on':'')+'" data-i="'+i+'"><div class="nm"><span class="pill '+x.why+'">'+W[x.why]+'</span>'+x.k+'</div><div class="ev">'+ev(x)+'</div><div class="rt"><b>'+x.rate.toFixed(1)+'%</b><span>모자란 '+x.q+'대</span></div></div>'});
+ document.getElementById('list').innerHTML=h;document.querySelectorAll('.top .card').forEach(function(c){c.classList.toggle('on',c.dataset.w==fw)})}
+function say(x){var rg=x.reg.length?'('+x.reg.join(' · ')+')':'';
+ var lapt='빠진 회원 '+f(x.lap)+'곳이 이 차를 '+f(x.lapw)+'대 사 갔고, 그중 수출 회원이 '+f(x.lapx)+'곳'+rg+'이다.';
+ if(x.why=='dec')return '낙찰 회원이 직전 8개 회차 '+x.pb+'곳에서 최근 8개 회차 '+x.nb+'곳으로 줄었다. '+lapt+' 아래 명단부터 다음 회차 출품 안내를 요청한다.';
+ if(x.why=='sup')return '낙찰 회원은 '+x.pb+'곳에서 '+x.nb+'곳으로 줄지 않았는데 출품이 '+x.pr+'회에서 '+x.runs+'회로 늘어 낙찰률이 내려갔다. '+lapt+' 회원운영팀에는 명단 안내와 새 회원 모집을, 출품 조직에는 출품 속도 조절을 요청한다.';
+ return '낙찰 회원 '+x.pb+' → '+x.nb+'곳, 출품 '+x.pr+' → '+x.runs+'회로 큰 변화가 없는데 낙찰률이 '+x.rate.toFixed(1)+'%다. 회원 모집으로 풀릴 근거가 약해 회원운영팀 요청에서 빼고, 차량 상태 · 시세를 먼저 확인한다.'}
+function det(){var x=R[sel];var h='<h2><span class="pill '+x.why+'">'+W[x.why]+'</span>'+x.k+'<small>낙찰 '+f(x.w)+'대 / 출품 '+f(x.runs)+'회 · 낙찰률 '+x.rate.toFixed(1)+'% · 낙찰가 중앙값 '+f(x.med)+'만원 · 수출 '+x.ex+'대 · 내수 '+x.dm+'대</small></h2>';
+ h+='<div class="ev3"><div class="st"><span>낙찰 회원 (곳)</span><b>'+x.pb+' → '+x.nb+'</b> <i>'+dl(x.nb,x.pb)+'</i></div><div class="st"><span>출품 (회)</span><b>'+x.pr+' → '+x.runs+'</b> <i>'+dl(x.runs,x.pr)+'</i></div><div class="st"><span>낙찰률 (%)</span><b>'+pc(x.pw,x.pr)+' → '+x.rate.toFixed(1)+'</b> <i>직전 8개 회차 → 최근 8개 회차</i></div></div>';
+ h+='<div class="say">'+say(x)+'</div>';
+ h+='<h3>빠진 회원 '+f(x.lap)+'곳 중 많이 사 간 순 <small>이 차 낙찰 (대) · 마지막 낙찰일</small></h3><table><thead><tr><th class="l">회원</th><th>구분</th><th>이 차 낙찰 (대)</th><th>마지막 낙찰</th></tr></thead><tbody>'+(x.lst.map(function(b){return '<tr><td class="l">'+b[0]+'</td><td>'+b[2]+'</td><td>'+b[1]+'</td><td>'+b[3]+'</td></tr>'}).join('')||'<tr><td colspan="4">해당 없음</td></tr>')+'</tbody></table>';
+ if(x.why!='chk')h+='<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="snd">회원운영팀에 요청 보내기</button>'+(x.why=='sup'?'<button class="btn" id="snd2">출품 조직에 속도 조절 요청 보내기</button>':'')+'</div>';
+ document.getElementById('det').innerHTML=h}
+/* 장부 */
+var KEY='kaa_req_demo_v1',SEED=[
+ {a:'출품영업',b:'회원운영',o:'수입차 · 시작가 3,000만원 이상',m:'수입차 업체 물량을 받아 올 예정. 살 회원을 먼저 붙여 주기',q:'대수 협의',d:NEXT,s:0,r:'',x:1},
+ {a:'회원운영',b:'출품영업',o:'회원이 찾는 차종',m:'낙찰 회원이 붙은 차종만 더 가져오기(회원 확보 뒤 대수 회신)',q:'회신 뒤 확정',d:NEXT,s:1,r:'회원 확인 중',x:1},
+ {a:'FC',b:'경매운영',o:'낙찰률 30%대 출품처',m:'2회차부터 가격 조정 협의. 시세 자료 전달',q:'14곳',d:NEXT,s:0,r:'',x:1},
+ {a:'전략기획',b:'회원운영',o:'사던 회원이 줄어든 차',m:'빠진 회원 명단 안내(왼쪽 탭에서 차마다 보냄)',q:'11종',d:NEXT,s:0,r:'',x:1}],L,lf='전체';
+function load(){try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!L)L=JSON.parse(JSON.stringify(SEED))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}}
+var ST=['요청','수락','완료','보류'],SC=['a','b','c','d'];
+function led(){var h='<span style="color:var(--mut);font-size:12.5px">팀 고르기</span>';['전체'].concat(TEAMS).forEach(function(t){h+='<button class="chip'+(t==lf?' on':'')+'" data-t="'+t+'">'+t+'</button>'});document.getElementById('flt').innerHTML=h;
+ var b='';L.forEach(function(x,i){if(lf!='전체'&&x.a!=lf&&x.b!=lf)return;
+  b+='<tr><td data-h="번호">'+(i+1)+'</td><td class="l" data-h="보낸 팀 → 받는 팀"><b>'+x.a+'</b><span class="arrow">→</span><b>'+x.b+'</b>'+(x.x?' <span class="pill chk">예시</span>':'')+'</td><td class="l" data-h="대상">'+x.o+'</td><td class="l" data-h="요청 내용">'+x.m+(x.r?'<div style="color:var(--mut)">회신: '+x.r+'</div>':'')+'</td><td data-h="대수">'+x.q+'</td><td data-h="기한">'+x.d+'</td><td data-h="상태"><span class="sta '+SC[x.s]+'">'+ST[x.s]+'</span></td><td data-h="결과">'+(x.s==2?'다음 회차 집계 뒤 표시':'-')+'</td><td data-h="처리"><div class="acts">'+(x.s==0?'<button class="btn s" data-a="1" data-i="'+i+'">수락</button><button class="btn s" data-a="3" data-i="'+i+'">보류</button>':x.s==1?'<button class="btn s" data-a="2" data-i="'+i+'">완료</button>':'')+'<button class="btn s" data-a="r" data-i="'+i+'">회신 적기</button></div></td></tr>'});
+ document.getElementById('led').innerHTML=b||'<tr><td colspan="9">해당 요청 없음</td></tr>'}
+function push(o){L.unshift(o);save();led()}
+function tab(n){document.getElementById('p1').classList.toggle('hide',n!=1);document.getElementById('p2').classList.toggle('hide',n!=2);document.getElementById('t1').classList.toggle('on',n==1);document.getElementById('t2').classList.toggle('on',n==2)}
+document.getElementById('t1').onclick=function(){tab(1)};document.getElementById('t2').onclick=function(){tab(2)};
+document.querySelector('.top').addEventListener('click',function(e){var c=e.target.closest('.card');if(!c)return;fw=fw==c.dataset.w?null:c.dataset.w;var i=R.findIndex(function(x){return !fw||x.why==fw});if(i>=0)sel=i;list();det()});
+document.getElementById('list').addEventListener('click',function(e){var r=e.target.closest('.row');if(!r)return;sel=+r.dataset.i;list();det()});
+document.getElementById('det').addEventListener('click',function(e){var x=R[sel];if(e.target.id=='snd'){push({a:'전략기획',b:'회원운영',o:x.k,m:'빠진 회원 '+x.lap+'곳 명단 안내. 낙찰 회원 '+x.pb+' → '+x.nb+'곳',q:'모자란 낙찰 '+x.q+'대',d:NEXT,s:0,r:''});tab(2)}
+ if(e.target.id=='snd2'){push({a:'전략기획',b:'출품영업',o:x.k,m:'출품 '+x.pr+' → '+x.runs+'회로 늘어 낙찰률 '+x.rate.toFixed(1)+'%. 회원이 붙을 때까지 출품 속도 조절',q:'출품 '+x.runs+'회',d:NEXT,s:0,r:''});tab(2)}});
+document.getElementById('flt').addEventListener('click',function(e){if(e.target.dataset.t){lf=e.target.dataset.t;led()}});
+document.getElementById('led').addEventListener('click',function(e){var a=e.target.dataset.a;if(!a)return;var x=L[+e.target.dataset.i];if(a=='r'){var t=prompt('회신 내용',x.r||'');if(t!==null)x.r=t}else x.s=+a;save();led()});
+document.getElementById('add').onclick=function(){var v=function(i){return document.getElementById(i).value.trim()};if(!v('fo')||!v('fm')){alert('대상과 요청 내용을 적어 주세요');return}
+ push({a:v('fa'),b:v('fb'),o:v('fo'),m:v('fm'),q:v('fq')||'-',d:v('fd')||NEXT,s:0,r:''});document.getElementById('fo').value='';document.getElementById('fm').value='';document.getElementById('fq').value=''};
+document.getElementById('rst').onclick=function(){L=JSON.parse(JSON.stringify(SEED));save();led()};
+['fa','fb'].forEach(function(id,k){document.getElementById(id).innerHTML=TEAMS.map(function(t,i){return '<option'+(i==(k?6:0)?' selected':'')+'>'+t+'</option>'}).join('')});
+load();list();det();led();
+</script></body></html>
