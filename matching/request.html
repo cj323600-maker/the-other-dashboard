@@ -65,7 +65,7 @@ var KEY='kaa_req_demo_v1',SEED=[
  {a:'출품영업',b:'회원운영',o:'수입차 · 시작가 3,000만원 이상',m:'수입차 업체 물량을 받아 올 예정. 살 회원을 먼저 붙여 주기',q:'대수 협의',d:NEXT,s:0,r:'',x:1},
  {a:'회원운영',b:'출품영업',o:'회원이 찾는 차종',m:'낙찰 회원이 붙은 차종만 더 가져오기(회원 확보 뒤 대수 회신)',q:'회신 뒤 확정',d:NEXT,s:1,r:'회원 확인 중',x:1},
  {a:'FC',b:'경매운영',o:'낙찰률 30%대 출품처',m:'2회차부터 가격 조정 협의. 시세 자료 전달',q:'14곳',d:NEXT,s:0,r:'',x:1},
- {a:'전략기획',b:'회원운영',o:'사던 회원이 줄어든 차',m:'빠진 회원 명단 안내(수급 판정 탭에서 차마다 보냄)',q:'11종',d:NEXT,s:0,r:'',x:1}],L,lf='전체';
+ {a:'전략기획',b:'회원운영',o:'사던 회원이 줄어든 차',m:'빠진 회원 명단 안내(수급 판정 탭에서 차마다 보냄)',q:'15종',d:NEXT,s:0,r:'',x:1}],L,lf='전체';
 function load(){try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!L)L=JSON.parse(JSON.stringify(SEED))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}}
 var CN=[['새 요청','받는 팀 답 기다림'],['진행 중','받는 팀이 수락함'],['끝남','완료 · 보류']];
