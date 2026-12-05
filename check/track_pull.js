@@ -32,14 +32,18 @@ function apply(rows, idx, m) {
   try { const r = await fetch(`https://ntfy.sh/${NT}/json?poll=1&since=all`); txt = await r.text(); } catch (e) { console.log('ntfy 읽기 실패', e.message); return; }
   const msgs = txt.split('\n').map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(m => m && m.event === 'message').sort((a, b) => a.time - b.time);
   const before = log.rows.length;
-  msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t !== 'e') apply(log.rows, idx, m); });
+  msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t !== 'e' && d.t !== 'n') apply(log.rows, idx, m); });
   msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t === 'e') apply(log.rows, idx, m); });
+  // 2026-12-05 이름 등록(t:"n"): 기기 번호 → 암호문(포털 홈에서 한 번 입력, 푸는 열쇠는 관리자 기기에만). 이름 원문은 어디에도 저장하지 않음
+  log.names = log.names || {};
+  msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; }
+    if (d && d.t === 'n' && /^[A-Z0-9]{6}$/.test(String(d.vid)) && /^[A-Za-z0-9+/]{300,400}={0,2}$/.test(String(d.nx))) { const o = log.names[d.vid]; if (!o || o.nx !== d.nx) log.names[d.vid] = { nx: String(d.nx), time: kst(m.time) }; } });
   const SKIP = ['INJ0G8', '9JDA8N', 'D8TFW6'];   // 본인 기기 제외(2026-12-05)
-  log.rows = log.rows.filter(r => SKIP.indexOf(r.vid) < 0);
+  log.rows = log.rows.filter(r => SKIP.indexOf(r.vid) < 0); SKIP.forEach(v => { delete log.names[v]; });
   log.rows.forEach(r => { if (r.page === '매칭 테이블') r.page = '수요공급 분석 테이블'; });
   log.rows.sort((a, b) => (a.time < b.time ? 1 : -1));
   log.rows = log.rows.slice(0, 20000);
   log.updated = kst(Date.now() / 1000);
   fs.writeFileSync(F, JSON.stringify(log));
-  console.log('접속 기록 추가', log.rows.length - before, '건 · 전체', log.rows.length, '건');
+  console.log('접속 기록 추가', log.rows.length - before, '건 · 전체', log.rows.length, '건 · 이름 등록 기기', Object.keys(log.names).length, '대');
 })();
