@@ -170,7 +170,7 @@ function loc(r){var c=CT[r.country]||r.country||"",g=RG[r.region]||r.region||"";
 function devs(r){return[r.dev,[r.os,r.osv].filter(Boolean).join(" "),r.model].filter(Boolean).join(" · ")||"-";}
 function brs(r){return(r.browser||"-")+(r.bv?" "+r.bv:"");}
 var R=[],F="all",SAVED=[],MORE=false;
-var SKIP=["INJ0G8","9JDA8N"];   // 2026-12-05 사용자 지시: 이재준 매니저 본인 기기(데스크톱 · 휴대폰)는 세지 않음
+var SKIP=["INJ0G8","9JDA8N","D8TFW6"];   // 2026-12-05 사용자 지시: 이재준 매니저 본인 기기(데스크톱 · 휴대폰)는 세지 않음
 var MENU=[["보고",["일간보고","주간보고","월간보고"]],["분석",["회원사 분석","출품 및 낙찰 추이","수요공급 분석 테이블","KAI 라이브 옥션"]],["시장",["수출시장 환경모니터","국내 경매장 시장"]],["관리 · 기타",["ERP 포털 홈","보고서 점검 프로그램","접속 기록","지난 보고서"]]];
 var KN={"직접 링크":"단독 링크로 직접","포털 안에서 열람":"포털 안에서 열람","포털에서 새 창":"포털에서 새 창으로"};
 function draw(){

@@ -4,7 +4,7 @@
 //       ③ 받는 곳(ntfy.sh)이 읽히는지 ④ 보관분(track/log.json)이 정상인지(형식 · 본인 기기 · 개인 특정 항목 0건 · 받는 곳에 있는데 보관분에 없는 기록)
 // 로컬 확인: KAA_LOCAL=<저장소들이 있는 폴더> node check/track_health.js --dry (github.io 주소를 로컬 파일로 읽음, 파일은 쓰지 않음)
 const fs = require('fs'), path = require('path');
-const H = 'https://cj323600-maker.github.io/', NT = 'kaa-erp-acc-86c4494ea7c2f755', SKIP = ['INJ0G8', '9JDA8N'];
+const H = 'https://cj323600-maker.github.io/', NT = 'kaa-erp-acc-86c4494ea7c2f755', SKIP = ['INJ0G8', '9JDA8N', 'D8TFW6'];
 const OUT = path.join(__dirname, '..', 'track', 'health.json'), LOG = path.join(__dirname, '..', 'track', 'log.json');
 const PAGES = [['일간보고', 'Daily-dashboard/'], ['주간보고', 'week-dashboard/'], ['월간보고', 'Month-dashboard/'], ['회원사 분석', 'Country-dashboard/'], ['출품 및 낙찰 추이', 'Auction-dashboard/'],
   ['수요공급 분석 테이블', 'the-other-dashboard/matching/'], ['수요공급 분석 테이블(폰 화면)', 'the-other-dashboard/matching/m.html'], ['수출시장 환경모니터', 'the-other-dashboard/market/'],

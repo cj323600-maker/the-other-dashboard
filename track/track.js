@@ -22,7 +22,7 @@
   var key = "kaa_tr_" + page + (top ? "" : "_in"), now = Date.now(), last = +LS.get(key) || 0;
   if (now - last < 30 * 60 * 1000) return; LS.set(key, String(now));
   var vid = LS.get("kaa_vid"); if (!vid) { vid = Math.random().toString(36).slice(2, 8).toUpperCase(); LS.set("kaa_vid", vid); }
-  if (["INJ0G8", "9JDA8N"].indexOf(vid) >= 0) return;   // 2026-12-05 사용자 지시: 이재준 매니저 본인 기기(데스크톱 · 휴대폰)는 기록하지 않음
+  if (["INJ0G8", "9JDA8N", "D8TFW6"].indexOf(vid) >= 0) return;   // 2026-12-05 사용자 지시: 이재준 매니저 본인 기기(데스크톱 · 휴대폰)는 기록하지 않음
   var ua = navigator.userAgent || "";
   var os = /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X|Macintosh/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "기타";
   var br = /KAKAOTALK/i.test(ua) ? "카카오톡 안 브라우저" : /NAVER\(inapp/i.test(ua) ? "네이버 앱" : /SamsungBrowser/.test(ua) ? "삼성 인터넷" : /Whale/.test(ua) ? "웨일" : /Edg\//.test(ua) ? "Edge" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Safari/.test(ua) ? "Safari" : "기타";
