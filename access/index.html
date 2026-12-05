@@ -111,6 +111,25 @@ tr.dt td{padding-top:0;border-top:0;font-size:12px;color:var(--mut);line-height:
 @media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}.g5{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.g5{grid-template-columns:minmax(0,1fr)}.hr span{font-size:8.5px}.hr b{font-size:8.5px}}
 tr.gh td{background:#EEF2F8;font-weight:700;font-size:12px;color:#3D4958;padding:4px 8px}tr.zr td{color:#8A94A3}.z{color:#A8B0BC}tr.sum td{border-top:2px solid #C9D2DE;font-weight:700}table.mn2 td,table.mn2 th{padding:6px 8px}.hr{height:96px}
+
+/* 2026-12-05 카드형 · 꺾은선 */
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.g4>.card{margin-top:14px}
+.lc{padding:22px 14px 0}.lp{position:relative;height:120px}.lp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lp i{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#3182F6;border:2px solid #fff}.lp i.o{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border:0;background:#A9C4EE}
+.lp b{position:absolute;transform:translate(-50%,-22px);font-size:12.5px;font-weight:800;color:#16202A;white-space:nowrap}
+.lx{position:relative;height:22px;margin-top:8px}.lx span{position:absolute;transform:translateX(-50%);font-size:11.5px;color:var(--mut);white-space:nowrap}.lx span.h{display:none}
+.gt{font-size:12.5px;font-weight:800;color:#1B4FBF;margin:12px 0 6px}.mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#F8FAFC;min-width:0}.mc.z0{opacity:.62;display:flex;justify-content:space-between;align-items:center;padding:8px 14px}.mc.z0 .m3{display:none}.mc.z0 .mv{font-size:16px;margin:0}.mt{font-size:13.5px;font-weight:800}.mv{font-size:26px;font-weight:800;margin:2px 0 6px}.mv small,.dv small{font-size:12.5px;color:var(--mut);margin-left:2px}
+.m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.m3 span{font-size:11.5px;color:var(--mut);line-height:1.3}.m3 b{display:block;font-size:14px;color:#16202A}
+.md{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.5}
+.br{display:grid;grid-template-columns:minmax(0,1fr) 70px 46px;gap:8px;align-items:center;font-size:13px;padding:5px 0}.br span{overflow-wrap:anywhere}.br u{height:8px;background:#E9EEF5;border-radius:4px;display:block;text-decoration:none}.br s{display:block;height:8px;background:#3182F6;border-radius:4px}.br b{text-align:right;white-space:nowrap}
+.dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.dc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#F8FAFC;min-width:0}.dh b{font-size:14px;margin-right:6px}.dh span{font-size:12px;color:var(--mut)}.dv{font-size:24px;font-weight:800;margin-top:2px}
+.rl{display:grid;gap:8px}.rc{display:grid;grid-template-columns:92px minmax(0,1fr) 96px minmax(0,220px);gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#F8FAFC}
+.rt{font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}.rm b{font-size:14.5px;margin-right:6px}.rb{margin-top:4px}.rs{text-align:right}.rs b{display:block;font-size:15px}.rs small,.rd small{display:block;font-size:11.5px;color:var(--mut)}.rd{font-size:12.5px;overflow-wrap:anywhere}
+.mr{display:block;margin:12px auto 0;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 18px;cursor:pointer;color:var(--mut)}
+@media(max-width:1100px){.g4,.mg,.dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.rc{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.rt{grid-column:1/3}.rd{grid-column:1/3}.lp{height:96px}.lc{padding:22px 10px 0}.lp b{font-size:11px}.lx span{font-size:10px}}
+@media(max-width:420px){.g4,.dg{grid-template-columns:minmax(0,1fr)}.mg{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><div class="wrap">
 <div class="hd"><div><h1>접속 기록</h1><div class="sub" id="sub">포털과 보고서 링크로 들어온 기록 · 같은 기기 · 같은 화면은 30분에 한 번만 기록</div></div><span class="conf">[대외비]</span></div>
 <div id="box"><div class="wait">불러오는 중</div></div>
@@ -132,7 +151,7 @@ function dur(v){if(v==null||v==="")return"-";v=N(v);if(v<60)return v+"초";var m
 function loc(r){var c=CT[r.country]||r.country||"",g=RG[r.region]||r.region||"";return[c,g].filter(Boolean).join(" · ")||"-";}
 function devs(r){return[r.dev,[r.os,r.osv].filter(Boolean).join(" "),r.model].filter(Boolean).join(" · ")||"-";}
 function brs(r){return(r.browser||"-")+(r.bv?" "+r.bv:"");}
-var R=[],F="all",SAVED=[];
+var R=[],F="all",SAVED=[],MORE=false;
 var SKIP=["INJ0G8","9JDA8N"];   // 2026-12-05 사용자 지시: 이재준 매니저 본인 기기(데스크톱 · 휴대폰)는 세지 않음
 var MENU=[["보고",["일간보고","주간보고","월간보고"]],["분석",["회원사 분석","출품 및 낙찰 추이","수요공급 분석 테이블","KAI 라이브 옥션"]],["시장",["수출시장 환경모니터","국내 경매장 시장"]],["관리 · 기타",["ERP 포털 홈","보고서 점검 프로그램","접속 기록","지난 보고서"]]];
 var KN={"직접 링크":"단독 링크로 직접","포털 안에서 열람":"포털 안에서 열람","포털에서 새 창":"포털에서 새 창으로"};
@@ -149,39 +168,39 @@ function draw(){
    '<div class="k"><div class="l">최근 7일 휴대폰 · 태블릿 접속</div><div class="v">'+mob+'<small>건</small></div><div class="d">전체 '+W.length+'건 중 '+(W.length?Math.round(mob/W.length*100):0)+'%</div></div></div>';
   if(!R.length){box.innerHTML=h+'<div class="wait">아직 들어온 기록이 없습니다. 포털이나 보고서 링크로 누가 들어오면 20초 안에 여기에 나타납니다.</div>';return;}
   var by=function(a,f){var m={};a.forEach(function(r){var k=f(r);if(k)m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return[k,m[k]];}).sort(function(x,y){return y[1]-x[1];});};
-  // 시간대별 · 화면별
-  var hh=[];for(var i=0;i<24;i++)hh.push(0);W.forEach(function(r){hh[+r.time.slice(11,13)]++;});var hm=Math.max.apply(null,hh)||1;
-  var hr='<div class="card"><h2>시간대별 접속<small>최근 7일 · 한국 시각 · 단위 건</small></h2><div class="hr">'+hh.map(function(v,i){return'<div><b>'+(v||'')+'</b><i style="height:'+(v/hm*90)+'%"></i><span>'+i+'</span></div>';}).join('')+'</div></div>';
+  // 2026-12-05 사용자 지시("세부 줄은 지워, 복잡하지 않게, 카드로, 추이는 꺾은선"): 표 → 카드, 기록마다 붙던 세부 줄 삭제, 추이 2개는 꺾은선
+  var line=function(vals,labs,every){var mx=Math.max.apply(null,vals)||1,n=vals.length,X=function(i){return n>1?i/(n-1)*100:50;},Y=function(v){return 100-v/mx*100;};
+    var pts=vals.map(function(v,i){return X(i)+','+Y(v);}).join(' ');
+    return'<div class="lc"><div class="lp"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 '+pts+' 100,100" fill="rgba(49,130,246,.10)"/><polyline points="'+pts+'" fill="none" stroke="#3182F6" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'+
+     vals.map(function(v,i){return'<i style="left:'+X(i)+'%;top:'+Y(v)+'%"'+(v?'':' class="o"')+'></i>'+(v?'<b style="left:'+X(i)+'%;top:'+Y(v)+'%">'+v+'</b>':'');}).join('')+'</div>'+
+     '<div class="lx">'+labs.map(function(l,i){return'<span style="left:'+X(i)+'%"'+(i%every?' class="h"':'')+'>'+esc(l)+'</span>';}).join('')+'</div></div>';};
+  var dd=[],dl=[];for(var i=6;i>=0;i--){var d=new Date(Date.now()+9*3600e3-i*864e5).toISOString().slice(0,10);dl.push(+d.slice(5,7)+'/'+ +d.slice(8,10));dd.push(W.filter(function(r){return day(r.time)===d;}).length);}
+  var hh=[],hl=[];for(var i=0;i<24;i++){hh.push(0);hl.push(i+'시');}W.forEach(function(r){hh[+r.time.slice(11,13)]++;});
+  h+='<div class="g2"><div class="card"><h2>일자별 접속 추이<small>최근 7일 · 단위 건</small></h2>'+line(dd,dl,1)+'</div><div class="card"><h2>시간대별 접속 추이<small>최근 7일 합계 · 한국 시각 · 단위 건</small></h2>'+line(hh,hl,3)+'</div></div>';
   var pgOf=function(r){return /^지난 보고서/.test(r.page)?"지난 보고서":r.page;},cnt=function(a,k){return a.filter(function(r){return r.kind===k;}).length;};
   var known={};MENU.forEach(function(g){g[1].forEach(function(n){known[n]=1;});});
   var etc=by(W.filter(function(r){return!known[pgOf(r)];}),pgOf).map(function(p){return p[0];});
   var groups=MENU.concat(etc.length?[["그 밖",etc]]:[]);
-  var row=function(n){var a=W.filter(function(r){return pgOf(r)===n;}),s=a.filter(function(r){return r.sec!=null;}),tb={};a.forEach(function(r){(r.tabs||[]).forEach(function(t){tb[t]=(tb[t]||0)+1;});});
-    var top=Object.keys(tb).sort(function(x,y){return tb[y]-tb[x];}).slice(0,4),z=function(v){return v?'<b>'+v+'</b>':'<span class="z">0</span>';};
-    return'<tr'+(a.length?'':' class="zr"')+'><td>'+esc(n)+'</td><td class="n">'+z(a.length)+'</td><td class="n">'+z(cnt(a,"포털 안에서 열람"))+'</td><td class="n">'+z(cnt(a,"직접 링크"))+'</td><td class="n">'+z(cnt(a,"포털에서 새 창"))+'</td><td class="n">'+(a.length?uniq(a):'<span class="z">0</span>')+'</td><td class="n">'+(s.length?dur(Math.round(s.reduce(function(x,r){return x+N(r.sec);},0)/s.length)):'-')+'</td><td>'+(top.length?top.map(function(t){return'<span class="tb">'+esc(t)+' '+tb[t]+'</span>';}).join(''):'-')+'</td></tr>';};
-  var pc='<div class="card"><h2>ERP 메뉴별 접속 · 들어온 방식<small>최근 7일 · 포털 안에서 열람 = ERP 포털 왼쪽 메뉴로 봄 · 단독 링크로 직접 = 그 화면 주소(예: 일간보고 링크)를 바로 엶 · 포털에서 새 창으로 = 포털에서 새 창 버튼으로 엶</small></h2><div class="tw"><table class="mini mn2"><thead><tr><th>메뉴</th><th class="n">접속 합계 (건)</th><th class="n">포털 안에서 열람 (건)</th><th class="n">단독 링크로 직접 (건)</th><th class="n">포털에서 새 창으로 (건)</th><th class="n">기기 (대)</th><th class="n">평균 머문 시간</th><th>많이 본 탭 · 메뉴</th></tr></thead><tbody>'+
-   groups.map(function(g){return'<tr class="gh"><td colspan="8">'+esc(g[0])+'</td></tr>'+g[1].map(row).join('');}).join('')+
-   '<tr class="sum"><td>합계</td><td class="n"><b>'+W.length+'</b></td><td class="n"><b>'+cnt(W,"포털 안에서 열람")+'</b></td><td class="n"><b>'+cnt(W,"직접 링크")+'</b></td><td class="n"><b>'+cnt(W,"포털에서 새 창")+'</b></td><td class="n">'+uniq(W)+'</td><td class="n">'+(avg==null?'-':dur(avg))+'</td><td></td></tr></tbody></table></div></div>';
-  h+=pc+hr;
-
-  // 작은 표 5개
-  var mini=function(t,unit,arr){return'<div class="card"><h2>'+t+'<small>최근 7일 · '+unit+'</small></h2><table class="mini"><tbody>'+(arr.length?arr.slice(0,6).map(function(p){return'<tr><td>'+esc(p[0])+'</td><td class="n">'+p[1]+'건</td></tr>';}).join(''):'<tr><td>-</td></tr>')+'</tbody></table></div>';};
-  h+='<div class="g5">'+mini('기기 종류','건',by(W,function(r){return r.dev||'구분 없음(12/5 오전 기록)';}))+mini('운영체제','건',by(W,function(r){return[r.os,r.osv].filter(Boolean).join(' ');}))+
-   mini('브라우저','건',by(W,function(r){return brs(r);}))+mini('지역','국가 · 시도',by(W,function(r){return loc(r);}))+mini('들어온 경로','건',by(W,function(r){return r.ref?(r.ref.split('/')[0]==='cj323600-maker.github.io'?'포털 · 보고서 화면':r.ref.split('/')[0]):'주소 직접 입력 · 메신저';}))+'</div>';
-  // 기기별
+  var mcard=function(n){var a=W.filter(function(r){return pgOf(r)===n;}),s=a.filter(function(r){return r.sec!=null;}),tb={};a.forEach(function(r){(r.tabs||[]).forEach(function(t){tb[t]=(tb[t]||0)+1;});});
+    var top=Object.keys(tb).sort(function(x,y){return tb[y]-tb[x];}).slice(0,3);
+    return'<div class="mc'+(a.length?'':' z0')+'"><div class="mt">'+esc(n)+'</div><div class="mv">'+a.length+'<small>건</small></div>'+
+     '<div class="m3"><span>포털 안에서 열람<b>'+cnt(a,"포털 안에서 열람")+'건</b></span><span>단독 링크로 직접<b>'+cnt(a,"직접 링크")+'건</b></span><span>포털에서 새 창으로<b>'+cnt(a,"포털에서 새 창")+'건</b></span></div>'+
+     (a.length?'<div class="md">기기 '+uniq(a)+'대 · 평균 머문 시간 '+(s.length?dur(Math.round(s.reduce(function(x,r){return x+N(r.sec);},0)/s.length)):'-')+'</div>'+(top.length?'<div class="md">'+top.map(function(t){return'<span class="tb">'+esc(t)+' '+tb[t]+'건</span>';}).join('')+'</div>':''):'')+'</div>';};
+  h+='<div class="card"><h2>ERP 메뉴별 접속 · 들어온 방식<small>최근 7일 · 합계 '+W.length+'건 = 포털 안에서 열람 '+cnt(W,"포털 안에서 열람")+'건 + 단독 링크로 직접 '+cnt(W,"직접 링크")+'건 + 포털에서 새 창으로 '+cnt(W,"포털에서 새 창")+'건</small></h2>'+
+   groups.map(function(g){return'<div class="gt">'+esc(g[0])+'</div><div class="mg">'+g[1].map(mcard).join('')+'</div>';}).join('')+'</div>';
+  // 구성 카드 4개(막대)
+  var mini=function(t,arr){var mx=arr.length?arr[0][1]:1;return'<div class="card"><h2>'+t+'<small>최근 7일 · 단위 건</small></h2>'+(arr.length?arr.slice(0,5).map(function(p){return'<div class="br"><span>'+esc(p[0])+'</span><u><s style="width:'+(p[1]/mx*100)+'%"></s></u><b>'+p[1]+'건</b></div>';}).join(''):'<div class="br"><span>-</span></div>')+'</div>';};
+  h+='<div class="g4">'+mini('기기 종류',by(W,function(r){return r.dev||'구분 없음';}))+mini('브라우저',by(W,function(r){return r.browser||'-';}))+mini('지역 (국가 · 시도)',by(W,function(r){return loc(r);}))+mini('들어온 경로',by(W,function(r){return r.ref?(r.ref.split('/')[0]==='cj323600-maker.github.io'?'포털 · 보고서 화면':r.ref.split('/')[0]):'주소 직접 입력 · 메신저';}))+'</div>';
+  // 기기별 카드
   var dv=by(W,function(r){return r.vid;});
-  h+='<div class="card"><h2>기기별 접속<small>최근 7일 · 기기 번호는 기기마다 무작위로 정한 번호 · 누적 방문은 그 기기의 첫 방문부터 센 횟수</small></h2><div class="tw"><table><thead><tr><th>기기 번호</th><th>기기</th><th>브라우저</th><th>지역</th><th>첫 방문</th><th class="n">누적 방문 (회)</th><th class="n">최근 7일 접속 (건)</th><th class="n">머문 시간 합계</th><th>주로 본 화면</th><th>마지막 접속</th></tr></thead><tbody>'+
-   dv.map(function(p){var a=W.filter(function(r){return r.vid===p[0];}),l=a[0],vn=Math.max.apply(null,a.map(function(r){return N(r.vn);})),pp=by(a,function(r){return r.page;})[0],ss=a.some(function(r){return r.sec!=null;})?a.reduce(function(x,r){return x+N(r.sec);},0):null;
-    return'<tr><td data-l="기기 번호">'+esc(p[0])+'</td><td data-l="기기">'+esc(devs(l))+'</td><td data-l="브라우저">'+esc(brs(l))+'</td><td data-l="지역">'+esc(loc(l))+'</td><td data-l="첫 방문">'+esc(l.vf||'-')+'</td><td class="n" data-l="누적 방문">'+(vn||'-')+'</td><td class="n" data-l="최근 7일">'+p[1]+'</td><td class="n" data-l="머문 시간">'+(ss==null?'-':dur(ss))+'</td><td data-l="주로 본 화면">'+esc(pp?pp[0]+' '+pp[1]+'건':'-')+'</td><td data-l="마지막 접속">'+esc(l.time.slice(5,16))+'</td></tr>';}).join('')+'</tbody></table></div></div>';
-  // 최근 기록
+  h+='<div class="card"><h2>기기별 접속<small>최근 7일 · 기기 '+dv.length+'대 · 기기 번호는 기기마다 무작위로 정한 번호</small></h2><div class="dg">'+
+   dv.slice(0,30).map(function(p){var a=W.filter(function(r){return r.vid===p[0];}),l=a[0],pp=by(a,function(r){return r.page;})[0],ss=a.some(function(r){return r.sec!=null;})?a.reduce(function(x,r){return x+N(r.sec);},0):null;
+    return'<div class="dc"><div class="dh"><b>'+esc(p[0])+'</b><span>'+esc(devs(l))+'</span></div><div class="dv">'+p[1]+'<small>건</small></div><div class="md">머문 시간 합계 '+(ss==null?'-':dur(ss))+' · '+esc(loc(l))+'</div><div class="md">주로 본 화면 '+esc(pp?pp[0]+' '+pp[1]+'건':'-')+'</div><div class="md">마지막 접속 '+esc(l.time.slice(5,16))+'</div></div>';}).join('')+'</div></div>';
+  // 최근 기록 카드
   var kinds=["all","직접 링크","포털 안에서 열람","포털에서 새 창"],rows=F==="all"?R:R.filter(function(r){return r.kind===F;});
-  h+='<div class="card"><h2>최근 접속 기록<small>최근 '+Math.min(rows.length,300)+'건 · 머문 시간은 화면을 보고 있던 시간(다른 창으로 가 있던 시간 제외)</small></h2><div class="flt">'+kinds.map(function(k){return'<button type="button" data-k="'+k+'" aria-pressed="'+(F===k)+'">'+(k==="all"?"전체":KN[k])+'</button>';}).join('')+'</div>'+
-   '<div class="tw"><table class="log"><thead><tr><th>접속 시각</th><th>화면</th><th>머문 시간</th><th>본 탭 · 메뉴</th><th>열람 방식</th><th>지역</th><th>기기</th><th>기기 번호 · 방문 회차</th></tr></thead><tbody>'+
-   rows.slice(0,300).map(function(r){
-    var det=[['브라우저',brs(r)],['화면 · 창 크기',[r.screen,r.win].filter(Boolean).join(' · ')+(r.dpr?' · 배율 '+r.dpr:'')],['언어',r.lang],['시간대',r.tz],['네트워크',r.net],['터치',r.touch==null?'':(r.touch?'가능':'없음')],['다크 모드',r.dark==null?'':(r.dark?'사용':'안 씀')],['내려 본 깊이',r.deep!=null?r.deep+'%':''],['클릭',r.clicks!=null?r.clicks+'번':''],['열어 둔 시간',r.tot!=null?dur(r.tot):''],['주소',r.path],['들어온 경로',r.ref||'주소 직접 입력 · 메신저']].filter(function(x){return x[1];}).map(function(x){return x[0]+' '+esc(x[1]);}).join(' · ');
-    return'<tr class="mn"><td class="t">'+esc(r.time)+'</td><td data-l="화면">'+esc(r.page)+'</td><td data-l="머문 시간">'+(r.sec!=null?dur(r.sec):'<span title="아직 보고 있거나 떠난 기록이 오기 전">-</span>')+'</td><td data-l="본 탭 · 메뉴">'+((r.tabs&&r.tabs.length)?r.tabs.map(function(t){return'<span class="tb">'+esc(t)+'</span>';}).join(''):'-')+'</td><td data-l="열람 방식"><span class="tag">'+esc(KN[r.kind]||r.kind)+'</span></td><td data-l="지역">'+esc(loc(r))+'</td><td data-l="기기">'+esc(devs(r))+'</td><td data-l="기기 번호">'+esc(r.vid)+(r.vn?' · '+r.vn+'번째':'')+'</td></tr>'+
-     '<tr class="dt"><td colspan="8">'+det+'</td></tr>';}).join('')+'</tbody></table></div></div>';
-  box.innerHTML=h;
+  h+='<div class="card"><h2>최근 접속 기록<small>'+rows.length+'건 중 최근 '+Math.min(rows.length,MORE?100:15)+'건 · 머문 시간은 화면을 보고 있던 시간</small></h2><div class="flt">'+kinds.map(function(k){return'<button type="button" data-k="'+k+'" aria-pressed="'+(F===k)+'">'+(k==="all"?"전체":KN[k])+'</button>';}).join('')+'</div><div class="rl">'+
+   rows.slice(0,MORE?100:15).map(function(r){return'<div class="rc"><div class="rt">'+esc(r.time.slice(5,16))+'</div><div class="rm"><b>'+esc(r.page)+'</b><span class="tag">'+esc(KN[r.kind]||r.kind)+'</span>'+((r.tabs&&r.tabs.length)?'<div class="rb">'+r.tabs.slice(0,8).map(function(t){return'<span class="tb">'+esc(t)+'</span>';}).join('')+'</div>':'')+'</div><div class="rs"><b>'+(r.sec!=null?dur(r.sec):'-')+'</b><small>머문 시간</small></div><div class="rd">'+esc(devs(r))+'<small>'+esc(loc(r))+' · 기기 번호 '+esc(r.vid)+'</small></div></div>';}).join('')+'</div>'+(rows.length>15?'<button type="button" class="mr" id="mr">'+(MORE?'최근 15건만 보기':'최근 '+Math.min(rows.length,100)+'건까지 더 보기')+'</button>':'')+'</div>';
+  box.innerHTML=h;var mb=document.getElementById('mr');if(mb)mb.onclick=function(){MORE=!MORE;draw();};
   [].forEach.call(box.querySelectorAll('.flt button'),function(b){b.onclick=function(){F=b.getAttribute('data-k');draw();};});
 }
 function apply(idx,rows,m){var d;try{d=JSON.parse(m.message);}catch(e){return;}if(!d||typeof d!=="object")return;
