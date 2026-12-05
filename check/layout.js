@@ -15,7 +15,6 @@
     ["matching_g", "수요공급 분석 테이블(사용 안내)", "the-other-dashboard/matching/guide.html"],
     ["matching_r", "수요공급 분석 테이블(요청 장부 탭)", "the-other-dashboard/matching/request.html"],
     ["matching_y", "수요공급 분석 테이블(유찰 차량 분석 탭)", "the-other-dashboard/matching/yuchal.html"],
-    ["matching_mb", "수요공급 분석 테이블(회원 부족 차종 탭)", "the-other-dashboard/matching/member.html"],
     ["market", "수출시장 환경모니터", "the-other-dashboard/market/"], ["kmarket", "국내 경매장 시장", "the-other-dashboard/kmarket/"],
     ["live", "KAI 라이브 옥션", "KAI-Live-auction-dashboard./"], ["portal", "ERP 포털 홈", "the-other-dashboard/"],
     ["check", "보고서 점검 프로그램", "the-other-dashboard/check/"],
