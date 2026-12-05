@@ -106,39 +106,45 @@ canvas.sk-w{padding:10px;box-sizing:border-box}
 <script src="../track/track.js"></script>
 <script>
 (function(){
-var EP=window.KAA_TRACK_EP||"",box=document.getElementById("box");
+/* 2026-12-05: 받는 곳 = ntfy.sh(실시간, 12시간 보관) + track/log.json(자동 점검이 30분마다 옮겨 쌓음). 개인 정보(IP · 도시 · 통신사 · 이름)는 받지 않음.
+   행 = [기록 번호, 접속 시각(한국), 열람 방식, 화면, 국가, 기기, 브라우저, 화면 크기, 기기 번호, 들어온 경로] */
+var NT=window.KAA_TRACK_NT||"kaa-erp-acc-86c4494ea7c2f755",box=document.getElementById("box");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-if(!EP){box.innerHTML='<div class="wait"><b>설치 대기</b> · 기록을 받을 구글 시트가 아직 연결되지 않았습니다. 연결되면 포털 · 일간보고 · 주간보고 · 월간보고 · 분석 화면에 들어온 기록이 이 화면에 쌓입니다.</div>';return;}
-var R=[],H=[],F="all";
+var R=[],F="all",S=function(v){return String(v==null?"":v).slice(0,120);};
+function kst(t){return new Date(t*1000+9*3600e3).toISOString().replace("T"," ").slice(0,19);}
 function day(s){return s.slice(0,10);}
 function draw(){
   var today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),d7=new Date(Date.now()+9*3600e3-6*864e5).toISOString().slice(0,10);
-  var T=R.filter(function(r){return day(r[0])===today;}),W=R.filter(function(r){return day(r[0])>=d7;});
-  var uniq=function(a){var s={};a.forEach(function(r){s[r[12]]=1;});return Object.keys(s).length;};
+  var T=R.filter(function(r){return day(r[1])===today;}),W=R.filter(function(r){return day(r[1])>=d7;});
+  var uniq=function(a){var s={};a.forEach(function(r){s[r[8]]=1;});return Object.keys(s).length;};
   var direct=W.filter(function(r){return r[2]==="직접 링크";}).length;
   var h='<div class="kp">'+
    '<div class="k"><div class="l">오늘 접속</div><div class="v">'+T.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(T)+'대</div></div>'+
    '<div class="k"><div class="l">최근 7일 접속</div><div class="v">'+W.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(W)+'대</div></div>'+
    '<div class="k"><div class="l">최근 7일 공유 링크로 직접 들어옴</div><div class="v">'+direct.toLocaleString()+'<small>건</small></div><div class="d">전체 '+W.length.toLocaleString()+'건 중</div></div>'+
-   '<div class="k"><div class="l">쌓인 기록</div><div class="v">'+(window.__tot||R.length).toLocaleString()+'<small>건</small></div><div class="d">이 화면은 최근 '+R.length.toLocaleString()+'건 표시</div></div></div>';
-  // 화면별 · 사람(기기)별 최근 7일
+   '<div class="k"><div class="l">쌓인 기록</div><div class="v">'+R.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(R)+'대</div></div></div>';
+  if(!R.length){box.innerHTML=h+'<div class="wait">아직 들어온 기록이 없습니다. 포털이나 보고서 링크로 누가 들어오면 20초 안에 여기에 나타납니다.</div>';return;}
   var by=function(a,f){var m={};a.forEach(function(r){var k=f(r);m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return[k,m[k]];}).sort(function(x,y){return y[1]-x[1];});};
   var pg=by(W,function(r){return r[3];}),mx=pg.length?pg[0][1]:1;
   h+='<div class="card"><h2>화면별 접속<small>최근 7일 · 단위 건</small></h2><div class="tw"><table><thead><tr><th>화면</th><th class="n">접속 (건)</th><th class="n">기기 (대)</th></tr></thead><tbody>'+
    pg.map(function(p){var a=W.filter(function(r){return r[3]===p[0];});return'<tr><td><span class="bar" style="width:'+Math.max(4,p[1]/mx*120)+'px"></span>'+esc(p[0])+'</td><td class="n">'+p[1]+'</td><td class="n">'+uniq(a)+'</td></tr>';}).join('')+'</tbody></table></div></div>';
-  var dv=by(W,function(r){return r[12];});
-  h+='<div class="card"><h2>기기별 접속<small>최근 7일 · 기기 번호는 기기마다 무작위로 정한 번호</small></h2><div class="tw"><table><thead><tr><th>기기 번호</th><th>이름</th><th>국가 · 도시 · 통신사</th><th>기기 · 브라우저</th><th class="n">접속 (건)</th><th>마지막 접속</th></tr></thead><tbody>'+
-   dv.map(function(p){var a=W.filter(function(r){return r[12]===p[0];}),l=a[0];return'<tr><td>'+esc(p[0])+'</td><td>'+esc(l[1]||'-')+'</td><td>'+esc([l[5],l[7],l[8]].filter(Boolean).join(' · '))+'</td><td>'+esc(l[9]+' · '+l[10])+'</td><td class="n">'+p[1]+'</td><td>'+esc(l[0].slice(5,16))+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+  var dv=by(W,function(r){return r[8];});
+  h+='<div class="card"><h2>기기별 접속<small>최근 7일 · 기기 번호는 기기마다 무작위로 정한 번호</small></h2><div class="tw"><table><thead><tr><th>기기 번호</th><th>국가</th><th>기기 · 브라우저</th><th>화면 크기</th><th class="n">접속 (건)</th><th>마지막 접속</th></tr></thead><tbody>'+
+   dv.map(function(p){var a=W.filter(function(r){return r[8]===p[0];}),l=a[0];return'<tr><td>'+esc(p[0])+'</td><td>'+esc(l[4]||'-')+'</td><td>'+esc(l[5]+' · '+l[6])+'</td><td>'+esc(l[7])+'</td><td class="n">'+p[1]+'</td><td>'+esc(l[1].slice(5,16))+'</td></tr>';}).join('')+'</tbody></table></div></div>';
   var kinds=["all","직접 링크","포털 안에서 열람","포털에서 새 창"],rows=F==="all"?R:R.filter(function(r){return r[2]===F;});
   h+='<div class="card"><h2>최근 접속 기록<small>최근 '+Math.min(rows.length,300)+'건</small></h2><div class="flt">'+kinds.map(function(k){return'<button type="button" data-k="'+k+'" aria-pressed="'+(F===k)+'">'+(k==="all"?"전체":k)+'</button>';}).join('')+'</div>'+
-   '<div class="tw"><table class="log"><thead><tr><th>접속 시각</th><th>이름</th><th>열람 방식</th><th>화면</th><th>IP</th><th>국가 · 지역 · 도시</th><th>통신사</th><th>기기 · 브라우저</th><th>화면 크기</th><th>기기 번호</th></tr></thead><tbody>'+
-   rows.slice(0,300).map(function(r){return'<tr><td class="t">'+esc(r[0])+'</td><td data-l="이름">'+esc(r[1]||'-')+'</td><td data-l="열람 방식"><span class="tag">'+esc(r[2])+'</span></td><td data-l="화면">'+esc(r[3])+'</td><td data-l="IP">'+esc(r[4])+'</td><td data-l="위치">'+esc([r[5],r[6],r[7]].filter(Boolean).join(' · '))+'</td><td data-l="통신사">'+esc(r[8])+'</td><td data-l="기기">'+esc(r[9]+' · '+r[10])+'</td><td data-l="화면 크기">'+esc(r[11])+'</td><td data-l="기기 번호">'+esc(r[12])+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+   '<div class="tw"><table class="log"><thead><tr><th>접속 시각</th><th>열람 방식</th><th>화면</th><th>국가</th><th>기기 · 브라우저</th><th>화면 크기</th><th>기기 번호</th><th>들어온 경로</th></tr></thead><tbody>'+
+   rows.slice(0,300).map(function(r){return'<tr><td class="t">'+esc(r[1])+'</td><td data-l="열람 방식"><span class="tag">'+esc(r[2])+'</span></td><td data-l="화면">'+esc(r[3])+'</td><td data-l="국가">'+esc(r[4]||'-')+'</td><td data-l="기기">'+esc(r[5]+' · '+r[6])+'</td><td data-l="화면 크기">'+esc(r[7])+'</td><td data-l="기기 번호">'+esc(r[8])+'</td><td data-l="들어온 경로">'+esc(r[9]||'-')+'</td></tr>';}).join('')+'</tbody></table></div></div>';
   box.innerHTML=h;
   [].forEach.call(box.querySelectorAll('.flt button'),function(b){b.onclick=function(){F=b.getAttribute('data-k');draw();};});
 }
-function load(){fetch(EP+"?n=2000&t="+Date.now()).then(function(r){return r.json();}).then(function(j){R=j.rows||[];H=j.head||[];window.__tot=j.total;
-  document.getElementById("sub").textContent="포털과 보고서 링크로 들어온 기록 · 같은 기기 · 같은 화면은 30분에 한 번만 기록 · 마지막 확인 "+new Date().toTimeString().slice(0,5);draw();})
- .catch(function(){box.innerHTML='<div class="wait">기록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>';});}
-load();setInterval(load,5*60*1000);
+var SAVED=[];
+function merge(live){var m={};SAVED.concat(live).forEach(function(r){m[r[0]]=r;});R=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return a[1]<b[1]?1:-1;});}
+function live(){return fetch("https://ntfy.sh/"+NT+"/json?poll=1&since=12h").then(function(r){return r.text();}).then(function(t){var out=[];t.split("\n").forEach(function(l){var m,d;try{m=JSON.parse(l);}catch(e){return;}if(m.event!=="message")return;try{d=JSON.parse(m.message);}catch(e){return;}if(!d||typeof d!=="object"||!d.page)return;
+  out.push([S(m.id),kst(m.time),S(d.kind),S(d.page),S(d.country),S(d.os),S(d.browser),S(d.screen),S(d.vid),S(d.ref)]);});return out;}).catch(function(){return[];});}
+function saved(){return fetch("../track/log.json?t="+Date.now()).then(function(r){return r.ok?r.json():{rows:[]};}).then(function(j){SAVED=j.rows||[];}).catch(function(){});}
+function stamp(){document.getElementById("sub").textContent="포털과 보고서 링크로 들어온 기록 · 같은 기기 · 같은 화면은 30분에 한 번만 기록 · 20초마다 새로 읽음 · 마지막 확인 "+new Date().toTimeString().slice(0,8);}
+function load(){live().then(function(l){merge(l);stamp();draw();});}
+saved().then(load);setInterval(load,20000);setInterval(saved,10*60*1000);
 })();
 </script></body></html>

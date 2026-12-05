@@ -5,7 +5,12 @@
 (function () {
   var EP = "";   // 구글 앱스 스크립트 웹 앱 주소(…/exec). 설치 후 채움
   window.KAA_TRACK_EP = EP;   // 접속 기록 화면이 같은 주소를 씀
-  if (!EP || window.__kaaTrack || location.protocol === 'about:' || /[?&]lc=1/.test(location.search) || navigator.webdriver) return;   // 2026-12-02: 규격 점검(?lc=1 · 자동 브라우저)은 기록 안 함 window.__kaaTrack = 1;   // 회원사 분석 안쪽 화면(srcdoc)은 겉 화면이 기록
+  // 2026-12-05 사용자 지시("구글 연동 없이 자동으로", 개인 정보 빼는 안 선택): EP가 없으면 ntfy.sh 공개 중계(가입 없음, 12시간 보관)로 보냄.
+  // 공개 통로라 IP · 지역 · 도시 · 통신사 · 이름은 보내지 않고 시각 · 화면 · 열람 방식 · 국가 · 기기 · 브라우저 · 화면 크기 · 기기 번호 · 들어온 경로만 보냄.
+  var NT = "kaa-erp-acc-86c4494ea7c2f755";
+  window.KAA_TRACK_NT = NT;
+  if ((!EP && !NT) || window.__kaaTrack || location.protocol === 'about:' || location.protocol === 'file:' || /[?&]lc=1/.test(location.search) || navigator.webdriver) return;   // 2026-12-02: 규격 점검(?lc=1 · 자동 브라우저)은 기록 안 함
+  window.__kaaTrack = 1;   // 회원사 분석 안쪽 화면(srcdoc)은 겉 화면이 기록
   var LS = { get: function (k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var top = true; try { top = window.self === window.top; } catch (e) { top = false; }
   var P = location.pathname, H = location.hostname;
@@ -26,6 +31,11 @@
   function send(g) {
     var d = { name: LS.get("kaa_name"), kind: kind, page: page, ip: g.ip || "", country: g.country || "", region: g.region || "", city: g.city || "", org: g.org || "",
       os: os, browser: br, screen: screen.width + "x" + screen.height, vid: vid, ref: ref };
+    if (!EP) {   // ntfy.sh: 개인 정보 없는 항목만
+      var u = "https://ntfy.sh/" + NT, nb = JSON.stringify({ kind: kind, page: page, country: g.country || "", os: os, browser: br, screen: d.screen, vid: vid, ref: ref });
+      try { fetch(u, { method: "POST", body: nb, keepalive: true }).catch(function () {}); } catch (e) {}
+      return;
+    }
     var body = JSON.stringify(d);
     try { if (navigator.sendBeacon && navigator.sendBeacon(EP, new Blob([body], { type: "text/plain" }))) return; } catch (e) {}
     try { fetch(EP, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: body, keepalive: true }); } catch (e) {}
