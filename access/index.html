@@ -130,6 +130,24 @@ tr.gh td{background:#EEF2F8;font-weight:700;font-size:12px;color:#3D4958;padding
 @media(max-width:1100px){.g4,.mg,.dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.rc{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.rt{grid-column:1/3}.rd{grid-column:1/3}.lp{height:96px}.lc{padding:22px 10px 0}.lp b{font-size:11px}.lx span{font-size:10px}}
 @media(max-width:420px){.g4,.dg{grid-template-columns:minmax(0,1fr)}.mg{grid-template-columns:minmax(0,1fr)}}
+
+/* 2026-12-05 가시성: 차트 아래 구역 글자 · 숫자를 키우고 진하게, 메뉴별은 순위 줄 + 3색 막대, 처음 들어온 기기 주황 표시 */
+.card h2{font-size:17px}.card h2 small{font-size:13px;color:#3D4958}
+.k.kn{border:2px solid #E8890C;background:#FFF7EA}.k.kn .l{color:#9A5200}
+.lgd{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;font-weight:700;color:#16202A;margin:2px 0 8px}.lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.c1{background:#1F5FBF}.c2{background:#E8890C}.c3{background:#7A45D6}
+.gt{font-size:14px;font-weight:800;color:#1B4FBF;margin:14px 0 4px;padding-bottom:4px;border-bottom:2px solid #D6E2F5}
+.mw{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr) 76px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.mn b{display:block;font-size:16px;font-weight:800;color:#16202A}.mn small{display:block;font-size:13px;color:#3D4958;margin-top:2px}
+.mb>div{display:flex;height:30px;border-radius:7px;overflow:hidden;min-width:60px}.mb i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14.5px;font-weight:800;color:#fff;min-width:26px}
+.mt2{text-align:right;font-size:26px;font-weight:800;color:#16202A;white-space:nowrap}.mt2 small{font-size:13px;color:#3D4958;margin-left:2px}
+.zl{margin-top:12px;font-size:13.5px;color:#3D4958;line-height:1.7}.zl b{display:block;color:#16202A}
+.br{font-size:15px;padding:7px 0;color:#16202A}.br u,.br s{height:10px;border-radius:5px}.br b{font-size:15.5px}
+.dc{background:#fff;border:1.5px solid #C9D2DE;padding:14px 16px}.dc.nw{border:2px solid #E8890C;background:#FFF7EA}.dh b{font-size:16px}.dh span{font-size:13px;color:#3D4958}.dv{font-size:30px}.md{font-size:13.5px;color:#27323F}
+.nb{display:inline-block;font-style:normal;font-size:12.5px;font-weight:800;background:#E8890C;color:#fff;border-radius:99px;padding:2px 9px;margin-right:6px;white-space:nowrap}
+.rc{background:#fff;border:1.5px solid #C9D2DE;padding:12px 16px}.rt{font-size:14.5px;color:#16202A}.rm b{font-size:16px}.rs b{font-size:17px}.rs small,.rd small{font-size:12.5px;color:#3D4958}.rd{font-size:13.5px;color:#16202A}.tag{font-size:12.5px;padding:2px 9px}.tb{font-size:12.5px}
+.flt button{font-size:13.5px;padding:7px 14px}
+@media(max-width:760px){.mw{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.mb{grid-column:1/3;grid-row:2}.mt2{font-size:22px}}
 </style></head><body><div class="wrap">
 <div class="hd"><div><h1>접속 기록</h1><div class="sub" id="sub">포털과 보고서 링크로 들어온 기록 · 같은 기기 · 같은 화면은 30분에 한 번만 기록</div></div><span class="conf">[대외비]</span></div>
 <div id="box"><div class="wait">불러오는 중</div></div>
@@ -161,11 +179,14 @@ function draw(){
   var uniq=function(a){var s={};a.forEach(function(r){s[r.vid]=1;});return Object.keys(s).length;};
   var ws=W.filter(function(r){return r.sec!=null;}),avg=ws.length?Math.round(ws.reduce(function(a,r){return a+N(r.sec);},0)/ws.length):null;
   var mob=W.filter(function(r){return r.dev==="휴대폰"||r.dev==="태블릿";}).length,direct=W.filter(function(r){return r.kind==="직접 링크";}).length;
+  // 처음 들어온 기기(2026-12-05 사용자 지시): 그 기기의 첫 방문일(vf, 없으면 보관분에서 가장 이른 기록)이 최근 7일 안이면 처음 들어온 기기
+  var FIRST={};R.forEach(function(r){var d=r.vf||day(r.time);if(!FIRST[r.vid]||d<FIRST[r.vid])FIRST[r.vid]=d;var t=day(r.time);if(t<FIRST[r.vid])FIRST[r.vid]=t;});
+  var isNew=function(v){return FIRST[v]>=d7;},newT=Object.keys(FIRST).filter(function(v){return FIRST[v]===today;}).length,newW=Object.keys(FIRST).filter(isNew).length;
   var h='<div class="kp">'+
    '<div class="k"><div class="l">오늘 접속</div><div class="v">'+T.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(T)+'대</div></div>'+
-   '<div class="k"><div class="l">최근 7일 접속</div><div class="v">'+W.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(W)+'대 · 공유 링크로 직접 들어옴 '+direct+'건</div></div>'+
-   '<div class="k"><div class="l">최근 7일 평균 머문 시간</div><div class="v">'+(avg==null?'-':dur(avg))+'</div><div class="d">머문 시간이 기록된 '+ws.length+'건 기준</div></div>'+
-   '<div class="k"><div class="l">최근 7일 휴대폰 · 태블릿 접속</div><div class="v">'+mob+'<small>건</small></div><div class="d">전체 '+W.length+'건 중 '+(W.length?Math.round(mob/W.length*100):0)+'%</div></div></div>';
+   '<div class="k"><div class="l">최근 7일 접속</div><div class="v">'+W.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(W)+'대 · 단독 링크로 직접 '+direct+'건</div></div>'+
+   '<div class="k kn"><div class="l">처음 들어온 기기</div><div class="v">'+newW+'<small>대 (최근 7일)</small></div><div class="d">오늘 처음 '+newT+'대 · 아래 목록에 주황 표시</div></div>'+
+   '<div class="k"><div class="l">최근 7일 평균 머문 시간</div><div class="v">'+(avg==null?'-':dur(avg))+'</div><div class="d">휴대폰 · 태블릿 접속 '+mob+'건 ('+(W.length?Math.round(mob/W.length*100):0)+'%)</div></div></div>';
   if(!R.length){box.innerHTML=h+'<div class="wait">아직 들어온 기록이 없습니다. 포털이나 보고서 링크로 누가 들어오면 20초 안에 여기에 나타납니다.</div>';return;}
   var by=function(a,f){var m={};a.forEach(function(r){var k=f(r);if(k)m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return[k,m[k]];}).sort(function(x,y){return y[1]-x[1];});};
   // 2026-12-05 사용자 지시("세부 줄은 지워, 복잡하지 않게, 카드로, 추이는 꺾은선"): 표 → 카드, 기록마다 붙던 세부 줄 삭제, 추이 2개는 꺾은선
@@ -181,25 +202,28 @@ function draw(){
   var known={};MENU.forEach(function(g){g[1].forEach(function(n){known[n]=1;});});
   var etc=by(W.filter(function(r){return!known[pgOf(r)];}),pgOf).map(function(p){return p[0];});
   var groups=MENU.concat(etc.length?[["그 밖",etc]]:[]);
-  var mcard=function(n){var a=W.filter(function(r){return pgOf(r)===n;}),s=a.filter(function(r){return r.sec!=null;}),tb={};a.forEach(function(r){(r.tabs||[]).forEach(function(t){tb[t]=(tb[t]||0)+1;});});
-    var top=Object.keys(tb).sort(function(x,y){return tb[y]-tb[x];}).slice(0,3);
-    return'<div class="mc'+(a.length?'':' z0')+'"><div class="mt">'+esc(n)+'</div><div class="mv">'+a.length+'<small>건</small></div>'+
-     '<div class="m3"><span>포털 안에서 열람<b>'+cnt(a,"포털 안에서 열람")+'건</b></span><span>단독 링크로 직접<b>'+cnt(a,"직접 링크")+'건</b></span><span>포털에서 새 창으로<b>'+cnt(a,"포털에서 새 창")+'건</b></span></div>'+
-     (a.length?'<div class="md">기기 '+uniq(a)+'대 · 평균 머문 시간 '+(s.length?dur(Math.round(s.reduce(function(x,r){return x+N(r.sec);},0)/s.length)):'-')+'</div>'+(top.length?'<div class="md">'+top.map(function(t){return'<span class="tb">'+esc(t)+' '+tb[t]+'건</span>';}).join('')+'</div>':''):'')+'</div>';};
-  h+='<div class="card"><h2>ERP 메뉴별 접속 · 들어온 방식<small>최근 7일 · 합계 '+W.length+'건 = 포털 안에서 열람 '+cnt(W,"포털 안에서 열람")+'건 + 단독 링크로 직접 '+cnt(W,"직접 링크")+'건 + 포털에서 새 창으로 '+cnt(W,"포털에서 새 창")+'건</small></h2>'+
-   groups.map(function(g){return'<div class="gt">'+esc(g[0])+'</div><div class="mg">'+g[1].map(mcard).join('')+'</div>';}).join('')+'</div>';
+  var MX=1;groups.forEach(function(g){g[1].forEach(function(n){MX=Math.max(MX,W.filter(function(r){return pgOf(r)===n;}).length);});});
+  var KC=[["포털 안에서 열람","c1"],["직접 링크","c2"],["포털에서 새 창","c3"]];
+  var mrow=function(n){var a=W.filter(function(r){return pgOf(r)===n;}),s=a.filter(function(r){return r.sec!=null;});
+    return'<div class="mw"><div class="mn"><b>'+esc(n)+'</b><small>기기 '+uniq(a)+'대 · 평균 머문 시간 '+(s.length?dur(Math.round(s.reduce(function(x,r){return x+N(r.sec);},0)/s.length)):'-')+'</small></div>'+
+     '<div class="mb"><div style="width:'+Math.max(a.length/MX*100,8)+'%">'+KC.map(function(k){var v=cnt(a,k[0]);return v?'<i class="'+k[1]+'" style="flex:'+v+' 1 0">'+v+'</i>':'';}).join('')+'</div></div><div class="mt2">'+a.length+'<small>건</small></div></div>';};
+  var zero=[];
+  h+='<div class="card"><h2>ERP 메뉴별 접속 · 들어온 방식<small>최근 7일 · 합계 '+W.length+'건 · 막대 안 숫자 단위 건</small></h2><div class="lgd"><span><i class="c1"></i>포털 안에서 열람 '+cnt(W,"포털 안에서 열람")+'건</span><span><i class="c2"></i>단독 링크로 직접 '+cnt(W,"직접 링크")+'건</span><span><i class="c3"></i>포털에서 새 창으로 '+cnt(W,"포털에서 새 창")+'건</span></div>'+
+   groups.map(function(g){var on=g[1].filter(function(n){var c=W.some(function(r){return pgOf(r)===n;});if(!c)zero.push(n);return c;}).sort(function(x,y){return W.filter(function(r){return pgOf(r)===y;}).length-W.filter(function(r){return pgOf(r)===x;}).length;});
+     return on.length?'<div class="gt">'+esc(g[0])+'</div>'+on.map(mrow).join(''):'';}).join('')+
+   (zero.length?'<div class="zl"><b>최근 7일 접속 0건인 메뉴 '+zero.length+'개</b>'+zero.map(esc).join(' · ')+'</div>':'')+'</div>';
   // 구성 카드 4개(막대)
   var mini=function(t,arr){var mx=arr.length?arr[0][1]:1;return'<div class="card"><h2>'+t+'<small>최근 7일 · 단위 건</small></h2>'+(arr.length?arr.slice(0,5).map(function(p){return'<div class="br"><span>'+esc(p[0])+'</span><u><s style="width:'+(p[1]/mx*100)+'%"></s></u><b>'+p[1]+'건</b></div>';}).join(''):'<div class="br"><span>-</span></div>')+'</div>';};
   h+='<div class="g4">'+mini('기기 종류',by(W,function(r){return r.dev||'구분 없음';}))+mini('브라우저',by(W,function(r){return r.browser||'-';}))+mini('지역 (국가 · 시도)',by(W,function(r){return loc(r);}))+mini('들어온 경로',by(W,function(r){return r.ref?(r.ref.split('/')[0]==='cj323600-maker.github.io'?'포털 · 보고서 화면':r.ref.split('/')[0]):'주소 직접 입력 · 메신저';}))+'</div>';
   // 기기별 카드
   var dv=by(W,function(r){return r.vid;});
-  h+='<div class="card"><h2>기기별 접속<small>최근 7일 · 기기 '+dv.length+'대 · 기기 번호는 기기마다 무작위로 정한 번호</small></h2><div class="dg">'+
-   dv.slice(0,30).map(function(p){var a=W.filter(function(r){return r.vid===p[0];}),l=a[0],pp=by(a,function(r){return r.page;})[0],ss=a.some(function(r){return r.sec!=null;})?a.reduce(function(x,r){return x+N(r.sec);},0):null;
-    return'<div class="dc"><div class="dh"><b>'+esc(p[0])+'</b><span>'+esc(devs(l))+'</span></div><div class="dv">'+p[1]+'<small>건</small></div><div class="md">머문 시간 합계 '+(ss==null?'-':dur(ss))+' · '+esc(loc(l))+'</div><div class="md">주로 본 화면 '+esc(pp?pp[0]+' '+pp[1]+'건':'-')+'</div><div class="md">마지막 접속 '+esc(l.time.slice(5,16))+'</div></div>';}).join('')+'</div></div>';
+  h+='<div class="card"><h2>기기별 접속<small>최근 7일 · 기기 '+dv.length+'대 · 그중 처음 들어온 기기 '+dv.filter(function(p){return isNew(p[0]);}).length+'대(앞쪽 · 주황 표시)</small></h2><div class="dg">'+
+   dv.sort(function(x,y){return(isNew(y[0])?1:0)-(isNew(x[0])?1:0)||y[1]-x[1];}).slice(0,30).map(function(p){var a=W.filter(function(r){return r.vid===p[0];}),l=a[0],pp=by(a,function(r){return r.page;})[0],ss=a.some(function(r){return r.sec!=null;})?a.reduce(function(x,r){return x+N(r.sec);},0):null;
+    return'<div class="dc'+(isNew(p[0])?' nw':'')+'"><div class="dh"><b>'+esc(p[0])+'</b>'+(isNew(p[0])?'<em class="nb">처음 들어온 기기 · '+esc(FIRST[p[0]].slice(5).replace('-','/'))+'</em>':'')+'<span>'+esc(devs(l))+'</span></div><div class="dv">'+p[1]+'<small>건</small></div><div class="md">머문 시간 합계 '+(ss==null?'-':dur(ss))+' · '+esc(loc(l))+'</div><div class="md">주로 본 화면 '+esc(pp?pp[0]+' '+pp[1]+'건':'-')+'</div><div class="md">마지막 접속 '+esc(l.time.slice(5,16))+'</div></div>';}).join('')+'</div></div>';
   // 최근 기록 카드
   var kinds=["all","직접 링크","포털 안에서 열람","포털에서 새 창"],rows=F==="all"?R:R.filter(function(r){return r.kind===F;});
   h+='<div class="card"><h2>최근 접속 기록<small>'+rows.length+'건 중 최근 '+Math.min(rows.length,MORE?100:15)+'건 · 머문 시간은 화면을 보고 있던 시간</small></h2><div class="flt">'+kinds.map(function(k){return'<button type="button" data-k="'+k+'" aria-pressed="'+(F===k)+'">'+(k==="all"?"전체":KN[k])+'</button>';}).join('')+'</div><div class="rl">'+
-   rows.slice(0,MORE?100:15).map(function(r){return'<div class="rc"><div class="rt">'+esc(r.time.slice(5,16))+'</div><div class="rm"><b>'+esc(r.page)+'</b><span class="tag">'+esc(KN[r.kind]||r.kind)+'</span>'+((r.tabs&&r.tabs.length)?'<div class="rb">'+r.tabs.slice(0,8).map(function(t){return'<span class="tb">'+esc(t)+'</span>';}).join('')+'</div>':'')+'</div><div class="rs"><b>'+(r.sec!=null?dur(r.sec):'-')+'</b><small>머문 시간</small></div><div class="rd">'+esc(devs(r))+'<small>'+esc(loc(r))+' · 기기 번호 '+esc(r.vid)+'</small></div></div>';}).join('')+'</div>'+(rows.length>15?'<button type="button" class="mr" id="mr">'+(MORE?'최근 15건만 보기':'최근 '+Math.min(rows.length,100)+'건까지 더 보기')+'</button>':'')+'</div>';
+   rows.slice(0,MORE?100:15).map(function(r){return'<div class="rc"><div class="rt">'+esc(r.time.slice(5,16))+'</div><div class="rm"><b>'+esc(r.page)+'</b><span class="tag">'+esc(KN[r.kind]||r.kind)+'</span>'+(isNew(r.vid)?'<em class="nb">처음 들어온 기기</em>':'')+((r.tabs&&r.tabs.length)?'<div class="rb">'+r.tabs.slice(0,8).map(function(t){return'<span class="tb">'+esc(t)+'</span>';}).join('')+'</div>':'')+'</div><div class="rs"><b>'+(r.sec!=null?dur(r.sec):'-')+'</b><small>머문 시간</small></div><div class="rd">'+esc(devs(r))+'<small>'+esc(loc(r))+' · 기기 번호 '+esc(r.vid)+'</small></div></div>';}).join('')+'</div>'+(rows.length>15?'<button type="button" class="mr" id="mr">'+(MORE?'최근 15건만 보기':'최근 '+Math.min(rows.length,100)+'건까지 더 보기')+'</button>':'')+'</div>';
   box.innerHTML=h;var mb=document.getElementById('mr');if(mb)mb.onclick=function(){MORE=!MORE;draw();};
   [].forEach.call(box.querySelectorAll('.flt button'),function(b){b.onclick=function(){F=b.getAttribute('data-k');draw();};});
 }

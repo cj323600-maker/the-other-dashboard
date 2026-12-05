@@ -3,7 +3,7 @@ name: 보고서 점검 프로그램
 on:
   push:
     branches: [main]
-    paths-ignore: ['check/history.json', 'check/latest.json', 'check/layout.json', 'track/log.json']
+    paths-ignore: ['check/history.json', 'check/latest.json', 'check/layout.json', 'track/log.json', 'track/health.json']
   schedule:
     - cron: '7,37 * * * *'   # 2026-11-25 사용자 지시: 30분마다
   workflow_dispatch:
@@ -33,9 +33,12 @@ jobs:
       # 2026-12-05: 접속 기록(ntfy.sh 12시간 보관분)을 track/log.json에 옮겨 쌓음
       - name: 접속 기록 옮기기
         run: node check/track_pull.js
+      # 2026-12-05: 접속 기록 자가 점검(기록 장치 · 받는 곳 · 보관분) → track/health.json
+      - name: 접속 기록 점검
+        run: node check/track_health.js
       - name: 기록 저장
         run: |
           git config user.name "report-check-bot"
           git config user.email "report-check-bot@users.noreply.github.com"
-          git add check/history.json check/latest.json check/layout.json track/log.json
+          git add check/history.json check/latest.json check/layout.json track/log.json track/health.json
           git diff --cached --quiet || (git commit -m "보고서 점검 자동 기록 [skip ci]" && git pull --rebase -q origin main && git push)
