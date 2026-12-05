@@ -1,29 +1,42 @@
-// 접속 기록 옮겨 쌓기(2026-12-05). ntfy.sh 통로에 12시간 남아 있는 기록을 읽어 track/log.json에 더함(같은 기록 번호는 한 번만).
-// 자동 점검(.github/workflows/check.yml)이 30분마다 실행. 기록 항목은 개인 정보 없는 것만(track/track.js 참고).
+// 접속 기록 옮겨 쌓기(2026-12-05). ntfy.sh 통로에 12시간 남아 있는 기록을 읽어 track/log.json에 더함.
+// 자동 점검(.github/workflows/check.yml)이 30분마다 실행. 기록 항목은 개인을 특정하지 않는 것만(track/track.js 참고).
+// 메시지 두 종류: t:"s" 들어옴(sid 기준 한 줄), t:"e" 떠남(같은 sid 줄에 머문 시간 · 본 탭 · 내려 본 깊이를 덮어씀). t가 없는 것은 첫 판(12/5 오전) 기록.
 const fs = require('fs'), path = require('path');
 const NT = 'kaa-erp-acc-86c4494ea7c2f755';
 const F = path.join(__dirname, '..', 'track', 'log.json');
 const S = v => String(v == null ? '' : v).slice(0, 120);
+const N = v => (isFinite(+v) ? +v : 0);
 const kst = t => new Date(t * 1000 + 9 * 3600e3).toISOString().replace('T', ' ').slice(0, 19);
+const KEYS = ['kind', 'page', 'path', 'country', 'region', 'dev', 'os', 'osv', 'model', 'browser', 'bv', 'lang', 'tz', 'screen', 'win', 'net', 'vid', 'vf', 'ref'];
+function apply(rows, idx, m) {
+  let d; try { d = JSON.parse(m.message); } catch (e) { return; }
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'e') {
+    const r = idx[S(d.sid)]; if (!r) return false;
+    if (N(d.sec) >= N(r.sec)) { r.sec = N(d.sec); r.tot = N(d.tot); r.deep = Math.max(N(r.deep), N(d.deep)); r.clicks = N(d.clicks); r.tabs = (Array.isArray(d.tabs) ? d.tabs : []).slice(0, 30).map(S); }
+    return true;
+  }
+  if (!d.page) return;
+  const sid = S(d.sid || m.id); if (idx[sid]) return;
+  const r = { id: S(m.id), sid, time: kst(m.time) };
+  KEYS.forEach(k => { if (d[k] != null && d[k] !== '') r[k] = S(d[k]); });
+  ['vn', 'dpr', 'touch', 'dark'].forEach(k => { if (d[k] != null) r[k] = N(d[k]); });
+  rows.push(r); idx[sid] = r;
+}
 (async () => {
-  let log = { rows: [] };
+  let log = { v: 2, rows: [] };
   try { log = JSON.parse(fs.readFileSync(F, 'utf8')); } catch (e) {}
-  const have = new Set(log.rows.map(r => r[0]));
+  if (log.v !== 2) log = { v: 2, rows: (log.rows || []).filter(r => !Array.isArray(r)) };
+  const idx = {}; log.rows.forEach(r => { idx[r.sid] = r; });
   let txt = '';
   try { const r = await fetch(`https://ntfy.sh/${NT}/json?poll=1&since=all`); txt = await r.text(); } catch (e) { console.log('ntfy 읽기 실패', e.message); return; }
-  let add = 0;
-  for (const line of txt.split('\n')) {
-    let m; try { m = JSON.parse(line); } catch (e) { continue; }
-    if (m.event !== 'message' || have.has(m.id)) continue;
-    let d; try { d = JSON.parse(m.message); } catch (e) { continue; }
-    if (!d || typeof d !== 'object' || !d.page) continue;
-    // [기록 번호, 접속 시각(한국), 열람 방식, 화면, 국가, 기기, 브라우저, 화면 크기, 기기 번호, 들어온 경로]
-    log.rows.push([S(m.id), kst(m.time), S(d.kind), S(d.page), S(d.country), S(d.os), S(d.browser), S(d.screen), S(d.vid), S(d.ref)]);
-    have.add(m.id); add++;
-  }
-  log.rows.sort((a, b) => (a[1] < b[1] ? 1 : -1));
+  const msgs = txt.split('\n').map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(m => m && m.event === 'message').sort((a, b) => a.time - b.time);
+  const before = log.rows.length;
+  msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t !== 'e') apply(log.rows, idx, m); });
+  msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t === 'e') apply(log.rows, idx, m); });
+  log.rows.sort((a, b) => (a.time < b.time ? 1 : -1));
   log.rows = log.rows.slice(0, 20000);
   log.updated = kst(Date.now() / 1000);
   fs.writeFileSync(F, JSON.stringify(log));
-  console.log('접속 기록 추가', add, '건 · 전체', log.rows.length, '건');
+  console.log('접속 기록 추가', log.rows.length - before, '건 · 전체', log.rows.length, '건');
 })();

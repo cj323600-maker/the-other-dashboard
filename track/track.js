@@ -31,14 +31,37 @@
   function send(g) {
     var d = { name: LS.get("kaa_name"), kind: kind, page: page, ip: g.ip || "", country: g.country || "", region: g.region || "", city: g.city || "", org: g.org || "",
       os: os, browser: br, screen: screen.width + "x" + screen.height, vid: vid, ref: ref };
-    if (!EP) {   // ntfy.sh: 개인 정보 없는 항목만
-      var u = "https://ntfy.sh/" + NT, nb = JSON.stringify({ kind: kind, page: page, country: g.country || "", os: os, browser: br, screen: d.screen, vid: vid, ref: ref });
-      try { fetch(u, { method: "POST", body: nb, keepalive: true }).catch(function () {}); } catch (e) {}
-      return;
-    }
+    if (!EP) { ntfy(g); return; }
     var body = JSON.stringify(d);
     try { if (navigator.sendBeacon && navigator.sendBeacon(EP, new Blob([body], { type: "text/plain" }))) return; } catch (e) {}
     try { fetch(EP, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: body, keepalive: true }); } catch (e) {}
+  }
+  // 2026-12-05 사용자 지시("좀 더 디테일하게"): ntfy.sh 기록 항목 확대(개인을 특정하는 IP · 도시 · 통신사 · 이름은 그대로 제외)
+  function ntfy(g) {
+    var u = "https://ntfy.sh/" + NT, sid = Math.random().toString(36).slice(2, 10), t0 = Date.now(), vis = 0, vs = document.visibilityState === "visible" ? t0 : 0;
+    var n = (+LS.get("kaa_vn") || 0) + 1; LS.set("kaa_vn", String(n)); var first = LS.get("kaa_vf"); if (!first) { first = new Date(t0 + 9 * 3600e3).toISOString().slice(0, 10); LS.set("kaa_vf", first); }
+    var osv = (ua.match(/Windows NT ([\d.]+)/) || [])[1]; osv = osv ? ({ "10.0": "10 · 11", "6.3": "8.1", "6.1": "7" }[osv] || osv) : ((ua.match(/Android ([\d.]+)/) || ua.match(/OS ([\d_]+) like Mac/) || ua.match(/Mac OS X ([\d_]+)/) || [])[1] || "").replace(/_/g, ".");
+    var model = (ua.match(/Android [\d.]+; (?:[a-z]{2}-[a-z]{2}; )?([^;)]+?)(?: Build|\))/i) || [])[1] || (/iPad/.test(ua) ? "iPad" : /iPhone/.test(ua) ? "iPhone" : "");
+    if (model === "K") model = "";   // 최근 안드로이드 크롬은 기종을 K로 가림
+    var dev = /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? "태블릿" : /Mobi|iPhone|Android/.test(ua) ? "휴대폰" : "PC";
+    var bv = (ua.match(/(?:KAKAOTALK|SamsungBrowser|Whale|Edg|CriOS|Chrome|Firefox|FxiOS|Version)\/([\d]+)/) || [])[1] || "";
+    var cn = navigator.connection || {}, tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    var refp = ""; try { if (document.referrer) { var R = new URL(document.referrer); refp = R.hostname + (R.hostname === H ? R.pathname.replace(/^\/the-other-dashboard/, "") + R.hash : ""); } } catch (e) {}
+    var d = { t: "s", sid: sid, kind: kind, page: page, path: (P.replace(/^\/the-other-dashboard/, "") + location.hash).slice(0, 120), country: g.country || "", region: g.region || "",
+      dev: dev, os: os, osv: osv, model: model, browser: br, bv: bv, lang: navigator.language || "", tz: tz, screen: screen.width + "x" + screen.height, win: innerWidth + "x" + innerHeight,
+      dpr: Math.round((devicePixelRatio || 1) * 100) / 100, touch: ("ontouchstart" in window) ? 1 : 0, net: cn.effectiveType || "", dark: matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? 1 : 0,
+      vid: vid, vn: n, vf: first, ref: refp };
+    var post = function (o) { var b = JSON.stringify(o); try { fetch(u, { method: "POST", body: b, keepalive: true }).catch(function () {}); } catch (e) { try { navigator.sendBeacon(u, b); } catch (e2) {} } };
+    post(d);
+    // 머문 시간 · 본 탭(메뉴) · 내려 본 깊이: 화면을 떠나거나 가릴 때 보냄(같은 sid로 덮어씀)
+    var seen = [], add = function (x) { x = (x || "").replace(/\s+/g, " ").trim().slice(0, 30); if (x && seen.indexOf(x) < 0 && seen.length < 30) seen.push(x); }, deep = 0, clicks = 0;
+    document.addEventListener("change", function (e) { var el = e.target; if (el && el.type === "radio" && el.checked) { var l = document.querySelector('label[for="' + el.id + '"]'); add(l ? l.textContent : el.id); } }, true);
+    addEventListener("hashchange", function () { var k = decodeURIComponent(location.hash.replace(/^#/, "")).split("/")[0], el = k && document.querySelector('a[href="#' + k.replace(/"/g, "") + '"]'); add(el && el.textContent.trim() ? el.textContent.replace(/\s*\d+\s*$/, "") : k); });
+    document.addEventListener("click", function (e) { if (!(e.target && e.target.type === "radio")) clicks++; }, true);
+    addEventListener("scroll", function () { var h = document.documentElement.scrollHeight - innerHeight; if (h > 0) deep = Math.max(deep, Math.round(scrollY / h * 100)); }, { passive: true });
+    var fin = function () { var now = Date.now(); if (vs) { vis += now - vs; vs = 0; } post({ t: "e", sid: sid, sec: Math.round(vis / 1000), tot: Math.round((now - t0) / 1000), tabs: seen, deep: deep, clicks: clicks }); };
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") fin(); else vs = Date.now(); });
+    addEventListener("pagehide", function () { if (vs) fin(); });
   }
   function geo() {   // 위치 조회(ipapi.co, 실패하면 ipinfo.io). 둘 다 실패하면 위치 없이 기록
     return fetch("https://ipapi.co/json/").then(function (r) { if (!r.ok) throw 0; return r.json(); })

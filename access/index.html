@@ -99,52 +99,93 @@ canvas.sk-w{padding:10px;box-sizing:border-box}
   var tm=null;function later(){clearTimeout(tm);tm=setTimeout(run,80);}
   if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",run);else run();
   D.addEventListener("toggle",later,true);addEventListener("load",function(){run();new MutationObserver(later).observe(D.body,{childList:true,subtree:true});});
-})();</script><script src="https://cj323600-maker.github.io/the-other-dashboard/track/track.js" defer></script><!--/SKIN--></head><body><div class="wrap">
+})();</script><script src="https://cj323600-maker.github.io/the-other-dashboard/track/track.js" defer></script><!--/SKIN--><style id="acc2">/* 2026-12-05 세부 항목 */
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.g2>.card,.g5>.card{margin-top:14px}
+.g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.g5 .card{padding:14px}.g5 h2{font-size:14.5px}
+.hr{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:10px}.hr div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.hr i{display:block;width:100%;background:#3182F6;border-radius:3px 3px 0 0;min-height:1px}.hr b{font-size:10.5px;font-weight:600;color:var(--mut);margin-bottom:2px}.hr span{font-size:10px;color:var(--mut);margin-top:3px}
+table.mini td,table.mini th{padding:5px 4px;font-size:13px}table.mini td.n{white-space:nowrap}
+tr.dt td{padding-top:0;border-top:0;font-size:12px;color:var(--mut);line-height:1.55}tr.mn td{border-bottom:0}
+.tb{display:inline-block;background:#EEF4FF;color:#1B4FBF;border-radius:6px;padding:1px 6px;margin:1px 2px 1px 0;font-size:12px}
+@media(max-width:1200px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}.g5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.g5{grid-template-columns:minmax(0,1fr)}.hr span{font-size:8.5px}.hr b{font-size:8.5px}}
+</style></head><body><div class="wrap">
 <div class="hd"><div><h1>접속 기록</h1><div class="sub" id="sub">포털과 보고서 링크로 들어온 기록 · 같은 기기 · 같은 화면은 30분에 한 번만 기록</div></div><span class="conf">[대외비]</span></div>
 <div id="box"><div class="wait">불러오는 중</div></div>
 </div>
 <script src="../track/track.js"></script>
 <script>
 (function(){
-/* 2026-12-05: 받는 곳 = ntfy.sh(실시간, 12시간 보관) + track/log.json(자동 점검이 30분마다 옮겨 쌓음). 개인 정보(IP · 도시 · 통신사 · 이름)는 받지 않음.
-   행 = [기록 번호, 접속 시각(한국), 열람 방식, 화면, 국가, 기기, 브라우저, 화면 크기, 기기 번호, 들어온 경로] */
+/* 2026-12-05: 받는 곳 = ntfy.sh(실시간, 12시간 보관) + track/log.json(자동 점검이 30분마다 옮겨 쌓음). 개인을 특정하는 정보(IP · 도시 · 통신사 · 이름)는 받지 않음.
+   기록 한 건 = 들어옴(t:"s") + 떠남(t:"e", 같은 sid: 머문 시간 · 본 탭 · 내려 본 깊이). 2026-12-05 사용자 지시("좀 더 디테일하게")로 항목 확대. */
 var NT=window.KAA_TRACK_NT||"kaa-erp-acc-86c4494ea7c2f755",box=document.getElementById("box");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-var R=[],F="all",S=function(v){return String(v==null?"":v).slice(0,120);};
+var S=function(v){return String(v==null?"":v).slice(0,120);},N=function(v){return isFinite(+v)?+v:0;};
+var KEYS=["kind","page","path","country","region","dev","os","osv","model","browser","bv","lang","tz","screen","win","net","vid","vf","ref"];
+var CT={"South Korea":"한국","Korea, Republic of":"한국","KR":"한국","United States":"미국","US":"미국","Japan":"일본","JP":"일본","China":"중국","CN":"중국","Vietnam":"베트남","Germany":"독일","Russia":"러시아","Kyrgyzstan":"키르기스스탄","Kazakhstan":"카자흐스탄","United Arab Emirates":"아랍에미리트"};
+var RG={"Seoul":"서울","Busan":"부산","Incheon":"인천","Daegu":"대구","Daejeon":"대전","Gwangju":"광주","Ulsan":"울산","Sejong":"세종","Sejong-si":"세종","Gyeonggi-do":"경기","Gyeonggi":"경기","Gangwon-do":"강원","Gangwon":"강원","Chungcheongbuk-do":"충북","North Chungcheong":"충북","Chungcheongnam-do":"충남","South Chungcheong":"충남","Jeollabuk-do":"전북","North Jeolla":"전북","Jeonbuk":"전북","Jeollanam-do":"전남","South Jeolla":"전남","Gyeongsangbuk-do":"경북","North Gyeongsang":"경북","Gyeongsangnam-do":"경남","South Gyeongsang":"경남","Jeju-do":"제주","Jeju":"제주"};
 function kst(t){return new Date(t*1000+9*3600e3).toISOString().replace("T"," ").slice(0,19);}
 function day(s){return s.slice(0,10);}
+function dur(v){if(v==null||v==="")return"-";v=N(v);if(v<60)return v+"초";var m=Math.floor(v/60);if(m<60)return m+"분 "+(v%60)+"초";return Math.floor(m/60)+"시간 "+(m%60)+"분";}
+function loc(r){var c=CT[r.country]||r.country||"",g=RG[r.region]||r.region||"";return[c,g].filter(Boolean).join(" · ")||"-";}
+function devs(r){return[r.dev,[r.os,r.osv].filter(Boolean).join(" "),r.model].filter(Boolean).join(" · ")||"-";}
+function brs(r){return(r.browser||"-")+(r.bv?" "+r.bv:"");}
+var R=[],F="all",SAVED=[];
 function draw(){
   var today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),d7=new Date(Date.now()+9*3600e3-6*864e5).toISOString().slice(0,10);
-  var T=R.filter(function(r){return day(r[1])===today;}),W=R.filter(function(r){return day(r[1])>=d7;});
-  var uniq=function(a){var s={};a.forEach(function(r){s[r[8]]=1;});return Object.keys(s).length;};
-  var direct=W.filter(function(r){return r[2]==="직접 링크";}).length;
+  var T=R.filter(function(r){return day(r.time)===today;}),W=R.filter(function(r){return day(r.time)>=d7;});
+  var uniq=function(a){var s={};a.forEach(function(r){s[r.vid]=1;});return Object.keys(s).length;};
+  var ws=W.filter(function(r){return r.sec!=null;}),avg=ws.length?Math.round(ws.reduce(function(a,r){return a+N(r.sec);},0)/ws.length):null;
+  var mob=W.filter(function(r){return r.dev==="휴대폰"||r.dev==="태블릿";}).length,direct=W.filter(function(r){return r.kind==="직접 링크";}).length;
   var h='<div class="kp">'+
    '<div class="k"><div class="l">오늘 접속</div><div class="v">'+T.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(T)+'대</div></div>'+
-   '<div class="k"><div class="l">최근 7일 접속</div><div class="v">'+W.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(W)+'대</div></div>'+
-   '<div class="k"><div class="l">최근 7일 공유 링크로 직접 들어옴</div><div class="v">'+direct.toLocaleString()+'<small>건</small></div><div class="d">전체 '+W.length.toLocaleString()+'건 중</div></div>'+
-   '<div class="k"><div class="l">쌓인 기록</div><div class="v">'+R.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(R)+'대</div></div></div>';
+   '<div class="k"><div class="l">최근 7일 접속</div><div class="v">'+W.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(W)+'대 · 공유 링크로 직접 들어옴 '+direct+'건</div></div>'+
+   '<div class="k"><div class="l">최근 7일 평균 머문 시간</div><div class="v">'+(avg==null?'-':dur(avg))+'</div><div class="d">머문 시간이 기록된 '+ws.length+'건 기준</div></div>'+
+   '<div class="k"><div class="l">최근 7일 휴대폰 · 태블릿 접속</div><div class="v">'+mob+'<small>건</small></div><div class="d">전체 '+W.length+'건 중 '+(W.length?Math.round(mob/W.length*100):0)+'%</div></div></div>';
   if(!R.length){box.innerHTML=h+'<div class="wait">아직 들어온 기록이 없습니다. 포털이나 보고서 링크로 누가 들어오면 20초 안에 여기에 나타납니다.</div>';return;}
-  var by=function(a,f){var m={};a.forEach(function(r){var k=f(r);m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return[k,m[k]];}).sort(function(x,y){return y[1]-x[1];});};
-  var pg=by(W,function(r){return r[3];}),mx=pg.length?pg[0][1]:1;
-  h+='<div class="card"><h2>화면별 접속<small>최근 7일 · 단위 건</small></h2><div class="tw"><table><thead><tr><th>화면</th><th class="n">접속 (건)</th><th class="n">기기 (대)</th></tr></thead><tbody>'+
-   pg.map(function(p){var a=W.filter(function(r){return r[3]===p[0];});return'<tr><td><span class="bar" style="width:'+Math.max(4,p[1]/mx*120)+'px"></span>'+esc(p[0])+'</td><td class="n">'+p[1]+'</td><td class="n">'+uniq(a)+'</td></tr>';}).join('')+'</tbody></table></div></div>';
-  var dv=by(W,function(r){return r[8];});
-  h+='<div class="card"><h2>기기별 접속<small>최근 7일 · 기기 번호는 기기마다 무작위로 정한 번호</small></h2><div class="tw"><table><thead><tr><th>기기 번호</th><th>국가</th><th>기기 · 브라우저</th><th>화면 크기</th><th class="n">접속 (건)</th><th>마지막 접속</th></tr></thead><tbody>'+
-   dv.map(function(p){var a=W.filter(function(r){return r[8]===p[0];}),l=a[0];return'<tr><td>'+esc(p[0])+'</td><td>'+esc(l[4]||'-')+'</td><td>'+esc(l[5]+' · '+l[6])+'</td><td>'+esc(l[7])+'</td><td class="n">'+p[1]+'</td><td>'+esc(l[1].slice(5,16))+'</td></tr>';}).join('')+'</tbody></table></div></div>';
-  var kinds=["all","직접 링크","포털 안에서 열람","포털에서 새 창"],rows=F==="all"?R:R.filter(function(r){return r[2]===F;});
-  h+='<div class="card"><h2>최근 접속 기록<small>최근 '+Math.min(rows.length,300)+'건</small></h2><div class="flt">'+kinds.map(function(k){return'<button type="button" data-k="'+k+'" aria-pressed="'+(F===k)+'">'+(k==="all"?"전체":k)+'</button>';}).join('')+'</div>'+
-   '<div class="tw"><table class="log"><thead><tr><th>접속 시각</th><th>열람 방식</th><th>화면</th><th>국가</th><th>기기 · 브라우저</th><th>화면 크기</th><th>기기 번호</th><th>들어온 경로</th></tr></thead><tbody>'+
-   rows.slice(0,300).map(function(r){return'<tr><td class="t">'+esc(r[1])+'</td><td data-l="열람 방식"><span class="tag">'+esc(r[2])+'</span></td><td data-l="화면">'+esc(r[3])+'</td><td data-l="국가">'+esc(r[4]||'-')+'</td><td data-l="기기">'+esc(r[5]+' · '+r[6])+'</td><td data-l="화면 크기">'+esc(r[7])+'</td><td data-l="기기 번호">'+esc(r[8])+'</td><td data-l="들어온 경로">'+esc(r[9]||'-')+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+  var by=function(a,f){var m={};a.forEach(function(r){var k=f(r);if(k)m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return[k,m[k]];}).sort(function(x,y){return y[1]-x[1];});};
+  // 시간대별 · 화면별
+  var hh=[];for(var i=0;i<24;i++)hh.push(0);W.forEach(function(r){hh[+r.time.slice(11,13)]++;});var hm=Math.max.apply(null,hh)||1;
+  var hr='<div class="card"><h2>시간대별 접속<small>최근 7일 · 한국 시각 · 단위 건</small></h2><div class="hr">'+hh.map(function(v,i){return'<div><b>'+(v||'')+'</b><i style="height:'+(v/hm*90)+'%"></i><span>'+i+'</span></div>';}).join('')+'</div></div>';
+  var pg=by(W,function(r){return r.page;}),mx=pg.length?pg[0][1]:1;
+  var pc='<div class="card"><h2>화면별 접속<small>최근 7일</small></h2><div class="tw"><table class="mini"><thead><tr><th>화면</th><th class="n">접속 (건)</th><th class="n">기기 (대)</th><th class="n">평균 머문 시간</th><th>많이 본 탭 · 메뉴</th></tr></thead><tbody>'+
+   pg.map(function(p){var a=W.filter(function(r){return r.page===p[0];}),s=a.filter(function(r){return r.sec!=null;}),tb={};a.forEach(function(r){(r.tabs||[]).forEach(function(t){tb[t]=(tb[t]||0)+1;});});
+    var top=Object.keys(tb).sort(function(x,y){return tb[y]-tb[x];}).slice(0,3);
+    return'<tr><td><span class="bar" style="width:'+Math.max(4,p[1]/mx*40)+'px"></span>'+esc(p[0])+'</td><td class="n">'+p[1]+'</td><td class="n">'+uniq(a)+'</td><td class="n">'+(s.length?dur(Math.round(s.reduce(function(x,r){return x+N(r.sec);},0)/s.length)):'-')+'</td><td>'+(top.length?top.map(function(t){return'<span class="tb">'+esc(t)+' '+tb[t]+'</span>';}).join(''):'-')+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+  h+='<div class="g2">'+hr+pc+'</div>';
+  // 작은 표 5개
+  var mini=function(t,unit,arr){return'<div class="card"><h2>'+t+'<small>최근 7일 · '+unit+'</small></h2><table class="mini"><tbody>'+(arr.length?arr.slice(0,6).map(function(p){return'<tr><td>'+esc(p[0])+'</td><td class="n">'+p[1]+'건</td></tr>';}).join(''):'<tr><td>-</td></tr>')+'</tbody></table></div>';};
+  h+='<div class="g5">'+mini('기기 종류','건',by(W,function(r){return r.dev||'구분 없음(12/5 오전 기록)';}))+mini('운영체제','건',by(W,function(r){return[r.os,r.osv].filter(Boolean).join(' ');}))+
+   mini('브라우저','건',by(W,function(r){return brs(r);}))+mini('지역','국가 · 시도',by(W,function(r){return loc(r);}))+mini('들어온 경로','건',by(W,function(r){return r.ref?(r.ref.split('/')[0]==='cj323600-maker.github.io'?'포털 · 보고서 화면':r.ref.split('/')[0]):'주소 직접 입력 · 메신저';}))+'</div>';
+  // 기기별
+  var dv=by(W,function(r){return r.vid;});
+  h+='<div class="card"><h2>기기별 접속<small>최근 7일 · 기기 번호는 기기마다 무작위로 정한 번호 · 누적 방문은 그 기기의 첫 방문부터 센 횟수</small></h2><div class="tw"><table><thead><tr><th>기기 번호</th><th>기기</th><th>브라우저</th><th>지역</th><th>첫 방문</th><th class="n">누적 방문 (회)</th><th class="n">최근 7일 접속 (건)</th><th class="n">머문 시간 합계</th><th>주로 본 화면</th><th>마지막 접속</th></tr></thead><tbody>'+
+   dv.map(function(p){var a=W.filter(function(r){return r.vid===p[0];}),l=a[0],vn=Math.max.apply(null,a.map(function(r){return N(r.vn);})),pp=by(a,function(r){return r.page;})[0],ss=a.some(function(r){return r.sec!=null;})?a.reduce(function(x,r){return x+N(r.sec);},0):null;
+    return'<tr><td data-l="기기 번호">'+esc(p[0])+'</td><td data-l="기기">'+esc(devs(l))+'</td><td data-l="브라우저">'+esc(brs(l))+'</td><td data-l="지역">'+esc(loc(l))+'</td><td data-l="첫 방문">'+esc(l.vf||'-')+'</td><td class="n" data-l="누적 방문">'+(vn||'-')+'</td><td class="n" data-l="최근 7일">'+p[1]+'</td><td class="n" data-l="머문 시간">'+(ss==null?'-':dur(ss))+'</td><td data-l="주로 본 화면">'+esc(pp?pp[0]+' '+pp[1]+'건':'-')+'</td><td data-l="마지막 접속">'+esc(l.time.slice(5,16))+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+  // 최근 기록
+  var kinds=["all","직접 링크","포털 안에서 열람","포털에서 새 창"],rows=F==="all"?R:R.filter(function(r){return r.kind===F;});
+  h+='<div class="card"><h2>최근 접속 기록<small>최근 '+Math.min(rows.length,300)+'건 · 머문 시간은 화면을 보고 있던 시간(다른 창으로 가 있던 시간 제외)</small></h2><div class="flt">'+kinds.map(function(k){return'<button type="button" data-k="'+k+'" aria-pressed="'+(F===k)+'">'+(k==="all"?"전체":k)+'</button>';}).join('')+'</div>'+
+   '<div class="tw"><table class="log"><thead><tr><th>접속 시각</th><th>화면</th><th>머문 시간</th><th>본 탭 · 메뉴</th><th>열람 방식</th><th>지역</th><th>기기</th><th>기기 번호 · 방문 회차</th></tr></thead><tbody>'+
+   rows.slice(0,300).map(function(r){
+    var det=[['브라우저',brs(r)],['화면 · 창 크기',[r.screen,r.win].filter(Boolean).join(' · ')+(r.dpr?' · 배율 '+r.dpr:'')],['언어',r.lang],['시간대',r.tz],['네트워크',r.net],['터치',r.touch==null?'':(r.touch?'가능':'없음')],['다크 모드',r.dark==null?'':(r.dark?'사용':'안 씀')],['내려 본 깊이',r.deep!=null?r.deep+'%':''],['클릭',r.clicks!=null?r.clicks+'번':''],['열어 둔 시간',r.tot!=null?dur(r.tot):''],['주소',r.path],['들어온 경로',r.ref||'주소 직접 입력 · 메신저']].filter(function(x){return x[1];}).map(function(x){return x[0]+' '+esc(x[1]);}).join(' · ');
+    return'<tr class="mn"><td class="t">'+esc(r.time)+'</td><td data-l="화면">'+esc(r.page)+'</td><td data-l="머문 시간">'+(r.sec!=null?dur(r.sec):'<span title="아직 보고 있거나 떠난 기록이 오기 전">-</span>')+'</td><td data-l="본 탭 · 메뉴">'+((r.tabs&&r.tabs.length)?r.tabs.map(function(t){return'<span class="tb">'+esc(t)+'</span>';}).join(''):'-')+'</td><td data-l="열람 방식"><span class="tag">'+esc(r.kind)+'</span></td><td data-l="지역">'+esc(loc(r))+'</td><td data-l="기기">'+esc(devs(r))+'</td><td data-l="기기 번호">'+esc(r.vid)+(r.vn?' · '+r.vn+'번째':'')+'</td></tr>'+
+     '<tr class="dt"><td colspan="8">'+det+'</td></tr>';}).join('')+'</tbody></table></div></div>';
   box.innerHTML=h;
   [].forEach.call(box.querySelectorAll('.flt button'),function(b){b.onclick=function(){F=b.getAttribute('data-k');draw();};});
 }
-var SAVED=[];
-function merge(live){var m={};SAVED.concat(live).forEach(function(r){m[r[0]]=r;});R=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return a[1]<b[1]?1:-1;});}
-function live(){return fetch("https://ntfy.sh/"+NT+"/json?poll=1&since=12h").then(function(r){return r.text();}).then(function(t){var out=[];t.split("\n").forEach(function(l){var m,d;try{m=JSON.parse(l);}catch(e){return;}if(m.event!=="message")return;try{d=JSON.parse(m.message);}catch(e){return;}if(!d||typeof d!=="object"||!d.page)return;
-  out.push([S(m.id),kst(m.time),S(d.kind),S(d.page),S(d.country),S(d.os),S(d.browser),S(d.screen),S(d.vid),S(d.ref)]);});return out;}).catch(function(){return[];});}
-function saved(){return fetch("../track/log.json?t="+Date.now()).then(function(r){return r.ok?r.json():{rows:[]};}).then(function(j){SAVED=j.rows||[];}).catch(function(){});}
-function stamp(){document.getElementById("sub").textContent="포털과 보고서 링크로 들어온 기록 · 같은 기기 · 같은 화면은 30분에 한 번만 기록 · 20초마다 새로 읽음 · 마지막 확인 "+new Date().toTimeString().slice(0,8);}
-function load(){live().then(function(l){merge(l);stamp();draw();});}
+function apply(idx,rows,m){var d;try{d=JSON.parse(m.message);}catch(e){return;}if(!d||typeof d!=="object")return;
+  if(d.t==="e"){var r=idx[S(d.sid)];if(r&&N(d.sec)>=N(r.sec)){r.sec=N(d.sec);r.tot=N(d.tot);r.deep=Math.max(N(r.deep),N(d.deep));r.clicks=N(d.clicks);r.tabs=(Array.isArray(d.tabs)?d.tabs:[]).slice(0,30).map(S);}return;}
+  if(!d.page)return;var sid=S(d.sid||m.id);if(idx[sid])return;var o={id:S(m.id),sid:sid,time:kst(m.time)};
+  KEYS.forEach(function(k){if(d[k]!=null&&d[k]!=="")o[k]=S(d[k]);});["vn","dpr","touch","dark"].forEach(function(k){if(d[k]!=null)o[k]=N(d[k]);});rows.push(o);idx[sid]=o;}
+function load(){fetch("https://ntfy.sh/"+NT+"/json?poll=1&since=12h").then(function(r){return r.text();}).catch(function(){return"";}).then(function(t){
+  var rows=SAVED.map(function(r){var o={};for(var k in r)o[k]=r[k];return o;}),idx={};rows.forEach(function(r){idx[r.sid]=r;});
+  var ms=t.split("\n").map(function(l){try{return JSON.parse(l);}catch(e){return null;}}).filter(function(m){return m&&m.event==="message";}).sort(function(a,b){return a.time-b.time;});
+  var isE=function(m){try{return JSON.parse(m.message).t==="e";}catch(e){return false;}};
+  ms.filter(function(m){return!isE(m);}).forEach(function(m){apply(idx,rows,m);});ms.filter(isE).forEach(function(m){apply(idx,rows,m);});
+  R=rows.sort(function(a,b){return a.time<b.time?1:-1;});
+  document.getElementById("sub").textContent="포털과 보고서 링크로 들어온 기록 · 같은 기기 · 같은 화면은 30분에 한 번만 기록 · 20초마다 새로 읽음 · 마지막 확인 "+new Date().toTimeString().slice(0,8);draw();});}
+function saved(){return fetch("../track/log.json?t="+Date.now()).then(function(r){return r.ok?r.json():{};}).then(function(j){SAVED=(j&&j.v===2&&j.rows)||[];}).catch(function(){});}
 saved().then(load);setInterval(load,20000);setInterval(saved,10*60*1000);
 })();
 </script></body></html>
