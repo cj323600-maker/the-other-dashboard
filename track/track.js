@@ -15,13 +15,14 @@
   var top = true; try { top = window.self === window.top; } catch (e) { top = false; }
   var P = location.pathname, H = location.hostname;
   var NAMES = [[/daily-dashboard/i, "일간보고"], [/week-dashboard/i, "주간보고"], [/month-dashboard/i, "월간보고"], [/country-dashboard/i, "회원사 분석"], [/auction-dashboard/i, "출품 및 낙찰 추이"],
-    [/\/matching\//, "매칭 테이블"], [/\/kmarket\//, "국내 경매장 시장"], [/\/market\//, "수출시장 환경모니터"], [/\/check\//, "보고서 점검 프로그램"], [/\/access\//, "접속 기록"], [/\/precheck\//, "원천 파일 사전 점검기"],
+    [/\/matching\//, "수요공급 분석 테이블"], [/\/kmarket\//, "국내 경매장 시장"], [/\/market\//, "수출시장 환경모니터"], [/\/check\//, "보고서 점검 프로그램"], [/\/access\//, "접속 기록"], [/kai-live-auction/i, "KAI 라이브 옥션"],
     [/\/(daily|weekly|monthly|member|trend)\/[^/]+\.html?$/, "지난 보고서"], [/the-other-dashboard\/?(index\.html)?$/i, "ERP 포털 홈"]];
   var page = "기타 화면"; for (var i = 0; i < NAMES.length; i++) if (NAMES[i][0].test(P)) { page = NAMES[i][1]; break; }
   if (page === "지난 보고서") page += " · " + decodeURIComponent(P.split("/").pop()).replace(/\.html?$/, "");
-  var key = "kaa_tr_" + page, now = Date.now(), last = +LS.get(key) || 0;
+  var key = "kaa_tr_" + page + (top ? "" : "_in"), now = Date.now(), last = +LS.get(key) || 0;
   if (now - last < 30 * 60 * 1000) return; LS.set(key, String(now));
   var vid = LS.get("kaa_vid"); if (!vid) { vid = Math.random().toString(36).slice(2, 8).toUpperCase(); LS.set("kaa_vid", vid); }
+  if (["INJ0G8", "9JDA8N"].indexOf(vid) >= 0) return;   // 2026-12-05 사용자 지시: 이재준 매니저 본인 기기(데스크톱 · 휴대폰)는 기록하지 않음
   var ua = navigator.userAgent || "";
   var os = /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X|Macintosh/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "기타";
   var br = /KAKAOTALK/i.test(ua) ? "카카오톡 안 브라우저" : /NAVER\(inapp/i.test(ua) ? "네이버 앱" : /SamsungBrowser/.test(ua) ? "삼성 인터넷" : /Whale/.test(ua) ? "웨일" : /Edg\//.test(ua) ? "Edge" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Safari/.test(ua) ? "Safari" : "기타";

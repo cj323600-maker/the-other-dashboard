@@ -18,7 +18,7 @@
     ["matching_mb", "수요공급 분석 테이블(회원 부족 차종 탭)", "the-other-dashboard/matching/member.html"],
     ["market", "수출시장 환경모니터", "the-other-dashboard/market/"], ["kmarket", "국내 경매장 시장", "the-other-dashboard/kmarket/"],
     ["live", "KAI 라이브 옥션", "KAI-Live-auction-dashboard./"], ["portal", "ERP 포털 홈", "the-other-dashboard/"],
-    ["check", "보고서 점검 프로그램", "the-other-dashboard/check/"], ["precheck", "원천 파일 사전 점검기", "the-other-dashboard/precheck/"],
+    ["check", "보고서 점검 프로그램", "the-other-dashboard/check/"],
     ["access", "접속 기록", "the-other-dashboard/access/"]];
   var WIDTHS = [320, 390, 768, 1500, 1920], HEIGHT = 900;
   var KIND = {hov: "쪽 가로 넘침", out: "화면 밖 요소", cell: "표 칸 밖 글자", clip: "잘린 글자"};

@@ -225,7 +225,6 @@ var MODS=[
   {key:"market", grp:"시장",name:"수출시장 환경모니터",dir:"market", self:true,              c:"var(--c-market)", ic:"globe", subSel:".hd p"},
   {key:"kmarket",grp:"시장",name:"국내 경매장 시장", dir:"kmarket",self:true,              c:"var(--c-kmarket)",ic:"market",subSel:".sub"},
   {key:"check",  grp:"관리",name:"보고서 점검 프로그램",dir:"check",  self:true,              c:"var(--c-check)",  ic:"check", subSel:".sub", noList:true},
-  {key:"precheck",grp:"관리",name:"원천 파일 사전 점검기",dir:"precheck",self:true,           c:"var(--c-check)",  ic:"file",  subSel:".sub", noList:true},
   {key:"access", grp:"관리",name:"접속 기록",           dir:"access", self:true,              c:"var(--c-check)",  ic:"eye",   subSel:".sub", noList:true}
 ];
 var BY={};MODS.forEach(function(m){BY[m.key]=m;});
@@ -299,7 +298,7 @@ function isNew(it){return it.ts&&(now.getTime()-it.ts)<NEW_DAYS*86400000&&it.ts<
 var NAVCUR="home";function renderNav(cur){NAVCUR=cur;
   var html='<a href="#home" class="'+(cur==="home"?"on":"")+'">'+ico("home")+'홈</a>',g=null;
   MODS.forEach(function(m){if(m.grp!==g){g=m.grp;html+='<div class="grp">'+g+'</div>';}
-    html+='<a href="#'+m.key+'" class="'+(cur===m.key?"on":"")+'" style="--c:'+m.c+'">'+ico(m.ic)+esc(m.name)+(m.key==="check"?chkBadge():(fresh(m)&&!m.noList?'<span class="dot" title="36시간 이내 갱신"></span>':''))+'</a>';});
+    html+='<a href="#'+m.key+'" class="'+(cur===m.key?"on":"")+'" style="--c:'+m.c+'">'+ico(m.ic)+esc(m.name)+(m.key==="check"?chkBadge():m.key==="access"?'<span class="cst" title="접속 기록 실시간 기록 중"></span>':(fresh(m)&&!m.noList?'<span class="dot" title="36시간 이내 갱신"></span>':''))+'</a>';});
   document.getElementById("nav").innerHTML=html;
 }
 // 2026-11-22: 홈 "최근 5개 회차 출품 · 낙찰 실적"(출품 및 낙찰 추이 게시본의 회차 값)과 "일간보고 총평"(일보 .summ의 l1 · l2 · 경매 영향 줄)
