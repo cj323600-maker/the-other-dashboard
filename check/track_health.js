@@ -31,12 +31,6 @@ const kst = ms => new Date(ms + 9 * 3600e3).toISOString().replace('T', ' ').slic
     const m = s.match(/function ntfy\(g\)[\s\S]*?\n  \}/); if (m && /\b(ip|city|org|name):/.test(m[0])) bad.push('개인 특정 항목(IP · 도시 · 통신사 · 이름)을 보내는 코드 있음');
     add('기록 프로그램(track.js)', bad.length ? 'bad' : 'ok', bad.length ? bad.join(' · ') : '문법 · 받는 곳 · 본인 기기 제외 · 개인 특정 항목 미전송 확인');
   } catch (e) { add('기록 프로그램(track.js)', 'bad', '읽지 못함: ' + e.message); }
-  // ②-2 포털 홈 이름 입력 창(2026-12-05): 있어야 하고, 이름 원문을 바깥으로 보내는 코드가 없어야 함
-  try { const s = await get(H + 'the-other-dashboard/index.html'); const m = s.match(/<!--NAMEGATE-->[\s\S]*?<!--\/NAMEGATE-->/), bad = [];
-    if (!m) bad.push('이름 입력 창이 빠짐');
-    else { if (!/RSA-OAEP/.test(m[0])) bad.push('이름 암호화 코드 없음'); const body = (m[0].match(/JSON\.stringify\(\{[^}]*\}\)/g) || []).join(' '); if (/\bname\b|kaa_name/.test(body)) bad.push('이름 원문을 보내는 코드 있음'); if (/BEGIN PRIVATE|pkcs8/i.test(m[0])) bad.push('푸는 열쇠가 화면에 들어 있음'); }
-    add('포털 홈 이름 입력 창', bad.length ? 'bad' : 'ok', bad.length ? bad.join(' · ') : '입력 창 있음 · 이름은 암호문으로만 전송 · 푸는 열쇠 미포함');
-  } catch (e) { add('포털 홈 이름 입력 창', 'info', '읽지 못함: ' + e.message); }
   // ③ 받는 곳
   let msgs = null;
   try { const t = LOCAL ? '' : await get('https://ntfy.sh/' + NT + '/json?poll=1&since=12h');
@@ -49,14 +43,13 @@ const kst = ms => new Date(ms + 9 * 3600e3).toISOString().replace('T', ' ').slic
     if (j.v !== 2) bad.push('형식 판 번호가 2가 아님');
     const me = R.filter(r => SKIP.indexOf(r.vid) >= 0).length; if (me) bad.push('본인 기기 기록 ' + me + '건 남음');
     const pii = R.filter(r => ['ip', 'city', 'org', 'name'].some(k => r[k] != null && r[k] !== '')).length; if (pii) bad.push('개인 특정 항목이 든 기록 ' + pii + '건');
-    const NM = j.names || {}, nbad = Object.keys(NM).filter(v => !/^[A-Z0-9]{6}$/.test(v) || Object.keys(NM[v]).some(k => k !== 'nx' && k !== 'time') || !/^[A-Za-z0-9+/=]{300,400}$/.test(NM[v].nx || '')).length; if (nbad) bad.push('이름 등록 형식이 다른 기기 ' + nbad + '대(암호문 외 값)');
     const nop = R.filter(r => !r.page || !r.time || !r.kind).length; if (nop) bad.push('화면 · 시각 · 들어온 방식이 빈 기록 ' + nop + '건');
     if (msgs) { const ids = new Set(R.map(r => r.sid)); const lost = msgs.filter(m => { try { const d = JSON.parse(m.message); return d && d.t !== 'e' && d.page && SKIP.indexOf(d.vid) < 0 && !ids.has(String(d.sid || m.id)) && Date.now() / 1000 - m.time > 3600; } catch (e) { return false; } }).length;
       if (lost) bad.push('받는 곳에 1시간 넘게 있는데 보관되지 않은 기록 ' + lost + '건'); }
     const upd = j.updated ? Date.parse(j.updated.replace(' ', 'T') + '+09:00') : 0, old = upd && Date.now() - upd > 2 * 3600e3;
     if (old && !LOCAL) bad.push('보관분 마지막 정리가 2시간 넘게 지남(' + j.updated.slice(0, 16) + ')');
     const d7 = kst(Date.now() - 6 * 864e5).slice(0, 10), w = R.filter(r => r.time.slice(0, 10) >= d7), dev = new Set(w.map(r => r.vid)).size;
-    add('보관분(track/log.json)', bad.length ? 'bad' : 'ok', bad.length ? bad.join(' · ') : '전체 ' + R.length + '건 · 최근 7일 ' + w.length + '건(기기 ' + dev + '대) · 이름 등록 기기 ' + Object.keys(j.names || {}).length + '대(암호문) · 본인 기기 · 개인 특정 항목 0건 · 마지막 정리 ' + (j.updated || '-').slice(0, 16));
+    add('보관분(track/log.json)', bad.length ? 'bad' : 'ok', bad.length ? bad.join(' · ') : '전체 ' + R.length + '건 · 최근 7일 ' + w.length + '건(기기 ' + dev + '대) · 본인 기기 · 개인 특정 항목 0건 · 마지막 정리 ' + (j.updated || '-').slice(0, 16));
   } catch (e) { add('보관분(track/log.json)', 'bad', '읽지 못함: ' + e.message); }
   const bad = items.filter(x => x.st === 'bad').length, at = Date.now();
   let prev = {hist: []}; try { prev = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch (e) {}

@@ -179,46 +179,7 @@ color:var(--ink);background:rgba(255,255,255,.88);border-color:rgba(255,255,255,
   T.split("").forEach(function(ch,i){var s=document.createElement("span");s.textContent=ch;s.style.animationDelay=(0.22+i*0.03)+"s";h.appendChild(s);});
   var done=false;function close(){if(done)return;done=true;el.classList.add("out");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},400);}
   setTimeout(close,1500);el.addEventListener("click",close);document.addEventListener("keydown",close,{once:true});
-})();</script><!--/INTRO--><!--NAMEGATE--><style>
-#ngate{position:fixed;inset:0;z-index:9000;background:rgba(10,20,45,.72);display:flex;align-items:center;justify-content:center;padding:16px}
-#ngate form{background:#fff;color:#16202A;border-radius:16px;padding:26px 24px 22px;width:100%;max-width:380px;box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:Pretendard,"Malgun Gothic",sans-serif}
-#ngate h2{font-size:19px;margin:0 0 8px;font-weight:800}#ngate p{font-size:14px;line-height:1.55;margin:0 0 14px;color:#3D4958}
-#ngate label{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px}
-#ngate input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid #AEB8C6;border-radius:10px;color:#16202A;background:#fff}
-#ngate input:focus{outline:3px solid rgba(27,100,218,.35);border-color:#1B64DA}
-#ngate button{width:100%;margin-top:12px;font:inherit;font-size:16px;font-weight:800;padding:13px;border:0;border-radius:10px;background:#1B64DA;color:#fff;cursor:pointer}
-#ngate .er{font-size:13.5px;color:#C62828;margin-top:8px;min-height:19px}
-@media print{#ngate{display:none}}
-</style><script>
-/* 2026-12-05 사용자 지시("처음 한 번 이름 입력", "ERP 홈 접속할 때만 이름"): 포털 홈에 처음 들어온 기기는 이름을 한 번 넣어야 들어간다.
-   이름은 이 기기에만 저장하고, 바깥으로는 암호문만 보낸다(공개 열쇠로 잠금, 푸는 열쇠는 관리자 기기에만 있음). 보고서를 링크로 바로 열 때는 묻지 않는다. */
-(function(){
-  var PUB="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmW0Iic5Re6CDRoBM8m9nJ6uqAmEuxV5Duxf+/g/cZG3gUZUJh9FKLAFTGYUISdjJEYPX5NpBZ7fTzGfBK/vy08X9bGKzMH47LJwE9XZE6fJJHQJLmdox+u1G1IeJnNppNRgDoeol6O5kNGU8w6CNeWbj7JGMSVWiBlLSTUgaqxS+6UhxvdmWQiXDQ9mR7IM7kCzWlMcqbteGyPMmZrev/zC/ZtatpCS64IvoMI6FgybHa+kGp9f1ttFDMfnqe5wNqsw9upTXlcT/EnSiakcxDxuhj4jX2TAIE8rgbSTOLVGj7jXHh0D+G/TNpbmVaqo5cOl/6qyWRauwJRU0jligHQIDAQAB",NT="kaa-erp-acc-86c4494ea7c2f755",SKIP=["INJ0G8","9JDA8N","D8TFW6"];
-  var LS={get:function(k){try{return localStorage.getItem(k)||"";}catch(e){return"";}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
-  if(navigator.webdriver||/[?&]lc=1/.test(location.search)||location.protocol==="file:"||window.self!==window.top)return;
-  var vid=LS.get("kaa_vid");if(!vid){vid=Math.random().toString(36).slice(2,8).toUpperCase();LS.set("kaa_vid",vid);}
-  if(SKIP.indexOf(vid)>=0)return;
-  var today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
-  function post(nx){try{fetch("https://ntfy.sh/"+NT,{method:"POST",body:JSON.stringify({t:"n",vid:vid,nx:nx}),keepalive:true}).catch(function(){});LS.set("kaa_nxd",today);}catch(e){}}
-  var nx=LS.get("kaa_nx");
-  if(nx){if(LS.get("kaa_nxd")!==today)post(nx);return;}   // 등록된 기기: 하루 한 번 등록 정보를 다시 보냄(보관 누락 대비)
-  if(!(window.crypto&&crypto.subtle&&window.TextEncoder))return;   // 암호화를 못 하는 브라우저는 묻지 않고 들여보냄
-  function enc(name){var b=atob(PUB),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
-    return crypto.subtle.importKey("spki",u.buffer,{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]).then(function(k){return crypto.subtle.encrypt({name:"RSA-OAEP"},k,new TextEncoder().encode(name));})
-      .then(function(c){var a=new Uint8Array(c),t="";for(var i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t);});}
-  function open(){
-    var d=document.createElement("div");d.id="ngate";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","ngt");
-    d.innerHTML='<form novalidate><h2 id="ngt">이름 입력</h2><p>전략기획 ERP에 처음 들어온 기기입니다. 이름을 한 번만 입력하면 이 기기에서는 다시 묻지 않습니다. 열람 기록이 남습니다.</p><label for="ngi">이름</label><input id="ngi" type="text" autocomplete="name" maxlength="12" placeholder="예: 홍길동"><div class="er" id="nge" role="alert"></div><button type="submit">입력하고 들어가기</button></form>';
-    document.body.appendChild(d);var i=d.querySelector("input"),er=d.querySelector(".er"),bt=d.querySelector("button");setTimeout(function(){try{i.focus();}catch(e){}},1700);
-    i.addEventListener("input",function(){er.textContent="";});
-    d.querySelector("form").addEventListener("submit",function(ev){ev.preventDefault();var v=(i.value||"").replace(/\s+/g," ").trim();
-      if(!/^[가-힣A-Za-z][가-힣A-Za-z ]{1,11}$/.test(v)){er.textContent="이름을 한글이나 영문 2~12자로 입력해 주세요.";i.focus();return;}
-      bt.disabled=true;bt.textContent="저장하는 중";
-      enc(v).then(function(x){LS.set("kaa_name",v);LS.set("kaa_nx",x);post(x);d.parentNode.removeChild(d);})
-        .catch(function(){d.parentNode.removeChild(d);});});   // 암호화가 실패하면 막지 않고 들여보냄
-  }
-  if(document.body)open();else document.addEventListener("DOMContentLoaded",open);
-})();</script><!--/NAMEGATE-->
+})();</script><!--/INTRO-->
 <aside class="side" id="side">
   <div class="brand"><div class="mark">K</div><div><b>전략기획 ERP</b><small>코오롱오토옥션 전략기획팀</small></div></div>
   <nav class="nav" id="nav"></nav>

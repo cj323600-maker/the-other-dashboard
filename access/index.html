@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><script>(function(){var m=/^#key=([A-Za-z0-9_-]{1000,2400})$/.exec(location.hash);if(m){try{localStorage.setItem("kaa_key",m[1]);}catch(e){}try{history.replaceState(null,"",location.pathname+location.search);}catch(e){location.hash="";}}})();</script><!--GATE--><script src="https://cj323600-maker.github.io/the-other-dashboard/track/gate.js"></script><!--/GATE--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><!--GATE--><script src="https://cj323600-maker.github.io/the-other-dashboard/track/gate.js"></script><!--/GATE--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>접속 기록</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
@@ -25,9 +25,6 @@ td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}td.n,t
 @media (max-width:760px){.wrap{padding:16px 14px 40px}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}
  .log thead{display:none}.log,.log tbody,.log tr,.log td{display:block}.log tr{padding:8px 2px;border-bottom:1px solid var(--line)}.log td{border:0;padding:1px 0}
  .log td[data-l]:before{content:attr(data-l) " ";color:var(--mut);font-size:12px}.log td.t{font-weight:700}}
-.nmk{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13.5px;color:#fff}.nmk b{font-weight:800}.nmk form{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.nmk label{font-weight:700}.nmk input{font:inherit;font-size:16px;width:130px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.7);background:#fff;color:#16202A}.nmk #ker{font-weight:700;color:#FFD8D4}.nmk button{font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
-.pn{display:inline-block;font-weight:800;color:#0B3D91;background:#E3EEFF;border-radius:6px;padding:1px 7px;margin-right:6px;font-size:13.5px}
-.pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:1100px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.pg{grid-template-columns:minmax(0,1fr)}}
 </style><!--SKIN--><style>
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html{background:#0E2A63!important}
@@ -173,23 +170,12 @@ function loc(r){var c=CT[r.country]||r.country||"",g=RG[r.region]||r.region||"";
 function devs(r){return[r.dev,[r.os,r.osv].filter(Boolean).join(" "),r.model].filter(Boolean).join(" · ")||"-";}
 function brs(r){return(r.browser||"-")+(r.bv?" "+r.bv:"");}
 var R=[],F="all",SAVED=[],MORE=false;
-/* 2026-12-05 이름 등록: 포털 홈에서 한 번 넣은 이름이 암호문(NX)으로 온다. 푸는 열쇠(kaa_key)가 이 기기에 있을 때만 이름(NAME)으로 풀어 보여 줌 */
-var NX={},NAME={},KEYOK=null,PK=null,TRIED={};
-function b2u(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
-function getKey(){if(PK)return PK;var k="";try{k=localStorage.getItem("kaa_key")||"";}catch(e){}if(!k||!(window.crypto&&crypto.subtle)){KEYOK=false;return PK=Promise.resolve(null);}
-  return PK=crypto.subtle.importKey("pkcs8",b2u(k.replace(/-/g,"+").replace(/_/g,"/")).buffer,{name:"RSA-OAEP",hash:"SHA-256"},false,["decrypt"]).then(function(x){KEYOK=true;return x;}).catch(function(){KEYOK=false;return null;});}
-function names(){return getKey().then(function(k){if(!k)return;return Promise.all(Object.keys(NX).filter(function(v){return TRIED[v]!==NX[v];}).map(function(v){TRIED[v]=NX[v];
-  return crypto.subtle.decrypt({name:"RSA-OAEP"},k,b2u(NX[v]).buffer).then(function(p){NAME[v]=new TextDecoder().decode(p).slice(0,12);}).catch(function(){});}));});}
-function who(v){return NAME[v]?'<span class="pn">'+esc(NAME[v])+'</span>':'';}
 var SKIP=["INJ0G8","9JDA8N","D8TFW6"];   // 2026-12-05 사용자 지시: 이재준 매니저 본인 기기(데스크톱 · 휴대폰)는 세지 않음
 var MENU=[["보고",["일간보고","주간보고","월간보고"]],["분석",["회원사 분석","출품 및 낙찰 추이","수요공급 분석 테이블","KAI 라이브 옥션"]],["시장",["수출시장 환경모니터","국내 경매장 시장"]],["관리 · 기타",["ERP 포털 홈","보고서 점검 프로그램","접속 기록","지난 보고서"]]];
 var KN={"직접 링크":"단독 링크로 직접","포털 안에서 열람":"포털 안에서 열람","포털에서 새 창":"포털에서 새 창으로"};
-function bindKey0(){var f=document.getElementById('kfm');if(f)f.style.display='none';}
-function by0(a,f){var m={};a.forEach(function(r){var k=f(r);if(k)m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return[k,m[k]];}).sort(function(x,y){return y[1]-x[1];});}
 function draw(){
   var today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),d7=new Date(Date.now()+9*3600e3-6*864e5).toISOString().slice(0,10);
   var T=R.filter(function(r){return day(r.time)===today;}),W=R.filter(function(r){return day(r.time)>=d7;});
-  var dvAll=function(a){var s={};a.forEach(function(r){s[r.vid]=1;});return Object.keys(s);};
   var uniq=function(a){var s={};a.forEach(function(r){s[r.vid]=1;});return Object.keys(s).length;};
   var ws=W.filter(function(r){return r.sec!=null;}),avg=ws.length?Math.round(ws.reduce(function(a,r){return a+N(r.sec);},0)/ws.length):null;
   var mob=W.filter(function(r){return r.dev==="휴대폰"||r.dev==="태블릿";}).length,direct=W.filter(function(r){return r.kind==="직접 링크";}).length;
@@ -201,17 +187,7 @@ function draw(){
    '<div class="k"><div class="l">최근 7일 접속</div><div class="v">'+W.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(W)+'대 · 단독 링크로 직접 '+direct+'건</div></div>'+
    '<div class="k kn"><div class="l">처음 들어온 기기</div><div class="v">'+newW+'<small>대 (최근 7일)</small></div><div class="d">오늘 처음 '+newT+'대 · 아래 목록에 주황 표시</div></div>'+
    '<div class="k"><div class="l">최근 7일 평균 머문 시간</div><div class="v">'+(avg==null?'-':dur(avg))+'</div><div class="d">휴대폰 · 태블릿 접속 '+mob+'건 ('+(W.length?Math.round(mob/W.length*100):0)+'%)</div></div></div>';
-  var reg=Object.keys(NX).length,regW=dvAll(W).filter(function(v){return NX[v];}).length;
-  h+='<div class="nmk"><b>이름 등록 기기 '+reg+'대</b><span>최근 7일 접속 기기 '+dvAll(W).length+'대 중 '+regW+'대 등록'+(KEYOK?' · 이 기기에서 이름 표시 중':' · 이름은 열쇠 번호를 넣은 기기에서만 표시')+'</span>'+(KEYOK?'':'<form id="kfm" novalidate><label for="kin">이름 열쇠 번호</label><input id="kin" type="password" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="14" placeholder="10자"><button type="submit">이름 보기</button><span id="ker" role="alert"></span></form>')+'</div>';
-  if(!R.length){box.innerHTML=h+'<div class="wait">아직 들어온 기록이 없습니다. 포털이나 보고서 링크로 누가 들어오면 20초 안에 여기에 나타납니다.</div>';bindKey0();return;}
-  /* 2026-12-05 사용자 지시("열쇠 저장해 주고"): 긴 열쇠 대신 짧은 열쇠 번호(10자)를 한 번 넣으면 이 기기에 열쇠가 저장됨. 화면에는 열쇠 번호로 잠근 열쇠(WRAP)만 들어 있음 */
-  var bindKey=function(){var f=document.getElementById('kfm');if(!f)return;var inp=f.querySelector('input'),er=document.getElementById('ker'),bt=f.querySelector('button');
-    f.onsubmit=function(ev){ev.preventDefault();var v=(inp.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!==10){er.textContent='열쇠 번호 10자를 입력해 주세요.';inp.focus();return;}
-      bt.disabled=true;er.textContent='확인하는 중';var W={"s":"jjpHSnLsBfRpPmKSeFKfyA==","iv":"WUtJXqmhli9GH481","ct":"ijZjzTB2BDYXAqtXwMW8aMnrHdOaFwngn2PPp63qS6QYND5vNz1kBlr4RmI6gkDmjmJkByDZrwOfSLWYgl8Cd10k5kHdvb+zqo2NW5tDmrw3lnAeWZvFVrsvu7uaH1IWAMUnt3HVbAg12fJ5q81HvoLERAvSGxWmsWjBn0Lj8KL1zL7Q2O96bOqnxpY4hhEm8RUclsnCQXId2cqSZm9+8N2ZNKJQ9EKW9uRarPy/gr1CrTOR2yaFoMKqgeVFSKK7BcQRoVd1TKmolbBy19WOgG4qN2+pXFsWRQVIFkAIZmp8RVHfXwHVmWjUv6435OYse0EYXl8ezh/mqmF7+AM/hLiAH2+8W/58uOjTN4S5s2M/xyHvOjvpENCA5cG1KBxoJPz+mxZKvf3nhzClhdzBNqQWnzDmVs8+SOoUggqjTU9hkSh8NLj3G1M43cDETXTmKVhJu0gfE89DLqz5hu+WGTmYv+f4ah/yHLNZ4baWtCDrFQa4Z4WAF2wpnucMBNwCUaRqBqk7oWbz0CVxCxNIc7vdsTlUJZPElApcCB6MwOnpq5GCPRS4ylJgAEqdohN+j0ESKm67RqVAsR9NixolJW8DNVodJlti8PxfTG0GrPeTR/PPdUNHuSNpErNvgCUtHsaA07M6WC30eExhSWEPKR8YpiDkRfwKdcthGbugDMSsIOA7J8t1gEilVdUj6fNppH1Ro7a692ZnzY3RvHhh62awzOUGaeZ9PWje8gRPtnR5zYcVzPu5jGaV/W4HObet3hRlLjKDhPkhK91Ekf7znQDQhk5grXlbkzNDOcq+n7E0hmXMxyXKiG7PvsjJ8XbnvGCsKZeBjHGXUGLUCRhauigFiPzT5QDrJ7MTZqvTVZ3nPGF1ko974U5uqW6pPn3N5XpEAdpj7QvVaUcnFP/8DI3RhsDyNjmp0H0NItbNUZgeAVHsvGdZ2SbPIpZtz3+kT0zKvbZri6a1E8lXWH4Nvba4WOUjj0HWZL6I4OikNV/M4EJKmL98JWweSQ7622z13uwvtyvVIemXa2rRh82TJdf/WDjKUzsV15Mdrr6ML75D20rLjjRlXZZBpCY1tlQbcYY65re+vKwXYkCMrBlBNGnEeO7arsVe4Uxi/vU6u0o5KnecMLwb3Ibjq2ORwsAUEGETVhVxad/b1wpUsBJfEckzb2qcdSZAFf1bna70epp0+LUQVeY35a0TYw7W8U9/lnyw43NXokk0hi37KmmhNxGE+iBZBvarPMGO7hCL1zeYAYoeDhLeHmo6zUc8cmX/Y7eOvWaScyvYyhhIEh2jJnSyHoUAvU4ViL4ydTe44P8eImvWBticYly1MKHwfuXRGFPcHKPfcaEe3ARwm04o0t7dAR9+VGXHqw6f77Qqb0JtR8Faa/BTyWbDXg/eZWpA9Uc376NK6Rs8eZ+NEzMwSypR0HRT1F3PXE95GfKgXxoVmokfR4PWKuLBdzQhyDxGD4w9cwtQ/Ox6cuf+K5EmlEZiK6/100Q6WGPeTMLAX3Wk96WU2gozJMmqYrBS/Rmd/9GoPgkSIgiWanulPw4/M8TsK/tXar/k68uOGpYLKC3mz+jS91LZHwScclzqiEImHGO4zwi3Pa5vQhjXqL92VYKKxtYlkqOP6MUz6NJZrV5J"},te=new TextEncoder();
-      crypto.subtle.importKey('raw',te.encode(v),'PBKDF2',false,['deriveKey']).then(function(k){return crypto.subtle.deriveKey({name:'PBKDF2',salt:b2u(W.s),iterations:300000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);})
-        .then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(W.iv)},k,b2u(W.ct));})
-        .then(function(p){var a=new Uint8Array(p),t='';for(var i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);try{localStorage.setItem('kaa_key',btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));}catch(e){}PK=null;KEYOK=null;TRIED={};return names().then(draw);})
-        .catch(function(){bt.disabled=false;er.textContent='열쇠 번호가 맞지 않습니다. 다시 입력해 주세요.';inp.focus();});};};
+  if(!R.length){box.innerHTML=h+'<div class="wait">아직 들어온 기록이 없습니다. 포털이나 보고서 링크로 누가 들어오면 20초 안에 여기에 나타납니다.</div>';return;}
   var by=function(a,f){var m={};a.forEach(function(r){var k=f(r);if(k)m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return[k,m[k]];}).sort(function(x,y){return y[1]-x[1];});};
   // 2026-12-05 사용자 지시("세부 줄은 지워, 복잡하지 않게, 카드로, 추이는 꺾은선"): 표 → 카드, 기록마다 붙던 세부 줄 삭제, 추이 2개는 꺾은선
   var line=function(vals,labs,every){var mx=Math.max.apply(null,vals)||1,n=vals.length,X=function(i){return n>1?i/(n-1)*100:50;},Y=function(v){return 100-v/mx*100;};
@@ -239,25 +215,21 @@ function draw(){
   // 구성 카드 4개(막대)
   var mini=function(t,arr){var mx=arr.length?arr[0][1]:1;return'<div class="card"><h2>'+t+'<small>최근 7일 · 단위 건</small></h2>'+(arr.length?arr.slice(0,5).map(function(p){return'<div class="br"><span>'+esc(p[0])+'</span><u><s style="width:'+(p[1]/mx*100)+'%"></s></u><b>'+p[1]+'건</b></div>';}).join(''):'<div class="br"><span>-</span></div>')+'</div>';};
   h+='<div class="g4">'+mini('기기 종류',by(W,function(r){return r.dev||'구분 없음';}))+mini('브라우저',by(W,function(r){return r.browser||'-';}))+mini('지역 (국가 · 시도)',by(W,function(r){return loc(r);}))+mini('들어온 경로',by(W,function(r){return r.ref?(r.ref.split('/')[0]==='cj323600-maker.github.io'?'포털 · 보고서 화면':r.ref.split('/')[0]):'주소 직접 입력 · 메신저';}))+'</div>';
-  // 사람별 카드(이름을 풀 수 있는 기기에서만)
-  if(KEYOK){var pm={};W.forEach(function(r){var n=NAME[r.vid];if(n)(pm[n]=pm[n]||[]).push(r);});var pl=Object.keys(pm).sort(function(x,y){return pm[y].length-pm[x].length;});
-    if(pl.length)h+='<div class="card"><h2>이름별 접속<small>최근 7일 · 이름 등록 '+pl.length+'명 · 포털 홈에서 한 번 입력한 이름 기준</small></h2><div class="pg">'+pl.slice(0,40).map(function(n){var a=pm[n],pp=by0(a,function(r){return r.page;})[0],ss=a.some(function(r){return r.sec!=null;})?a.reduce(function(x,r){return x+N(r.sec);},0):null;
-      return'<div class="dc"><div class="dh"><b>'+esc(n)+'</b><span>기기 '+dvAll(a).length+'대</span></div><div class="dv">'+a.length+'<small>건</small></div><div class="md">머문 시간 합계 '+(ss==null?'-':dur(ss))+'</div><div class="md">주로 본 화면 '+esc(pp?pp[0]+' '+pp[1]+'건':'-')+'</div><div class="md">마지막 접속 '+esc(a[0].time.slice(5,16))+'</div></div>';}).join('')+'</div></div>';}
   // 기기별 카드
   var dv=by(W,function(r){return r.vid;});
   h+='<div class="card"><h2>기기별 접속<small>최근 7일 · 기기 '+dv.length+'대 · 그중 처음 들어온 기기 '+dv.filter(function(p){return isNew(p[0]);}).length+'대(앞쪽 · 주황 표시)</small></h2><div class="dg">'+
    dv.sort(function(x,y){return(isNew(y[0])?1:0)-(isNew(x[0])?1:0)||y[1]-x[1];}).slice(0,30).map(function(p){var a=W.filter(function(r){return r.vid===p[0];}),l=a[0],pp=by(a,function(r){return r.page;})[0],ss=a.some(function(r){return r.sec!=null;})?a.reduce(function(x,r){return x+N(r.sec);},0):null;
-    return'<div class="dc'+(isNew(p[0])?' nw':'')+'"><div class="dh">'+who(p[0])+'<b>'+esc(p[0])+'</b>'+(isNew(p[0])?'<em class="nb">처음 들어온 기기 · '+esc(FIRST[p[0]].slice(5).replace('-','/'))+'</em>':'')+'<span>'+esc(devs(l))+'</span></div><div class="dv">'+p[1]+'<small>건</small></div><div class="md">머문 시간 합계 '+(ss==null?'-':dur(ss))+' · '+esc(loc(l))+'</div><div class="md">주로 본 화면 '+esc(pp?pp[0]+' '+pp[1]+'건':'-')+'</div><div class="md">마지막 접속 '+esc(l.time.slice(5,16))+'</div></div>';}).join('')+'</div></div>';
+    return'<div class="dc'+(isNew(p[0])?' nw':'')+'"><div class="dh"><b>'+esc(p[0])+'</b>'+(isNew(p[0])?'<em class="nb">처음 들어온 기기 · '+esc(FIRST[p[0]].slice(5).replace('-','/'))+'</em>':'')+'<span>'+esc(devs(l))+'</span></div><div class="dv">'+p[1]+'<small>건</small></div><div class="md">머문 시간 합계 '+(ss==null?'-':dur(ss))+' · '+esc(loc(l))+'</div><div class="md">주로 본 화면 '+esc(pp?pp[0]+' '+pp[1]+'건':'-')+'</div><div class="md">마지막 접속 '+esc(l.time.slice(5,16))+'</div></div>';}).join('')+'</div></div>';
   // 최근 기록 카드
   var kinds=["all","직접 링크","포털 안에서 열람","포털에서 새 창"],rows=F==="all"?R:R.filter(function(r){return r.kind===F;});
   h+='<div class="card"><h2>최근 접속 기록<small>'+rows.length+'건 중 최근 '+Math.min(rows.length,MORE?100:15)+'건 · 머문 시간은 화면을 보고 있던 시간</small></h2><div class="flt">'+kinds.map(function(k){return'<button type="button" data-k="'+k+'" aria-pressed="'+(F===k)+'">'+(k==="all"?"전체":KN[k])+'</button>';}).join('')+'</div><div class="rl">'+
-   rows.slice(0,MORE?100:15).map(function(r){return'<div class="rc"><div class="rt">'+esc(r.time.slice(5,16))+'</div><div class="rm">'+who(r.vid)+'<b>'+esc(r.page)+'</b><span class="tag">'+esc(KN[r.kind]||r.kind)+'</span>'+(isNew(r.vid)?'<em class="nb">처음 들어온 기기</em>':'')+((r.tabs&&r.tabs.length)?'<div class="rb">'+r.tabs.slice(0,8).map(function(t){return'<span class="tb">'+esc(t)+'</span>';}).join('')+'</div>':'')+'</div><div class="rs"><b>'+(r.sec!=null?dur(r.sec):'-')+'</b><small>머문 시간</small></div><div class="rd">'+esc(devs(r))+'<small>'+esc(loc(r))+' · 기기 번호 '+esc(r.vid)+'</small></div></div>';}).join('')+'</div>'+(rows.length>15?'<button type="button" class="mr" id="mr">'+(MORE?'최근 15건만 보기':'최근 '+Math.min(rows.length,100)+'건까지 더 보기')+'</button>':'')+'</div>';
-  box.innerHTML=h;bindKey();var mb=document.getElementById('mr');if(mb)mb.onclick=function(){MORE=!MORE;draw();};
+   rows.slice(0,MORE?100:15).map(function(r){return'<div class="rc"><div class="rt">'+esc(r.time.slice(5,16))+'</div><div class="rm"><b>'+esc(r.page)+'</b><span class="tag">'+esc(KN[r.kind]||r.kind)+'</span>'+(isNew(r.vid)?'<em class="nb">처음 들어온 기기</em>':'')+((r.tabs&&r.tabs.length)?'<div class="rb">'+r.tabs.slice(0,8).map(function(t){return'<span class="tb">'+esc(t)+'</span>';}).join('')+'</div>':'')+'</div><div class="rs"><b>'+(r.sec!=null?dur(r.sec):'-')+'</b><small>머문 시간</small></div><div class="rd">'+esc(devs(r))+'<small>'+esc(loc(r))+' · 기기 번호 '+esc(r.vid)+'</small></div></div>';}).join('')+'</div>'+(rows.length>15?'<button type="button" class="mr" id="mr">'+(MORE?'최근 15건만 보기':'최근 '+Math.min(rows.length,100)+'건까지 더 보기')+'</button>':'')+'</div>';
+  box.innerHTML=h;var mb=document.getElementById('mr');if(mb)mb.onclick=function(){MORE=!MORE;draw();};
   [].forEach.call(box.querySelectorAll('.flt button'),function(b){b.onclick=function(){F=b.getAttribute('data-k');draw();};});
 }
 function apply(idx,rows,m){var d;try{d=JSON.parse(m.message);}catch(e){return;}if(!d||typeof d!=="object")return;
   if(d.t==="e"){var r=idx[S(d.sid)];if(r&&N(d.sec)>=N(r.sec)){r.sec=N(d.sec);r.tot=N(d.tot);r.deep=Math.max(N(r.deep),N(d.deep));r.clicks=N(d.clicks);r.tabs=(Array.isArray(d.tabs)?d.tabs:[]).slice(0,30).map(S);}return;}
-  if(d.t==="n"){if(/^[A-Z0-9]{6}$/.test(String(d.vid))&&/^[A-Za-z0-9+/]{300,400}={0,2}$/.test(String(d.nx)))NX[d.vid]=String(d.nx);return;}if(!d.page)return;var sid=S(d.sid||m.id);if(idx[sid])return;var o={id:S(m.id),sid:sid,time:kst(m.time)};
+  if(!d.page)return;var sid=S(d.sid||m.id);if(idx[sid])return;var o={id:S(m.id),sid:sid,time:kst(m.time)};
   KEYS.forEach(function(k){if(d[k]!=null&&d[k]!=="")o[k]=S(d[k]);});["vn","dpr","touch","dark"].forEach(function(k){if(d[k]!=null)o[k]=N(d[k]);});rows.push(o);idx[sid]=o;}
 function load(){fetch("https://ntfy.sh/"+NT+"/json?poll=1&since=12h").then(function(r){return r.text();}).catch(function(){return"";}).then(function(t){
   var rows=SAVED.map(function(r){var o={};for(var k in r)o[k]=r[k];return o;}),idx={};rows.forEach(function(r){idx[r.sid]=r;});
@@ -266,8 +238,8 @@ function load(){fetch("https://ntfy.sh/"+NT+"/json?poll=1&since=12h").then(funct
   ms.filter(function(m){return!isE(m);}).forEach(function(m){apply(idx,rows,m);});ms.filter(isE).forEach(function(m){apply(idx,rows,m);});
   rows=rows.filter(function(r){return SKIP.indexOf(r.vid)<0;});rows.forEach(function(r){if(r.page==='매칭 테이블')r.page='수요공급 분석 테이블';});
   R=rows.sort(function(a,b){return a.time<b.time?1:-1;});
-  document.getElementById("sub").textContent="포털과 보고서 링크로 들어온 기록 · 같은 기기 · 같은 화면은 30분에 한 번만 기록 · 20초마다 새로 읽음 · 마지막 확인 "+new Date().toTimeString().slice(0,8);SKIP.forEach(function(v){delete NX[v];});names().then(draw,draw);});}
-function saved(){return fetch("../track/log.json?t="+Date.now()).then(function(r){return r.ok?r.json():{};}).then(function(j){SAVED=(j&&j.v===2&&j.rows)||[];var nm=(j&&j.names)||{};for(var v in nm)if(!NX[v])NX[v]=nm[v].nx;}).catch(function(){});}
+  document.getElementById("sub").textContent="포털과 보고서 링크로 들어온 기록 · 같은 기기 · 같은 화면은 30분에 한 번만 기록 · 20초마다 새로 읽음 · 마지막 확인 "+new Date().toTimeString().slice(0,8);draw();});}
+function saved(){return fetch("../track/log.json?t="+Date.now()).then(function(r){return r.ok?r.json():{};}).then(function(j){SAVED=(j&&j.v===2&&j.rows)||[];}).catch(function(){});}
 saved().then(load);setInterval(load,20000);setInterval(saved,10*60*1000);
 })();
 </script></body></html>
