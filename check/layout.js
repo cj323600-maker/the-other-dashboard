@@ -1,6 +1,6 @@
 /* 규격 점검 엔진(2026-12-02 사용자 지시: "일보 · 주보 · 월보뿐 아니라 모든 화면의 규격을 맞추어 보는 점검 프로그램, 지금 점검 프로그램과 함께 실시간 점검")
    같은 파일을 세 곳에서 씀: ① 점검 화면(브라우저, 숨긴 창에 게시본을 폭별로 띄워 검사) ② GitHub Actions(playwright, check/layout_run.js) ③ 배포 전 로컬(kaa_claudecode/tools/layout_check.js).
-   검사 = 화면 폭 320 · 390 · 768 · 1,500 · 1,920px × 탭마다(라디오 탭 tbN) × 접이식을 모두 편 상태에서
+   검사 = 화면 폭 320 · 390 · 768 · 1,280 · 1,526 · 1,920px × 탭마다(라디오 탭 tbN) × 접이식을 모두 편 상태에서
      ① 쪽 가로 넘침(가로 스크롤 생김)  ② 화면 밖으로 나간 요소(잘려 안 보이는 글자 · 그림)
      ③ 표 칸 밖으로 나간 글자          ④ 상자에 잘린 글자(말줄임 · 숨김으로 끝이 안 보이는 글자)
    ① ~ ④ 가운데 하나라도 있으면 "규격 이상". 안쪽에서 옆으로 밀어 보는 상자(overflow auto) 안의 넘침은 ②로 세지 않음. */
@@ -19,8 +19,9 @@
     ["live", "KAI 라이브 옥션", "KAI-Live-auction-dashboard./"], ["portal", "ERP 포털 홈", "the-other-dashboard/"],
     ["check", "보고서 점검 프로그램", "the-other-dashboard/check/"],
     ["access", "접속 기록", "the-other-dashboard/access/"]];
-  var WIDTHS = [320, 390, 768, 1500, 1920], HEIGHT = 900;
-  var KIND = {hov: "쪽 가로 넘침", out: "화면 밖 요소", cell: "표 칸 밖 글자", clip: "잘린 글자"};
+  var WIDTHS = [320, 390, 768, 1280, 1526, 1920], HEIGHT = 900;   // 2026-12-05: 노트북 폭 1,280 · 1,526 추가(1,500 대체)
+  var KIND = {hov: "쪽 가로 넘침", out: "화면 밖 요소", cell: "표 칸 밖 글자", clip: "잘린 글자", side: "칸 안에서 옆으로 밀리는 표", word: "쓰지 않기로 한 표현"};
+  var BANNED = /우리 (경매|회원|시세|회사|데이터)|묵은 차|FC\(시너지\)|산식 v\d/g;   // 2026-12-05: 사용자 지시로 금지한 표현(규칙이 늘면 여기에 추가)
 
   function vis(el, w) {
     var cs = w.getComputedStyle(el);
@@ -49,7 +50,7 @@
   // 한 상태(폭 · 탭)를 검사
   function measure(w) {
     var d = w.document, de = d.documentElement, vw = de.clientWidth || w.innerWidth;
-    var res = {hov: Math.max(0, de.scrollWidth - vw - 1 > 0 ? de.scrollWidth - vw : 0), out: [], cell: [], clip: []};
+    var res = {hov: Math.max(0, de.scrollWidth - vw - 1 > 0 ? de.scrollWidth - vw : 0), out: [], cell: [], clip: [], side: [], word: []};
     var all = d.body ? d.body.getElementsByTagName("*") : [];
     var scrollBox = []; // 안에서 옆으로 미는 상자
     for (var i = 0; i < all.length; i++) {
@@ -75,6 +76,14 @@
       // ④ 잘린 글자: 넘침을 숨기는 상자 안에서 자기 글자가 잘림
       else if ((ox === "hidden" || ox === "clip" || cs.textOverflow === "ellipsis") && ownText(el).length > 1 && el.scrollWidth > el.clientWidth + 1) res.clip.push(lab(el) + " " + (el.scrollWidth - el.clientWidth) + "px");
     }
+    // ⑥ 금지 표현(보이는 글자 기준, 폭마다 같으므로 가장 넓은 폭에서만)
+    if (vw >= 1900 && d.body) { var mm = (d.body.innerText || "").match(BANNED); if (mm) mm.filter(function (x, i) { return mm.indexOf(x) === i; }).forEach(function (x) { res.word.push("'" + x + "' " + mm.filter(function (y) { return y === x; }).length + "곳"); }); }
+    // ⑤ PC · 노트북 폭(1,200px 이상)에서 표가 감싼 칸 안에서 옆으로 밀림(2026-12-05 주보 · 월보에서 발견된 유형)
+    if (vw >= 1200) scrollBox.forEach(function (b) {
+      if (b.scrollWidth <= b.clientWidth + 1 || hidden(b, w)) return;
+      var t = b.querySelector("table"); if (!t || !vis(t, w)) return;
+      if (t.getBoundingClientRect().width > b.clientWidth + 1) res.side.push(lab(t) + " " + (b.scrollWidth - b.clientWidth) + "px");
+    });
     return res;
   }
   function tabs(d) { // 라디오 탭(일보 · 주보 · 월보 tbN, tb0 = 폰 전체 메뉴는 제외)
@@ -95,6 +104,7 @@
       if (inp) ev(inp);
       openAll(d);
       if (w.dispatchEvent) w.dispatchEvent(new w.Event("resize")); // 폰 표 맞춤 스크립트 다시 실행
+      if (typeof w.__pcfit === "function") w.__pcfit();   // PC 표 맞춤(tools/pcfit.py)은 바로 실행
       var m = measure(w); m.tab = inp ? labelOf(d, inp) : "";
       out.push(m);
     });
@@ -109,7 +119,7 @@
       x.r.forEach(function (m) {
         var parts = [];
         if (m.hov) parts.push(KIND.hov + " " + m.hov + "px");
-        ["out", "cell", "clip"].forEach(function (k) { if (m[k].length) parts.push(KIND[k] + " " + m[k].length + "곳(" + m[k].slice(0, 2).join(" · ") + ")"); });
+        ["out", "cell", "clip", "side", "word"].forEach(function (k) { if (m[k].length) parts.push(KIND[k] + " " + m[k].length + "곳(" + m[k].slice(0, 2).join(" · ") + ")"); });
         if (parts.length) { bad++; items.push(x.w + "px" + (m.tab ? " " + m.tab + " 탭" : "") + ": " + parts.join(", ")); }
       });
     });
