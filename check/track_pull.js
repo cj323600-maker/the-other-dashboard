@@ -34,7 +34,7 @@ function apply(rows, idx, m) {
   const before = log.rows.length;
   msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t !== 'e') apply(log.rows, idx, m); });
   msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t === 'e') apply(log.rows, idx, m); });
-  const SKIP = ['INJ0G8', '9JDA8N', 'D8TFW6'];   // 본인 기기 제외(2026-12-05)
+  const SKIP = ['INJ0G8', '9JDA8N', 'D8TFW6', 'H37BDA'];   // 본인 기기 제외(2026-12-05)
   log.rows = log.rows.filter(r => SKIP.indexOf(r.vid) < 0);
   log.rows.forEach(r => { if (r.page === '매칭 테이블') r.page = '수요공급 분석 테이블'; });
   log.rows.sort((a, b) => (a.time < b.time ? 1 : -1));
