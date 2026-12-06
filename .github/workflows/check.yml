@@ -1,11 +1,11 @@
 name: 보고서 점검 프로그램
-# 파일 업데이트(이 저장소에 보고서 · 보관본이 올라올 때)와 30분마다(매시 7분 · 37분) 게시본 8개를 자동 대조하고 check/history.json에 기록 · 15개 화면 규격 점검은 check/layout.json에 기록
+# 파일 업데이트(이 저장소에 보고서 · 보관본이 올라올 때)와 10분마다 게시본 8개를 자동 대조하고 check/history.json에 기록 · 15개 화면 규격 점검은 check/layout.json에 기록
 on:
   push:
     branches: [main]
     paths-ignore: ['check/history.json', 'check/latest.json', 'check/layout.json', 'track/log.json', 'track/health.json']
   schedule:
-    - cron: '7,37 * * * *'   # 2026-11-25 사용자 지시: 30분마다
+    - cron: '7-57/10 * * * *'   # 2026-12-06 사용자 지시: 10분마다(오류를 10분 안에 찾아 고치기 위함)
   workflow_dispatch:
 permissions:
   contents: write

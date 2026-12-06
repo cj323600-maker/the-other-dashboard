@@ -1,19 +1,19 @@
 <!doctype html>
 <html lang="ko">
-<head><!--GATE--><script src="https://cj323600-maker.github.io/the-other-dashboard/track/gate.js"></script><!--/GATE-->
+<head><!--GATE--><script src="https://cj323600-maker.github.io/the-other-dashboard/track/gate.js"></script><!--/GATE--><!--TOSSDARK-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>보고서 점검 프로그램</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
-:root{--bg:#F4F6F8;--card:#fff;--ink:#16202A;--mut:#3D4958;--line:#E3E8EC;--ok:#1E7B47;--ok-s:#E6F4EC;--bad:#B42318;--bad-s:#FDECEA;--wait:#8A5A00;--wait-s:#FFF4DE}
+:root{--bg:#2e303a;--card:#2a2b34;--ink:#e2e3e7;--mut:#cfd0d7;--line:#40424f;--ok:#84b5f6;--ok-s:#303a48;--bad:#ff847a;--bad-s:#552823;--wait:#ffd17a;--wait-s:#554423}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:14px;line-height:1.5}
 .w{max-width:1280px;margin:0 auto;padding:24px 20px 48px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 h1{margin:0;font-size:22px;font-weight:800}
 .sub{color:var(--mut);font-size:13px;margin-top:4px}
-.conf{border:1.5px solid #B3261E;color:#B3261E;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap}
+.conf{border:1.5px solid #b3261e;color:#fd847d;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap}
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
 .k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .k .l{font-size:12.5px;color:var(--mut);font-weight:600}.k .v{font-size:26px;font-weight:800;margin-top:2px}.k .v small{font-size:13px;font-weight:600;margin-left:2px}
@@ -27,11 +27,11 @@ h2{font-size:16px;margin:22px 0 8px}h2 small{font-size:12.5px;color:var(--mut);f
 .vals .src{color:var(--mut)}
 .pill{justify-self:end;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .pill.ok{background:var(--ok-s);color:var(--ok)}.pill.bad{background:var(--bad-s);color:var(--bad)}.pill.wait{background:var(--wait-s);color:var(--wait)}.lyi{font-size:12.5px;color:var(--bad);line-height:1.5;word-break:break-all}.lyi div{margin:1px 0}.lyok{font-size:12.5px;color:var(--mut)}
-.pill.info{background:#EEF2F5;color:var(--mut)}
+.pill.info{background:#31323d;color:var(--mut)}
 .note{font-size:12.5px;color:var(--mut);margin-top:8px}
 .err{color:var(--bad);font-size:13px}
 @media(max-width:760px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr) auto}.vals{grid-column:1/-1}.w{padding:16px 12px 40px}}
-.live{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;margin-top:10px}
+.live{display:inline-flex;align-items:center;gap:8px;background:#2a2b34;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;margin-top:10px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(30,123,71,.5);animation:pl 1.8s infinite}.dot.bad{background:var(--bad);animation-name:pr}.dot.wait{background:var(--wait)}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(30,123,71,.55)}70%{box-shadow:0 0 0 8px rgba(30,123,71,0)}100%{box-shadow:0 0 0 0 rgba(30,123,71,0)}}
 @keyframes pr{0%{box-shadow:0 0 0 0 rgba(180,35,24,.55)}70%{box-shadow:0 0 0 8px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
@@ -40,81 +40,7 @@ table.h{width:100%;border-collapse:collapse;font-size:13px}table.h th,table.h td
 table.h td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:560px){table.h .hide{display:none}}
 </style>
-<!--SKIN--><style>
-*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-html{background:#0E2A63!important}
-body{background:transparent!important}
-body:before{content:"";position:fixed;top:0;left:0;right:0;height:calc(100vh + 200px);height:calc(100lvh + 200px);z-index:-1;pointer-events:none;background:radial-gradient(900px 600px at 85% -10%,rgba(120,170,255,.45),transparent 60%),radial-gradient(700px 500px at 10% 110%,rgba(70,120,230,.45),transparent 60%),linear-gradient(135deg,#081A44 0%,#123A8A 52%,#2863C8 100%)}
-.sk-x{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
-.sk-t{color:#F5F8FE!important}.sk-m{color:#D3DEF0!important}.sk-r{color:#FFA39B!important}.sk-g{color:#6BE3A7!important}.sk-b{color:#A9CBFF!important}
-.sk-l{border-color:rgba(255,255,255,.2)!important}
-.sk-c{border-radius:14px!important;border-color:rgba(255,255,255,.85)!important;box-shadow:0 12px 32px rgba(3,12,40,.34),inset 0 1px 0 rgba(255,255,255,.95)!important}
-.sk-f{background-color:rgba(255,255,255,.96)!important;}
-:where(.sk-f) table{background-color:#fff}
-.sk-w{background:#fff!important;border-radius:14px!important;box-shadow:0 10px 30px rgba(3,12,40,.30)!important}
-canvas.sk-w{padding:10px;box-sizing:border-box}
-/* 마우스를 올리면 카드가 살짝 떠오름(포털과 같은 반응 · 누르는 기능 없음 · 마우스가 있는 기기만) */
-@media (hover:hover){.sk-h{transition:transform .16s ease,box-shadow .16s ease}
-.sk-h:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(3,12,40,.45)!important}}
-@media (prefers-reduced-motion:reduce){.sk-h{transition:none}.sk-h:hover{transform:none}}
-
-/* 회원사 분석 배지 · 막대: 밝은 색 바탕 위 흰 글자를 진한 글자로(대비 2.5 → 7 이상), 청록 배지는 한 단계 진하게 */
-.bdg[style*="#60a5fa" i],.bdg[style*="#94a3b8" i],i[style*="#60a5fa" i]{color:#0F172A!important}
-.bdg[style*="#0891b2" i]{background:#0E7490!important}
-.bdg[style*="#d97706" i]{background:#B45309!important}.bdg[style*="#059669" i]{background:#047857!important}
-.up{color:#166534!important}
-.fxnav{background:rgba(9,26,66,.62)!important;border-bottom-color:rgba(255,255,255,.17)!important}
-.fxnav a{background:rgba(255,255,255,.10)!important;color:#D5DFEF!important;border-color:rgba(255,255,255,.2)!important}
-.fxnav a:hover{color:#fff!important;border-color:#9CC2FF!important}.fxnav a.on{background:linear-gradient(90deg,#2F6FD6,#4A8CF5)!important;border-color:transparent!important;color:#fff!important}
-</style><script>(function(){
-  var D=document,MODE="cards";
-  function col(s){var m=(s||"").match(/[\d.]+/g);if(!m)return[0,0,0,0];m=m.map(Number);if(m.length<4)m[3]=1;return m;}
-  function lum(c){return(0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255;}
-  function solid(el){var c=col(getComputedStyle(el).backgroundColor);return c[3]>0.5?c:null;}
-  var SK=/\bsk-[tmrgblcwx]\b/;
-  function run(){
-    var B=D.body,vw=innerWidth;
-    // 다시 판정할 때마다 이전 표시를 지우고 처음부터(접힌 구역을 펴거나 폭이 바뀌면 높이가 달라지므로)
-    [].forEach.call(B.querySelectorAll(".sk-x,.sk-t,.sk-m,.sk-r,.sk-g,.sk-b,.sk-l,.sk-c,.sk-f,.sk-w,.sk-h"),function(el){el.classList.remove("sk-x","sk-t","sk-m","sk-r","sk-g","sk-b","sk-l","sk-c","sk-f","sk-w","sk-h");});
-    var dh=Math.max(D.documentElement.scrollHeight,innerHeight);
-    // 1) 화면 전체를 덮는 밝은 회색 바탕 상자는 걷어냄(카드가 아닌 것)
-    [].forEach.call(B.querySelectorAll(":scope > *, :scope > * > *, :scope > * > * > *"),function(el){
-      if(el.classList.contains("sk-x")||/^(SCRIPT|STYLE|TABLE|CANVAS|SVG|NAV)$/i.test(el.tagName))return;
-      var c=solid(el);if(!c||lum(c)<0.8)return;
-      // 카드(둥근 모서리 · 그림자 · 테두리 · 접이식)는 걷어내지 않음. 폰에서는 카드도 화면 폭을 다 차지하므로 폭만으로 판단하면 안 됨(2026-11-23 폰 화면 글자 사라짐 원인)
-      var s=getComputedStyle(el);
-      if(/^(DETAILS|SECTION|ARTICLE|A)$/i.test(el.tagName)||parseFloat(s.borderTopLeftRadius)>0||s.boxShadow!=="none"||parseFloat(s.borderTopWidth)>0||parseFloat(s.borderLeftWidth)>0)return;
-      if(el.offsetWidth>=vw*0.9&&el.offsetHeight>=dh*0.6)el.classList.add("sk-x");});
-    // 2) 바탕 위에 바로 놓인 것 처리
-    var memo=new WeakMap();
-    function onDark(el){// 가장 가까운 불투명 배경이 없으면 진한 바탕 위
-      var p=el,chain=[];while(p&&p!==B&&p.nodeType===1){if(memo.has(p)){var r=memo.get(p);chain.forEach(function(x){memo.set(x,r);});return r;}
-        chain.push(p);var cs=getComputedStyle(p);
-        if(!p.classList.contains("sk-x")){var c=col(cs.backgroundColor);if(c[3]>0.5||cs.backgroundImage!=="none"||p.classList.contains("sk-w")){chain.forEach(function(x){memo.set(x,false);});return false;}}
-        p=p.parentElement;}
-      chain.forEach(function(x){memo.set(x,true);});return true;}
-    var all=B.getElementsByTagName("*");
-    for(var i=0;i<all.length;i++){var el=all[i],tg=el.tagName;
-      if(/^(SCRIPT|STYLE|BR|OPTION)$/i.test(tg)||el.closest(".fxnav")||el.closest("svg"))continue;
-      if(/^(TABLE|CANVAS)$/i.test(tg)||tg==="svg"){if(!el.classList.contains("sk-w")&&el.offsetWidth>120&&onDark(el)){el.classList.add("sk-w");memo.set(el,false);}continue;}
-      var cs=null,c=solid(el);
-      if(c&&lum(c)>0.9&&el.offsetWidth>=180&&el.offsetHeight>=40&&!el.classList.contains("sk-c")&&!el.classList.contains("sk-x")&&!el.closest("table")&&el.parentElement&&onDark(el.parentElement)){el.classList.add("sk-c");if(el.offsetHeight<420)el.classList.add("sk-h");if(lum(c)>0.985)el.classList.add("sk-f");}
-      var hasText=false;for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim()){hasText=true;break;}
-      if(!hasText&&!/^(HR)$/i.test(tg))continue;
-      if(SK.test(el.className&&el.className.baseVal===undefined?el.className:""))continue;
-      if(!onDark(el))continue;
-      cs=getComputedStyle(el);var t=col(cs.color);
-      if(hasText&&lum(t)<0.62){var mx=Math.max(t[0],t[1],t[2]),mn=Math.min(t[0],t[1],t[2]),k="sk-t";
-        if(mx-mn>70){k=t[0]===mx?(t[1]>t[0]*0.72?"sk-m":"sk-r"):t[1]===mx?"sk-g":"sk-b";}else if(lum(t)>0.3)k="sk-m";
-        el.classList.add(k);}
-      if(parseFloat(cs.borderBottomWidth)>0||parseFloat(cs.borderTopWidth)>0||tg==="HR")el.classList.add("sk-l");}
-      // 다른 카드를 품은 상자는 떠오르지 않게(겹쳐서 두 번 뜨는 것 방지)
-    [].forEach.call(B.querySelectorAll(".sk-h"),function(e){if(e.querySelector(".sk-c"))e.classList.remove("sk-h");});
-  }
-  var tm=null;function later(){clearTimeout(tm);tm=setTimeout(run,80);}
-  if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",run);else run();
-  D.addEventListener("toggle",later,true);addEventListener("load",function(){run();new MutationObserver(later).observe(D.body,{childList:true,subtree:true});});
-})();</script><script src="https://cj323600-maker.github.io/the-other-dashboard/track/track.js" defer></script><!--/SKIN--><style id="trkfix">@media(max-width:760px){#trk .row>.t{grid-column:1;grid-row:1;min-width:0}#trk .row>.pill{grid-column:2;grid-row:1}#trk .row>.lyok,#trk .row>.lyi{grid-column:1/-1;grid-row:2;min-width:0;overflow-wrap:anywhere}}</style></head>
+<style id="trkfix">@media(max-width:760px){#trk .row>.t{grid-column:1;grid-row:1;min-width:0}#trk .row>.pill{grid-column:2;grid-row:1}#trk .row>.lyok,#trk .row>.lyi{grid-column:1/-1;grid-row:2;min-width:0;overflow-wrap:anywhere}}</style><!--SKIN--><style>html,body{background:#111216!important;color:#F2F3F5}body:before{display:none!important}input[type=range]{accent-color:#3182F6}.bdg,.gb i{color:#fff!important;background-image:linear-gradient(rgba(17,18,22,.62),rgba(17,18,22,.62))!important}table.rp.t2c td.hi{color:#A9CBFF!important}</style><script src="https://cj323600-maker.github.io/the-other-dashboard/track/track.js" defer></script><!--/SKIN--></head>
 <body><div class="w">
 <div class="top"><div><h1>보고서 점검 프로그램</h1><div class="sub" id="sub">ERP 게시본 8개의 갱신 상태 · 공통 숫자 대조와 16개 화면의 규격(폭별 넘침 · 잘림)을 자동 점검 · 화면을 연 동안 1분마다 게시본 변경을 감시해 바뀌면 다시 점검 · 파일 업데이트(배포) 때와 매시 정각에도 자동 점검</div></div><span class="conf">[대외비]</span></div>
 <div class="live" id="live"><span class="dot" id="dot"></span><span id="lv">점검 시작</span><span class="m" id="lm"></span></div>

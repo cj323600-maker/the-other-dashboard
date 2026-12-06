@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ko"><head><!--GATE--><script src="https://cj323600-maker.github.io/the-other-dashboard/track/gate.js"></script><!--/GATE--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><!--GATE--><script src="https://cj323600-maker.github.io/the-other-dashboard/track/gate.js"></script><!--/GATE--><!--TOSSDARK--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>접속 기록</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
-:root{--bg:#F4F6F8;--card:#fff;--ink:#16202A;--mut:#3D4958;--line:#E3E8EC;--acc:#1F5FBF;--soft:#EEF3FA}
+:root{--bg:#2e303a;--card:#2a2b34;--ink:#e2e3e7;--mut:#cfd0d7;--line:#40424f;--acc:#7cb0fd;--soft:#2c394c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
 .wrap{max-width:1240px;margin:0 auto;padding:24px 24px 48px}
 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 h1{margin:0;font-size:22px;font-weight:800}.sub{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.6}
-.conf{border:1.5px solid #B42318;color:#B42318;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap}
+.conf{border:1.5px solid #b42318;color:#ff847a;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap}
 .kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 .k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.k .l{font-size:12.5px;color:var(--mut);font-weight:700}
 .k .v{font-size:28px;font-weight:800;margin-top:6px}.k .v small{font-size:13px;color:var(--mut);margin-left:3px}.k .d{font-size:12.5px;color:var(--mut);margin-top:4px}
@@ -18,137 +18,63 @@ h1{margin:0;font-size:22px;font-weight:800}.sub{font-size:13px;color:var(--mut);
 th{font-size:12.5px;color:var(--mut);text-align:left;font-weight:700;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right}
 .tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--soft);color:var(--acc);white-space:nowrap}
-.wait{background:#FFF4DE;border:1px solid #F3D48B;color:#6B4A00;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:13.5px;line-height:1.7}
+.wait{background:#554423;border:1px solid #3b4273;color:#ffd67a;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:13.5px;line-height:1.7}
 .bar{height:8px;border-radius:4px;background:var(--acc);display:inline-block;vertical-align:middle;margin-right:6px}
-.flt{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.flt button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;color:var(--mut)}
-.flt button[aria-pressed="true"]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.flt button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:#2a2b34;border-radius:99px;padding:6px 12px;cursor:pointer;color:var(--mut)}
+.flt button[aria-pressed="true"]{background:var(--acc);color:#111216;border-color:var(--acc)}
 @media (max-width:760px){.wrap{padding:16px 14px 40px}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}
  .log thead{display:none}.log,.log tbody,.log tr,.log td{display:block}.log tr{padding:8px 2px;border-bottom:1px solid var(--line)}.log td{border:0;padding:1px 0}
  .log td[data-l]:before{content:attr(data-l) " ";color:var(--mut);font-size:12.5px}.log td.t{font-weight:700}}
-</style><!--SKIN--><style>
-*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-html{background:#0E2A63!important}
-body{background:transparent!important}
-body:before{content:"";position:fixed;top:0;left:0;right:0;height:calc(100vh + 200px);height:calc(100lvh + 200px);z-index:-1;pointer-events:none;background:radial-gradient(900px 600px at 85% -10%,rgba(120,170,255,.45),transparent 60%),radial-gradient(700px 500px at 10% 110%,rgba(70,120,230,.45),transparent 60%),linear-gradient(135deg,#081A44 0%,#123A8A 52%,#2863C8 100%)}
-.sk-x{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
-.sk-t{color:#F5F8FE!important}.sk-m{color:#D3DEF0!important}.sk-r{color:#FFA39B!important}.sk-g{color:#6BE3A7!important}.sk-b{color:#A9CBFF!important}
-.sk-l{border-color:rgba(255,255,255,.2)!important}
-.sk-c{border-radius:14px!important;border-color:rgba(255,255,255,.85)!important;box-shadow:0 12px 32px rgba(3,12,40,.34),inset 0 1px 0 rgba(255,255,255,.95)!important}
-.sk-f{background-color:rgba(255,255,255,.96)!important;}
-:where(.sk-f) table{background-color:#fff}
-.sk-w{background:#fff!important;border-radius:14px!important;box-shadow:0 10px 30px rgba(3,12,40,.30)!important}
-canvas.sk-w{padding:10px;box-sizing:border-box}
-/* 마우스를 올리면 카드가 살짝 떠오름(포털과 같은 반응 · 누르는 기능 없음 · 마우스가 있는 기기만) */
-@media (hover:hover){.sk-h{transition:transform .16s ease,box-shadow .16s ease}
-.sk-h:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(3,12,40,.45)!important}}
-@media (prefers-reduced-motion:reduce){.sk-h{transition:none}.sk-h:hover{transform:none}}
-
-/* 회원사 분석 배지 · 막대: 밝은 색 바탕 위 흰 글자를 진한 글자로(대비 2.5 → 7 이상), 청록 배지는 한 단계 진하게 */
-.bdg[style*="#60a5fa" i],.bdg[style*="#94a3b8" i],i[style*="#60a5fa" i]{color:#0F172A!important}
-.bdg[style*="#0891b2" i]{background:#0E7490!important}
-.bdg[style*="#d97706" i]{background:#B45309!important}.bdg[style*="#059669" i]{background:#047857!important}
-.up{color:#166534!important}
-.fxnav{background:rgba(9,26,66,.62)!important;border-bottom-color:rgba(255,255,255,.17)!important}
-.fxnav a{background:rgba(255,255,255,.10)!important;color:#D5DFEF!important;border-color:rgba(255,255,255,.2)!important}
-.fxnav a:hover{color:#fff!important;border-color:#9CC2FF!important}.fxnav a.on{background:linear-gradient(90deg,#2F6FD6,#4A8CF5)!important;border-color:transparent!important;color:#fff!important}
-</style><script>(function(){
-  var D=document,MODE="cards";
-  function col(s){var m=(s||"").match(/[\d.]+/g);if(!m)return[0,0,0,0];m=m.map(Number);if(m.length<4)m[3]=1;return m;}
-  function lum(c){return(0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255;}
-  function solid(el){var c=col(getComputedStyle(el).backgroundColor);return c[3]>0.5?c:null;}
-  var SK=/\bsk-[tmrgblcwx]\b/;
-  function run(){
-    var B=D.body,vw=innerWidth;
-    // 다시 판정할 때마다 이전 표시를 지우고 처음부터(접힌 구역을 펴거나 폭이 바뀌면 높이가 달라지므로)
-    [].forEach.call(B.querySelectorAll(".sk-x,.sk-t,.sk-m,.sk-r,.sk-g,.sk-b,.sk-l,.sk-c,.sk-f,.sk-w,.sk-h"),function(el){el.classList.remove("sk-x","sk-t","sk-m","sk-r","sk-g","sk-b","sk-l","sk-c","sk-f","sk-w","sk-h");});
-    var dh=Math.max(D.documentElement.scrollHeight,innerHeight);
-    // 1) 화면 전체를 덮는 밝은 회색 바탕 상자는 걷어냄(카드가 아닌 것)
-    [].forEach.call(B.querySelectorAll(":scope > *, :scope > * > *, :scope > * > * > *"),function(el){
-      if(el.classList.contains("sk-x")||/^(SCRIPT|STYLE|TABLE|CANVAS|SVG|NAV)$/i.test(el.tagName))return;
-      var c=solid(el);if(!c||lum(c)<0.8)return;
-      // 카드(둥근 모서리 · 그림자 · 테두리 · 접이식)는 걷어내지 않음. 폰에서는 카드도 화면 폭을 다 차지하므로 폭만으로 판단하면 안 됨(2026-11-23 폰 화면 글자 사라짐 원인)
-      var s=getComputedStyle(el);
-      if(/^(DETAILS|SECTION|ARTICLE|A)$/i.test(el.tagName)||parseFloat(s.borderTopLeftRadius)>0||s.boxShadow!=="none"||parseFloat(s.borderTopWidth)>0||parseFloat(s.borderLeftWidth)>0)return;
-      if(el.offsetWidth>=vw*0.9&&el.offsetHeight>=dh*0.6)el.classList.add("sk-x");});
-    // 2) 바탕 위에 바로 놓인 것 처리
-    var memo=new WeakMap();
-    function onDark(el){// 가장 가까운 불투명 배경이 없으면 진한 바탕 위
-      var p=el,chain=[];while(p&&p!==B&&p.nodeType===1){if(memo.has(p)){var r=memo.get(p);chain.forEach(function(x){memo.set(x,r);});return r;}
-        chain.push(p);var cs=getComputedStyle(p);
-        if(!p.classList.contains("sk-x")){var c=col(cs.backgroundColor);if(c[3]>0.5||cs.backgroundImage!=="none"||p.classList.contains("sk-w")){chain.forEach(function(x){memo.set(x,false);});return false;}}
-        p=p.parentElement;}
-      chain.forEach(function(x){memo.set(x,true);});return true;}
-    var all=B.getElementsByTagName("*");
-    for(var i=0;i<all.length;i++){var el=all[i],tg=el.tagName;
-      if(/^(SCRIPT|STYLE|BR|OPTION)$/i.test(tg)||el.closest(".fxnav")||el.closest("svg"))continue;
-      if(/^(TABLE|CANVAS)$/i.test(tg)||tg==="svg"){if(!el.classList.contains("sk-w")&&el.offsetWidth>120&&onDark(el)){el.classList.add("sk-w");memo.set(el,false);}continue;}
-      var cs=null,c=solid(el);
-      if(c&&lum(c)>0.9&&el.offsetWidth>=180&&el.offsetHeight>=40&&!el.classList.contains("sk-c")&&!el.classList.contains("sk-x")&&!el.closest("table")&&el.parentElement&&onDark(el.parentElement)){el.classList.add("sk-c");if(el.offsetHeight<420)el.classList.add("sk-h");if(lum(c)>0.985)el.classList.add("sk-f");}
-      var hasText=false;for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim()){hasText=true;break;}
-      if(!hasText&&!/^(HR)$/i.test(tg))continue;
-      if(SK.test(el.className&&el.className.baseVal===undefined?el.className:""))continue;
-      if(!onDark(el))continue;
-      cs=getComputedStyle(el);var t=col(cs.color);
-      if(hasText&&lum(t)<0.62){var mx=Math.max(t[0],t[1],t[2]),mn=Math.min(t[0],t[1],t[2]),k="sk-t";
-        if(mx-mn>70){k=t[0]===mx?(t[1]>t[0]*0.72?"sk-m":"sk-r"):t[1]===mx?"sk-g":"sk-b";}else if(lum(t)>0.3)k="sk-m";
-        el.classList.add(k);}
-      if(parseFloat(cs.borderBottomWidth)>0||parseFloat(cs.borderTopWidth)>0||tg==="HR")el.classList.add("sk-l");}
-      // 다른 카드를 품은 상자는 떠오르지 않게(겹쳐서 두 번 뜨는 것 방지)
-    [].forEach.call(B.querySelectorAll(".sk-h"),function(e){if(e.querySelector(".sk-c"))e.classList.remove("sk-h");});
-  }
-  var tm=null;function later(){clearTimeout(tm);tm=setTimeout(run,80);}
-  if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",run);else run();
-  D.addEventListener("toggle",later,true);addEventListener("load",function(){run();new MutationObserver(later).observe(D.body,{childList:true,subtree:true});});
-})();</script><script src="https://cj323600-maker.github.io/the-other-dashboard/track/track.js" defer></script><!--/SKIN--><style id="acc2">/* 2026-12-05 세부 항목 */
+</style><style id="acc2">/* 2026-12-05 세부 항목 */
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.g2>.card,.g5>.card{margin-top:14px}
 .g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.g5 .card{padding:14px}.g5 h2{font-size:14.5px}
 .hr{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:10px}.hr div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
-.hr i{display:block;width:100%;background:#3182F6;border-radius:3px 3px 0 0;min-height:1px}.hr b{font-size:12.5px;font-weight:600;color:var(--mut);margin-bottom:2px}.hr span{font-size:12.5px;color:var(--mut);margin-top:3px}
+.hr i{display:block;width:100%;background:#3182f6;border-radius:3px 3px 0 0;min-height:1px}.hr b{font-size:12.5px;font-weight:600;color:var(--mut);margin-bottom:2px}.hr span{font-size:12.5px;color:var(--mut);margin-top:3px}
 table.mini td,table.mini th{padding:5px 4px;font-size:13px}table.mini td.n{white-space:nowrap}
 tr.dt td{padding-top:0;border-top:0;font-size:12.5px;color:var(--mut);line-height:1.55}tr.mn td{border-bottom:0}
-.tb{display:inline-block;background:#EEF4FF;color:#1B4FBF;border-radius:6px;padding:1px 6px;margin:1px 2px 1px 0;font-size:12.5px}
+.tb{display:inline-block;background:#233555;color:#7aa4ff;border-radius:6px;padding:1px 6px;margin:1px 2px 1px 0;font-size:12.5px}
 @media(max-width:1200px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}.g5{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.g5{grid-template-columns:minmax(0,1fr)}.hr span{font-size:12.5px}.hr b{font-size:12.5px}}
-tr.gh td{background:#EEF2F8;font-weight:700;font-size:12.5px;color:#3D4958;padding:4px 8px}tr.zr td{color:#8A94A3}.z{color:#A8B0BC}tr.sum td{border-top:2px solid #C9D2DE;font-weight:700}table.mn2 td,table.mn2 th{padding:6px 8px}.hr{height:96px}
+tr.gh td{background:#30313c;font-weight:700;font-size:12.5px;color:#cfd0d7;padding:4px 8px}tr.zr td{color:#8a94a3}.z{color:#a8b0bc}tr.sum td{border-top:2px solid #4e515f;font-weight:700}table.mn2 td,table.mn2 th{padding:6px 8px}.hr{height:96px}
 
 /* 2026-12-05 카드형 · 꺾은선 */
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.g4>.card{margin-top:14px}
 .lc{padding:22px 14px 0}.lp{position:relative;height:120px}.lp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.lp i{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#3182F6;border:2px solid #fff}.lp i.o{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border:0;background:#A9C4EE}
-.lp b{position:absolute;transform:translate(-50%,-22px);font-size:12.5px;font-weight:800;color:#16202A;white-space:nowrap}
+.lp i{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#3182f6;border:2px solid #40424f}.lp i.o{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border:0;background:#283850}
+.lp b{position:absolute;transform:translate(-50%,-22px);font-size:12.5px;font-weight:800;color:#e2e3e7;white-space:nowrap}
 .lx{position:relative;height:22px;margin-top:8px}.lx span{position:absolute;transform:translateX(-50%);font-size:12.5px;color:var(--mut);white-space:nowrap}.lx span.h{display:none}
-.gt{font-size:12.5px;font-weight:800;color:#1B4FBF;margin:12px 0 6px}.mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.mc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#F8FAFC;min-width:0}.mc.z0{opacity:.62;display:flex;justify-content:space-between;align-items:center;padding:8px 14px}.mc.z0 .m3{display:none}.mc.z0 .mv{font-size:16px;margin:0}.mt{font-size:13.5px;font-weight:800}.mv{font-size:26px;font-weight:800;margin:2px 0 6px}.mv small,.dv small{font-size:12.5px;color:var(--mut);margin-left:2px}
-.m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.m3 span{font-size:12.5px;color:var(--mut);line-height:1.3}.m3 b{display:block;font-size:14px;color:#16202A}
+.gt{font-size:12.5px;font-weight:800;color:#7aa4ff;margin:12px 0 6px}.mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#2c2e37;min-width:0}.mc.z0{opacity:.62;display:flex;justify-content:space-between;align-items:center;padding:8px 14px}.mc.z0 .m3{display:none}.mc.z0 .mv{font-size:16px;margin:0}.mt{font-size:13.5px;font-weight:800}.mv{font-size:26px;font-weight:800;margin:2px 0 6px}.mv small,.dv small{font-size:12.5px;color:var(--mut);margin-left:2px}
+.m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.m3 span{font-size:12.5px;color:var(--mut);line-height:1.3}.m3 b{display:block;font-size:14px;color:#e2e3e7}
 .md{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.5}
-.br{display:grid;grid-template-columns:minmax(0,1fr) 70px 46px;gap:8px;align-items:center;font-size:13px;padding:5px 0}.br span{overflow-wrap:anywhere}.br u{height:8px;background:#E9EEF5;border-radius:4px;display:block;text-decoration:none}.br s{display:block;height:8px;background:#3182F6;border-radius:4px}.br b{text-align:right;white-space:nowrap}
-.dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.dc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#F8FAFC;min-width:0}.dh b{font-size:14px;margin-right:6px}.dh span{font-size:12.5px;color:var(--mut)}.dv{font-size:24px;font-weight:800;margin-top:2px}
-.rl{display:grid;gap:8px}.rc{display:grid;grid-template-columns:92px minmax(0,1fr) 96px minmax(0,220px);gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#F8FAFC}
+.br{display:grid;grid-template-columns:minmax(0,1fr) 70px 46px;gap:8px;align-items:center;font-size:13px;padding:5px 0}.br span{overflow-wrap:anywhere}.br u{height:8px;background:#32333e;border-radius:4px;display:block;text-decoration:none}.br s{display:block;height:8px;background:#3182f6;border-radius:4px}.br b{text-align:right;white-space:nowrap}
+.dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.dc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#2c2e37;min-width:0}.dh b{font-size:14px;margin-right:6px}.dh span{font-size:12.5px;color:var(--mut)}.dv{font-size:24px;font-weight:800;margin-top:2px}
+.rl{display:grid;gap:8px}.rc{display:grid;grid-template-columns:92px minmax(0,1fr) 96px minmax(0,220px);gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#2c2e37}
 .rt{font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}.rm b{font-size:14.5px;margin-right:6px}.rb{margin-top:4px}.rs{text-align:right}.rs b{display:block;font-size:15px}.rs small,.rd small{display:block;font-size:12.5px;color:var(--mut)}.rd{font-size:12.5px;overflow-wrap:anywhere}
-.mr{display:block;margin:12px auto 0;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 18px;cursor:pointer;color:var(--mut)}
+.mr{display:block;margin:12px auto 0;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:#2a2b34;border-radius:99px;padding:8px 18px;cursor:pointer;color:var(--mut)}
 @media(max-width:1100px){.g4,.mg,.dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.rc{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.rt{grid-column:1/3}.rd{grid-column:1/3}.lp{height:96px}.lc{padding:22px 10px 0}.lp b{font-size:12.5px}.lx span{font-size:12.5px}}
 @media(max-width:420px){.g4,.dg{grid-template-columns:minmax(0,1fr)}.mg{grid-template-columns:minmax(0,1fr)}}
 
 /* 2026-12-05 가시성: 차트 아래 구역 글자 · 숫자를 키우고 진하게, 메뉴별은 순위 줄 + 3색 막대, 처음 들어온 기기 주황 표시 */
-.card h2{font-size:17px}.card h2 small{font-size:13px;color:#3D4958}
-.k.kn{border:2px solid #E8890C;background:#FFF7EA}.k.kn .l{color:#9A5200}
-.lgd{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;font-weight:700;color:#16202A;margin:2px 0 8px}.lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.c1{background:#1F5FBF}.c2{background:#A85A00}.c3{background:#7A45D6}
-.gt{font-size:14px;font-weight:800;color:#1B4FBF;margin:14px 0 4px;padding-bottom:4px;border-bottom:2px solid #D6E2F5}
+.card h2{font-size:17px}.card h2 small{font-size:13px;color:#cfd0d7}
+.k.kn{border:2px solid #e8890c;background:#554223}.k.kn .l{color:#ffc17a}
+.lgd{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;font-weight:700;color:#e2e3e7;margin:2px 0 8px}.lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.c1{background:#1f5fbf}.c2{background:#a85a00}.c3{background:#7a45d6}
+.gt{font-size:14px;font-weight:800;color:#7aa4ff;margin:14px 0 4px;padding-bottom:4px;border-bottom:2px solid #42476c}
 .mw{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr) 76px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.mn b{display:block;font-size:16px;font-weight:800;color:#16202A}.mn small{display:block;font-size:13px;color:#3D4958;margin-top:2px}
-.mb>div{display:flex;height:30px;border-radius:7px;overflow:hidden;min-width:60px}.mb i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14.5px;font-weight:800;color:#fff;min-width:26px}
-.mt2{text-align:right;font-size:26px;font-weight:800;color:#16202A;white-space:nowrap}.mt2 small{font-size:13px;color:#3D4958;margin-left:2px}
-.zl{margin-top:12px;font-size:13.5px;color:#3D4958;line-height:1.7}.zl b{display:block;color:#16202A}
-.br{font-size:15px;padding:7px 0;color:#16202A}.br u,.br s{height:10px;border-radius:5px}.br b{font-size:15.5px}
-.dc{background:#fff;border:1.5px solid #C9D2DE;padding:14px 16px}.dc.nw{border:2px solid #E8890C;background:#FFF7EA}.dh b{font-size:16px}.dh span{font-size:13px;color:#3D4958}.dv{font-size:30px}.md{font-size:13.5px;color:#27323F}
-.nb{display:inline-block;font-style:normal;font-size:12.5px;font-weight:800;background:#A85A00;color:#fff;border-radius:99px;padding:2px 9px;margin-right:6px;white-space:nowrap}
-.rc{background:#fff;border:1.5px solid #C9D2DE;padding:12px 16px}.rt{font-size:14.5px;color:#16202A}.rm b{font-size:16px}.rs b{font-size:17px}.rs small,.rd small{font-size:12.5px;color:#3D4958}.rd{font-size:13.5px;color:#16202A}.tag{font-size:12.5px;padding:2px 9px}.tb{font-size:12.5px}
+.mn b{display:block;font-size:16px;font-weight:800;color:#e2e3e7}.mn small{display:block;font-size:13px;color:#cfd0d7;margin-top:2px}
+.mb>div{display:flex;height:30px;border-radius:7px;overflow:hidden;min-width:60px}.mb i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14.5px;font-weight:800;color:#ffffff;min-width:26px}
+.mt2{text-align:right;font-size:26px;font-weight:800;color:#e2e3e7;white-space:nowrap}.mt2 small{font-size:13px;color:#cfd0d7;margin-left:2px}
+.zl{margin-top:12px;font-size:13.5px;color:#cfd0d7;line-height:1.7}.zl b{display:block;color:#e2e3e7}
+.br{font-size:15px;padding:7px 0;color:#e2e3e7}.br u,.br s{height:10px;border-radius:5px}.br b{font-size:15.5px}
+.dc{background:#2a2b34;border:1.5px solid #4e515f;padding:14px 16px}.dc.nw{border:2px solid #e8890c;background:#554223}.dh b{font-size:16px}.dh span{font-size:13px;color:#cfd0d7}.dv{font-size:30px}.md{font-size:13.5px;color:#d9dbe0}
+.nb{display:inline-block;font-style:normal;font-size:12.5px;font-weight:800;background:#a85a00;color:#ffffff;border-radius:99px;padding:2px 9px;margin-right:6px;white-space:nowrap}
+.rc{background:#2a2b34;border:1.5px solid #4e515f;padding:12px 16px}.rt{font-size:14.5px;color:#e2e3e7}.rm b{font-size:16px}.rs b{font-size:17px}.rs small,.rd small{font-size:12.5px;color:#cfd0d7}.rd{font-size:13.5px;color:#e2e3e7}.tag{font-size:12.5px;padding:2px 9px}.tb{font-size:12.5px}
 .flt button{font-size:13.5px;padding:7px 14px}
 @media(max-width:760px){.mw{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.mb{grid-column:1/3;grid-row:2}.mt2{font-size:22px}}
-</style></head><body><div class="wrap">
+</style><!--SKIN--><style>html,body{background:#111216!important;color:#F2F3F5}body:before{display:none!important}input[type=range]{accent-color:#3182F6}.bdg,.gb i{color:#fff!important;background-image:linear-gradient(rgba(17,18,22,.62),rgba(17,18,22,.62))!important}table.rp.t2c td.hi{color:#A9CBFF!important}</style><!--/SKIN--></head><body><div class="wrap">
 <div class="hd"><div><h1>접속 기록</h1><div class="sub" id="sub">포털과 보고서 링크로 들어온 기록 · 같은 기기 · 같은 화면은 30분에 한 번만 기록</div></div><span class="conf">[대외비]</span></div>
 <div id="box"><div class="wait">불러오는 중</div></div>
 </div>
@@ -192,7 +118,7 @@ function draw(){
   // 2026-12-05 사용자 지시("세부 줄은 지워, 복잡하지 않게, 카드로, 추이는 꺾은선"): 표 → 카드, 기록마다 붙던 세부 줄 삭제, 추이 2개는 꺾은선
   var line=function(vals,labs,every){var mx=Math.max.apply(null,vals)||1,n=vals.length,X=function(i){return n>1?i/(n-1)*100:50;},Y=function(v){return 100-v/mx*100;};
     var pts=vals.map(function(v,i){return X(i)+','+Y(v);}).join(' ');
-    return'<div class="lc"><div class="lp"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 '+pts+' 100,100" fill="rgba(49,130,246,.10)"/><polyline points="'+pts+'" fill="none" stroke="#3182F6" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'+
+    return'<div class="lc"><div class="lp"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 '+pts+' 100,100" fill="rgba(49,130,246,.10)"/><polyline points="'+pts+'" fill="none" stroke="#3182f6" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'+
      vals.map(function(v,i){return'<i style="left:'+X(i)+'%;top:'+Y(v)+'%"'+(v?'':' class="o"')+'></i>'+(v?'<b style="left:'+X(i)+'%;top:'+Y(v)+'%">'+v+'</b>':'');}).join('')+'</div>'+
      '<div class="lx">'+labs.map(function(l,i){return'<span style="left:'+X(i)+'%"'+(i%every?' class="h"':'')+'>'+esc(l)+'</span>';}).join('')+'</div></div>';};
   var dd=[],dl=[];for(var i=6;i>=0;i--){var d=new Date(Date.now()+9*3600e3-i*864e5).toISOString().slice(0,10);dl.push(+d.slice(5,7)+'/'+ +d.slice(8,10));dd.push(W.filter(function(r){return day(r.time)===d;}).length);}
