@@ -157,7 +157,31 @@ color:var(--ink);background:rgba(255,255,255,.88);border-color:rgba(255,255,255,
 @media (max-width:600px){.mx3 .mxr{grid-template-columns:1fr}.mx3 .sp,.mx3 .sp svg{height:46px}}
 @media (max-width:760px){.bw{height:150px}}
 </style>
-<!--FONT--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="kaafont">html,body,button,input,select,textarea,table,th,td,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}</style><!--/FONT--></head>
+<style id="rail1206">/* 2026-12-06 사용자 지시: 홈은 그대로, 보고서를 열면 왼쪽 메뉴를 좁은 레일로 접어 보고서를 넓게 */
+.grp svg{display:none}.grp{outline-offset:2px}
+@media (min-width:1025px){
+body.vw .side{width:76px;overflow:hidden;transition:width .18s ease,box-shadow .18s ease}
+body.vw .main{margin-left:76px}
+body.vw .side.ex{width:248px;box-shadow:18px 0 46px rgba(0,0,0,.5);background:#071434!important;backdrop-filter:none!important}
+body.vw .side.ex>*{min-width:248px;box-sizing:border-box}
+body.vw .side:not(.ex) .brand{padding:18px 0 12px;justify-content:center}
+body.vw .side:not(.ex) .brand>div:last-child,body.vw .side:not(.ex) .me>div:last-child{display:none}
+body.vw .side:not(.ex) .me{padding:12px 0 14px;justify-content:center}
+body.vw .side:not(.ex) .nav{padding:4px 8px 10px;overflow:hidden}
+body.vw .side:not(.ex) .nav a{display:none}
+body.vw .side:not(.ex) .nav a:first-child,body.vw .side:not(.ex) .grp{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 0 9px;margin:0 0 6px;border-radius:12px;font-size:12.5px;font-weight:700;line-height:1.2;letter-spacing:0;color:#D9E4F7;cursor:pointer;position:relative;text-align:center}
+body.vw .side:not(.ex) .nav a:first-child svg,body.vw .side:not(.ex) .grp svg{display:block;width:22px;height:22px;opacity:1}
+body.vw .side:not(.ex) .grp:hover,body.vw .side:not(.ex) .nav a:first-child:hover{background:var(--side2);color:#fff}
+body.vw .side:not(.ex) .grp.cur{background:linear-gradient(90deg,#2F6FD6,#4A8CF5);color:#fff;box-shadow:0 6px 16px rgba(20,60,150,.45)}
+body.vw .side:not(.ex) .grp.al:after{content:"";position:absolute;right:12px;top:7px;width:9px;height:9px;border-radius:50%;background:#FF6B60;box-shadow:0 0 0 2px rgba(7,20,52,.96)}
+.scrim.rx{display:block;position:fixed;inset:0;z-index:25;background:transparent}
+}
+/* 노트북 높이: 펼친 메뉴가 스크롤 없이 관리 묶음까지 보이게 */
+@media (min-width:1025px) and (max-height:740px){.brand{padding:14px 20px 8px}.nav a{padding:8px 12px;margin-bottom:1px}.grp{padding:10px 10px 4px}.me{padding:9px 20px 11px}}
+@media (min-width:1025px) and (max-height:640px){.nav a{padding:6px 12px}.grp{padding:7px 10px 3px}.me{padding:7px 20px 8px}.av{width:30px;height:30px}}
+@media (prefers-reduced-motion:reduce){body.vw .side{transition:none}}
+@media print{body.vw .main{margin-left:0}}
+</style><!--FONT--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="kaafont">html,body,button,input,select,textarea,table,th,td,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}</style><!--/FONT--></head>
 <body>
 <!--INTRO--><style>
 #intro{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 16px;text-align:center;transition:opacity .35s ease,visibility .35s}
@@ -297,9 +321,12 @@ function group(paths){var o={};MODS.forEach(function(m){o[m.key]=paths.filter(fu
 function isNew(it){return it.ts&&(now.getTime()-it.ts)<NEW_DAYS*86400000&&it.ts<=now.getTime();}
 var NAVCUR="home";function renderNav(cur){NAVCUR=cur;
   var html='<a href="#home" class="'+(cur==="home"?"on":"")+'">'+ico("home")+'홈</a>',g=null;
-  MODS.forEach(function(m){if(m.grp!==g){g=m.grp;html+='<div class="grp">'+g+'</div>';}
+  var GI={"보고":"file","분석":"trend","시장":"globe","관리":"check"},cg=BY[cur]?BY[cur].grp:"";
+  MODS.forEach(function(m){if(m.grp!==g){g=m.grp;html+='<div class="grp'+(g===cg?" cur":"")+'" data-g="'+g+'" role="button" tabindex="0" aria-label="'+g+' 메뉴 펼치기">'+ico(GI[g]||"grid")+'<span>'+g+'</span></div>';}
     html+='<a href="#'+m.key+'" class="'+(cur===m.key?"on":"")+'" style="--c:'+m.c+'">'+ico(m.ic)+esc(m.name)+(m.key==="check"?chkBadge():m.key==="access"?(TRH&&TRH.bad?'<span class="cst bad" title="접속 기록 점검 이상 '+TRH.bad+'건 · 보고서 점검 프로그램에서 확인">'+TRH.bad+'</span>':'<span class="cst" title="접속 기록 실시간 기록 중 · 자동 점검 이상 없음"></span>'):(fresh(m)&&!m.noList?'<span class="dot" title="36시간 이내 갱신"></span>':''))+'</a>';});
-  document.getElementById("nav").innerHTML=html;
+  var nv=document.getElementById("nav");nv.innerHTML=html;
+  // 레일 상태에서도 점검 이상이 보이게: 이상 표시가 있는 메뉴의 묶음 머리글에 빨간 점
+  [].forEach.call(nv.querySelectorAll("a .bad"),function(x){var e=x.closest("a").previousElementSibling;while(e&&!e.classList.contains("grp"))e=e.previousElementSibling;if(e)e.classList.add("al");});
 }
 // 2026-11-22: 홈 "최근 5개 회차 출품 · 낙찰 실적"(출품 및 낙찰 추이 게시본의 회차 값)과 "일간보고 총평"(일보 .summ의 l1 · l2 · 경매 영향 줄)
 var RND=null,SUMM=null,MACRO=null,WSUM=null;
@@ -397,14 +424,25 @@ function renderModule(m,sub){
 var lastRoute="";
 function route(force){
   var hs=(location.hash||"#home").slice(1),parts=hs.split("/"),key=parts[0],sub=parts.slice(1).join("/"),m=BY[key];
-  renderNav(m?key:"home");
+  renderNav(m?key:"home");document.body.classList.toggle("vw",!!m);
   if(!force&&hs===lastRoute&&m&&!(sub==="list"))return; // 보고서 보는 중에는 데이터 갱신으로 iframe을 다시 그리지 않음
   lastRoute=hs; if(m)renderModule(m,sub);else renderHome();
 }
 var side=document.getElementById("side"),scrim=document.getElementById("scrim");
 function menu(o){side.classList.toggle("open",o);scrim.classList.toggle("open",o);}
 document.getElementById("burger").onclick=function(){menu(!side.classList.contains("open"));};scrim.onclick=function(){menu(false);};
-window.addEventListener("hashchange",function(){menu(false);route(true);window.scrollTo(0,0);fxView();});
+/*RAIL 2026-12-06: 보고서를 보는 동안(PC 1,025px 이상) 왼쪽 메뉴는 좁은 레일, 마우스를 올리거나 누르면 보고서 위로 겹쳐 펼쳐짐*/
+var _rt=0;function railOn(){return document.body.classList.contains("vw")&&window.innerWidth>=1025;}
+function rail(o){clearTimeout(_rt);if(!railOn())o=false;side.classList.toggle("ex",o);scrim.classList.toggle("rx",o);}
+side.addEventListener("mouseenter",function(){if(!railOn())return;clearTimeout(_rt);_rt=setTimeout(function(){rail(true);},110);});
+side.addEventListener("mouseleave",function(){clearTimeout(_rt);_rt=setTimeout(function(){rail(false);},260);});
+side.addEventListener("click",function(e){if(railOn()&&!side.classList.contains("ex")&&!e.target.closest("a"))rail(true);});
+side.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("grp")){e.preventDefault();rail(true);var n=e.target.nextElementSibling;if(n&&n.focus)n.focus();}});
+side.addEventListener("focusout",function(e){if(!side.contains(e.relatedTarget)){clearTimeout(_rt);_rt=setTimeout(function(){rail(false);},160);}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")rail(false);});
+scrim.addEventListener("click",function(){rail(false);});window.addEventListener("resize",function(){if(!railOn())rail(false);});
+/*/RAIL*/
+window.addEventListener("hashchange",function(){menu(false);rail(false);route(true);window.scrollTo(0,0);fxView();});
 // 2026-11-22: 짧은 움직임(화면 전환 · 숫자 올라가기 · 카드 차례 등장). 기기의 동작 줄이기 설정이면 끔
 function noMo(){return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);}
 function fxView(){if(noMo())return;var v=document.getElementById("view");v.classList.remove("vin");void v.offsetWidth;v.classList.add("vin");}
