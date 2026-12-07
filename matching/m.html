@@ -496,7 +496,7 @@ function renderRes(){const W=wide(), S=SIMS.slice().reverse(); if(ssel==null||ss
   el.innerHTML=HD()+`<div class="pane p1">${p1}${W?'':p2}</div><div class="pane p2">${W?p2:''}</div><div class="pane p3">${W?`<div class="sec"><h2>회차 상세</h2></div><div class="sheet" role="dialog">${p3i}</div>${rpt}`:''}</div>`+(!W&&ssel&&ssel[2]?wrapSheet(p3i,false):'');}
 const FRS={req:'request.html',adj:'stock.html?p=adj',oldm:'stock.html?p=oldm',newm:'stock.html?p=newm',yu:'stock.html?p=yu'}, FRT={req:'요청 장부',adj:'가격 조정',oldm:'기존 회원 활성화 리스트',newm:'신규 회원 모집 리스트',yu:'회원 부족 차량 리스트'}, STK=['adj','oldm','newm','yu'];   /* 2026-12-07 사용자 지시(12/7 회의): 현재 유찰 재고 기준 화면 4개(stock.html) */
 function renderFrame(){const W=wide(), el=document.getElementById('app'); el.className='app t1'+(W?' w':''); const cur=el.querySelector('iframe[data-fr]'); if(cur&&cur.dataset.fr===mode) return;
-  el.innerHTML=HD()+`<div class="pane p1"><iframe class="frm" data-fr="${mode}" title="${FRT[mode]}" src="${FRS[mode]}${FRS[mode].includes('?')?'&':'?'}e=1&b=261205052246"></iframe></div>`; document.body.style.overflow='';}
+  el.innerHTML=HD()+`<div class="pane p1"><iframe class="frm" data-fr="${mode}" title="${FRT[mode]}" src="${FRS[mode]}${FRS[mode].includes('?')?'&':'?'}e=1&b=${Math.floor(Date.now()/6e5)}"></iframe></div>`; document.body.style.overflow='';}
 addEventListener('message',e=>{const d=e.data; if(d&&d.kaaH){const fr=document.querySelector('iframe[data-fr="'+d.id+'"]'); if(fr) fr.style.height=d.kaaH+'px';}});
 /* 2026-12-04 사용자 지시: 유찰 차량 분석 · 회원 부족 차종의 항목을 누르면 팝업. 탭 안 화면(iframe)이 보낸 내용을 바깥 화면에서 띄움(그 iframe이 보낸 것만 받음) */
 const yShut=()=>{const y=document.getElementById('ypw'); if(y){y.remove(); document.body.style.overflow='';}};
