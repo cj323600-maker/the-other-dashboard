@@ -1,0 +1,28 @@
+// 요청 장부 기록 옮겨 쌓기(2026-12-07). ntfy.sh 통로에 12시간 남아 있는 기록을 읽어 track/req.json에 더함(같은 번호 n은 한 번만).
+// 자동 점검(.github/workflows/check.yml)이 10분마다 실행. 화면(matching/request.html)은 이 파일 + 통로 실시간 구독을 합쳐 보여 줌.
+const fs = require('fs'), path = require('path');
+const NT = 'kaa-erp-req-626782b61f7fb4e8';
+const F = path.join(__dirname, '..', 'track', 'req.json');
+const TEAMS = ['출품영업', 'FC', '법인영업', '플랫폼매입', '코오롱인증중고차(시너지)', '경매운영', '회원운영', '전략기획'];
+const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+function clean(e, ts) {
+  if (!e || typeof e !== 'object' || !e.n || !e.id || (e.t !== 'add' && e.t !== 'upd') || TEAMS.indexOf(e.by) < 0) return null;
+  if (e.t === 'add' && (TEAMS.indexOf(e.b) < 0 || !e.o)) return null;
+  const r = { n: S(e.n, 24), t: e.t, id: S(e.id, 24), by: e.by, ts: +ts || 0 };
+  if (e.t === 'add') { r.b = e.b; r.o = S(e.o, 60); r.m = S(e.m, 200); r.q = S(e.q, 20); r.d = S(e.d, 12); }
+  else { if (e.s != null && +e.s >= 1 && +e.s <= 4) r.s = +e.s; if (e.r != null && e.r !== '') r.r = S(e.r, 200); if (r.s == null && r.r == null) return null; }
+  return r;
+}
+(async () => {
+  let log = { v: 1, ev: [] };
+  try { log = JSON.parse(fs.readFileSync(F, 'utf8')); } catch (e) {}
+  const seen = {}; log.ev.forEach(e => { seen[e.n] = 1; });
+  let txt = '';
+  try { const r = await fetch(`https://ntfy.sh/${NT}/json?poll=1&since=all`); txt = await r.text(); } catch (e) { console.log('ntfy 읽기 실패', e.message); return; }
+  let add = 0;
+  txt.split('\n').forEach(l => { let m; try { m = JSON.parse(l); } catch (e) { return; } if (!m || m.event !== 'message') return;
+    let d; try { d = JSON.parse(m.message); } catch (e) { return; } const r = clean(d, m.time); if (!r || seen[r.n]) return; seen[r.n] = 1; log.ev.push(r); add++; });
+  log.ev.sort((a, b) => a.ts - b.ts); log.ev = log.ev.slice(-20000);
+  if (add || !fs.existsSync(F)) { log.updated = new Date(Date.now() + 9 * 3600e3).toISOString().replace('T', ' ').slice(0, 19); fs.writeFileSync(F, JSON.stringify(log)); }
+  console.log('요청 장부 기록 추가', add, '건 · 전체', log.ev.length, '건');
+})();
