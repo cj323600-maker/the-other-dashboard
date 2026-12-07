@@ -575,7 +575,7 @@ function sumView(){
 function repHead(){const x=JT.length?JT[JT.length-1]:null;return `<div class="card"><div class="ch"><h2>결과 리포트${x?' ('+(+x.test.slice(5,7))+'/'+(+x.test.slice(8,10))+' 경매)':''}</h2><span class="why"><button class="btn noprint" data-print="1">인쇄 / PDF로 저장</button></span></div><div class="cb"><p class="small" style="margin:0">경매 결과가 들어오면 두 가지를 봄. <b>가. 요청 효과</b>: 영업 · 회원운영 요청을 전부 수락했다면 출품 · 낙찰 · 유찰이 얼마나 달라졌을지. <b>나. 판정 검증</b>: 경매 전 판정(더 가져올 차 · 수요 약함)이 실제 결과와 맞았는지.</p></div></div>`;}
 function rp3(me){const R=[['check','주간 점검','이번 달 과제: 팀이 과제대로 움직이고 있나, 과제 근거(판정)가 그대로인가'],['report','결과 리포트','경매 결과: 판정한 차가 실제로 그렇게 팔렸나, 요청을 전부 수락했다면 낙찰이 몇 대 달라졌나']];
 
-  return `<div class="rp3h">점검 · 검증 리포트 2종 <span>눌러서 다른 리포트로 이동</span></div><div class="rp3" role="tablist" aria-label="점검 · 검증 리포트 2종">${R.map(r=>`<button role="tab" data-rp="${r[0]}" aria-current="${r[0]===me}"><b>${r[1]}${r[0]===me?' <em>지금 보는 화면</em>':' <i>이동 ›</i>'}</b><span>${r[2]}</span></button>`).join('')}</div>`;}
+  return `<div class="rp3h">점검 · 검증 리포트 2종 <span>눌러서 다른 리포트로 이동</span></div><div class="rp3" role="tablist" aria-label="점검 · 검증 리포트 2종">${R.map(r=>`<button role="tab" data-rp="${r[0]}" aria-current="${r[0]===me}"><b>${r[1]}${r[0]===me?'':' <i>이동 ›</i>'}</b><span>${r[2]}</span></button>`).join('')}</div>`;}
 function flow(me){
   const b=(k,t,d)=>`<div class="fb ${me===k?'me':''}"><b>${t}</b>${d}</div>`;
   return `<div class="flow">${b('ops','전략기획실 / 경매운영팀','전략기획실이 월초 과제 발행(대표님 과제), 경매운영팀이 매주 목 판정 갱신 확인')}<span class="ar">→</span>${b('sales','영업','4주 과제 실행, 매주 진행 체크')}<span class="ar" title="영업은 사지 않는 출품사를 회원 후보로 소개">⇄</span>${b('member','회원운영','신규 전문 바이어 모집, 영업이 소개한 출품사 전환')}</div>`;
