@@ -29,7 +29,7 @@ input,select{width:100%;background:var(--in);border:1px solid var(--line);border
 .it .tm i{font-style:normal;background:#26262E;border-radius:7px;padding:2px 9px}.it .tm i.to{background:#1B2A45;color:#9CC2FF}.it .tm u{text-decoration:none;color:var(--mut)}
 .it .tm s{text-decoration:none;margin-left:auto;font-size:12.5px;font-weight:700;color:#C9CCD4;background:#34363F;border-radius:5px;padding:0 6px}
 .it h3{margin:8px 0 2px;font-size:17px;font-weight:800;line-height:1.3}
-.it p{margin:0;font-size:14.5px;color:#D5D8DE}
+.it p{margin:0;font-size:14.5px;color:#D5D8DE}.it ul.mi{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.it ul.mi li{padding:5px 10px;background:#2a2b33;border:1px solid #3a3b45;border-radius:8px;font-size:14px;font-weight:700;color:#F2F3F5;word-break:keep-all;overflow-wrap:anywhere}.it ul.mi li:first-child{background:#16306a;border-color:#1B64DA}
 .it .rp{margin-top:6px;background:var(--in);border-radius:8px;padding:6px 10px;font-size:14px;color:#F2C48C}
 .it .nb{display:flex;gap:8px;margin-top:9px}
 .it .nb div{flex:1;background:var(--in);border-radius:10px;padding:7px 10px}.it .nb span{display:block;font-size:12.5px;color:var(--mut);font-weight:600}.it .nb b{font-size:16.5px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -82,6 +82,7 @@ var NEXT='12/9';var TEAMS=['출품영업','FC','법인영업','플랫폼매입',
    화면은 보관분 + 중계 실시간 구독을 합쳐 시간 순으로 다시 계산. 팀 링크 ?tm=1~8(TEAMS 순서)로 들어오면 그 팀으로 기록. */
 var NT='kaa-erp-req-626782b61f7fb4e8',ARC='../track/req.json',MK='kaa_req_team';
 var EV=[],SEEN={},M={},L=[],lf='전체',me='',live=0;
+function mItems(m){m=String(m||'');if(!m)return '';return '<ul class="mi">'+m.split(' · ').map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function S(v,n){return String(v==null?'':v).slice(0,n)}
 function stl(t,ok){var e=document.getElementById('stl');e.textContent=t;e.className='stl'+(ok?' ok':'')}
@@ -109,7 +110,7 @@ function item(x,op){var st=x.s>=2?'<s>'+SN[x.s]+'</s>':'',rc=me===x.b||me==='전
  if(x.s==1&&rc)b+='<button class="p" data-a="2" data-id="'+x.id+'">완료</button><button data-a="3" data-id="'+x.id+'">보류</button>';
  if(x.s==0&&sd)b+='<button data-a="4" data-id="'+x.id+'">요청 취소</button>';
  if(x.s<2&&(rc||sd))b+='<button data-a="r" data-id="'+x.id+'">회신 적기</button>';
- return '<div class="it"><div class="tm"><i>'+esc(x.a)+'</i><u>→</u><i class="to">'+esc(x.b)+'</i>'+st+'</div><h3>'+esc(x.o)+'</h3><p>'+esc(x.m)+'</p>'+(x.r?'<div class="rp">'+esc(x.rb)+' 회신: '+esc(x.r)+'</div>':'')+(x.z?'<div class="rp z">'+SN[x.s]+' 결과: '+esc(x.z)+'</div>':'')+
+ return '<div class="it"><div class="tm"><i>'+esc(x.a)+'</i><u>→</u><i class="to">'+esc(x.b)+'</i>'+st+'</div><h3>'+esc(x.o)+'</h3>'+mItems(x.m)+(x.r?'<div class="rp">'+esc(x.rb)+' 회신: '+esc(x.r)+'</div>':'')+(x.z?'<div class="rp z">'+SN[x.s]+' 결과: '+esc(x.z)+'</div>':'')+
   '<div class="nb"><div><span>대수 · 곳</span><b>'+esc(x.q)+'</b></div><div><span>기한 (경매일)</span><b>'+esc(x.d)+'</b></div></div>'+(b?'<div class="acts">'+b+'</div>':'')+
   '<details class="hs" data-h="'+x.id+'"'+(op[x.id]?' open':'')+'><summary>처리 이력 '+x.h.length+'건 · 마지막 '+hm(x.u)+'</summary>'+x.h.map(function(h){return '<div><b>'+hm(h.ts)+'</b><i>'+esc(h.by)+'</i><span>'+h.k+(h.r?' · '+esc(h.r):'')+'</span></div>'}).join('')+'</details></div>'}
 function led(){var h='';['전체'].concat(TEAMS).forEach(function(t){h+='<button class="chip'+(t==lf?' on':'')+'" data-t="'+t+'">'+t+'</button>'});document.getElementById('flt').innerHTML=h;
