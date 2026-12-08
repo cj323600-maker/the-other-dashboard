@@ -259,7 +259,7 @@ body{display:block!important;padding-left:72px}body.prt{padding-left:0}
 @media(max-width:899px){.ov .s1 .ovg,.ov .s2 .ovg{grid-template-columns:minmax(0,1fr)}.ov .s2 .ovg>.ovk:last-child{grid-column:auto}}
 @media(max-width:520px){.ov .ovh,.ov .ovk{padding:14px}.ov .ovg{padding:10px;gap:10px}.ov dl>div{grid-template-columns:minmax(0,1fr);gap:2px}.ov .ovs>header{padding:12px 14px}.ov .ovf b{font-size:22px}.ov .ovn b{font-size:24px}}
 @media(max-height:820px) and (min-width:1000px){.ov{gap:12px}.ov .ovh{padding:14px 18px}.ov .ovg{padding:12px;gap:12px}.ov .ovk{padding:14px 16px;gap:10px}.ov dl{gap:8px}}
-</style><!--MTLIGHT--><script>/* 매칭 테이블 화이트 화면(2026-12-08 사용자 지시 "화이트 시안으로 매칭 테이블 교체"): 화면 내용 · 배치는 그대로, 어두운 색을 밝은 화면용으로 바꿈. 덧붙인 글자 · 마우스 올림 상태까지 대비 4.5 이상. tools/mt_light.py가 빌드 때 넣음. */
+</style><style id="gcol1208">.gc1.gA>header{background:#2B5797!important}.gc1.gB>header{background:#2E8B73!important}.gc1.gC>header{background:#C27C1E!important}.gc1.gD>header{background:#8E5A9A!important}.gc1>header,.gc1>header b,.gc1>header em,.gc1>header span{color:#fff!important}</style><!--MTLIGHT--><script>/* 매칭 테이블 화이트 화면(2026-12-08 사용자 지시 "화이트 시안으로 매칭 테이블 교체"): 화면 내용 · 배치는 그대로, 어두운 색을 밝은 화면용으로 바꿈. 덧붙인 글자 · 마우스 올림 상태까지 대비 4.5 이상. tools/mt_light.py가 빌드 때 넣음. */
 (function(){
 const P=s=>{const m=s&&s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return{r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1}};
 const hsl=({r,g,b})=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return{h,s,l}};
@@ -275,12 +275,13 @@ function tx(c,onColor){const x=hsl(c);if(onColor)return null;if(isN(x)){if(x.l<.
 /* 마우스 올림 · 누름 · 선택 상태 규칙(:hover · :focus · :active)의 색도 밝은 화면용으로 바꿈 */
 const RX=/:(hover|focus|focus-visible|focus-within|active|before|after|placeholder|marker)/;
 function fixRules(rules){for(const r of rules){if(r.cssRules&&!r.selectorText){try{fixRules(r.cssRules)}catch(e){}continue}
-  if(!r.style||!r.selectorText||!RX.test(r.selectorText)||r.__lm)continue;r.__lm=1;const st=r.style;
+  if(!r.style||!r.selectorText||r.__lm)continue;r.__lm=1;const st=r.style;const PS=RX.test(r.selectorText);
   const VV=v=>{if(!v)return v;return v.replace(/var\((--[\w-]+)[^)]*\)/g,(m,k)=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||m)};
   const hx=v=>{const m=v&&v.match(/#([0-9a-f]{3,8})\b/i);if(!m)return null;let h=m[1];if(h.length<=4)h=h.split('').map(z=>z+z).join('');return{r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16),a:h.length>6?parseInt(h.slice(6,8),16)/255:1}};
   const bgs=VV(st.backgroundColor||st.background||'');
   const b=P(bgs)||hx(bgs)||(bgs&&P((bgs.match(/rgba?\([^)]+\)/)||[])[0]));
   if(b){const v=bg(b);if(v){st.setProperty('background-color',v,'important');st.setProperty('background-image','none','important')}}
+  if(!PS)continue;   /* 일반 규칙은 바탕만 미리 바꿈: 다시 그릴 때 검은 줄 방지 */
   const c=P(st.color);if(c){const v=tx(c,false);if(v)st.setProperty('color',v,'important')}
   const bc=P(st.borderColor||st.borderTopColor);if(bc){const v=bd(bc);if(v)st.setProperty('border-color',v,'important')}}}
 function fixSheets(){for(const sh of document.styleSheets){try{fixRules(sh.cssRules)}catch(e){}}}

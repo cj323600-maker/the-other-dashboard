@@ -16,12 +16,13 @@ function tx(c,onColor){const x=hsl(c);if(onColor)return null;if(isN(x)){if(x.l<.
 /* 마우스 올림 · 누름 · 선택 상태 규칙(:hover · :focus · :active)의 색도 밝은 화면용으로 바꿈 */
 const RX=/:(hover|focus|focus-visible|focus-within|active|before|after|placeholder|marker)/;
 function fixRules(rules){for(const r of rules){if(r.cssRules&&!r.selectorText){try{fixRules(r.cssRules)}catch(e){}continue}
-  if(!r.style||!r.selectorText||!RX.test(r.selectorText)||r.__lm)continue;r.__lm=1;const st=r.style;
+  if(!r.style||!r.selectorText||r.__lm)continue;r.__lm=1;const st=r.style;const PS=RX.test(r.selectorText);
   const VV=v=>{if(!v)return v;return v.replace(/var\((--[\w-]+)[^)]*\)/g,(m,k)=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||m)};
   const hx=v=>{const m=v&&v.match(/#([0-9a-f]{3,8})\b/i);if(!m)return null;let h=m[1];if(h.length<=4)h=h.split('').map(z=>z+z).join('');return{r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16),a:h.length>6?parseInt(h.slice(6,8),16)/255:1}};
   const bgs=VV(st.backgroundColor||st.background||'');
   const b=P(bgs)||hx(bgs)||(bgs&&P((bgs.match(/rgba?\([^)]+\)/)||[])[0]));
   if(b){const v=bg(b);if(v){st.setProperty('background-color',v,'important');st.setProperty('background-image','none','important')}}
+  if(!PS)continue;   /* 일반 규칙은 바탕만 미리 바꿈: 다시 그릴 때 검은 줄 방지 */
   const c=P(st.color);if(c){const v=tx(c,false);if(v)st.setProperty('color',v,'important')}
   const bc=P(st.borderColor||st.borderTopColor);if(bc){const v=bd(bc);if(v)st.setProperty('border-color',v,'important')}}}
 function fixSheets(){for(const sh of document.styleSheets){try{fixRules(sh.cssRules)}catch(e){}}}
