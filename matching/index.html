@@ -360,8 +360,9 @@ const rgb=(h,s,l)=>{if(!s){const v=Math.round(l*255);return[v,v,v]}const q=l<.5?
 const out=(c,h,s,l)=>{const[r,g,b]=rgb(h,s,Math.max(0,Math.min(1,l)));return c.a<1?`rgba(${r},${g},${b},${c.a})`:`rgb(${r},${g},${b})`};
 const isN=x=>x.s<.22||x.l<.06;
 // 바탕: 어두운 무채색 → 밝은 회색 · 흰색(카드가 바탕보다 밝게), 어두운 유채색 → 옅은 같은 색, 중간 밝기 유채색(단추 · 막대)은 그대로
-function bg(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;if(x.l<.11)return out(c,.6,.1,.875);if(x.l<.155)return out(c,.6,.06,.965);return out(c,.6,.1,.925)}   /* 2026-12-08 구분 강화: 바탕 87.5% · 카드 96.5% · 카드 안 상자 92.5%, 차이를 키움 */   /* 2026-12-08 밝기 두 단계 낮춤: 바탕 회색 90.5% · 카드 96% · 카드 안 상자 93% *//* 바탕 = 옅은 회청색, 카드 = 흰색, 카드 안 상자 = 옅은 회색 */if(x.l<.32)return out(c,x.h,Math.min(.3,x.s*.35),.915);return null}   /* 2026-12-08 파스텔 줄임: 색 바탕은 채도 30% 이하 */
-function bd(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;return out(c,.6,.1,.74-Math.max(0,x.l-.2)*.4)}if(x.l<.32)return out(c,x.h,Math.min(.4,x.s*.5),.68);return null}
+function bg(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;if(x.l<.11)return out(c,.6,.1,.875);if(x.l<.155)return out(c,.6,.06,.965);return out(c,.6,.1,.925)}   /* 2026-12-08 구분 강화: 바탕 87.5% · 카드 96.5% · 카드 안 상자 92.5%, 차이를 키움 */   /* 2026-12-08 밝기 두 단계 낮춤: 바탕 회색 90.5% · 카드 96% · 카드 안 상자 93% *//* 바탕 = 옅은 회청색, 카드 = 흰색, 카드 안 상자 = 옅은 회색 */if(x.s>.6&&x.l>=.24)return null;   /* 2026-12-08 팀 색처럼 진한 유채색 칸은 그대로 */
+if(x.l<.32)return out(c,x.h,Math.min(.12,x.s*.15),.93);return null}   /* 2026-12-08 파스텔 더 옅게(채도 12% 이하) */   /* 2026-12-08 파스텔 줄임: 색 바탕은 채도 30% 이하 */
+function bd(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;return out(c,.6,.1,.74-Math.max(0,x.l-.2)*.4)}if(x.s>.6&&x.l>=.24)return null;if(x.l<.32)return out(c,x.h,Math.min(.4,x.s*.5),.68);return null}
 // 글자: 밝은 무채색 → 진한 회색 · 검정, 밝은 유채색 → 같은 색을 진하게(흰 바탕 대비 확보)
 function tx(c,onColor){const x=hsl(c);if(onColor)return null;if(isN(x)){if(x.l<.5)return null;return out(c,x.h,0,Math.max(.1,.1+(1-x.l)*.9))}if(x.l>.4){const s=Math.min(1,x.s*1.05);const hd=x.h*360;const L=(hd>=15&&hd<170)?.3:(hd<15||hd>=330)?.38:.42;return out(c,x.h,s,L)}return null}
 
