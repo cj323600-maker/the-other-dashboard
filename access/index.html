@@ -141,11 +141,6 @@ function draw(){
   // 구성 카드 4개(막대)
   var mini=function(t,arr){var mx=arr.length?arr[0][1]:1;return'<div class="card"><h2>'+t+'<small>최근 7일 · 단위 건</small></h2>'+(arr.length?arr.slice(0,5).map(function(p){return'<div class="br"><span>'+esc(p[0])+'</span><u><s style="width:'+(p[1]/mx*100)+'%"></s></u><b>'+p[1]+'건</b></div>';}).join(''):'<div class="br"><span>-</span></div>')+'</div>';};
   h+='<div class="g4">'+mini('기기 종류',by(W,function(r){return r.dev||'구분 없음';}))+mini('브라우저',by(W,function(r){return r.browser||'-';}))+mini('지역 (국가 · 시도)',by(W,function(r){return loc(r);}))+mini('들어온 경로',by(W,function(r){return r.ref?(r.ref.split('/')[0]==='cj323600-maker.github.io'?'포털 · 보고서 화면':r.ref.split('/')[0]):'주소 직접 입력 · 메신저';}))+'</div>';
-  // 기기별 카드
-  var dv=by(W,function(r){return r.vid;});
-  h+='<div class="card"><h2>기기별 접속<small>최근 7일 · 기기 '+dv.length+'대 · 그중 처음 들어온 기기 '+dv.filter(function(p){return isNew(p[0]);}).length+'대(앞쪽 · 주황 표시)</small></h2><div class="dg">'+
-   dv.sort(function(x,y){return(isNew(y[0])?1:0)-(isNew(x[0])?1:0)||y[1]-x[1];}).slice(0,30).map(function(p){var a=W.filter(function(r){return r.vid===p[0];}),l=a[0],pp=by(a,function(r){return r.page;})[0],ss=a.some(function(r){return r.sec!=null;})?a.reduce(function(x,r){return x+N(r.sec);},0):null;
-    return'<div class="dc'+(isNew(p[0])?' nw':'')+'"><div class="dh"><b>'+esc(p[0])+'</b>'+(isNew(p[0])?'<em class="nb">처음 들어온 기기 · '+esc(FIRST[p[0]].slice(5).replace('-','/'))+'</em>':'')+'<span>'+esc(devs(l))+'</span></div><div class="dv">'+p[1]+'<small>건</small></div><div class="md">머문 시간 합계 '+(ss==null?'-':dur(ss))+' · '+esc(loc(l))+'</div><div class="md">주로 본 화면 '+esc(pp?pp[0]+' '+pp[1]+'건':'-')+'</div><div class="md">마지막 접속 '+esc(l.time.slice(5,16))+'</div></div>';}).join('')+'</div></div>';
   // 최근 기록 카드
   var kinds=["all","직접 링크","포털 안에서 열람","포털에서 새 창"],rows=F==="all"?R:R.filter(function(r){return r.kind===F;});
   h+='<div class="card"><h2>최근 접속 기록<small>'+rows.length+'건 중 최근 '+Math.min(rows.length,MORE?100:15)+'건 · 머문 시간은 화면을 보고 있던 시간</small></h2><div class="flt">'+kinds.map(function(k){return'<button type="button" data-k="'+k+'" aria-pressed="'+(F===k)+'">'+(k==="all"?"전체":KN[k])+'</button>';}).join('')+'</div><div class="rl">'+
