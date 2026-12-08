@@ -498,7 +498,7 @@ function jtView(){
    +`</tbody></table></div></div></div>`;
   return h;
 }
-// 2026-11-25 사용자 지시: 팀 입력(수락 · 반려) 켬. 누르면 이 기기에 바로 저장하고, 받는 곳(구글 앱스 스크립트 웹 앱, track.js의 EP)이 연결되면
+// 2026-11-25 사용자 지시: 팀 입력(수락 · 반려) 켬. 누르면 이 기기에 바로 저장하고, 받는 개소(구글 앱스 스크립트 웹 앱, track.js의 EP)이 연결되면
 // 'ERP 접속 기록' 파일의 '과제 회신' 탭에도 한 줄씩 쌓임. 화면을 열 때 시트의 회신(항목마다 마지막 회신)을 읽어 모든 사람이 같은 상태를 봄.
 const state=(()=>{try{return JSON.parse(localStorage.getItem('kaa_mt_reply')||'{}')}catch(e){return {}}})();
 const REP_EP=()=>window.KAA_TRACK_EP||'';
@@ -669,7 +669,7 @@ function salesView(){
   <div class="rule"><b>할 일 기준</b>: 아래 차종을 우선 입찰. 입찰가는 경매 낙찰가 범위(하위 25% ~ 중앙값)를 참고. 대수는 차종 전체의 여유분이라 다른 영업팀 목표와 나눠 씀.</div><div class="tg">`;
   take.slice(0,6).forEach((r,i)=>{const id='tk-'+team+i;
     h+=`<div class="task"><div class="t1"><span class="nm">${r.name} <span class="s" style="font-weight:400;color:var(--muted)">${r.year}</span></span><span class="goal">+${r.target}대<small> /주</small></span></div>
-    <div class="kv"><span>주력 모델</span><span>${r.det.slice(0,2).join(', ')}</span><span>많은 주행</span><span>${r.km.join(', ')}</span><span>낙찰가</span><span>${won(r.p25)} ~ ${won(r.p50)}</span><span>근거</span><span>제값에 나오면 100대 중 ${Math.round(r.fr)}대 낙찰, 산 회원 ${r.nb}곳</span></div>
+    <div class="kv"><span>주력 모델</span><span>${r.det.slice(0,2).join(', ')}</span><span>많은 주행</span><span>${r.km.join(', ')}</span><span>낙찰가</span><span>${won(r.p25)} ~ ${won(r.p50)}</span><span>근거</span><span>제값에 나오면 100대 중 ${Math.round(r.fr)}대 낙찰, 산 회원 ${r.nb}개소</span></div>
     <div>${sure(r.sure,r.conf)}</div><div class="acts">${btns(id)}</div></div>`;});
   h+=`</div></div></div>`;
   } else {
@@ -706,18 +706,18 @@ function salesView(){
       h+=`</tbody></table></div>`;
     }
     if(T.stop.length){
-      h+=`<div class="warnbox" style="margin-top:10px"><b>받지 않는 차 (출품 줄이기)</b>: ${T.stop.map(r=>`${r.name} ${r.year} (제값 낙찰률 ${r.fr}%, 산 회원 ${r.nb}곳)`).join(' / ')}. 회원을 늘려서 풀 문제가 아니라 출품 전 차주와 다른 채널을 논의.</div>`;
+      h+=`<div class="warnbox" style="margin-top:10px"><b>받지 않는 차 (출품 줄이기)</b>: ${T.stop.map(r=>`${r.name} ${r.year} (제값 낙찰률 ${r.fr}%, 산 회원 ${r.nb}개소)`).join(' / ')}. 회원을 늘려서 풀 문제가 아니라 출품 전 차주와 다른 채널을 논의.</div>`;
     }
     h+=`</div></div>`;
   }
   if(!isBid){
     const LD=DATA.leads[team];
     if(LD&&LD.n){
-      h+=`<div class="card"><div class="ch"><h2><span class="no">4</span>회원 전환 후보 출품사 (회원운영에 소개)</h2><span class="why">근거: ${DATA.meta.lastmd} 회차에 차를 냈지만 경매에서 산 기록이 없는 출품사 ${LD.n}곳 (그중 매매상사형 ${LD.dealer}곳, 출품 ${LD.cars}대)</span></div><div class="cb">
-      <div class="rule"><b>할 일</b>: 이미 관계가 있는 출품사 중 경매에서 차를 사지 않는 곳을 회원운영에 소개만 함. 접촉부터 가입, 첫 낙찰까지는 회원운영이 추적. 차종을 정해 "이 차 살 회원"을 요청하지 않음 (아래 설명).<br><b>왜 차종 단위 요청을 안 하나</b>: 16회차에 16대 이상 산 회원 ${DATA.buyerConc.n}곳도 한 차종 비중은 평균 ${DATA.buyerConc.topUnit}%, 차군으로 넓혀야 ${DATA.buyerConc.topGroup}%. 회원은 차종이 아니라 차군과 시장(수출국, 내수 소매)으로 사고, 수요 약함 차종의 남는 차는 차종당 회당 약 1대 수준이라 모집 단위가 되지 않음.</div>
+      h+=`<div class="card"><div class="ch"><h2><span class="no">4</span>회원 전환 후보 출품사 (회원운영에 소개)</h2><span class="why">근거: ${DATA.meta.lastmd} 회차에 차를 냈지만 경매에서 산 기록이 없는 출품사 ${LD.n}개소 (그중 매매상사형 ${LD.dealer}개소, 출품 ${LD.cars}대)</span></div><div class="cb">
+      <div class="rule"><b>할 일</b>: 이미 관계가 있는 출품사 중 경매에서 차를 사지 않는 개소를 회원운영에 소개만 함. 접촉부터 가입, 첫 낙찰까지는 회원운영이 추적. 차종을 정해 "이 차 살 회원"을 요청하지 않음 (아래 설명).<br><b>왜 차종 단위 요청을 안 하나</b>: 16회차에 16대 이상 산 회원 ${DATA.buyerConc.n}개소도 한 차종 비중은 평균 ${DATA.buyerConc.topUnit}%, 차군으로 넓혀야 ${DATA.buyerConc.topGroup}%. 회원은 차종이 아니라 차군과 시장(수출국, 내수 소매)으로 사고, 수요 약함 차종의 남는 차는 차종당 회당 약 1대 수준이라 모집 단위가 되지 않음.</div>
       <div class="tw"><table><thead><tr><th>출품사</th><th>구분</th><th class="n">${DATA.meta.lastmd} 출품</th><th class="n">낙찰 대수 (대)</th><th>회신<span class="thn">${replyNote()}</span></th></tr></thead><tbody>
       ${LD.top.map((v,i)=>`<tr><td>${v.name}</td><td>${v.typ==='매매상사형'?'<span class="tag t-hi">매매상사형</span>':'<span class="tag t-mid">업종 확인 필요</span>'}</td><td class="n">${v.n}대</td><td class="n">${v.sold}대</td><td><div class="acts">${btns('ld-'+team+i,'req')}</div></td></tr>`).join('')}
-      </tbody></table></div>${LD.n>LD.top.length?`<div class="empty">외 ${LD.n-LD.top.length}곳은 전체 목록에서 확인. 회원 명단과 이름으로 대조한 결과라 실제 회원 여부 확인 필요</div>`:''}</div></div>`;
+      </tbody></table></div>${LD.n>LD.top.length?`<div class="empty">외 ${LD.n-LD.top.length}개소는 전체 목록에서 확인. 회원 명단과 이름으로 대조한 결과라 실제 회원 여부 확인 필요</div>`:''}</div></div>`;
     }
   }
   h+=`<div class="card"><div class="ch"><h2>지난주 과제 결과</h2><span class="why">${DATA.meta.wk[0]} 경매의 다음 날 집계 반영 뒤 표시</span></div><div class="cb"><div class="tw"><table><thead><tr><th>과제</th><th class="n">목표 (대)</th><th class="n">실행 (대)</th><th class="n">낙찰 대수 (대)</th><th>판정</th></tr></thead><tbody><tr><td colspan="5" class="empty">첫 발행 주라 결과 없음. 다음 주부터 과제별로 "목표 달성 / 미달 / 판단 보류"가 표시됨</td></tr></tbody></table></div></div></div>`;
@@ -729,15 +729,15 @@ function memberView(){
   const mx=Math.max(...months.map(m=>m[1]));
   let h=flow('member');
   h+=`<div class="card"><div class="cb mi2" style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center">
-    <div><b style="font-size:15px">지금 신규 회원 유입은 월 약 ${Math.round(months.slice(0,-1).reduce((a,m)=>a+m[1],0)/Math.max(1,months.length-1))}곳이지만, 남는 차와 연결돼 있지 않음</b>
-    <p class="small" style="margin:6px 0 0">최근 8회차에 처음 낙찰받은 회원은 ${R.new8}곳(내수 ${R.new8dom} / 수출 ${R.new8exp})으로 회당 ${R.new8buy}대를 삼. 그런데 이들이 "수요 약함" 차종을 산 비중은 ${R.newWeak}%로 기존 회원(${R.oldWeak}%)과 비슷함. 그래서 이번 과제는 가입 수가 아니라 <b>남는 차를 꾸준히 살 전문 바이어</b>를 정해 모집하는 것.</p></div>
+    <div><b style="font-size:15px">지금 신규 회원 유입은 월 약 ${Math.round(months.slice(0,-1).reduce((a,m)=>a+m[1],0)/Math.max(1,months.length-1))}개소가지만, 남는 차와 연결돼 있지 않음</b>
+    <p class="small" style="margin:6px 0 0">최근 8회차에 처음 낙찰받은 회원은 ${R.new8}개소(내수 ${R.new8dom} / 수출 ${R.new8exp})으로 회당 ${R.new8buy}대를 삼. 그런데 이들이 "수요 약함" 차종을 산 비중은 ${R.newWeak}%로 기존 회원(${R.oldWeak}%)과 비슷함. 그래서 이번 과제는 가입 수가 아니라 <b>남는 차를 꾸준히 살 전문 바이어</b>를 정해 모집하는 것.</p></div>
     <div><span class="lab">월별 첫 낙찰 회원 수 (${+months[0][0].slice(5)}~${+months[months.length-1][0].slice(5)}월, ${+months[months.length-1][0].slice(5)}월은 ${R.lastRounds}회차)</span>
     <div style="display:flex;gap:6px;align-items:flex-end;min-height:96px;margin-top:8px">${months.map(m=>`<div style="flex:1;text-align:center;font-size:11px"><div style="background:var(--accent-bg);height:${Math.round(m[1]/mx*60)}px;border-radius:2px 2px 0 0"></div><b>${m[1]}</b><br><span class="muted">${+m[0].slice(5)}월</span></div>`).join('')}</div></div>
   </div></div>`;
   h+=`<div class="sum">
-    <div class="sbox"><span class="k">1. 신규 전문 바이어 모집 (1순위)</span><div class="v">약 ${SP.exp.need+SP.dom.need}곳 필요 <small>12주 목표 20곳</small></div><div class="d">남는 차 주 ${Math.round(Mm.exp.surplus+Mm.dom.surplus)}대를 이 차를 꾸준히 사는 회원으로 소화하는 기준</div></div>
-    <div class="sbox gray"><span class="k">2. 휴면 회원 다시 부르기 (보조)</span><div class="v">${R.personas.exp.dormN+R.personas.dom.dormN}곳 휴면 <small>급감 ${R.personas.exp.dropN+R.personas.dom.dropN}곳</small></div><div class="d">예전에 이 차종을 샀는데 최근 16회차에 거의 안 산 회원</div></div>
-    <div class="sbox dark"><span class="k">3. 모집하지 않는 곳</span><div class="v">차가 모자란 차종</div><div class="d">회원을 늘리면 경쟁만 커지고 회원 마진이 줄어듦. 영업 확보로 해결</div></div>
+    <div class="sbox"><span class="k">1. 신규 전문 바이어 모집 (1순위)</span><div class="v">약 ${SP.exp.need+SP.dom.need}개소 필요 <small>12주 목표 20개소</small></div><div class="d">남는 차 주 ${Math.round(Mm.exp.surplus+Mm.dom.surplus)}대를 이 차를 꾸준히 사는 회원으로 소화하는 기준</div></div>
+    <div class="sbox gray"><span class="k">2. 휴면 회원 다시 부르기 (보조)</span><div class="v">${R.personas.exp.dormN+R.personas.dom.dormN}개소 휴면 <small>급감 ${R.personas.exp.dropN+R.personas.dom.dropN}개소</small></div><div class="d">예전에 이 차종을 샀는데 최근 16회차에 거의 안 산 회원</div></div>
+    <div class="sbox dark"><span class="k">3. 모집하지 않는 개소</span><div class="v">차가 모자란 차종</div><div class="d">회원을 늘리면 경쟁만 커지고 회원 마진이 줄어듦. 영업 확보로 해결</div></div>
   </div>`;
   const prof=(key,no,title,who,routes,note)=>{
     const g=Mm[key], sp=SP[key], P=R.personas[key];
@@ -752,10 +752,10 @@ function memberView(){
       <span class="lab">어디서 찾나 (모집 경로)</span>
       <ol style="margin:0 0 10px;padding-left:18px;font-size:13px">${routes}</ol>
       <span class="lab">왜 "전문 바이어"인가</span>
-      <p class="small" style="margin:0">지금 이 차종을 산 회원 ${g.buyersNow}곳 중 회당 0.5대 이상 꾸준히 사는 곳은 ${sp.bigN}곳뿐이고, 이들이 물량의 ${sp.bigShare}%를 삼. 이런 회원 1곳이 회당 약 ${sp.perRound}대를 사므로, 남는 차 주 ${g.surplus}대를 소화하려면 약 ${sp.need}곳이 필요. 가입만 하고 안 사는 회원을 늘리는 것은 의미가 없음. 모집은 차종 하나가 아니라 이 유형 전체로 함: 많이 사는 회원도 한 차종 비중은 평균 ${DATA.buyerConc.topUnit}%임.</p>
+      <p class="small" style="margin:0">지금 이 차종을 산 회원 ${g.buyersNow}개소 중 회당 0.5대 이상 꾸준히 사는 개소는 ${sp.bigN}개소뿐이고, 이들이 물량의 ${sp.bigShare}%를 삼. 이런 회원 1개소가 회당 약 ${sp.perRound}대를 사므로, 남는 차 주 ${g.surplus}대를 소화하려면 약 ${sp.need}개소가 필요. 가입만 하고 안 사는 회원을 늘리는 것은 의미가 없음. 모집은 차종 하나가 아니라 이 유형 전체로 함: 많이 사는 회원도 한 차종 비중은 평균 ${DATA.buyerConc.topUnit}%임.</p>
       ${note?`<div class="warnbox" style="margin-top:10px">${note}</div>`:''}
     </div></div></div>
-    <div class="goalbar"><span><b>목표 (제안)</b>: 12주 동안 대상 차종을 회당 0.5대 이상 사는 신규 회원 +10곳. <b>이번 달</b>: 접촉 20곳, 가입 5곳, 첫 낙찰 3곳. 매주 아래 단계별 숫자 체크</span><span class="acts">${btns('m-'+key)}<select aria-label="진행 상태"><option>상태: 발행</option><option>접수</option><option>진행</option><option>완료</option></select></span></div>
+    <div class="goalbar"><span><b>목표 (제안)</b>: 12주 동안 대상 차종을 회당 0.5대 이상 사는 신규 회원 +10개소. <b>이번 달</b>: 접촉 20개소, 가입 5개소, 첫 낙찰 3개소. 매주 아래 단계별 숫자 체크</span><span class="acts">${btns('m-'+key)}<select aria-label="진행 상태"><option>상태: 발행</option><option>접수</option><option>진행</option><option>완료</option></select></span></div>
     <div class="cb" style="padding-top:8px"><span class="lab">이번 달 모집 진행 (매주 경매 후 갱신)</span>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:12.5px">
       ${['접촉','가입 (보증금)','첫 낙찰','정착 (4주 3대+)'].map((t,i)=>`<div style="border:1px solid var(--line);border-radius:6px;padding:8px 4px;background:${i===3?'var(--accent-soft)':'var(--bg)'}"><div class="muted">${t}</div><b style="font-size:18px">-</b></div>`).join('')}</div></div></div>`;
@@ -763,11 +763,11 @@ function memberView(){
   const vt=R.vendorTop.map(v=>`${v.name}(최신 회차 ${v.n}대 출품)`).join(', ');
   h+=prof('exp','1','신규 수출 전문 바이어 모집',
     `수출 회원. 국가는 이 차들을 실제로 사가는 ${R.personas.exp.countries.map(c=>c[0]).join(', ')}. 대형 SUV/승합 2021~22년식과 독일 세단 2014~20년식을 꾸준히 사는 바이어.`,
-    `<li><b>수출팀 바이어 회원 전환</b>: 코오롱오토인터내셔널 플랫폼의 같은 국가 바이어를 경매 회원으로 연결 (수출팀 협조)</li><li><b>국가별 수출 실적 업체</b>: UNI-PASS 수출 신고로 해당 국가에 이 차종을 내보낸 업체 중 회원이 아닌 곳</li><li><b>기존 수출 회원의 소개</b>: 같은 나라 바이어 추천 (아테온 알바니아, 봉고 몽골처럼 몇 곳에만 의존하는 차종도 함께 해결)</li>`,
+    `<li><b>수출팀 바이어 회원 전환</b>: 코오롱오토인터내셔널 플랫폼의 같은 국가 바이어를 경매 회원으로 연결 (수출팀 협조)</li><li><b>국가별 수출 실적 업체</b>: UNI-PASS 수출 신고로 해당 국가에 이 차종을 내보낸 업체 중 회원이 아닌 개소</li><li><b>기존 수출 회원의 소개</b>: 같은 나라 바이어 추천 (아테온 알바니아, 봉고 몽골처럼 몇 개소에만 의존하는 차종도 함께 해결)</li>`,
     mktBox(R.personas.exp.countries));
   h+=prof('dom','2','신규 내수 전문 매매상사 모집',
     '내수 매매상사. 2019~2023년식 RV와 중대형 세단(K5, 카니발, 그랜저, G90, 스타리아 등)을 소매로 파는 상사. 대표님이 말씀하신 "5년 미만 차를 사는 매매상사"와 같은 대상.',
-    `<li><b>영업이 소개한 출품사</b>: 출품은 하는데 경매에서 사지 않는 곳, ${DATA.meta.lastmd} 회차 기준 ${R.vendorDealer}곳 (출품영업 ${DATA.leads['출품영업'].n}곳). 영업 메뉴 4번에서 소개하면 여기로 들어옴. 예: ${vt}. 이름 대조 기준이라 확인 필요</li><li><b>회원이 적은 지역의 매매단지</b>: 회원 주소 데이터로 지역별 회원 분포를 만들어 공백 지역 확인 (대표님 지시 "회원 분류 기호" 작업과 연결)</li><li><b>다른 경매장 이용 상사</b>: 코오롱오토옥션 시세 서비스(PM) 체험과 함께 제안</li>`,
+    `<li><b>영업이 소개한 출품사</b>: 출품은 하는데 경매에서 사지 않는 개소, ${DATA.meta.lastmd} 회차 기준 ${R.vendorDealer}개소 (출품영업 ${DATA.leads['출품영업'].n}개소). 영업 메뉴 4번에서 소개하면 여기로 들어옴. 예: ${vt}. 이름 대조 기준이라 확인 필요</li><li><b>회원이 적은 지역의 매매단지</b>: 회원 주소 데이터로 지역별 회원 분포를 만들어 공백 지역 확인 (대표님 지시 "회원 분류 기호" 작업과 연결)</li><li><b>다른 경매장 이용 상사</b>: 코오롱오토옥션 시세 서비스(PM) 체험과 함께 제안</li>`,
     '');
   // dormant
   const dl=[...R.personas.exp.dormant,...R.personas.dom.dormant].sort((a,b)=>(a.st!=='휴면')-(b.st!=='휴면')||b.prev-a.prev).slice(0,10);
@@ -775,13 +775,13 @@ function memberView(){
   <div class="rule"><b>할 일</b>: 이탈 이유 확인 후 대상 차종 출품 일정 안내. 최근에도 다른 차를 꾸준히 사는 회원은 보고도 안 산 것이라 대상에서 뺌.</div>
   <div class="tw"><table class="dmt"><thead><tr><th>회원</th><th>구분</th><th class="n hm">마지막 낙찰일 (월/일)</th><th class="hm">주로 사던 차종 (이전 30회차)</th><th class="n">예전 대상 차종 구매 (대)</th><th class="n">예전 전체 구매 (대)</th><th class="n">최근 16회차 구매 (대)</th><th>상태</th><th>회신<span class="thn">${replyNote()}</span></th></tr></thead><tbody>
   ${dl.map((m,i)=>`<tr><td>${m.name}<small class="om">마지막 낙찰 ${m.last} (${m.ago===0?'이번 회차':m.ago+'회차 전'})<br>주로 사던 차종 ${m.fav||'-'}</small></td><td data-l="구분">${m.ctry}</td><td class="n hm" style="white-space:nowrap">${m.last} <span class="muted">(${m.ago===0?'이번 회차':m.ago+'회차 전'})</span></td><td class="hm">${m.fav||'-'}</td><td class="n" data-l="예전 대상 차종 구매">${m.prev}대</td><td class="n" data-l="예전 전체 구매">${m.prevAll}대</td><td class="n" data-l="최근 16회차">${m.post}대</td><td data-l="상태">${m.st==='휴면'?'<span class="tag t-hi">대상 차종 구매 끊김</span>':'<span class="tag t-mid">대상 차종 구매 급감</span>'}</td><td><div class="acts">${btns('dm-'+i)}</div></td></tr>`).join('')}
-  </tbody></table></div><div class="empty">대상 차종 기준 휴면 ${R.personas.exp.dormN+R.personas.dom.dormN}곳, 급감 ${R.personas.exp.dropN+R.personas.dom.dropN}곳. 회원 전체로는 이전 30회차 5대 이상 사다가 최근 16회차 0대인 휴면 회원이 ${R.dormAll}곳.</div></div></div>`;
+  </tbody></table></div><div class="empty">대상 차종 기준 휴면 ${R.personas.exp.dormN+R.personas.dom.dormN}개소, 급감 ${R.personas.exp.dropN+R.personas.dom.dropN}개소. 회원 전체로는 이전 30회차 5대 이상 사다가 최근 16회차 0대인 휴면 회원이 ${R.dormAll}개소.</div></div></div>`;
   // not recruiting
   const pr=Mm.price, st=Mm.stop;
-  h+=`<div class="card"><div class="ch"><h2><span class="no dark">-</span>이번 주 회원 모집을 하지 않는 곳</h2><span class="why">원인이 회원 부족이 아니라서 다른 팀 과제로 넘김</span></div><div class="cb"><div class="tw"><table><thead><tr><th>대상</th><th>이유</th><th>넘긴 곳</th></tr></thead><tbody>
+  h+=`<div class="card"><div class="ch"><h2><span class="no dark">-</span>이번 주 회원 모집을 하지 않는 개소</h2><span class="why">원인이 회원 부족이 아니라서 다른 팀 과제로 넘김</span></div><div class="cb"><div class="tw"><table><thead><tr><th>대상</th><th>이유</th><th>넘긴 개소</th></tr></thead><tbody>
   <tr><td><b>차가 모자란 차종</b><span class="s">${R.strongTop.join(', ')} 등</span></td><td>이미 잘 팔림. 회원을 더 붙이면 경쟁만 커지고 회원 마진이 줄어듦</td><td>영업: 더 가져올 묶음</td></tr>
   ${pr?pr.rows.map(r=>`<tr><td><b>${r.name}</b> ${r.year}</td><td>고가로 나온 차가 많음. 제값 낙찰률 ${r.fr}%</td><td>영업: 희망가 조정 연락</td></tr>`).join(''):''}
-  ${st?st.rows.map(r=>`<tr><td><b>${r.name}</b> ${r.year}</td><td>제값에 나와도 100대 중 ${Math.round(r.fr)}대만 팔림, 산 회원 ${r.nb}곳</td><td>영업: 받지 않는 차</td></tr>`).join(''):''}
+  ${st?st.rows.map(r=>`<tr><td><b>${r.name}</b> ${r.year}</td><td>제값에 나와도 100대 중 ${Math.round(r.fr)}대만 팔림, 산 회원 ${r.nb}개소</td><td>영업: 받지 않는 차</td></tr>`).join(''):''}
   </tbody></table></div></div></div>`;
   return h;
 }
@@ -796,7 +796,7 @@ function detail(){
   const {r,y}=gsel, c=r.cells[y], YLs=['2023년 이후','2021~22년','2019~20년','2017~18년','2014~16년','2013년 이전'];
   let h=`<div class="det"><h3>${r.name} <span class="muted" style="font-size:13px;font-weight:400">${YLs[y]}</span></h3>${vchip(c.v,c.sure)}`;
   if(c.v==='표본'){return h+`<p style="margin-top:8px">16회차 출품이 30대 미만(주 ${c.n}대)이라 이 칸만으로는 판정하지 않음. 차군 묶음 판정을 참고로만 보고 지시는 내지 않음.</p></div>`;}
-  h+=`<div class="row"><span>주 출품</span><span>${c.n}대</span><span>제값 낙찰률</span><span>${c.fr}% (기준 55%)</span><span>고가로 나온 차</span><span>${c.over}%</span><span>산 회원</span><span>${c.nb}곳, 수출 ${c.exp}%</span><span>낙찰 가격대</span><span>${rng(c.p25,c.p75)} (가운데 50%)</span><span>주력 모델</span><span>${c.det.join(', ')}</span><span>많은 주행</span><span>${c.km.join(', ')} km</span></div>`;
+  h+=`<div class="row"><span>주 출품</span><span>${c.n}대</span><span>제값 낙찰률</span><span>${c.fr}% (기준 55%)</span><span>고가로 나온 차</span><span>${c.over}%</span><span>산 회원</span><span>${c.nb}개소, 수출 ${c.exp}%</span><span>낙찰 가격대</span><span>${rng(c.p25,c.p75)} (가운데 50%)</span><span>주력 모델</span><span>${c.det.join(', ')}</span><span>많은 주행</span><span>${c.km.join(', ')} km</span></div>`;
   if(c.pt&&c.pt.length) h+=`<span class="lab">연식 × 주행별 시세 (낙찰가 중앙값, 3대 이상)</span><div class="tw"><table style="font-size:12px"><thead><tr><th>연식 (년)</th><th>주행거리 (만 km)</th><th class="n">낙찰 대수 (대)</th><th class="n">시세, 같은 조건 낙찰가 중앙값 (만원)</th></tr></thead><tbody>${c.pt.map(p=>`<tr><td>${p[0]}</td><td>${p[1].replace('만','만 km')}</td><td class="n">${p[2]}대</td><td class="n">${won(p[3])}</td></tr>`).join('')}</tbody></table></div>`;
   const tm=Object.entries(r.teams).sort((a,b)=>b[1]-a[1]).map(([t,p])=>t+' '+p+'%').join(', ');
   h+=`<div class="order"><b>이 칸에서 나간 지시</b>`;
@@ -898,9 +898,9 @@ function checkView(){
     const m=bn.match(/^(\S+) (.*)$/); if(!m) return {ok:false,n:0}; const yrs=m[2]==='전 연식'?['2021년 이후','2017~20년','2016년 이전']:m[2].split(' + ');
     return {ok:false,n:yrs.reduce((s,y)=>s+(sk[m[1]+' '+y]||0),0)};};
   rows.forEach(r=>{const m=r[1].match(/^더 가져올 묶음: (.*)$/); if(m){const a=nowAmt(r[0],m[1]); if(a) r[3]=a;}});
-  rows.push(['회원운영','신규 수출 전문 바이어','가입 5곳, 첫 낙찰 3곳']);
-  rows.push(['회원운영','신규 내수 전문 매매상사','가입 5곳, 첫 낙찰 3곳']);
-  rows.push(['영업 → 회원운영','회원 전환 후보 출품사 소개','소개 '+DATA.leadDealer+'곳 중 접촉 100%']);
+  rows.push(['회원운영','신규 수출 전문 바이어','가입 5개소, 첫 낙찰 3개소']);
+  rows.push(['회원운영','신규 내수 전문 매매상사','가입 5개소, 첫 낙찰 3개소']);
+  rows.push(['영업 → 회원운영','회원 전환 후보 출품사 소개','소개 '+DATA.leadDealer+'개소 중 접촉 100%']);
   let h=flow('none');if(!BT.ok)h+=`<div class="warnbox" style="margin-bottom:12px">지금 고른 판정 기간은 4주 전에 같은 길이의 기간이 없어, 아래 3번 4주 전 판정 비교는 참고만 함. 과제와 점검은 기본 16 회차 기준으로 봄.</div>`;
   h+=`<div class="sum">
    <div class="sbox"><span class="k">이번 달 과제</span><div class="v">${rows.length}건</div><div class="d">${DATA.meta.task} 4회차 (${DATA.meta.wk[0]} ~ ${DATA.meta.wk[3]}), 매주 목요일 진행과 판정 갱신</div></div>
@@ -1040,7 +1040,7 @@ function ordSum(F,c0){
   const tiles=(h1[0]&&h2[0]?tile('회차 구간별 출품',fmt(h1[0]),fmt(h2[0]),'대',up(h1[0],h2[0]),d1+' → '+d2)+tile('회차 구간별 낙찰률',pc(h1[1],h1[0]),pc(h2[1],h2[0]),'%',up(r1,r2),`낙찰 ${fmt(h1[1])}대 → ${fmt(h2[1])}대`):'')
     +(PR[2][1]?`<div class="ot"><em>고가로 나온 차 낙찰률</em><div class="otv"><b class="${PR[2][2]/PR[2][1]>0.55?'up':''}">${pc(PR[2][2],PR[2][1])}%</b></div><small>출품 ${fmt(PR[2][1])}대 중 낙찰 ${fmt(PR[2][2])}대</small></div>`:'')
     +(tb?`<div class="ot"><em>가장 많이 산 회원 비중</em><div class="otv"><b class="${tsh>=30?'wn':''}">${tsh.toFixed(1)}%</b></div><small>${tb[0]} · 낙찰 ${fmt(F.w)}대 중 ${fmt(tb[1])}대</small></div>`:'');
-  const tipR=x=>`<div class="otip"><strong>${x[0]} 경매</strong>${x[1]?`<dl><dt>출품</dt><dd>${fmt(x[1])}대</dd><dt>낙찰</dt><dd>${fmt(x[2])}대</dd><dt>유찰</dt><dd>${fmt(x[1]-x[2])}대</dd><dt>낙찰률</dt><dd>${pc(x[2],x[1])}%</dd>${[['제값',0],['저가',1],['고가',2],['비교할 시세 없는 차',3]].filter(z=>x[3][z[1]][0]).map(z=>`<dt>${z[0]} 출품</dt><dd>${fmt(x[3][z[1]][0])}대 중 낙찰 ${fmt(x[3][z[1]][1])}대</dd>`).join('')}${x[2]?`<dt>산 곳</dt><dd>내수 ${fmt(x[4])}대 · 수출 ${fmt(x[5])}대</dd>`:''}${x[6]?`<dt>낙찰가 중앙값</dt><dd>${fmt(x[6])}만원</dd>`:''}</dl>`:'<p>이 회차에는 출품이 없었음</p>'}</div>`;
+  const tipR=x=>`<div class="otip"><strong>${x[0]} 경매</strong>${x[1]?`<dl><dt>출품</dt><dd>${fmt(x[1])}대</dd><dt>낙찰</dt><dd>${fmt(x[2])}대</dd><dt>유찰</dt><dd>${fmt(x[1]-x[2])}대</dd><dt>낙찰률</dt><dd>${pc(x[2],x[1])}%</dd>${[['제값',0],['저가',1],['고가',2],['비교할 시세 없는 차',3]].filter(z=>x[3][z[1]][0]).map(z=>`<dt>${z[0]} 출품</dt><dd>${fmt(x[3][z[1]][0])}대 중 낙찰 ${fmt(x[3][z[1]][1])}대</dd>`).join('')}${x[2]?`<dt>산 개소</dt><dd>내수 ${fmt(x[4])}대 · 수출 ${fmt(x[5])}대</dd>`:''}${x[6]?`<dt>낙찰가 중앙값</dt><dd>${fmt(x[6])}만원</dd>`:''}</dl>`:'<p>이 회차에는 출품이 없었음</p>'}</div>`;
   const bars=`<div class="obr">${by.map((x,k)=>`<div class="obc${k>=hf?' rc':''}${k<2?' tl':k>=by.length-2?' tr':''}" tabindex="0">${tipR(x)}<b>${x[1]?pc(x[2],x[1])+'%':'-'}</b><div class="obb"><i style="height:${x[1]/mxr*100}%"><s style="height:${x[1]?x[2]/x[1]*100:0}%"></s></i></div><span>${x[0]}</span><small>${fmt(x[1])} / ${fmt(x[2])}대</small></div>`).join('')}</div><div class="obl"><span><i class="a"></i>출품</span><span><i class="b"></i>낙찰</span><span>막대 위 = 낙찰률 · 아래 = 출품 / 낙찰 · 막대에 마우스를 올리거나 누르면 그 회차 상세</span></div>`;
   return `<div class="osum"><span class="lab">오더 근거 요약 (최근 ${W}회차 · ${F.m} ${F.y}년식)</span>
     <div class="ohd"><b>경매 1회당 +${fmt(F.q)}대</b><span>${F.q*W<=F.add+1e-9?'더 가져온 차가 전부 유찰돼도 낙찰률 55% 유지':`전부 유찰돼도 55%가 유지되는 한도는 ${W}회차에 ${F.add.toFixed(1)}대(1회차당 ${(F.add/W).toFixed(1)}대) · 1대 단위로 맞춘 요청이라 매 회차 ${fmt(F.q)}대는 한도보다 많음`}${tq?` · 팀 배분 ${tq}`:''}</span><p class="ofx"><span>낙찰 ${fmt(F.w)}대로 낙찰률 55%가 되는 출품 한도 <b>${(F.w/0.55).toFixed(1)}대</b></span><i>−</i><span>지금 출품 <b>${fmt(F.n)}대</b></span><i>=</i><span>여유 <b>${F.add.toFixed(1)}대</b>(${W}회차 합계)</span><i>÷</i><span>${W}회차</span><i>→</i><span>1회차당 <b>${(F.add/W).toFixed(1)}대</b></span><i>→</i><span>1회차당 약 <b>${fmt(F.q)}대</b>${F.add/W<0.5?' (1대 미만은 1대)':''}</span></p></div>
@@ -1048,7 +1048,7 @@ function ordSum(F,c0){
     <div class="osg"><div><div class="ost">회차별 출품과 낙찰</div>${bars}
       <table class="osx" style="margin-top:8px">${th('구간')}<tbody>${tr(d1+' '+hf+'개 회차',h1[0],h1[1])}${tr(d2+' '+(W-hf)+'개 회차',h2[0],h2[1],'sub')}${tr('합계',F.n,F.w,'tot')}</tbody></table></div>
     <div><div class="ost">가격 구분별 출품과 낙찰</div><table class="osx">${th('가격 구분')}<tbody>${PR.map(x=>tr(x[0],x[1],x[2])).join('')}${tr('합계',F.n,F.w,'tot')}</tbody></table>
-    <div class="ost" style="margin-top:12px">산 곳</div><table class="osx"><thead><tr><th>구분</th><th>낙찰 (대)</th><th>비중 (%)</th></tr></thead><tbody><tr><th>내수 회원</th><td>${fmt(dm)}</td><td>${pc(dm,F.w)}</td></tr><tr><th>수출 회원</th><td>${fmt(ex)}</td><td>${pc(ex,F.w)}</td></tr>${tb?`<tr><th>가장 많이 산 회원 (${tb[0]})</th><td>${fmt(tb[1])}</td><td>${pc(tb[1],F.w)}</td></tr>`:''}</tbody></table></div></div>${tmT}
+    <div class="ost" style="margin-top:12px">산 개소</div><table class="osx"><thead><tr><th>구분</th><th>낙찰 (대)</th><th>비중 (%)</th></tr></thead><tbody><tr><th>내수 회원</th><td>${fmt(dm)}</td><td>${pc(dm,F.w)}</td></tr><tr><th>수출 회원</th><td>${fmt(ex)}</td><td>${pc(ex,F.w)}</td></tr>${tb?`<tr><th>가장 많이 산 회원 (${tb[0]})</th><td>${fmt(tb[1])}</td><td>${pc(tb[1],F.w)}</td></tr>`:''}</tbody></table></div></div>${tmT}
     ${warn.length?`<div class="osw"><b>확인할 점</b><ul>${warn.map(p=>`<li>${p}</li>`).join('')}</ul></div>`:''}</div>`;
 }
 function modalHTML(){
@@ -1068,7 +1068,7 @@ function modalHTML(){
     acts=[['영업','희망가가 같은 조건 낙찰 범위 중앙 이하일 때만 받기. 그 이상이면 소매, 수출 등 다른 채널 안내'+(c.pf?`<br><b>고가로 나온 차가 ${c.over}%라 희망가 조정이 먼저</b>`:'')],
       ['회원운영',`이 차종만 보고 모집하지 않음. 남는 차는 ${c.exp>=50?'수출':'내수'} 전문 바이어 모집 목표에 합산 (이 칸 몫 회당 약 ${c.q}대)`],
       ['입찰','입찰하지 않음']];}
-  else if(c.v==='중단'){gcls='stop';g1=`받지 않는 차: 제값 낙찰률 ${(c.fw/c.fn*100).toFixed(1)}% (기준 20% 미만), 산 회원 ${c.nb}곳`;
+  else if(c.v==='중단'){gcls='stop';g1=`받지 않는 차: 제값 낙찰률 ${(c.fw/c.fn*100).toFixed(1)}% (기준 20% 미만), 산 회원 ${c.nb}개소`;
     acts=[['영업','출품 전 차주와 다른 채널 논의. 경매로 받지 않음'],['회원운영','모집 안 함 (회원을 늘려서 풀 문제가 아님)']];}
   else {g1='판단 보류: '+holdWhy((DATA.ux[r.name+'|'+y]||[])[2],(c.lc&&c.fn?(c.fw/c.fn*100).toFixed(1):c.fr),c.lc,c.conf)+'. 이번 달 지시 없음'+(c.ref?'. 80% 수준으로는 '+(c.ref==='강함'?'더 가져올 쪽':'수요 약함 쪽')+'(참고)':''); acts=[['모든 팀','지시 없음. 매주 다시 판정해 방향이 정해지면 다음 달 과제에 반영']].concat(c.pf?[['영업',`고가로 나온 차가 ${c.over}%라 희망가 조정은 필요`]]:[]);}
   if(F){gcls=F.rate>55?'':'hold';g1=F.rate>55?`더 가져올 차 (영업 오더): 낙찰률 ${F.rate.toFixed(1)}% (${fmt(F.n)}대 중 ${fmt(F.w)}대 낙찰, 기준 55% 초과) · 경매 1회당 +${fmt(F.q)}대 더`:`낙찰률 ${F.rate.toFixed(1)}% (${fmt(F.n)}대 중 ${fmt(F.w)}대 낙찰) · 기준 55% 이하라 오더 없음`;acts=[['영업',`${F.m} ${F.y}년식을 경매 1회당 ${fmt(F.q)}대 더 출품`],['입찰','참고 입찰가 '+(c.p50?rng(Math.round(c.p50*0.95/10)*10,Math.round(c.p50*1.05/10)*10)+' (낙찰가 중앙값 '+fmt(c.p50)+'만원 ±5%)':'-')]];}
@@ -1087,8 +1087,8 @@ function modalHTML(){
    const st5=c.fn<30?'':c.v==='강함'?`제값 낙찰 ${fmt(c.fw)}대 ÷ 55% − 제값 출품 ${fmt(c.fn)}대 = ${need.toFixed(1)}대(${W_}회차 합계) → <b>경매 1회당 +${c.q}대 더 가져와도 55%가 유지됨</b>`:(c.v==='약함'||c.v==='중단')?`제값 출품 ${fmt(c.fn)}대 − 제값 낙찰 ${fmt(c.fw)}대 ÷ 55% = ${(-need).toFixed(1)}대(${W_}회차 합계) → <b>경매 1회당 ${c.q}대가 남음</b>`:'지시 없음';
    const CL=[[0,'제값'],[2,'저가'],[1,'고가']], nofu=s=>String(s).replace(/\s*(플러그인 하이브리드|하이브리드|LPG|LPi|LPI|디젤|가솔린)\s*/g,' ').replace(/\s+/g,' ').trim();
    const fuel=r=>(c.cars.fu&&r[15]>=0)?c.cars.fu[r[15]]:'-';
-   const frow=r=>`<tr class="${r[12]?'':'ls'}"><td class="c" data-l="결과">${r[12]?'낙찰':'유찰'}</td><td class="c" data-l="경매일">${r[0]}</td><td class="c" data-l="연료">${fuel(r)}</td><td class="c" data-l="연식 (년)">${r[2]}</td><td class="c" data-l="주행거리 (만 km)">${(r[3]/10).toFixed(1)}</td><td class="c" data-l="같은 조건 낙찰가 중앙값 (만원)">${r[8]?fmt(r[8]):'-'}</td><td class="c" data-l="낙찰가 (만원)">${r[12]?'<b>'+fmt(r[11])+'</b>':'-'}</td><td class="c" data-l="중앙값 대비 낙찰가 (%)">${r[12]&&r[8]?((r[11]/r[8]-1)*100>=0?'+':'▼')+Math.abs((r[11]/r[8]-1)*100).toFixed(1):'-'}</td><td class="c" data-l="산 곳">${r[12]==2?'수출':r[12]==1?'내수':'-'}</td></tr>`;
-   const fth=`<thead><tr><th class="c">결과</th><th class="c">경매일</th><th class="c">연료</th><th class="c">연식 (년)</th><th class="c">주행거리 (만 km)</th><th class="c">같은 조건 낙찰가 중앙값 (만원)</th><th class="c">낙찰가 (만원)</th><th class="c">중앙값 대비 낙찰가 (%)</th><th class="c">산 곳</th></tr></thead>`;
+   const frow=r=>`<tr class="${r[12]?'':'ls'}"><td class="c" data-l="결과">${r[12]?'낙찰':'유찰'}</td><td class="c" data-l="경매일">${r[0]}</td><td class="c" data-l="연료">${fuel(r)}</td><td class="c" data-l="연식 (년)">${r[2]}</td><td class="c" data-l="주행거리 (만 km)">${(r[3]/10).toFixed(1)}</td><td class="c" data-l="같은 조건 낙찰가 중앙값 (만원)">${r[8]?fmt(r[8]):'-'}</td><td class="c" data-l="낙찰가 (만원)">${r[12]?'<b>'+fmt(r[11])+'</b>':'-'}</td><td class="c" data-l="중앙값 대비 낙찰가 (%)">${r[12]&&r[8]?((r[11]/r[8]-1)*100>=0?'+':'▼')+Math.abs((r[11]/r[8]-1)*100).toFixed(1):'-'}</td><td class="c" data-l="산 개소">${r[12]==2?'수출':r[12]==1?'내수':'-'}</td></tr>`;
+   const fth=`<thead><tr><th class="c">결과</th><th class="c">경매일</th><th class="c">연료</th><th class="c">연식 (년)</th><th class="c">주행거리 (만 km)</th><th class="c">같은 조건 낙찰가 중앙값 (만원)</th><th class="c">낙찰가 (만원)</th><th class="c">중앙값 대비 낙찰가 (%)</th><th class="c">산 개소</th></tr></thead>`;
    const FC={0:'k0',2:'k2',1:'k1'}, FD={0:'희망가가 같은 조건 낙찰가 중앙값 ±5% 안',2:'희망가가 중앙값보다 5% 넘게 낮음',1:'희망가가 중앙값보다 5% 넘게 높음'};
    const ftab=(k,nm)=>{const L0=c.cars.c.filter(r=>r[14]===k), L=popF?L0.filter(r=>c.cars.m[r[1]]===popF.m&&r[2]===popF.y):L0;const G={};L.forEach(r=>{const m=nofu(c.cars.m[r[1]]);(G[m]=G[m]||[]).push(r)});
      const gs=Object.keys(G).sort((a,b)=>G[b].length-G[a].length||a.localeCompare(b));
@@ -1211,7 +1211,7 @@ function openPop(){const h=decodeURIComponent(location.hash.slice(1)); if(!h.sta
 const EMB=openPop(); if(!EMB) readHash(); window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#pop=')){openPop();render();try{parent.postMessage('mt-pop-ready','*')}catch(_){}return;} readHash();render();window.scrollTo(0,0);});
 window.addEventListener('load',()=>{if(POPMODE){try{parent.postMessage('mt-pop-ready','*')}catch(_){}}});
 render();
-window.addEventListener('load',()=>setTimeout(loadReplies,300));   // track.js(받는 곳 주소)가 읽힌 뒤 공유 회신을 불러옴
+window.addEventListener('load',()=>setTimeout(loadReplies,300));   // track.js(받는 개소 주소)가 읽힌 뒤 공유 회신을 불러옴
 </script>
 <script>(function(){var q=0;function al(x){return x.replace('start','left').replace('end','right');}
 function run(){q=0;document.querySelectorAll('table').forEach(function(t){if(!t.tHead||t.tHead.rows.length!==1||!t.tBodies[0])return;var hr=t.tHead.rows[0],n=hr.cells.length;
