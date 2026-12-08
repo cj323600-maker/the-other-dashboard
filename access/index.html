@@ -9,7 +9,7 @@
 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 h1{margin:0;font-size:22px;font-weight:800}.sub{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.6}
 .conf{border:1.5px solid #b42318;color:#ff847a;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap}
-.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
 .k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.k .l{font-size:12.5px;color:var(--mut);font-weight:700}
 .k .v{font-size:28px;font-weight:800;margin-top:6px}.k .v small{font-size:13px;color:var(--mut);margin-left:3px}.k .d{font-size:12.5px;color:var(--mut);margin-top:4px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px}
@@ -25,6 +25,7 @@ td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}td.n,t
 @media (max-width:760px){.wrap{padding:16px 14px 40px}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}
  .log thead{display:none}.log,.log tbody,.log tr,.log td{display:block}.log tr{padding:8px 2px;border-bottom:1px solid var(--line)}.log td{border:0;padding:1px 0}
  .log td[data-l]:before{content:attr(data-l) " ";color:var(--mut);font-size:12.5px}.log td.t{font-weight:700}}
+@media(max-width:760px){.kp>.k:nth-child(3){grid-column:1/-1}}
 </style><style id="acc2">/* 2026-12-05 세부 항목 */
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.g2>.card,.g5>.card{margin-top:14px}
 .g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.g5 .card{padding:14px}.g5 h2{font-size:14.5px}
@@ -111,7 +112,6 @@ function draw(){
   var h='<div class="kp">'+
    '<div class="k"><div class="l">오늘 접속</div><div class="v">'+T.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(T)+'대</div></div>'+
    '<div class="k"><div class="l">최근 7일 접속</div><div class="v">'+W.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(W)+'대 · 단독 링크로 직접 '+direct+'건</div></div>'+
-   '<div class="k kn"><div class="l">처음 들어온 기기</div><div class="v">'+newW+'<small>대 (최근 7일)</small></div><div class="d">오늘 처음 '+newT+'대 · 아래 목록에 주황 표시</div></div>'+
    '<div class="k"><div class="l">최근 7일 평균 머문 시간</div><div class="v">'+(avg==null?'-':dur(avg))+'</div><div class="d">휴대폰 · 태블릿 접속 '+mob+'건 ('+(W.length?Math.round(mob/W.length*100):0)+'%)</div></div></div>';
   if(!R.length){box.innerHTML=h+'<div class="wait">아직 들어온 기록이 없습니다. 포털이나 보고서 링크로 누가 들어오면 20초 안에 여기에 나타납니다.</div>';return;}
   var by=function(a,f){var m={};a.forEach(function(r){var k=f(r);if(k)m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return[k,m[k]];}).sort(function(x,y){return y[1]-x[1];});};
