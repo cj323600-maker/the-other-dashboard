@@ -298,10 +298,10 @@ function brief(m,st){
   if(m.key==="weekly"&&(x=st.match(/(\d{1,2}월\s*\d주차).*?경매\s*([\d/]+\(.\))/)))return x[1]+" · 경매 "+x[2];
   if(m.key==="monthly"&&(x=st.match(/(\d{1,2}월)\s*마감.*?경매\s*(\d+회)/)))return x[1]+" 마감 · 경매 "+x[2];
   if(m.key==="trend"&&(x=st.match(/(\d{4})년\s*(\d{1,2})월\s*~\s*(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일.*?(\d+회차)/)))return x[1].slice(2)+"."+x[2]+" ~ "+x[3].slice(2)+"."+x[4]+"."+x[5]+" · "+x[6];
-  if(m.key==="member"&&(x=st.match(/수출\s*([\d,]+)개사\s*·\s*내수\s*([\d,]+)개사.*?(\d{1,2}\/\d{1,2})\s*~\s*(\d{1,2}\/\d{1,2})/)))return"수출 "+x[1]+" · 내수 "+x[2]+"개사 · "+x[3]+"~"+x[4];
+  if(m.key==="member"&&(x=st.match(/수출\s*([\d,]+)개[사소]\s*·\s*내수\s*([\d,]+)개[사소].*?(\d{1,2}\/\d{1,2})\s*~\s*(\d{1,2}\/\d{1,2})/)))return"수출 "+x[1]+" · 내수 "+x[2]+"개소 · "+x[3]+"~"+x[4];
   if(m.key==="market"&&(x=st.match(/확인 기준일\s*(\d{4})\.(\d{2})\.(\d{2})/)))return"규제 확인 "+(+x[2])+"/"+(+x[3]);
   if(m.key==="matching"&&(x=st.match(/(최근|전체)\s*(\d+)회차\(([\d\/]+)~([\d\/]+)\).*?낙찰률\s*([\d.]+%)/)))return x[1]+" "+x[2]+"회차 · "+x[3]+"~"+x[4]+" · 낙찰률 "+x[5];
-  if(m.key==="kmarket"&&(x=st.match(/(\d{4})년\s*(\d{1,2})월\s*~\s*(\d{4})년\s*(\d{1,2})월/)))return"협회 9개사 · "+x[1].slice(2)+"."+x[2]+" ~ "+x[3].slice(2)+"."+x[4];
+  if(m.key==="kmarket"&&(x=st.match(/(\d{4})년\s*(\d{1,2})월\s*~\s*(\d{4})년\s*(\d{1,2})월/)))return"협회 9개소 · "+x[1].slice(2)+"."+x[2]+" ~ "+x[3].slice(2)+"."+x[4];
   return st.split("·")[0].trim().slice(0,28);
 }
 function readKpi(doc){
