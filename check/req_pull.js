@@ -10,7 +10,7 @@ function clean(e, ts) {
   if (e.t === 'add' && (TEAMS.indexOf(e.b) < 0 || !e.o)) return null;
   const r = { n: S(e.n, 24), t: e.t, id: S(e.id, 24), by: e.by, ts: +ts || 0 };
   if (e.t === 'add') { r.b = e.b; r.o = S(e.o, 60); r.m = S(e.m, 200); r.q = S(e.q, 20); r.d = S(e.d, 12); }
-  else { if (e.s != null && +e.s >= 1 && +e.s <= 4) r.s = +e.s; if (e.r != null && e.r !== '') r.r = S(e.r, 200); if (r.s == null && r.r == null) return null; }
+  else { if (e.s != null && ((+e.s >= 1 && +e.s <= 5) || (+e.s === 9 && e.by === '전략기획'))) r.s = +e.s; /* 2026-12-08: 5 = 미완료, 9 = 전략기획팀 기록 삭제 */ if (e.r != null && e.r !== '') r.r = S(e.r, 200); if (r.s == null && r.r == null) return null; }
   return r;
 }
 (async () => {
