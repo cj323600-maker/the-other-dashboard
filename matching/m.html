@@ -644,32 +644,32 @@ function renderOvw(){const O=OVW,M=TOP.meta,T=TOP.mk['전체'],tw=T.reduce((a,r)
   const pc=v=>(v/O.car*100).toFixed(1),TM=['출품영업','FC','법인영업','플랫폼매입','코오롱인증중고차(시너지)'],li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   const card=(no,k,nm,num,nl,goal,tms,todo,res)=>`<article class="ovk"><div class="ovk1"><i>${no}</i><h3>${nm}</h3><button class="ovgo" data-nav="${k}">화면 열기 ›</button></div><div class="ovn"><b>${num}</b><span>${nl}</span></div><dl><div><dt>목적</dt><dd>${goal}</dd></div><div><dt>작업하는 팀</dt><dd class="ovt">${tms.map(x=>`<u>${x}</u>`).join('')}</dd></div><div><dt>할 수 있는 일</dt><dd>${li(todo)}</dd></div><div><dt>기대 결과</dt><dd>${li(res)}</dd></div></dl></article>`;
   const gr=['A','B','C','D'].map(g=>`${M.gl[g]}(${M.gw[g]}주 연속) ${M.gd[g]}`);
-  let h=`<div class="ov"><div class="ovh"><h2>매칭 테이블 개요</h2><p>경매의 공급(출품 차량)과 수요(낙찰 회원)가 어긋나는 차량을 찾아 사업부 · 팀별 할 일로 연결하는 화면입니다. 기준 기간은 최근 ${M.nw}개 회차(${M.rounds[0]}~${M.rounds[M.rounds.length-1]})이고, 현재 유찰 재고는 ${O.last} 경매에서 낙찰되지 않은 차량입니다.</p>
+  let h=`<div class="ov"><div class="ovh"><h2>매칭 테이블 개요</h2><p>공급과 수요가 어긋나는 차량을 사업부 · 팀별 할 일로 연결 · 기준 최근 ${M.nw}개 회차(${M.rounds[0]}~${M.rounds[M.rounds.length-1]})</p>
    <div class="ovf"><div class="f1"><span>현재 유찰 재고</span><b>${f(O.car)}<small>대</small></b><i>${O.last} 경매 기준 · 다음 경매 ${O.nxt}</i></div><div class="fp"><span>가격 조정</span><b>${f(O.tot.p)}<small>대 · ${pc(O.tot.p)}%</small></b><i>경매영업사업부</i></div><div class="fm"><span>회원 부족</span><b>${f(O.tot.m)}<small>대 · ${pc(O.tot.m)}%</small></b><i>경매운영사업부</i></div><div><span>차량 상태 확인</span><b>${f(O.tot.c)}<small>대 · ${pc(O.tot.c)}%</small></b><i>주행거리 · 사고 이력 확인</i></div><div><span>판단 불가</span><b>${f(O.tot.n)}<small>대 · ${pc(O.tot.n)}%</small></b><i>같은 조건 낙찰 3대 미만</i></div></div></div>`;
-  h+=`<section class="ovs s1"><header><h2>1. 경매영업사업부</h2><span>화면 2개 · 공급(출품 차량) 쪽 · 잘 팔리는 차는 더 들여오고, 안 팔리는 차는 희망가를 맞춤</span></header><div class="ovg">`
+  h+=`<section class="ovs s1"><header><h2>1. 경매영업사업부</h2><span>공급 쪽 · 잘 팔리는 차 확보, 안 팔리는 차 희망가 조정</span></header><div class="ovg">`
    +card('1','top','매칭 테이블',`${f(T.length)}<small>종</small>`,`선정 차종 · 연식 · 최근 ${M.nw}개 회차 출품 ${f(tn)}대 중 낙찰 ${f(tw)}대`,
-     `최근 ${M.nw}개 회차 낙찰 상위 ${M.topn}위 안에 계속 들고 차량 기준 낙찰률 ${M.line}%를 넘는 차종 · 연식을 전 팀 공통 매입 · 출품 목록으로 제공`,TM,
-     gr,['잘 팔리는 차의 출품 비중을 늘려 회차 낙찰대수 증가','전 팀이 같은 목록으로 매입 · 출품하고 이행 실적을 같은 기준으로 비교'])
+     `낙찰 상위 ${M.topn}위 · 낙찰률 ${M.line}% 초과 차종을 전 팀 공통 목록으로`,TM,
+     gr,['회차 낙찰대수 증가','팀별 이행 실적 비교'])
    +card('2','adj','가격 조정',`${f(O.tot.p)}<small>대</small>`,`현재 유찰 재고 ${f(O.car)}대 중 · ${O.urgK}회 이상 유찰 ${f(O.urg)}대`,
-     '현재 유찰 재고 중 희망가가 같은 조건 낙찰가 중앙값보다 5% 넘게 높거나, 높으면서 유찰 3회 이상인 차를 팀별로 뽑아 희망가 조정 근거를 제시',TM,
-     ['유찰 횟수가 많은 차부터 출품처에 조정 폭(만원 · %)과 낙찰가 중앙값을 안내',`${O.urgK}회 이상 유찰 차량을 먼저 처리`,'요청 장부에 올려 처리 결과를 기록'],
-     ['같은 차의 재출품 반복을 줄여 낙찰률 상승','유찰 재고 기간 단축'])
+     '희망가가 낙찰가 중앙값보다 높은 유찰 차량의 조정 근거 제시',TM,
+     [`출품처에 조정 폭 안내(${O.urgK}회 이상 유찰 차량 먼저)`,'요청 장부에 결과 기록'],
+     ['재출품 감소 · 낙찰률 상승'])
    +`</div></section>`;
-  h+=`<section class="ovs s2"><header><h2>2. 경매운영사업부</h2><span>화면 3개 · 수요(낙찰 회원) 쪽 · 값은 맞는데 살 회원이 없어 유찰된 차에 회원을 붙임</span></header><div class="ovg">`
+  h+=`<section class="ovs s2"><header><h2>2. 경매운영사업부</h2><span>수요 쪽 · 값은 맞는데 유찰된 차에 회원 연결</span></header><div class="ovg">`
    +card('1','oldm','기존 회원 활성화 리스트',`${f(O.memN)}<small>곳</small>`,`비활성 회원사 · 수출 ${f(O.memK['수출'])}곳 · 내수 ${f(O.memK['내수'])}곳`,
-     `회원 부족 유찰 차량을, 최근 ${O.months||8}개월 안에 같은 차종 · 연식을 낙찰받았지만 최근 ${O.N}개 회차에는 낙찰이 없는 회원사(비활성 회원사)와 연결`,['회원운영'],
-     ['차량별로 비활성 회원사를 골라 다음 경매 출품 차량을 안내','회원사 기준 보기로 한 회원사에 맞는 차를 묶어 안내'],
-     ['회원 부족 유찰 감소','최근 경매에 참여하지 않은 회원사의 재참여'])
+     `회원 부족 차량을 같은 차종을 샀던 비활성 회원사와 연결`,['회원운영'],
+     ['비활성 회원사에 다음 경매 차량 안내'],
+     ['회원사 재참여 · 유찰 감소'])
    +card('2','newm','신규 회원 모집 리스트',`${f(O.cand)}<small>곳</small>`,`모집 후보 상사 · 회원사와 상호가 같은 ${f(O.memd)}곳 제외 · ${O.area} 상사 ${f(O.dealers)}곳 보유 재고 ${f(O.inv)}대(${O.sdate})`,
-     '회원 부족 유찰 차종을 보유한 매매상사 중 아직 회원사가 아닌 곳을 차종별로 찾음',['회원운영'],
-     ['차종별 보유 상사에 회원 가입 안내','도시 · 매매단지 단위로 묶어 방문 계획 수립'],
-     ['신규 회원 가입으로 회원 부족 차종의 수요 확대'])
+     '회원 부족 차종을 보유한 비회원 매매상사 찾기',['회원운영'],
+     ['보유 상사에 가입 안내 · 단지별 방문'],
+     ['회원 부족 차종 수요 확대'])
    +card('3','yu','회원 부족 차량 리스트',`${f(O.tot.m)}<small>대</small>`,`현재 유찰 재고 ${f(O.car)}대 중 · 차종 · 연식 ${f(O.kn)}종`,
-     '희망가가 낙찰가 중앙값 수준인데 유찰된 차량을 차종 · 연식별로 정리(수출 회원 · 내수 회원 구분)',['경매운영','회원운영'],
-     ['회원 확보가 필요한 차종 · 연식과 비활성 회원사 수 확인','기존 회원 활성화 · 신규 회원 모집 대상 선정'],
-     ['회원 부족 차량을 매주 같은 기준으로 추적'])
+     '희망가가 적정한데 유찰된 차량을 차종별로 정리',['경매운영','회원운영'],
+     ['회원 확보가 필요한 차종 확인 · 모집 대상 선정'],
+     ['매주 같은 기준으로 추적'])
    +`</div></section>`;
-  h+=`<div class="ovc"><h3>공통 · 요청 장부</h3><p>각 화면의 "요청 장부에 올리기"로 받는 팀에 요청을 보내고, 수락 · 완료 · 보류와 결과를 한 곳에 기록합니다.</p><button class="ovgo" data-nav="req">화면 열기 ›</button></div></div>`;
+  h+=`<div class="ovc"><h3>공통 · 요청 장부</h3><p>팀 간 요청과 처리 결과를 한 곳에 기록</p><button class="ovgo" data-nav="req">화면 열기 ›</button></div></div>`;
   el.innerHTML=HD()+`<div class="pane p1">${h}</div>`;document.body.style.overflow='';}
 /*/OVW*/
 function render(){sbOn(); if(!FRS[mode]) yShut(); if(FRS[mode]) return renderFrame(); if(mode==='ovw') return renderOvw(); if(mode==='oldm') return renderOld(); if(mode==='newm') return renderNew(); if(mode==='price') return renderPrice(); if(FRS[mode]) return renderFrame(); if(mode==='top') return renderTop(); if(mode==='bal') return renderBal(); if(mode==='res2') return renderRes2(); if(mode==='res') return renderRes(); if(mode==='sales') return renderSales(); if(mode==='mem') return renderMem(); const D=X[mk], W=wide(); const all=D.g.flatMap(g=>g.u), take=all.filter(u=>u.v==='강함'&&main(u)), chk=all.filter(u=>(u.v==='약함'||u.v==='중단')&&main(u));
