@@ -223,6 +223,12 @@ body{display:block!important;padding-left:72px}body.prt{padding-left:0}
 .ov .ovf i{display:block;font-style:normal;font-size:13px;color:#C3C7D0;line-height:1.45;word-break:keep-all}
 .ov .ovf .f1{background:#2B2D38}.ov .ovf .fp{background:#1B2C4A}.ov .ovf .fm{background:#2C2446}.ov .ovf .fp b{color:#8FB8FF}.ov .ovf .fm b{color:#C9B3FF}
 .ov .ovs{border-radius:16px;border:1px solid #2C2C35;background:#1A1B21;overflow:hidden}
+.ov .s3>header{background:#2B3A2E}.ov .s3>header .ovgo{margin-left:auto}
+.ov .rqw{padding:16px;display:flex;flex-direction:column;gap:12px}
+.ov .rqf{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.ov .rqf em{font-style:normal;font-size:13.5px;font-weight:800;color:#C3C7D0}.ov .rqf em:before{content:'→ ';}.ov .rqf em:after{content:' →'}
+.ov .rqs{flex:1 1 180px;border-radius:12px;padding:9px 12px;border:1px solid #3A3B45}.ov .rqs b{display:block;font-size:15.5px;font-weight:800;color:#fff}.ov .rqs span{display:block;font-size:13.5px;line-height:1.45;color:#D5DBE1;word-break:keep-all}
+.ov .q0{background:#1C4FA0}.ov .q1{background:#8A5A12}.ov .q2{background:#34363F}.ov .q3{background:#6A3A2E}.ov .q4{background:#3A3B45}.ov .rqb .rqs{flex:1 1 240px}
+@media(max-width:700px){.ov .rqf{flex-direction:column;align-items:stretch}.ov .rqs,.ov .rqb .rqs{flex:none}.ov .rqf em{text-align:center}.ov .s3>header .ovgo{margin-left:0}}
 .ov .ovs>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:14px 20px}
 .ov .s1>header{background:#16305E}.ov .s2>header{background:#3A2A5E}
 .ov .ovs>header h2{margin:0;font-size:20px;font-weight:800;color:#fff}
@@ -666,7 +672,15 @@ function renderOvw(){const O=OVW,M=TOP.meta,T=TOP.mk['전체'],tw=T.reduce((a,r)
      ['보유 상사에 회원 가입 안내','단지별 방문 순서 정리','목록 전체를 요청 리스트에 올려 회원운영팀에 전달'],
      ['신규 회원 확보','회원 부족 차종 응찰 증가'])
    +`</div></section>`;
-  h+=`<div class="ovc"><h3>공통 · 요청 리스트</h3><p>팀 간 요청과 처리 결과를 한 곳에 기록</p><button class="ovgo" data-nav="req">화면 열기 ›</button></div></div>`;
+  /* 2026-12-08 사용자 지시("여기서도 설명을 조금"): 요청 리스트 처리 흐름 · 버튼 · 권한 설명 */
+  const st=(c,nm,d)=>`<div class="rqs ${c}"><b>${nm}</b><span>${d}</span></div>`;
+  h+=`<section class="ovs s3"><header><h2>3. 공통 · 요청 리스트</h2><span>팀 간 요청과 처리 결과를 한 곳에 기록 · 모든 팀</span><button class="ovgo" data-nav="req">화면 열기 ›</button></header><div class="rqw">`
+   +`<div class="rqf">`+st('q0','새 요청','보낸 팀이 올림 · 받는 팀 답 기다림')+`<em>수락</em>`+st('q1','진행 중','받는 팀이 처리')+`<em>완료</em>`+st('q2','종료','완료 결과 한 줄(선택)')+`</div>`
+   +`<div class="rqf rqb">`+st('q4','요청 취소','새 요청 단계에서 취소 · 사유 필수')+st('q3','미완료','진행 중에 끝내지 못함 · 사유 필수')+`</div>`
+   +`<dl><div><dt>올리는 방법</dt><dd>${li(['사업부 화면 목록의 "요청 리스트에 올리기" 단추(받는 팀이 정해진 채 올라감)','요청 리스트 화면의 "새 요청 쓰기"(대상 · 내용 · 대수 · 기한)'])}</dd></div>`
+   +`<div><dt>내 팀 고르기</dt><dd>처음 한 번 고르면 그 기기에 저장되고, 누르는 처리는 그 팀 이름으로 기록</dd></div>`
+   +`<div><dt>팀별 단추</dt><dd>${li(['받는 팀: 새 요청 수락 · 요청 취소, 진행 중 완료 · 미완료','보낸 팀: 새 요청 단계에서 요청 취소','전략기획팀: 모든 칸의 기록 삭제(요청한 기록까지 목록 · 팀별 활동 · 최근 활동 기록에서 모두 삭제)'])}</dd></div>`
+   +`<div><dt>보는 개소</dt><dd>종료 · 미완료 · 요청 취소 칸은 접어 두고 건수만 표시 · 팀별 활동 표(보낸 · 받은 · 상태별 건수) · 최근 활동 기록</dd></div></dl></div></section></div>`;
   el.innerHTML=HD()+`<div class="pane p1">${h}</div>`;document.body.style.overflow='';}
 /*/OVW*/
 function render(){sbOn(); if(!FRS[mode]) yShut(); if(FRS[mode]) return renderFrame(); if(mode==='ovw') return renderOvw(); if(mode==='oldm') return renderOld(); if(mode==='newm') return renderNew(); if(mode==='price') return renderPrice(); if(FRS[mode]) return renderFrame(); if(mode==='top') return renderTop(); if(mode==='bal') return renderBal(); if(mode==='res2') return renderRes2(); if(mode==='res') return renderRes(); if(mode==='sales') return renderSales(); if(mode==='mem') return renderMem(); const D=X[mk], W=wide(); const all=D.g.flatMap(g=>g.u), take=all.filter(u=>u.v==='강함'&&main(u)), chk=all.filter(u=>(u.v==='약함'||u.v==='중단')&&main(u));
