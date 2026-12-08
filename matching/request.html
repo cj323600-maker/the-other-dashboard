@@ -67,8 +67,8 @@ const rgb=(h,s,l)=>{if(!s){const v=Math.round(l*255);return[v,v,v]}const q=l<.5?
 const out=(c,h,s,l)=>{const[r,g,b]=rgb(h,s,Math.max(0,Math.min(1,l)));return c.a<1?`rgba(${r},${g},${b},${c.a})`:`rgb(${r},${g},${b})`};
 const isN=x=>x.s<.22||x.l<.06;
 // 바탕: 어두운 무채색 → 밝은 회색 · 흰색(카드가 바탕보다 밝게), 어두운 유채색 → 옅은 같은 색, 중간 밝기 유채색(단추 · 막대)은 그대로
-function bg(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;if(x.l<.11)return out(c,.6,.12,.905);if(x.l<.155)return out(c,.6,.1,.96);return out(c,.6,.12,.93)}   /* 2026-12-08 밝기 두 단계 낮춤: 바탕 회색 90.5% · 카드 96% · 카드 안 상자 93% *//* 바탕 = 옅은 회청색, 카드 = 흰색, 카드 안 상자 = 옅은 회색 */if(x.l<.32)return out(c,x.h,Math.min(.75,x.s*.8),.93);return null}
-function bd(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;return out(c,.6,.08,.86-Math.max(0,x.l-.2)*.6)}if(x.l<.32)return out(c,x.h,x.s*.7,.8);return null}
+function bg(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;if(x.l<.11)return out(c,.6,.1,.875);if(x.l<.155)return out(c,.6,.06,.965);return out(c,.6,.1,.925)}   /* 2026-12-08 구분 강화: 바탕 87.5% · 카드 96.5% · 카드 안 상자 92.5%, 차이를 키움 */   /* 2026-12-08 밝기 두 단계 낮춤: 바탕 회색 90.5% · 카드 96% · 카드 안 상자 93% *//* 바탕 = 옅은 회청색, 카드 = 흰색, 카드 안 상자 = 옅은 회색 */if(x.l<.32)return out(c,x.h,Math.min(.3,x.s*.35),.915);return null}   /* 2026-12-08 파스텔 줄임: 색 바탕은 채도 30% 이하 */
+function bd(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;return out(c,.6,.1,.74-Math.max(0,x.l-.2)*.4)}if(x.l<.32)return out(c,x.h,Math.min(.4,x.s*.5),.68);return null}
 // 글자: 밝은 무채색 → 진한 회색 · 검정, 밝은 유채색 → 같은 색을 진하게(흰 바탕 대비 확보)
 function tx(c,onColor){const x=hsl(c);if(onColor)return null;if(isN(x)){if(x.l<.5)return null;return out(c,x.h,0,Math.max(.1,.1+(1-x.l)*.9))}if(x.l>.4){const s=Math.min(1,x.s*1.05);const hd=x.h*360;const L=(hd>=15&&hd<170)?.3:(hd<15||hd>=330)?.38:.42;return out(c,x.h,s,L)}return null}
 
@@ -76,7 +76,10 @@ function tx(c,onColor){const x=hsl(c);if(onColor)return null;if(isN(x)){if(x.l<.
 const RX=/:(hover|focus|focus-visible|focus-within|active|before|after|placeholder|marker)/;
 function fixRules(rules){for(const r of rules){if(r.cssRules&&!r.selectorText){try{fixRules(r.cssRules)}catch(e){}continue}
   if(!r.style||!r.selectorText||!RX.test(r.selectorText)||r.__lm)continue;r.__lm=1;const st=r.style;
-  const b=P(st.backgroundColor)||(st.background&&P((st.background.match(/rgba?\([^)]+\)/)||[])[0]));
+  const VV=v=>{if(!v)return v;return v.replace(/var\((--[\w-]+)[^)]*\)/g,(m,k)=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||m)};
+  const hx=v=>{const m=v&&v.match(/#([0-9a-f]{3,8})\b/i);if(!m)return null;let h=m[1];if(h.length<=4)h=h.split('').map(z=>z+z).join('');return{r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16),a:h.length>6?parseInt(h.slice(6,8),16)/255:1}};
+  const bgs=VV(st.backgroundColor||st.background||'');
+  const b=P(bgs)||hx(bgs)||(bgs&&P((bgs.match(/rgba?\([^)]+\)/)||[])[0]));
   if(b){const v=bg(b);if(v){st.setProperty('background-color',v,'important');st.setProperty('background-image','none','important')}}
   const c=P(st.color);if(c){const v=tx(c,false);if(v)st.setProperty('color',v,'important')}
   const bc=P(st.borderColor||st.borderTopColor);if(bc){const v=bd(bc);if(v)st.setProperty('border-color',v,'important')}}}
@@ -100,6 +103,8 @@ function run(){
     if(o.stroke&&o.stroke.a>0)put('stroke',bd(o.stroke));
     if(o.ts&&o.ts!=='none')put('text-shadow','none');
     if(o.sh&&o.sh!=='none'&&/rgba?\(0, 0, 0/.test(o.sh))put('box-shadow','0 1px 3px rgba(20,25,35,.10)');
+    if((e.tagName==='TH'&&o.bgc&&o.bgc.a>0)||(e.classList&&e.classList.contains('rw')&&e.classList.contains('h'))){put('background-color','rgb(214,219,228)');put('color','rgb(24,28,36)');put('border-bottom','2px solid rgb(160,168,182)')}   /* 표 머리글: 바탕과 확실히 구분 */
+    else if(o.bgc&&o.bgc.a>.5&&isN(hsl(o.bgc))&&hsl(o.bgc).l>=.11&&hsl(o.bgc).l<.155&&parseFloat(getComputedStyle(e).borderTopLeftRadius)>0){put('box-shadow','0 1px 2px rgba(20,25,35,.08),0 2px 8px rgba(20,25,35,.07)');if(!(o.bw>0))put('outline','1px solid rgb(190,196,206)')}   /* 카드: 테두리선 · 그림자 */
     if(set.length)e[SET]=set}
 
   /* 마무리: 바꾼 뒤 글자와 실제 바탕의 대비가 4.5 미만이면 흰색 또는 진한 글자 중 대비가 큰 쪽으로 */
@@ -115,7 +120,7 @@ function run(){
     const white=1.05/lb>lb/(LU({r:27,g:29,b:34})+.05);e.classList.add(white?'lmPw':'lmPd');(e.__lmc=e.__lmc||[]).push(white?'lmPw':'lmPd')}}
   document.documentElement.style.setProperty('color-scheme','light','important');
 }
-let q=0,busy=false;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;busy=true;mo.disconnect();try{run()}catch(e){console.error("lm",e.message)}mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','open','hidden']});busy=false})};
+let q=0,busy=false;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;busy=true;mo.disconnect();try{run()}catch(e){console.error("lm",e.message)}mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','open','hidden','style']});busy=false})};
 const mo=new MutationObserver(()=>{if(!busy)go()});
 const st=document.createElement('style');st.textContent='*,*::before,*::after{transition:none!important}.lmPd::before,.lmPd::after{color:#1B1D22!important}.lmPw::before,.lmPw::after{color:#fff!important}::-webkit-scrollbar{background:#E1E4E9}::-webkit-scrollbar-thumb{background:#C5CAD3;border-radius:8px}';
 const start=()=>{document.head.appendChild(st);go()};document.head?document.head.appendChild(st):0;
