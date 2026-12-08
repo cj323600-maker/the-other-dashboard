@@ -228,7 +228,7 @@ body{display:block!important;padding-left:72px}body.prt{padding-left:0}
 .ov .ovs>header h2{margin:0;font-size:20px;font-weight:800;color:#fff}
 .ov .ovs>header span{font-size:14.5px;font-weight:700;color:#E6ECF5;word-break:keep-all}
 .ov .ovg{display:grid;gap:14px;padding:16px}
-.ov .s1 .ovg{grid-template-columns:repeat(2,minmax(0,1fr))}.ov .s2 .ovg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ov .s1 .ovg{grid-template-columns:repeat(2,minmax(0,1fr))}.ov .s2 .ovg{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ov .ovk{background:#1E1F26;border:1px solid #2C2C35;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .ov .ovk1{display:flex;align-items:center;gap:10px}
 .ov .ovk1 i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff}
@@ -248,7 +248,7 @@ body{display:block!important;padding-left:72px}body.prt{padding-left:0}
 .ov .ovt u{display:inline-block;text-decoration:none;margin:2px 6px 2px 0;padding:3px 9px;border-radius:8px;background:#2A2B34;border:1px solid #3A3B45;font-size:13.5px;font-weight:700;color:#F2F3F5;white-space:nowrap}
 .ov .ovc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:#1E1F26;border:1px solid #2C2C35;border-radius:14px;padding:14px 18px}
 .ov .ovc h3{margin:0;font-size:17px;font-weight:800;color:#fff}.ov .ovc p{margin:0;flex:1 1 360px;font-size:14.5px;line-height:1.6;color:#D5DBE1;word-break:keep-all}
-@media(max-width:1399px){.ov .s2 .ovg{grid-template-columns:repeat(2,minmax(0,1fr))}.ov .s2 .ovg>.ovk:last-child{grid-column:1/-1}}
+@media(max-width:1399px){.ov .s2 .ovg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1099px){.ov .ovf{grid-template-columns:repeat(2,minmax(0,1fr))}.ov .ovf .f1{grid-column:1/-1}}
 @media(max-width:899px){.ov .s1 .ovg,.ov .s2 .ovg{grid-template-columns:minmax(0,1fr)}.ov .s2 .ovg>.ovk:last-child{grid-column:auto}}
 @media(max-width:520px){.ov .ovh,.ov .ovk{padding:14px}.ov .ovg{padding:10px;gap:10px}.ov dl>div{grid-template-columns:minmax(0,1fr);gap:2px}.ov .ovs>header{padding:12px 14px}.ov .ovf b{font-size:22px}.ov .ovn b{font-size:24px}}
@@ -640,7 +640,7 @@ function renderNew(){const W=wide(), B=BAL, K=BKM(), L=Object.values(K).slice().
    <div class="acn a3"><div class="k1"><span>모집 대상 차종</span><b>${f(L.length)}<small>종</small></b><em>남은 유찰 차량 ${f(st)}대</em></div><div><span>상위 12종 남은 유찰 차량</span><b>${f(L.slice(0,12).reduce((a,x)=>a+x[0].un,0))}<small>대</small></b><em>전체의 ${st?(L.slice(0,12).reduce((a,x)=>a+x[0].un,0)/st*100).toFixed(1):'0.0'}%</em></div><div><span>카모드 업체 자료</span><b style="font-size:20px">연결 전</b><em>자료를 받으면 차종별 업체 순위 표시</em></div></div>
    <div class="gcs c1"><section class="gc1 gA4"><header><b>업체를 찾을 차종</b><em>${f(L.length)}종${L.length>12&&!omore?' 중 상위 12종':''}</em><span>남은 유찰 차량 많은 순 · 줄을 누르면 차량 목록</span></header><div class="olhs"><div class="olh"><span>순위</span><span>차종 · 연식</span><span>남은 유찰 차량 (대)</span></div></div><div class="olw">${rows}</div></section>${L.length>12?`<button class="mrb" data-omore="1">${omore?'상위 12종만 보기':'나머지 '+f(L.length-12)+'종 더 보기'}</button>`:''}</div>`;
   const el=document.getElementById('app'); el.className='app t1'+(W?' w':''); el.innerHTML=HD()+`<div class="pane p1">${p}</div>`; document.body.style.overflow='';}
-/*OVW*/const OVW={"N":8,"rng":"10/14~12/2","last":"12/2","nxt":"12/9","car":1266,"tot":{"p":530,"m":390,"c":275,"n":71},"urgK":4,"urg":73,"memN":1088,"memK":{"수출":432,"내수":656},"kn":272,"cand":321,"memd":285,"dealers":667,"inv":66106,"ycar":388,"months":8,"area":"경기","sdate":"2026.12.07"};
+/*OVW*/const OVW={"N":8,"rng":"10/14~12/2","last":"12/2","nxt":"12/9","car":1266,"tot":{"p":530,"m":390,"c":275,"n":71},"urgK":4,"urg":73,"memN":1088,"memK":{"수출":432,"내수":656},"kn":272,"cand":322,"memd":285,"dealers":667,"inv":66106,"ycar":390,"keyLn":378,"nonA":8,"nonZ":4,"months":8,"area":"경기","sdate":"2026.12.07"};
 function renderOvw(){const O=OVW,M=TOP.meta,T=TOP.mk['전체'],tw=T.reduce((a,r)=>a+r.w,0),tn=T.reduce((a,r)=>a+r.n,0),el=document.getElementById('app');el.className='app t1'+(wide()?' w':'');
   const pc=v=>(v/O.car*100).toFixed(1),TM=['출품영업','FC','법인영업','플랫폼매입','코오롱인증중고차(시너지)'],li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   const card=(no,k,nm,num,nl,goal,tms,todo,res)=>`<article class="ovk"><div class="ovk1"><i>${no}</i><h3>${nm}</h3><button class="ovgo" data-nav="${k}">화면 열기 ›</button></div><div class="ovn"><b>${num}</b><span>${nl}</span></div><dl><div><dt>목적</dt><dd>${goal}</dd></div><div><dt>작업하는 팀</dt><dd class="ovt">${tms.map(x=>`<u>${x}</u>`).join('')}</dd></div><div><dt>할 수 있는 일</dt><dd>${li(todo)}</dd></div><div><dt>기대 결과</dt><dd>${li(res)}</dd></div></dl></article>`;
@@ -656,19 +656,15 @@ function renderOvw(){const O=OVW,M=TOP.meta,T=TOP.mk['전체'],tw=T.reduce((a,r)
      [`출품처에 조정 폭 안내(${O.urgK}회 이상 유찰 차량 먼저)`,'요청 리스트에 결과 기록'],
      ['재출품 감소 · 낙찰률 상승'])
    +`</div></section>`;
-  h+=`<section class="ovs s2"><header><h2>2. 경매운영사업부</h2><span>수요 쪽 · 값은 맞는데 유찰된 차에 회원 연결</span></header><div class="ovg">`
-   +card('1','oldm','기존 회원 활성화 리스트',`${f(O.memN)}<small>개소</small>`,`비활성 회원사 · 수출 ${f(O.memK['수출'])}개소 · 내수 ${f(O.memK['내수'])}개소`,
-     `회원 부족 차량을 같은 차종을 샀던 비활성 회원사와 연결`,['회원운영'],
-     ['비활성 회원사에 다음 경매 차량 안내'],
-     ['회원사 재참여 · 유찰 감소'])
-   +card('2','newm','신규 회원 모집 리스트',`${f(O.cand)}<small>개소</small>`,`모집 후보 상사 · 회원사와 상호가 같은 ${f(O.memd)}개소 제외 · ${O.area} 상사 ${f(O.dealers)}개소 보유 재고 ${f(O.inv)}대(${O.sdate})`,
-     '회원 부족 차종을 보유한 비회원 매매상사 찾기',['회원운영'],
-     ['보유 상사에 가입 안내 · 단지별 방문'],
-     ['회원 부족 차종 수요 확대'])
-   +card('3','yu','회원 부족 차량 리스트',`${f(O.tot.m)}<small>대</small>`,`현재 유찰 재고 ${f(O.car)}대 중 · 차종 · 연식 ${f(O.kn)}종`,
-     '희망가가 적정한데 유찰된 차량을 차종별로 정리',['경매운영','회원운영'],
-     ['회원 확보가 필요한 차종 확인 · 모집 대상 선정'],
-     ['매주 같은 기준으로 추적'])
+  h+=`<section class="ovs s2"><header><h2>2. 경매운영사업부</h2><span>희망가는 적정한데 응찰 회원이 없어 유찰된 차량에 회원 연결 · 회원 부족 차량 ${f(O.tot.m)}대</span></header><div class="ovg">`
+   +card('1','oldm','기존 회원 활성화 리스트',`${f(O.memN)}<small>개소</small>`,`비활성 회원사 · 수출 ${f(O.memK['수출'])}개소 · 내수 ${f(O.memK['내수'])}개소 · 연결되는 회원 부족 차량 ${f(O.keyLn)}대`,
+     `회원 부족 차량을 같은 차종 · 연식을 낙찰받았던 비활성 회원사와 연결`,['회원운영'],
+     ['비활성 회원사에 다음 경매 출품 차량 안내',`비활성 회원사가 없는 ${f(O.nonA+O.nonZ)}대 중 ${f(O.nonA)}대는 최근 ${O.N}개 회차 낙찰 회원사에 직접 안내`,'목록 전체를 요청 리스트에 올려 회원운영팀에 전달'],
+     ['비활성 회원사 재참여','회원 부족 차량 낙찰 · 유찰 감소'])
+   +card('2','newm','신규 회원 모집 리스트',`${f(O.cand)}<small>개소</small>`,`모집 후보 상사 · 연결되는 회원 부족 차량 ${f(O.ycar)}대`,
+     `${O.area} 매매상사 ${f(O.dealers)}개소(회원사와 상호가 같은 ${f(O.memd)}개소 제외) 보유 재고 ${f(O.inv)}대(${O.sdate})에서 회원 부족 차종을 보유한 비회원 상사 찾기`,['회원운영'],
+     ['보유 상사에 회원 가입 안내','단지별 방문 순서 정리','목록 전체를 요청 리스트에 올려 회원운영팀에 전달'],
+     ['신규 회원 확보','회원 부족 차종 응찰 증가'])
    +`</div></section>`;
   h+=`<div class="ovc"><h3>공통 · 요청 리스트</h3><p>팀 간 요청과 처리 결과를 한 곳에 기록</p><button class="ovgo" data-nav="req">화면 열기 ›</button></div></div>`;
   el.innerHTML=HD()+`<div class="pane p1">${h}</div>`;document.body.style.overflow='';}
