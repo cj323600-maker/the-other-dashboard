@@ -397,7 +397,7 @@ function run(){
     if(o.ts&&o.ts!=='none')put('text-shadow','none');
     if(o.sh&&o.sh!=='none'&&/rgba?\(0, 0, 0/.test(o.sh))put('box-shadow','0 1px 3px rgba(20,25,35,.10)');
     if((e.tagName==='TH'&&o.bgc&&o.bgc.a>0)||(e.classList&&e.classList.contains('rw')&&e.classList.contains('h'))){put('background-color','rgb(214,219,228)');put('color','rgb(24,28,36)');put('border-bottom','2px solid rgb(160,168,182)')}   /* 표 머리글: 바탕과 확실히 구분 */
-    else if(o.bgc&&o.bgc.a>.5&&isN(hsl(o.bgc))&&hsl(o.bgc).l>=.11&&hsl(o.bgc).l<.155&&parseFloat(getComputedStyle(e).borderTopLeftRadius)>0){put('box-shadow','0 1px 2px rgba(20,25,35,.08),0 2px 8px rgba(20,25,35,.07)');if(!(o.bw>0))put('outline','1px solid rgb(190,196,206)')}   /* 카드: 테두리선 · 그림자 */
+    else if(o.bgc&&o.bgc.a>.5&&isN(hsl(o.bgc))&&hsl(o.bgc).l>=.11&&hsl(o.bgc).l<.155&&parseFloat(getComputedStyle(e).borderTopLeftRadius)>0){put('box-shadow','0 1px 3px rgba(20,25,35,.12),0 3px 10px rgba(20,25,35,.08)');if(o.bw>0){const bx=hsl(o.bc||{r:0,g:0,b:0});if(isN(bx))put('border-color','rgb(158,166,180)')}else put('outline','1.5px solid rgb(158,166,180)')}   /* 2026-12-08 카드 테두리 진하게 */   /* 카드: 테두리선 · 그림자 */
     if(set.length)e[SET]=set}
 
   /* 마무리: 바꾼 뒤 글자와 실제 바탕의 대비가 4.5 미만이면 흰색 또는 진한 글자 중 대비가 큰 쪽으로 */
