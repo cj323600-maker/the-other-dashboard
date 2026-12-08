@@ -103,7 +103,7 @@ function send(e){e.n=Date.now().toString(36)+Math.random().toString(36).slice(2,
 function sub(){try{var es=new EventSource('https://ntfy.sh/'+NT+'/sse?since=12h');es.onopen=function(){live=1;note()};es.onerror=function(){live=0;note()};
  es.onmessage=function(m){try{var j=JSON.parse(m.data);if(j.event==='message'&&take(JSON.parse(j.message),j.time))draw()}catch(e){}}}catch(e){}}
 function pullArc(){fetch(ARC+'?_='+Math.floor(Date.now()/6e4)).then(function(r){return r.json()}).then(function(j){var c=0;(j.ev||[]).forEach(function(e){c+=take(e,e.ts)});if(c)draw()}).catch(function(){})}
-var CN=[['새 요청','받는 팀 답 기다림'],['진행 중','받는 팀이 수락함'],['끝남','결과에 따라 완료 · 보류 · 취소']];
+var CN=[['새 요청','받는 팀 답 기다림'],['진행 중','받는 팀이 수락함'],['종료','결과에 따라 완료 · 보류 · 취소']];
 function item(x,op){var st=x.s>=2?'<s>'+SN[x.s]+'</s>':'',rc=me===x.b||me==='전략기획',sd=me===x.a,b='';
  if(x.s==0&&rc)b+='<button class="p" data-a="1" data-id="'+x.id+'">수락</button><button data-a="3" data-id="'+x.id+'">보류</button>';
  if(x.s==1&&rc)b+='<button class="p" data-a="2" data-id="'+x.id+'">완료</button><button data-a="3" data-id="'+x.id+'">보류</button>';
@@ -124,14 +124,14 @@ function led(){var h='';['전체'].concat(TEAMS).forEach(function(t){h+='<button
  document.getElementById('act').innerHTML=A.length?A.slice(0,50).map(function(a){return '<div class="ar"><b>'+hm(a[0])+'</b><i>'+esc(a[1])+'</i><em class="k'+SN.indexOf(a[2])+'">'+a[2]+'</em><span>'+esc(a[3])+(a[6]?' · '+esc(a[6]):'')+'</span><u>'+esc(a[4])+' → '+esc(a[5])+'</u></div>'}).join('')+(A.length>50?'<div class="none">최근 50건 표시 · 전체 '+A.length+'건</div>':''):'<div class="none">아직 기록 없음</div>'}
 /* 사업부 화면에서 넘어온 요청(kaa_req_inbox): 내 팀이 정해져 있으면 바로 올림 */
 function inbox(){try{return JSON.parse(localStorage.getItem('kaa_req_inbox')||'[]')}catch(e){return []}}
-function flush(){var q=inbox();if(!q.length||!me)return;try{localStorage.removeItem('kaa_req_inbox')}catch(e){}var sk=0;q.forEach(function(o){if(!o||TEAMS.indexOf(o.b)<0||o.b===me||!o.o){sk++;return}send({t:'add',id:'R'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),b:o.b,o:S(o.o,60),m:S(o.m,200),q:S(o.q,20)||'-',d:S(o.d,12)||NEXT})});if(sk)alert('받는 팀이 내 팀과 같은 요청 '+sk+'건은 올리지 않았습니다')}
+function flush(){var q=inbox();if(!q.length||!me)return;try{localStorage.removeItem('kaa_req_inbox')}catch(e){}var sk=0;q.forEach(function(o){if(!o||TEAMS.indexOf(o.b)<0||!o.o){sk++;return}send({t:'add',id:'R'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),b:o.b,o:S(o.o,60),m:S(o.m,200),q:S(o.q,20)||'-',d:S(o.d,12)||NEXT})});if(sk)alert('받는 팀이나 대상이 비어 있는 요청 '+sk+'건은 올리지 못했습니다')}
 function need(){if(me)return 1;alert('내 팀을 먼저 골라 주세요');document.getElementById('me').focus();return 0}
 function setMe(t){me=TEAMS.indexOf(t)>=0?t:'';try{me?localStorage.setItem(MK,me):localStorage.removeItem(MK)}catch(e){}document.getElementById('me').value=me;document.getElementById('fa').value=me||TEAMS[0];
- var fb=document.getElementById('fb');if(fb.value===me)fb.value=TEAMS[me==='회원운영'?0:6];document.getElementById('meh').textContent=me?'이 기기에서 누르는 수락 · 완료 · 회신은 '+me+' 이름으로 기록':'팀을 고르면 이 기기에 저장되고 그 팀 이름으로 기록';flush();draw()}
+ document.getElementById('meh').textContent=me?'이 기기에서 누르는 수락 · 완료 · 회신은 '+me+' 이름으로 기록':'팀을 고르면 이 기기에 저장되고 그 팀 이름으로 기록';flush();draw()}
 document.getElementById('flt').addEventListener('click',function(e){if(e.target.dataset.t){lf=e.target.dataset.t;led()}});
 document.getElementById('led').addEventListener('click',function(e){var a=e.target.dataset.a;if(!a||!need())return;var id=e.target.dataset.id,x=M[id];if(!x)return;
  if(a=='r'){var t=prompt('회신 내용(연락처 · 개인 이름은 적지 않기)','');if(t&&t.trim())send({t:'upd',id:id,r:t.trim().slice(0,200)})}else{if(a=='4'&&!confirm('이 요청을 취소합니다'))return;var o={t:'upd',id:id,s:+a};if(x.s==1&&(a=='2'||a=='3')){var z=prompt((a=='2'?'완료':'보류')+' 결과 한 줄(비워 두어도 됨 · 연락처 · 개인 이름은 적지 않기)','');if(z===null)return;if(z.trim())o.r=z.trim().slice(0,200)}send(o)}});
-document.getElementById('add').onclick=function(){if(!need())return;var v=function(i){return document.getElementById(i).value.trim()};if(!v('fo')||!v('fm')){alert('대상과 요청 내용을 적어 주세요');return}if(v('fb')===me){alert('받는 팀을 다른 팀으로 골라 주세요');return}
+document.getElementById('add').onclick=function(){if(!need())return;var v=function(i){return document.getElementById(i).value.trim()};if(!v('fo')||!v('fm')){alert('대상과 요청 내용을 적어 주세요');return}
  send({t:'add',id:'R'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),b:v('fb'),o:v('fo'),m:v('fm'),q:v('fq')||'-',d:v('fd')||NEXT});document.getElementById('fo').value='';document.getElementById('fm').value='';document.getElementById('fq').value='';document.getElementById('nw').open=false};
 ['fa','fb'].forEach(function(id){document.getElementById(id).innerHTML=TEAMS.map(function(t){return '<option>'+t+'</option>'}).join('')});
 document.getElementById('me').innerHTML='<option value="">팀 고르기</option>'+TEAMS.map(function(t){return '<option>'+t+'</option>'}).join('');document.getElementById('me').onchange=function(){setMe(this.value)};
