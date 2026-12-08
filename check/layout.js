@@ -13,7 +13,7 @@
     ["member", "회원사 분석", "Country-dashboard/"], ["trend", "출품 및 낙찰 추이", "Auction-dashboard/"],
     ["matching", "매칭 테이블", "the-other-dashboard/matching/"], ["matching_m", "매칭 테이블(폰 화면)", "the-other-dashboard/matching/m.html"],
     ["matching_g", "매칭 테이블(사용 안내)", "the-other-dashboard/matching/guide.html"],
-    ["matching_r", "매칭 테이블(요청 장부 탭)", "the-other-dashboard/matching/request.html"],
+    ["matching_r", "매칭 테이블(요청 리스트 탭)", "the-other-dashboard/matching/request.html"],
     ["matching_s", "매칭 테이블(현재 유찰 재고 탭)", "the-other-dashboard/matching/stock.html"],
     ["market", "수출시장 환경모니터", "the-other-dashboard/market/"], ["kmarket", "국내 경매장 시장", "the-other-dashboard/kmarket/"],
     ["live", "KAI 라이브 옥션", "KAI-Live-auction-dashboard./"], ["portal", "ERP 포털 홈", "the-other-dashboard/"],

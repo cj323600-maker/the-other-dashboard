@@ -1,4 +1,4 @@
-// 요청 장부 기록 옮겨 쌓기(2026-12-07). ntfy.sh 통로에 12시간 남아 있는 기록을 읽어 track/req.json에 더함(같은 번호 n은 한 번만).
+// 요청 리스트 기록 옮겨 쌓기(2026-12-07). ntfy.sh 통로에 12시간 남아 있는 기록을 읽어 track/req.json에 더함(같은 번호 n은 한 번만).
 // 자동 점검(.github/workflows/check.yml)이 10분마다 실행. 화면(matching/request.html)은 이 파일 + 통로 실시간 구독을 합쳐 보여 줌.
 const fs = require('fs'), path = require('path');
 const NT = 'kaa-erp-req-626782b61f7fb4e8';
@@ -24,5 +24,5 @@ function clean(e, ts) {
     let d; try { d = JSON.parse(m.message); } catch (e) { return; } const r = clean(d, m.time); if (!r || seen[r.n]) return; seen[r.n] = 1; log.ev.push(r); add++; });
   log.ev.sort((a, b) => a.ts - b.ts); log.ev = log.ev.slice(-20000);
   if (add || !fs.existsSync(F)) { log.updated = new Date(Date.now() + 9 * 3600e3).toISOString().replace('T', ' ').slice(0, 19); fs.writeFileSync(F, JSON.stringify(log)); }
-  console.log('요청 장부 기록 추가', add, '건 · 전체', log.ev.length, '건');
+  console.log('요청 리스트 기록 추가', add, '건 · 전체', log.ev.length, '건');
 })();
