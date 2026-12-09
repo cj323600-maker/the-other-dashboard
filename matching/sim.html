@@ -1,0 +1,118 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>수요-공급 매칭테이블 · 경매 결과 · 오더 시뮬레이션</title>
+<script>if(/[?&]e=1/.test(location.search))document.documentElement.classList.add('emb')</script>
+<style>
+:root{--bg:#17171C;--card:#202027;--line:#2C2C35;--tx:#F2F3F5;--mut:#C3C7D0;--b1:#1B64DA;--or:#F5A93C;--rd:#FF6B60}
+*{box-sizing:border-box}body{margin:0;background:#0F0F13;color:var(--tx);font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%}
+.wrap{max-width:1500px;margin:0 auto;padding:14px 14px 40px}html.emb .wrap{padding:0 0 4px;max-width:none}html.emb body{background:transparent}html.emb .hd{display:none}
+.hd{background:var(--bg);border-radius:18px;padding:14px 18px;margin-bottom:10px}.hd h1{font-size:22px;margin:0 0 4px}.hd p{margin:0;color:var(--mut);font-size:14px}
+h2{font-size:18px;margin:18px 0 8px}h2 small{font-size:13.5px;color:var(--mut);font-weight:600;margin-left:6px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kp>div{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 16px;min-width:0}
+.kp span{display:block;font-size:13.5px;color:var(--mut);font-weight:700}.kp b{display:block;font-size:28px;font-weight:800;margin-top:2px}.kp b small{font-size:15px;font-weight:700;margin-left:2px;color:#DADDE4}.kp i{font-style:normal;display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.kp>.k1{background:#16305E;border-color:#2B62C8}.kp>.k1 span,.kp>.k1 i{color:#DCE7FB}
+.up{color:#82B8FF}.dn{color:var(--rd)}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cmp>div{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.cmp span{font-size:14px;color:var(--mut);font-weight:700}.cmp .ar{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:4px}.cmp .ar b{font-size:26px;font-weight:800}.cmp .ar em{font-style:normal;font-size:15px;color:var(--mut)}.cmp .ar .s{color:#82B8FF}.cmp .pl{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:#1F3A66;color:#DCE7FB;font-size:13.5px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th{background:#1F2A44;color:#fff;font-weight:700;font-size:13.5px;padding:8px 6px;text-align:center}td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}td.l{text-align:left}
+.tw{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:6px 8px;overflow:hidden}
+.note{font-size:13px;color:var(--mut);margin:8px 2px 0}
+.bar{height:10px;border-radius:5px;background:#2A2B34;overflow:hidden;display:flex}.bar i{display:block;height:100%}
+details{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:15px}
+@media(max-width:900px){.kp,.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){table.cd thead{display:none}table.cd tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}table.cd td{border:0;text-align:left;padding:2px 4px;font-size:13.5px}table.cd td::before{content:attr(data-l);display:block;color:var(--mut);font-size:12.5px}table.cd td.l{grid-column:1/-1;font-weight:700;font-size:14.5px}table.cd td.l::before{display:none}}
+@media(max-width:420px){.kp,.cmp{grid-template-columns:1fr}.kp b{font-size:24px}}
+</style><!--FONT--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="kaafont">html,body,button,input,select,textarea,table,th,td,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}</style><!--/FONT--><!--MTLIGHT--><script>/* 매칭 테이블 화이트 화면(2026-12-08 사용자 지시 "화이트 시안으로 매칭 테이블 교체"): 화면 내용 · 배치는 그대로, 어두운 색을 밝은 화면용으로 바꿈. 덧붙인 글자 · 마우스 올림 상태까지 대비 4.5 이상. tools/mt_light.py가 빌드 때 넣음. */
+(function(){
+const P=s=>{const m=s&&s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return{r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1}};
+const hsl=({r,g,b})=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return{h,s,l}};
+const rgb=(h,s,l)=>{if(!s){const v=Math.round(l*255);return[v,v,v]}const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t<0&&t++;t>1&&t--;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return[f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(v*255))};
+const out=(c,h,s,l)=>{const[r,g,b]=rgb(h,s,Math.max(0,Math.min(1,l)));return c.a<1?`rgba(${r},${g},${b},${c.a})`:`rgb(${r},${g},${b})`};
+const isN=x=>x.s<.22||x.l<.06;
+// 바탕: 어두운 무채색 → 밝은 회색 · 흰색(카드가 바탕보다 밝게), 어두운 유채색 → 옅은 같은 색, 중간 밝기 유채색(단추 · 막대)은 그대로
+function bg(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;if(x.l<.11)return out(c,.6,.1,.875);if(x.l<.155)return out(c,.6,.06,.965);return out(c,.6,.1,.925)}   /* 2026-12-08 구분 강화: 바탕 87.5% · 카드 96.5% · 카드 안 상자 92.5%, 차이를 키움 */   /* 2026-12-08 밝기 두 단계 낮춤: 바탕 회색 90.5% · 카드 96% · 카드 안 상자 93% *//* 바탕 = 옅은 회청색, 카드 = 흰색, 카드 안 상자 = 옅은 회색 */if(x.s>.6&&x.l>=.24)return null;   /* 2026-12-08 팀 색처럼 진한 유채색 칸은 그대로 */
+if(x.l<.32)return out(c,x.h,Math.min(.12,x.s*.15),.93);return null}   /* 2026-12-08 파스텔 더 옅게(채도 12% 이하) */   /* 2026-12-08 파스텔 줄임: 색 바탕은 채도 30% 이하 */
+function bd(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;return out(c,.6,.1,.74-Math.max(0,x.l-.2)*.4)}if(x.s>.6&&x.l>=.24)return null;if(x.l<.32)return out(c,x.h,Math.min(.4,x.s*.5),.68);return null}
+// 글자: 밝은 무채색 → 진한 회색 · 검정, 밝은 유채색 → 같은 색을 진하게(흰 바탕 대비 확보)
+function tx(c,onColor){const x=hsl(c);if(onColor)return null;if(isN(x)){if(x.l<.5)return null;return out(c,x.h,0,Math.max(.1,.1+(1-x.l)*.9))}if(x.l>.4){const s=Math.min(1,x.s*1.05);const hd=x.h*360;const L=(hd>=15&&hd<170)?.3:(hd<15||hd>=330)?.38:.42;return out(c,x.h,s,L)}return null}
+
+/* 마우스 올림 · 누름 · 선택 상태 규칙(:hover · :focus · :active)의 색도 밝은 화면용으로 바꿈 */
+const RX=/:(hover|focus|focus-visible|focus-within|active|before|after|placeholder|marker)/;
+function fixRules(rules){for(const r of rules){if(r.cssRules&&!r.selectorText){try{fixRules(r.cssRules)}catch(e){}continue}
+  if(!r.style||!r.selectorText||r.__lm)continue;r.__lm=1;const st=r.style;const PS=RX.test(r.selectorText);
+  const VV=v=>{if(!v)return v;return v.replace(/var\((--[\w-]+)[^)]*\)/g,(m,k)=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||m)};
+  const hx=v=>{const m=v&&v.match(/#([0-9a-f]{3,8})\b/i);if(!m)return null;let h=m[1];if(h.length<=4)h=h.split('').map(z=>z+z).join('');return{r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16),a:h.length>6?parseInt(h.slice(6,8),16)/255:1}};
+  const bgs=VV(st.backgroundColor||st.background||'');
+  const b=P(bgs)||hx(bgs)||(bgs&&P((bgs.match(/rgba?\([^)]+\)/)||[])[0]));
+  if(b){const v=bg(b);if(v){st.setProperty('background-color',v,'important');st.setProperty('background-image','none','important')}}
+  if(!PS)continue;   /* 일반 규칙은 바탕만 미리 바꿈: 다시 그릴 때 검은 줄 방지 */
+  const c=P(st.color);if(c){const v=tx(c,false);if(v)st.setProperty('color',v,'important')}
+  const bc=P(st.borderColor||st.borderTopColor);if(bc){const v=bd(bc);if(v)st.setProperty('border-color',v,'important')}}}
+function fixSheets(){for(const sh of document.styleSheets){try{fixRules(sh.cssRules)}catch(e){}}}
+const SET='__lm';
+function effBg(el,cache){for(let e=el;e&&e.nodeType===1;e=e.parentElement){const o=cache.get(e);if(o&&o.bgc&&o.bgc.a>.5)return o.bgc}return null}
+function run(){
+  fixSheets();
+  const all=[document.documentElement,...document.querySelectorAll('body, body *')];
+  for(const e of all){const s=e[SET];if(s){for(const p of s)e.style.removeProperty(p);e[SET]=null}if(e.__lmc){e.classList.remove(...e.__lmc);e.__lmc=null}}
+  const cache=new Map();
+  for(const e of all){const cs=getComputedStyle(e);cache.set(e,{bgc:P(cs.backgroundColor),col:P(cs.color),bc:P(cs.borderTopColor),bw:parseFloat(cs.borderTopWidth)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderBottomWidth)+parseFloat(cs.borderRightWidth),bi:cs.backgroundImage,fill:e instanceof SVGElement?P(cs.fill):null,stroke:e instanceof SVGElement?P(cs.stroke):null,ts:cs.textShadow,sh:cs.boxShadow})}
+  for(const e of all){const o=cache.get(e),set=[],put=(p,v)=>{if(v){e.style.setProperty(p,v,'important');set.push(p)}};
+    if(o.bgc)put('background-color',bg(o.bgc));
+    if(o.bi&&o.bi!=='none'&&/gradient/.test(o.bi)&&!/url\(/.test(o.bi)){const cs=[...o.bi.matchAll(/rgba?\([^)]+\)/g)].map(m=>P(m[0]));if(cs.length&&cs.every(c=>{const x=hsl(c);return x.l<.35||c.a<.2}))put('background-image','none')}
+    if(o.bw>0&&o.bc){const v=bd(o.bc);if(v)put('border-color',v)}
+    // 글자 바로 뒤 바탕이 중간 밝기 유채색(파란 단추 등)이면 흰 글자 유지
+    const b=effBg(e,cache);let onColor=false;if(b){const x=hsl(b);onColor=!isN(x)&&x.l>=.32&&x.l<=.72}
+    if(o.col)put('color',tx(o.col,onColor));
+    if(o.fill&&o.fill.a>0){const isT=/^(text|tspan)$/i.test(e.tagName);put('fill',isT?tx(o.fill,false):(bg(o.fill)||null))}
+    if(o.stroke&&o.stroke.a>0)put('stroke',bd(o.stroke));
+    if(o.ts&&o.ts!=='none')put('text-shadow','none');
+    if(o.sh&&o.sh!=='none'&&/rgba?\(0, 0, 0/.test(o.sh))put('box-shadow','0 1px 3px rgba(20,25,35,.10)');
+    if((e.tagName==='TH'&&o.bgc&&o.bgc.a>0)||(e.classList&&e.classList.contains('rw')&&e.classList.contains('h'))){if(e.closest('thead')){put('background-color','rgb(38,52,82)');put('color','rgb(255,255,255)');put('border-bottom','2px solid rgb(20,30,52)');if(parseFloat(getComputedStyle(e).fontSize)<13.5)put('font-size','13.5px');put('font-weight','800')}else{put('background-color','rgb(214,219,228)');put('color','rgb(24,28,36)');put('border-bottom','2px solid rgb(160,168,182)')}}   /* 표 머리글: 위 머리글(thead)은 진한 남색 띠 · 흰 굵은 글자(2026-12-09 사용자 지시 "표 머리글 잘 보이게"), 그 밖 머리글 칸은 회색 */
+    else if(o.bgc&&o.bgc.a>.5&&isN(hsl(o.bgc))&&hsl(o.bgc).l>=.11&&hsl(o.bgc).l<.155&&parseFloat(getComputedStyle(e).borderTopLeftRadius)>0){put('box-shadow','0 1px 3px rgba(20,25,35,.12),0 3px 10px rgba(20,25,35,.08)');if(o.bw>0){const bx=hsl(o.bc||{r:0,g:0,b:0});if(isN(bx))put('border-color','rgb(158,166,180)')}else put('outline','1.5px solid rgb(158,166,180)')}   /* 2026-12-08 카드 테두리 진하게 */   /* 카드: 테두리선 · 그림자 */
+    if(set.length)e[SET]=set}
+
+  /* 마무리: 바꾼 뒤 글자와 실제 바탕의 대비가 4.5 미만이면 흰색 또는 진한 글자 중 대비가 큰 쪽으로 */
+  const LU=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b)};
+  const ebg=el=>{for(let e=el;e&&e.nodeType===1;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c&&c.a>.5)return c}return{r:255,g:255,b:255,a:1}};
+  for(const e of all){if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;const fg=P(getComputedStyle(e).color);if(!fg)continue;const b=ebg(e),lb=LU(b)+.05,lf=LU(fg)+.05;
+    if(Math.max(lf,lb)/Math.min(lf,lb)>=4.5)continue;const dark=(lb)/(LU({r:27,g:29,b:34})+.05),white=1.05/lb;const v=white>dark?'rgb(255,255,255)':'rgb(27,29,34)';
+    e.style.setProperty('color',v,'important');(e[SET]=e[SET]||[]).push('color')}
+
+  /* 덧붙인 글자(::before · ::after)도 대비 4.5 미만이면 진한 글자 또는 흰 글자로 */
+  for(const e of all){for(const ps of ['::before','::after']){const cs=getComputedStyle(e,ps);const ct=cs.content;if(!ct||ct==='none'||ct==='normal'||!/[^"' ]/.test(ct.replace(/^["']|["']$/g,'')))continue;
+    if(cs.display==='none'||cs.visibility==='hidden')continue;const fg=P(cs.color);if(!fg)continue;const b=ebg(e),lb=LU(b)+.05,lf=LU(fg)+.05;if(Math.max(lf,lb)/Math.min(lf,lb)>=4.5)continue;
+    const white=1.05/lb>lb/(LU({r:27,g:29,b:34})+.05);e.classList.add(white?'lmPw':'lmPd');(e.__lmc=e.__lmc||[]).push(white?'lmPw':'lmPd')}}
+  document.documentElement.style.setProperty('color-scheme','light','important');
+}
+let q=0,busy=false;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;busy=true;mo.disconnect();try{run()}catch(e){console.error("lm",e.message)}mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','open','hidden','style']});busy=false})};
+const mo=new MutationObserver(()=>{if(!busy)go()});
+const st=document.createElement('style');st.textContent='*,*::before,*::after{transition:none!important}.lmPd::before,.lmPd::after{color:#1B1D22!important}.lmPw::before,.lmPw::after{color:#fff!important}::-webkit-scrollbar{background:#E1E4E9}::-webkit-scrollbar-thumb{background:#C5CAD3;border-radius:8px}';
+const start=()=>{document.head.appendChild(st);go()};document.head?document.head.appendChild(st):0;
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>setTimeout(start,50)):setTimeout(start,50);
+window.addEventListener('load',()=>{go();[600,1500,3000,6000].forEach(t=>setTimeout(go,t))});   /* 화면이 늦게 색을 입히는 경우 다시 맞춤 */
+})();
+</script></head><body><div class="wrap" id="app"></div>
+<script>
+const DT=null;
+const f=v=>v==null?'-':Number(v).toLocaleString('ko-KR'), pc=v=>v==null?'-':v.toFixed(1)+'%', md=s=>s.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');
+const sg=(v,u)=>v>0?`<span class="up">+${f(v)}${u}</span>`:v<0?`<span class="dn">▼${f(-v)}${u}</span>`:`0${u}`;
+function render(){if(!DT){document.getElementById('app').innerHTML=`<div class="hd" style="display:block"><h1>경매 결과 · 오더 시뮬레이션</h1><p>12/9 경매 결과 반영 대기 · 경매 전체 데이터(12/9 회차)를 받으면 12/2 기준 오더 1,266대와 맞춰 결과를 표시</p></div>`;return}const D=DT,S=D.sim,A=D.all,eok=v=>(v/1e8).toFixed(2);
+ const bas={ok:'희망가를 낙찰가 중앙값 이하로 낮춘 차량의 실제 낙찰률',cut:'희망가를 낮춘 차량의 실제 낙찰률(중앙값 이하로 낮춘 차량이 10대 미만)',all:'그 회차 전체 낙찰률(희망가를 낮춘 차량이 10대 미만)'}[S.basis];
+ let h=`<div class="hd"><h1>${md(D.day)} 경매 결과 · 오더 시뮬레이션</h1><p>${md(D.base)} 기준 오더(남은 유찰 차량 ${f(D.byv.reduce((a,b)=>a+b.n,0))}대)를 ${md(D.day)} 경매 결과와 맞춤</p></div>`;
+ h+=`<h2>${md(D.day)} 경매 결과</h2><div class="kp"><div class="k1"><span>출품대수</span><b>${f(A.n)}<small>대</small></b><i>실시 기준</i></div><div><span>낙찰대수</span><b>${f(A.w)}<small>대</small></b><i>후상담 낙찰 포함</i></div><div><span>낙찰률</span><b>${pc(A.rt)}</b><i>낙찰 ÷ 출품</i></div><div><span>수수료</span><b>${eok(A.fee)}<small>억원</small></b><i>VAT 별도</i></div></div>`;
+ h+=`<h2>오더대로 진행했을 경우<small>가격 조정 ${f(S.n)}대 전부 희망가 조정 가정</small></h2><div class="cmp">
+ <div><span>출품대수</span><div class="ar"><em>${f(S.n_all)}대 →</em><b class="s">${f(S.n_sim)}대</b></div><span class="pl">${sg(S.n_sim-S.n_all,'대')}</span></div>
+ <div><span>낙찰대수</span><div class="ar"><em>${f(S.w_all)}대 →</em><b class="s">${f(S.w_all_sim)}대</b></div><span class="pl">${sg(S.w_all_sim-S.w_all,'대')}</span></div>
+ <div><span>낙찰률</span><div class="ar"><em>${pc(S.rt_all)} →</em><b class="s">${pc(S.rt_sim)}</b></div><span class="pl">수수료 ${sg(Math.round(S.fee_add/1e6)/100,'억원')}</span></div></div>
+ <p class="note">적용 낙찰률 ${pc(S.r_ok)} = ${bas} · 수수료 = 늘어난 낙찰 × 낙찰 1대당 수수료 ${f(Math.round(S.fpw/1e4))}만원(VAT 별도)</p>`;
+ h+=`<h2>가격 조정 오더 이행 현황<small>${f(S.n)}대</small></h2><div class="kp">
+ <div class="k1"><span>희망가 조정 이행</span><b>${f(S.ok.re)}<small>대</small></b><i>낙찰 ${f(S.ok.w)}대 · ${pc(S.ok.rt)}</i></div>
+ <div><span>희망가 그대로 재출품</span><b>${f(S.no.re)}<small>대</small></b><i>낙찰 ${f(S.no.w)}대 · ${pc(S.no.rt)}</i></div>
+ <div><span>재출품 안 함</span><b>${f(S.nr)}<small>대</small></b><i>${md(D.day)} 출품 없음</i></div>
+ <div><span>시뮬레이션 낙찰</span><b>${f(S.w_sim)}<small>대</small></b><i>실제 ${f(S.w_act)}대 · ${sg(S.add,'대')}</i></div></div>`;
+ h+=`<h2>판정별 ${md(D.day)} 결과</h2><div class="tw"><table class="cd"><thead><tr><th>판정</th><th>오더 (대)</th><th>재출품 (대)</th><th>낙찰 (대)</th><th>낙찰률 (%)</th><th>재출품 안 함 (대)</th></tr></thead><tbody>${D.byv.map(b=>`<tr><td class="l">${b.nm}</td><td data-l="오더 (대)">${f(b.n)}</td><td data-l="재출품 (대)">${f(b.re)}</td><td data-l="낙찰 (대)">${f(b.w)}</td><td data-l="낙찰률 (%)">${pc(b.rt)}</td><td data-l="재출품 안 함 (대)">${f(b.nr)}</td></tr>`).join('')}</tbody></table></div>`;
+ h+=`<h2>팀별 가격 조정 오더</h2><div class="tw"><table class="cd"><thead><tr><th>팀</th><th>오더 (대)</th><th>이행 (대)</th><th>그대로 재출품 (대)</th><th>재출품 안 함 (대)</th><th>실제 낙찰 (대)</th><th>오더대로 낙찰 (대)</th><th>차이 (대)</th></tr></thead><tbody>${D.teams.map(t=>`<tr><td class="l">${t.t}</td><td data-l="오더 (대)">${f(t.n)}</td><td data-l="이행 (대)">${f(t.ok)}</td><td data-l="그대로 재출품 (대)">${f(t.no)}</td><td data-l="재출품 안 함 (대)">${f(t.nr)}</td><td data-l="실제 낙찰 (대)">${f(t.w)}</td><td data-l="오더대로 낙찰 (대)">${f(t.w_sim)}</td><td data-l="차이 (대)">${sg(t.add,'')}</td></tr>`).join('')}</tbody></table></div>`;
+ h+=`<details><summary>희망가를 그대로 두고 다시 유찰된 차량 ${f(D.rows.length)}대</summary><div class="tw" style="margin-top:8px"><table class="cd"><thead><tr><th>팀</th><th>출품처</th><th>차량</th><th>연식</th><th>이전 희망가 (만원)</th><th>${md(D.day)} 희망가 (만원)</th><th>낙찰가 중앙값 (만원)</th><th>유찰 (회)</th></tr></thead><tbody>${D.rows.map(r=>`<tr><td data-l="팀">${r[0]}</td><td data-l="출품처">${r[1]}</td><td class="l">${r[2]} ${r[3]}</td><td data-l="연식">${r[4]}</td><td data-l="이전 희망가 (만원)">${f(r[5])}</td><td data-l="${md(D.day)} 희망가 (만원)">${f(r[6])}</td><td data-l="낙찰가 중앙값 (만원)">${f(r[7])}</td><td data-l="유찰 (회)">${f(r[8]+1)}</td></tr>`).join('')}</tbody></table></div></details>`;
+ document.getElementById('app').innerHTML=h;}
+render();
+(function(){if(parent===window)return;var l=0;function s(){var h=Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height)+8;if(h!=l){l=h;parent.postMessage({kaaH:h,id:'sim'},'*')}}new ResizeObserver(s).observe(document.querySelector('.wrap'));addEventListener('load',s);s()})();
+</script></body></html>
