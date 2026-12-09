@@ -237,6 +237,7 @@ var I={
  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/>',
  check:'<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ pie:'<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'};
 var ico=function(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+I[k]+'</svg>';};
 var MODS=[
@@ -245,6 +246,7 @@ var MODS=[
   {key:"monthly",grp:"보고",name:"월간보고",          dir:"monthly",src:"Month-dashboard",   c:"var(--c-monthly)",ic:"month"},
   {key:"member", grp:"분석",name:"회원사 분석",       dir:"member", src:"Country-dashboard", c:"var(--c-member)", ic:"member", subSel:"small"},
   {key:"trend",  grp:"분석",name:"출품 및 낙찰 추이", dir:"trend",  src:"Auction-dashboard", c:"var(--c-trend)",  ic:"trend"},
+  {key:"supply", grp:"분석",name:"출품 구조 분석",     dir:"supply", self:true,              c:"var(--c-trend)",  ic:"pie",   subSel:".sub"},
   {key:"matching",grp:"분석",name:"수요-공급 매칭테이블",dir:"matching",self:true,             c:"var(--c-matching)",ic:"grid", subSel:".sub"},
   {key:"market", grp:"시장",name:"수출시장 환경모니터",dir:"market", self:true,              c:"var(--c-market)", ic:"globe", subSel:".hd p"},
   {key:"kmarket",grp:"시장",name:"국내 경매장 시장", dir:"kmarket",self:true,              c:"var(--c-kmarket)",ic:"market",subSel:".sub"},
