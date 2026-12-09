@@ -3,7 +3,7 @@
 <head><!--TOSSDARK-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>매칭 테이블</title>
+<title>수요-공급 매칭테이블</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -185,7 +185,7 @@ select{font:inherit;font-size:12.5px;padding:3px 6px;border:1px solid var(--line
 .gline small{font-weight:400;color:var(--muted);font-size:12.5px}
 @media (max-width:860px){.sum,.grid2{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow .ar{transform:rotate(90deg);justify-self:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-/* 2026-11-20 매칭 테이블 ERP: 왼쪽 메뉴(경영 ERP와 같은 방식), 판정 기간 · 돌아가기 */
+/* 2026-11-20 수요-공급 매칭테이블 ERP: 왼쪽 메뉴(경영 ERP와 같은 방식), 판정 기간 · 돌아가기 */
 html,body{background:#2e303a;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;letter-spacing:-.1px;word-break:keep-all}
 .head{padding:18px 0 8px;align-items:flex-end}.head h1{font-size:24px;letter-spacing:-.4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.head h1 .sub{font-weight:500}
 details.gloss{margin-top:6px;font-size:12.5px;color:var(--muted)}details.gloss>summary{cursor:pointer;font-weight:700}details.gloss>div{margin-top:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--ink);line-height:1.7;max-width:980px}
@@ -352,7 +352,7 @@ html.embed,html.embed body{background:transparent!important}html.embed body{over
 @media(max-width:345px){table.osx thead th{font-size:9.5px;letter-spacing:-.4px;white-space:normal;word-break:keep-all}table.osx th:first-child{width:36%}.obc b{font-size:8px;letter-spacing:-.6px}.obr{gap:1px}}
 .ofx{margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(64,66,79,.28);display:flex;flex-wrap:wrap;gap:3px 7px;align-items:baseline;font-size:15px;line-height:1.5;color:rgb(235,242,255)}.ofx span{color:rgb(235,242,255);white-space:nowrap}.ofx b{font-size:16.5px;font-weight:800;color:rgb(255,255,255);display:inline}.ofx i{font-style:normal;font-weight:800;color:rgb(190,214,255)}@media(max-width:420px){.ofx{font-size:13px}.ofx b{font-size:14px}.ofx span{white-space:normal}}
 </style>
-<!--SKIN--><style>:root{--ink:#F2F3F5!important;--muted:#B9BCC6!important;--line:#33343D!important;--soft:#111216!important;--bg:#1B1C22!important;--accent:#6AA5FF!important;--accent-soft:#1E2B45!important;--ok:#6AA5FF!important;--warn:#E8AE4A!important;--fixed:#F56570!important;--accent-bg:#2160D8;--ink-bg:#4A4D58;--muted-bg:#5F6772;--ok-bg:#2160D8;--fixed-bg:#C8102E}html,body{background:#111216!important}button,input,select,textarea{color:#F2F3F5}.sb-l{color:#B9BCC6!important}.sb{background:#16171C!important}.sb-i{color:#D5DBE1!important}.sb-i span{color:#B4B7C0!important}.sb-i.on{background:#2A2B34!important;color:#fff!important;box-shadow:inset 3px 0 0 #3182F6!important}</style><script src="https://cj323600-maker.github.io/the-other-dashboard/track/track.js" defer></script><!--/SKIN--><!--FONT--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="kaafont">html,body,button,input,select,textarea,table,th,td,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}</style><!--/FONT--><!--MTLIGHT--><script>/* 매칭 테이블 화이트 화면(2026-12-08 사용자 지시 "화이트 시안으로 매칭 테이블 교체"): 화면 내용 · 배치는 그대로, 어두운 색을 밝은 화면용으로 바꿈. 덧붙인 글자 · 마우스 올림 상태까지 대비 4.5 이상. tools/mt_light.py가 빌드 때 넣음. */
+<!--SKIN--><style>:root{--ink:#F2F3F5!important;--muted:#B9BCC6!important;--line:#33343D!important;--soft:#111216!important;--bg:#1B1C22!important;--accent:#6AA5FF!important;--accent-soft:#1E2B45!important;--ok:#6AA5FF!important;--warn:#E8AE4A!important;--fixed:#F56570!important;--accent-bg:#2160D8;--ink-bg:#4A4D58;--muted-bg:#5F6772;--ok-bg:#2160D8;--fixed-bg:#C8102E}html,body{background:#111216!important}button,input,select,textarea{color:#F2F3F5}.sb-l{color:#B9BCC6!important}.sb{background:#16171C!important}.sb-i{color:#D5DBE1!important}.sb-i span{color:#B4B7C0!important}.sb-i.on{background:#2A2B34!important;color:#fff!important;box-shadow:inset 3px 0 0 #3182F6!important}</style><script src="https://cj323600-maker.github.io/the-other-dashboard/track/track.js" defer></script><!--/SKIN--><!--FONT--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="kaafont">html,body,button,input,select,textarea,table,th,td,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}</style><!--/FONT--><!--MTLIGHT--><script>/* 수요-공급 매칭테이블 화이트 화면(2026-12-08 사용자 지시 "화이트 시안으로 수요-공급 매칭테이블 교체"): 화면 내용 · 배치는 그대로, 어두운 색을 밝은 화면용으로 바꿈. 덧붙인 글자 · 마우스 올림 상태까지 대비 4.5 이상. tools/mt_light.py가 빌드 때 넣음. */
 (function(){
 const P=s=>{const m=s&&s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return{r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1}};
 const hsl=({r,g,b})=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return{h,s,l}};
@@ -426,8 +426,8 @@ window.addEventListener('load',()=>{go();[600,1500,3000,6000].forEach(t=>setTime
 <body>
 <div class="topbar"></div>
 <div class="erp">
-<nav class="sb" aria-label="매칭 테이블 메뉴">
-  <div class="sb-h"><b>매칭 테이블</b><span>수요 · 공급 분석 ERP</span></div>
+<nav class="sb" aria-label="수요-공급 매칭테이블 메뉴">
+  <div class="sb-h"><b>수요-공급 매칭테이블</b><span>수요 · 공급 분석 ERP</span></div>
   <div class="sb-m">
     <a class="sb-i" href="./m.html" style="text-decoration:none;display:block"><b>한눈에 보기</b><span>수출 · 내수 → 차군 → 차종 × 연식</span></a>
     <span class="sb-l">업무 화면</span>
@@ -443,7 +443,7 @@ window.addEventListener('load',()=>{go();[600,1500,3000,6000].forEach(t=>setTime
   <div class="head">
     <div>
       <p id="sub" class="sub">최근 8회차(10/14~12/2) / 출품 17,194대 / 전체 낙찰률 47.3% / 데이터 2026.12.02 경매까지</p>
-      <h1>매칭 테이블 <span id="vt">· 차종 × 연식</span> <span class="conf">[대외비]</span></h1>
+      <h1>공급 부족 차량 리스트 <span id="vt">· 차종 × 연식</span> <span class="conf">[대외비]</span></h1>
       <div class="sub" id="vd">판정 기준: 차종 계열 × 연식대, 기본 최근 <b>16</b>회차, 매주 경매 후 다시 계산</div>
       <details class="gloss"><summary>용어 보기 (시세, 제값, 저가, 고가, 제값 낙찰률)</summary><div><b>시세</b> = 같은 세부모델, 같은 연식, 같은 주행 구간(5만 km)에서 최근 16회차에 팔린 차의 낙찰가 중앙값(3대 이상 팔린 경우만). <b>제값</b> = 희망가가 그 중앙값의 ±5% 안에 나온 차. <b>고가</b> = 중앙값보다 5% 넘게 높게, <b>저가</b> = 5% 넘게 낮게 나온 차. <b>제값 낙찰률</b> = 제값에 나온 차의 낙찰률(판정 기준)</div></details>
     </div>
@@ -576,7 +576,7 @@ function saveLocal(){try{localStorage.setItem('kaa_mt_reply',JSON.stringify(stat
 function sendReply(id,a,why,label){const ep=REP_EP(); if(!ep) return;
   const team=(id.match(/^[a-z]+-(.+?)\d+$/)||[])[1]||'';
   let name='',vid='';try{name=localStorage.getItem('kaa_name')||'';vid=localStorage.getItem('kaa_vid')||''}catch(e){}
-  try{fetch(ep,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'reply',id,a:a==='ok'?'수락':a==='rej'?'반려':a==='req'?'회원운영에 소개':'취소',why:why||'',label:label||'',team,name,vid,page:'매칭 테이블'})})}catch(e){}}
+  try{fetch(ep,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'reply',id,a:a==='ok'?'수락':a==='rej'?'반려':a==='req'?'회원운영에 소개':'취소',why:why||'',label:label||'',team,name,vid,page:'수요-공급 매칭테이블'})})}catch(e){}}
 function loadReplies(){const ep=REP_EP(); if(!ep) return;
   fetch(ep+(ep.includes('?')?'&':'?')+'t=reply').then(r=>r.json()).then(j=>{const M={'수락':'ok','반려':'rej','회원운영에 소개':'req','취소':''};
     (j.rows||[]).forEach(x=>{state[x[2]]=M[x[4]]??''}); saveLocal(); render();}).catch(()=>{});}

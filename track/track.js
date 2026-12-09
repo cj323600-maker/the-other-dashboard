@@ -15,7 +15,7 @@
   var top = true; try { top = window.self === window.top; } catch (e) { top = false; }
   var P = location.pathname, H = location.hostname;
   var NAMES = [[/daily-dashboard/i, "일간보고"], [/week-dashboard/i, "주간보고"], [/month-dashboard/i, "월간보고"], [/country-dashboard/i, "회원사 분석"], [/auction-dashboard/i, "출품 및 낙찰 추이"],
-    [/\/matching\//, "매칭 테이블"], [/\/kmarket\//, "국내 경매장 시장"], [/\/market\//, "수출시장 환경모니터"], [/\/check\//, "보고서 점검 프로그램"], [/\/access\//, "접속 기록"], [/kai-live-auction/i, "KAI 라이브 옥션"],
+    [/\/matching\//, "수요-공급 매칭테이블"], [/\/kmarket\//, "국내 경매장 시장"], [/\/market\//, "수출시장 환경모니터"], [/\/check\//, "보고서 점검 프로그램"], [/\/access\//, "접속 기록"], [/kai-live-auction/i, "KAI 라이브 옥션"],
     [/\/(daily|weekly|monthly|member|trend)\/[^/]+\.html?$/, "지난 보고서"], [/the-other-dashboard\/?(index\.html)?$/i, "ERP 포털 홈"]];
   var page = "기타 화면"; for (var i = 0; i < NAMES.length; i++) if (NAMES[i][0].test(P)) { page = NAMES[i][1]; break; }
   if (page === "지난 보고서") page += " · " + decodeURIComponent(P.split("/").pop()).replace(/\.html?$/, "");

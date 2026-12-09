@@ -245,7 +245,7 @@ var MODS=[
   {key:"monthly",grp:"보고",name:"월간보고",          dir:"monthly",src:"Month-dashboard",   c:"var(--c-monthly)",ic:"month"},
   {key:"member", grp:"분석",name:"회원사 분석",       dir:"member", src:"Country-dashboard", c:"var(--c-member)", ic:"member", subSel:"small"},
   {key:"trend",  grp:"분석",name:"출품 및 낙찰 추이", dir:"trend",  src:"Auction-dashboard", c:"var(--c-trend)",  ic:"trend"},
-  {key:"matching",grp:"분석",name:"매칭 테이블",dir:"matching",self:true,             c:"var(--c-matching)",ic:"grid", subSel:".sub"},
+  {key:"matching",grp:"분석",name:"수요-공급 매칭테이블",dir:"matching",self:true,             c:"var(--c-matching)",ic:"grid", subSel:".sub"},
   {key:"market", grp:"시장",name:"수출시장 환경모니터",dir:"market", self:true,              c:"var(--c-market)", ic:"globe", subSel:".hd p"},
   {key:"kmarket",grp:"시장",name:"국내 경매장 시장", dir:"kmarket",self:true,              c:"var(--c-kmarket)",ic:"market",subSel:".sub"},
   {key:"check",  grp:"관리",name:"보고서 점검 프로그램",dir:"check",  self:true,              c:"var(--c-check)",  ic:"check", subSel:".sub", noList:true},
@@ -402,7 +402,7 @@ function renderHome(){
   var s_=document.getElementById('nms');if(s_){s_.onclick=function(){var v=(document.getElementById('nmi').value||'').trim();if(!v)return;try{localStorage.setItem('kaa_name',v);}catch(e){}renderHome();};document.getElementById('nmk').onclick=function(){try{localStorage.setItem('kaa_name_skip','1');}catch(e){}renderHome();};}
 }
 function renderModule(m,sub){
-  // 2026-11-20: 매칭 테이블은 별도 ERP(자체 메뉴)로 운영. 메뉴를 누르면 그 화면으로 이동하고, 뒤로 가기는 홈으로 돌아옴
+  // 2026-11-20: 수요-공급 매칭테이블은 별도 ERP(자체 메뉴)로 운영. 메뉴를 누르면 그 화면으로 이동하고, 뒤로 가기는 홈으로 돌아옴
   if(m.key==="matching"&&!sub){try{history.replaceState(null,"","#home");}catch(e){}location.href=liveUrl(m)+"m.html";return;}   // 2026-11-26: 첫 화면 = 한눈에 보기(m.html), 상세는 그 안에서 이동
   document.getElementById("ttl").textContent=m.name;
   var v=LIVE[m.key],list=DATA?DATA[m.key]:null,isList=sub==="list",file=sub&&sub.indexOf("f=")===0?decodeURIComponent(sub.slice(2)):null;

@@ -96,7 +96,7 @@ function hist(){
     $("hist").innerHTML=rs.length?rs.map(function(r){var d=new Date(r.at);return'<tr><td class="n">'+(d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes())+'</td><td>'+esc(TR[r.trigger]||r.trigger)+'</td><td><span class="pill '+(r.c.bad?"bad":"ok")+'" style="justify-self:start">'+(r.c.bad?"불일치 · 갱신 필요 "+r.c.bad+"건":"이상 없음")+'</span></td><td class="hide">'+esc((r.bad||[]).join(", ")||"–")+'</td></tr>';}).join(""):'<tr><td colspan="4">아직 기록 없음(첫 자동 점검 뒤 표시)</td></tr>';
   }).catch(function(){$("hist").innerHTML='<tr><td colspan="4">기록을 불러오지 못함</td></tr>';});
 }
-$("foot").textContent="기대 날짜: 경매 결과 반영 보고서는 직전 경매일(수요일 19시 이후), 일간보고는 직전 영업일, 주간보고는 경매 다음 날 17시 이후 그 주차, 월간보고는 매월 6일부터 전월. 값을 찾지 못한 항목은 불일치로 본다. 매칭 테이블 낙찰은 경매운영팀 시뮬레이터 자료라 갱신 날짜만 본다.";
+$("foot").textContent="기대 날짜: 경매 결과 반영 보고서는 직전 경매일(수요일 19시 이후), 일간보고는 직전 영업일, 주간보고는 경매 다음 날 17시 이후 그 주차, 월간보고는 매월 6일부터 전월. 값을 찾지 못한 항목은 불일치로 본다. 수요-공급 매칭테이블 낙찰은 경매운영팀 시뮬레이터 자료라 갱신 날짜만 본다.";
 
 // ── 화면 규격(2026-12-02): 숨긴 창에 게시본을 폭별로 띄워 검사. 화면을 열면 전체 1회, 그 뒤 1분마다 게시본 변경을 보고 바뀐 화면만 다시 검사.
 var LY=window.RLAYOUT,LYR={},LYLM={},LYQ=[],LYBUSY=false,LYBOT=null,LYSELF=/[?&]lc=1/.test(location.search);

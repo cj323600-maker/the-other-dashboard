@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path');
 const H = 'https://cj323600-maker.github.io/', NT = 'kaa-erp-acc-86c4494ea7c2f755', SKIP = ['INJ0G8', '9JDA8N', 'D8TFW6', 'H37BDA'];
 const OUT = path.join(__dirname, '..', 'track', 'health.json'), LOG = path.join(__dirname, '..', 'track', 'log.json');
 const PAGES = [['일간보고', 'Daily-dashboard/'], ['주간보고', 'week-dashboard/'], ['월간보고', 'Month-dashboard/'], ['회원사 분석', 'Country-dashboard/'], ['출품 및 낙찰 추이', 'Auction-dashboard/'],
-  ['매칭 테이블', 'the-other-dashboard/matching/'], ['매칭 테이블(폰 화면)', 'the-other-dashboard/matching/m.html'], ['수출시장 환경모니터', 'the-other-dashboard/market/'],
+  ['수요-공급 매칭테이블', 'the-other-dashboard/matching/'], ['수요-공급 매칭테이블(폰 화면)', 'the-other-dashboard/matching/m.html'], ['수출시장 환경모니터', 'the-other-dashboard/market/'],
   ['국내 경매장 시장', 'the-other-dashboard/kmarket/'], ['KAI 라이브 옥션', 'KAI-Live-auction-dashboard./'], ['ERP 포털 홈', 'the-other-dashboard/'], ['보고서 점검 프로그램', 'the-other-dashboard/check/'], ['접속 기록', 'the-other-dashboard/access/']];
 const LOCAL = process.env.KAA_LOCAL, DRY = process.argv.includes('--dry');
 const LMAP = {'Daily-dashboard': 'daily-dashboard', 'week-dashboard': 'week-dashboard', 'Month-dashboard': 'month-dashboard', 'Country-dashboard': 'country-dashboard', 'Auction-dashboard': 'Auction-dashboard', 'KAI-Live-auction-dashboard.': 'kai-live-auction-dashboard.', 'the-other-dashboard': 'the-other-dashboard'};
