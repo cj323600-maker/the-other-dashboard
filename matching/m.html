@@ -733,7 +733,7 @@ function renderOvw(){const O=OVW,M=TOP.meta,T=TOP.mk['전체'],tw=T.reduce((a,r)
      ['재출품 감소 · 낙찰률 상승'])
    +`</div></section>`;
   h+=`<section class="ovs s2"><header><h2>2. 경매운영사업부</h2><span>희망가는 적정한데 응찰 회원이 없어 유찰된 차량에 회원 연결 · 회원 부족 차량 ${f(O.tot.m)}대</span></header><div class="ovg">`
-   +card('1','oldm','기존 회원 활성화 리스트',`${f(O.tot.m)}<small>대</small>`,`회원 부족 차량 · 비활성 회원사 연결 ${f(O.keyLn)}대 · 활동 회원 안내 ${f(O.nonA)}대 · 구매 이력 없음 ${f(O.nonZ)}대 · 연락할 비활성 회원사 ${f(O.memN)}개소(수출 ${f(O.memK['수출'])} · 내수 ${f(O.memK['내수'])})`,
+   +card('1','oldm','기존 회원 활성화 리스트',`${f(O.tot.m)}<small>대</small>`,`회원 부족 차량 · 비활성 회원사 연결 ${f(O.keyLn)}대`,
      `회원 부족 차량을 같은 차종 · 연식을 낙찰받았던 비활성 회원사와 연결`,['회원운영'],
      ['비활성 회원사에 다음 경매 출품 차량 안내',`비활성 회원사가 없는 ${f(O.nonA+O.nonZ)}대 중 ${f(O.nonA)}대는 최근 ${O.N}개 회차 낙찰 회원사에 직접 안내`,'목록 전체를 요청 리스트에 올려 회원운영팀에 전달'],
      ['비활성 회원사 재참여','회원 부족 차량 낙찰 · 유찰 감소'])
