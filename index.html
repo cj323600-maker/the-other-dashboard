@@ -251,7 +251,8 @@ var MODS=[
   {key:"market", grp:"시장",name:"수출시장 환경모니터",dir:"market", self:true,              c:"var(--c-market)", ic:"globe", subSel:".hd p"},
   {key:"kmarket",grp:"시장",name:"국내 경매장 시장", dir:"kmarket",self:true,              c:"var(--c-kmarket)",ic:"market",subSel:".sub"},
   {key:"check",  grp:"관리",name:"보고서 점검 프로그램",dir:"check",  self:true,              c:"var(--c-check)",  ic:"check", subSel:".sub", noList:true},
-  {key:"access", grp:"관리",name:"접속 기록",           dir:"access", self:true,              c:"var(--c-check)",  ic:"eye",   subSel:".sub", noList:true}
+  {key:"access", grp:"관리",name:"접속 기록",           dir:"access", self:true,              c:"var(--c-check)",  ic:"eye",   subSel:".sub", noList:true},
+  {key:"predcheck",grp:"관리",name:"일간보고 예측통계 정기점검",dir:"predcheck",self:true,        c:"var(--c-check)",  ic:"trend", subSel:".sub", noList:true}
 ];
 var BY={};MODS.forEach(function(m){BY[m.key]=m;});
 var VIEWABLE=/\.(html?|pdf|png|jpe?g|gif|svg|webp|txt|md)$/i,NEW_DAYS=3,now=new Date(),WK="일월화수목금토";
