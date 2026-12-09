@@ -59,7 +59,7 @@ details.hs>div{display:flex;gap:8px;flex-wrap:wrap;padding:6px 10px;border-top:1
 #p2 .rp.z{color:#9FE0BC}.ar em.k0{background:#1C4FA0}.ar em.k1{background:#8A5A12}.ar em.k2{background:#1F6B45}.ar u{text-decoration:none;color:#C9CCD4;font-size:13px}
 @media(max-width:900px){.ar{grid-template-columns:88px 1fr 52px}.ar span,.ar u{grid-column:1/-1}}
 @media(max-width:520px){#tt{font-size:13px}#tt th{font-size:12.5px;padding:6px 1px}#tt td{padding:7px 1px}#tt th:first-child{width:27%}#tt td:first-child{padding-left:2px;font-size:12.5px}.pn2{padding:12px 8px}}
-</style><!--FONT--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="kaafont">html,body,button,input,select,textarea,table,th,td,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}</style><!--/FONT--><!--MTLIGHT--><script>/* 수요-공급 매칭테이블 화이트 화면(2026-12-08 사용자 지시 "화이트 시안으로 수요-공급 매칭테이블 교체"): 화면 내용 · 배치는 그대로, 어두운 색을 밝은 화면용으로 바꿈. 덧붙인 글자 · 마우스 올림 상태까지 대비 4.5 이상. tools/mt_light.py가 빌드 때 넣음. */
+</style><!--FONT--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="kaafont">html,body,button,input,select,textarea,table,th,td,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}</style><!--/FONT--><!--MTLIGHT--><script>/* 매칭 테이블 화이트 화면(2026-12-08 사용자 지시 "화이트 시안으로 매칭 테이블 교체"): 화면 내용 · 배치는 그대로, 어두운 색을 밝은 화면용으로 바꿈. 덧붙인 글자 · 마우스 올림 상태까지 대비 4.5 이상. tools/mt_light.py가 빌드 때 넣음. */
 (function(){
 const P=s=>{const m=s&&s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return{r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1}};
 const hsl=({r,g,b})=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return{h,s,l}};
@@ -67,8 +67,9 @@ const rgb=(h,s,l)=>{if(!s){const v=Math.round(l*255);return[v,v,v]}const q=l<.5?
 const out=(c,h,s,l)=>{const[r,g,b]=rgb(h,s,Math.max(0,Math.min(1,l)));return c.a<1?`rgba(${r},${g},${b},${c.a})`:`rgb(${r},${g},${b})`};
 const isN=x=>x.s<.22||x.l<.06;
 // 바탕: 어두운 무채색 → 밝은 회색 · 흰색(카드가 바탕보다 밝게), 어두운 유채색 → 옅은 같은 색, 중간 밝기 유채색(단추 · 막대)은 그대로
-function bg(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;if(x.l<.11)return out(c,.6,.1,.875);if(x.l<.155)return out(c,.6,.06,.965);return out(c,.6,.1,.925)}   /* 2026-12-08 구분 강화: 바탕 87.5% · 카드 96.5% · 카드 안 상자 92.5%, 차이를 키움 */   /* 2026-12-08 밝기 두 단계 낮춤: 바탕 회색 90.5% · 카드 96% · 카드 안 상자 93% *//* 바탕 = 옅은 회청색, 카드 = 흰색, 카드 안 상자 = 옅은 회색 */if(x.l<.32)return out(c,x.h,Math.min(.3,x.s*.35),.915);return null}   /* 2026-12-08 파스텔 줄임: 색 바탕은 채도 30% 이하 */
-function bd(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;return out(c,.6,.1,.74-Math.max(0,x.l-.2)*.4)}if(x.l<.32)return out(c,x.h,Math.min(.4,x.s*.5),.68);return null}
+function bg(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;if(x.l<.11)return out(c,.6,.1,.875);if(x.l<.155)return out(c,.6,.06,.965);return out(c,.6,.1,.925)}   /* 2026-12-08 구분 강화: 바탕 87.5% · 카드 96.5% · 카드 안 상자 92.5%, 차이를 키움 */   /* 2026-12-08 밝기 두 단계 낮춤: 바탕 회색 90.5% · 카드 96% · 카드 안 상자 93% *//* 바탕 = 옅은 회청색, 카드 = 흰색, 카드 안 상자 = 옅은 회색 */if(x.s>.6&&x.l>=.24)return null;   /* 2026-12-08 팀 색처럼 진한 유채색 칸은 그대로 */
+if(x.l<.32)return out(c,x.h,Math.min(.12,x.s*.15),.93);return null}   /* 2026-12-08 파스텔 더 옅게(채도 12% 이하) */   /* 2026-12-08 파스텔 줄임: 색 바탕은 채도 30% 이하 */
+function bd(c){const x=hsl(c);if(c.a===0)return null;if(isN(x)){if(x.l>.6)return null;return out(c,.6,.1,.74-Math.max(0,x.l-.2)*.4)}if(x.s>.6&&x.l>=.24)return null;if(x.l<.32)return out(c,x.h,Math.min(.4,x.s*.5),.68);return null}
 // 글자: 밝은 무채색 → 진한 회색 · 검정, 밝은 유채색 → 같은 색을 진하게(흰 바탕 대비 확보)
 function tx(c,onColor){const x=hsl(c);if(onColor)return null;if(isN(x)){if(x.l<.5)return null;return out(c,x.h,0,Math.max(.1,.1+(1-x.l)*.9))}if(x.l>.4){const s=Math.min(1,x.s*1.05);const hd=x.h*360;const L=(hd>=15&&hd<170)?.3:(hd<15||hd>=330)?.38:.42;return out(c,x.h,s,L)}return null}
 
@@ -104,7 +105,7 @@ function run(){
     if(o.stroke&&o.stroke.a>0)put('stroke',bd(o.stroke));
     if(o.ts&&o.ts!=='none')put('text-shadow','none');
     if(o.sh&&o.sh!=='none'&&/rgba?\(0, 0, 0/.test(o.sh))put('box-shadow','0 1px 3px rgba(20,25,35,.10)');
-    if((e.tagName==='TH'&&o.bgc&&o.bgc.a>0)||(e.classList&&e.classList.contains('rw')&&e.classList.contains('h'))){put('background-color','rgb(214,219,228)');put('color','rgb(24,28,36)');put('border-bottom','2px solid rgb(160,168,182)')}   /* 표 머리글: 바탕과 확실히 구분 */
+    if((e.tagName==='TH'&&o.bgc&&o.bgc.a>0)||(e.classList&&e.classList.contains('rw')&&e.classList.contains('h'))){if(e.closest('thead')){put('background-color','rgb(38,52,82)');put('color','rgb(255,255,255)');put('border-bottom','2px solid rgb(20,30,52)');if(parseFloat(getComputedStyle(e).fontSize)<13.5)put('font-size','13.5px');put('font-weight','800')}else{put('background-color','rgb(214,219,228)');put('color','rgb(24,28,36)');put('border-bottom','2px solid rgb(160,168,182)')}}   /* 표 머리글: 위 머리글(thead)은 진한 남색 띠 · 흰 굵은 글자(2026-12-09 사용자 지시 "표 머리글 잘 보이게"), 그 밖 머리글 칸은 회색 */
     else if(o.bgc&&o.bgc.a>.5&&isN(hsl(o.bgc))&&hsl(o.bgc).l>=.11&&hsl(o.bgc).l<.155&&parseFloat(getComputedStyle(e).borderTopLeftRadius)>0){put('box-shadow','0 1px 3px rgba(20,25,35,.12),0 3px 10px rgba(20,25,35,.08)');if(o.bw>0){const bx=hsl(o.bc||{r:0,g:0,b:0});if(isN(bx))put('border-color','rgb(158,166,180)')}else put('outline','1.5px solid rgb(158,166,180)')}   /* 2026-12-08 카드 테두리 진하게 */   /* 카드: 테두리선 · 그림자 */
     if(set.length)e[SET]=set}
 

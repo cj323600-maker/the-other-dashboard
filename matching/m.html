@@ -259,7 +259,7 @@ body{display:block!important;padding-left:72px}body.prt{padding-left:0}
 @media(max-width:899px){.ov .s1 .ovg,.ov .s2 .ovg{grid-template-columns:minmax(0,1fr)}.ov .s2 .ovg>.ovk:last-child{grid-column:auto}}
 @media(max-width:520px){.ov .ovh,.ov .ovk{padding:14px}.ov .ovg{padding:10px;gap:10px}.ov dl>div{grid-template-columns:minmax(0,1fr);gap:2px}.ov .ovs>header{padding:12px 14px}.ov .ovf b{font-size:22px}.ov .ovn b{font-size:24px}}
 @media(max-height:820px) and (min-width:1000px){.ov{gap:12px}.ov .ovh{padding:14px 18px}.ov .ovg{padding:12px;gap:12px}.ov .ovk{padding:14px 16px;gap:10px}.ov dl{gap:8px}}
-</style><style id="gcol1208">.gc1.gA>header{background:#2B5797!important}.gc1.gB>header{background:#13775C!important}.gc1.gC>header{background:#9A5A0C!important}.gc1.gD>header{background:#8E5A9A!important}.gc1>header,.gc1>header b,.gc1>header em,.gc1>header span{color:#fff!important}</style><!--MTLIGHT--><script>/* 수요-공급 매칭테이블 화이트 화면(2026-12-08 사용자 지시 "화이트 시안으로 수요-공급 매칭테이블 교체"): 화면 내용 · 배치는 그대로, 어두운 색을 밝은 화면용으로 바꿈. 덧붙인 글자 · 마우스 올림 상태까지 대비 4.5 이상. tools/mt_light.py가 빌드 때 넣음. */
+</style><style id="gcol1208">.gc1.gA>header{background:#2B5797!important}.gc1.gB>header{background:#13775C!important}.gc1.gC>header{background:#9A5A0C!important}.gc1.gD>header{background:#8E5A9A!important}.gc1>header,.gc1>header b,.gc1>header em,.gc1>header span{color:#fff!important}</style><!--MTLIGHT--><script>/* 매칭 테이블 화이트 화면(2026-12-08 사용자 지시 "화이트 시안으로 매칭 테이블 교체"): 화면 내용 · 배치는 그대로, 어두운 색을 밝은 화면용으로 바꿈. 덧붙인 글자 · 마우스 올림 상태까지 대비 4.5 이상. tools/mt_light.py가 빌드 때 넣음. */
 (function(){
 const P=s=>{const m=s&&s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return{r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1}};
 const hsl=({r,g,b})=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return{h,s,l}};
@@ -305,7 +305,7 @@ function run(){
     if(o.stroke&&o.stroke.a>0)put('stroke',bd(o.stroke));
     if(o.ts&&o.ts!=='none')put('text-shadow','none');
     if(o.sh&&o.sh!=='none'&&/rgba?\(0, 0, 0/.test(o.sh))put('box-shadow','0 1px 3px rgba(20,25,35,.10)');
-    if((e.tagName==='TH'&&o.bgc&&o.bgc.a>0)||(e.classList&&e.classList.contains('rw')&&e.classList.contains('h'))){put('background-color','rgb(214,219,228)');put('color','rgb(24,28,36)');put('border-bottom','2px solid rgb(160,168,182)')}   /* 표 머리글: 바탕과 확실히 구분 */
+    if((e.tagName==='TH'&&o.bgc&&o.bgc.a>0)||(e.classList&&e.classList.contains('rw')&&e.classList.contains('h'))){if(e.closest('thead')){put('background-color','rgb(38,52,82)');put('color','rgb(255,255,255)');put('border-bottom','2px solid rgb(20,30,52)');if(parseFloat(getComputedStyle(e).fontSize)<13.5)put('font-size','13.5px');put('font-weight','800')}else{put('background-color','rgb(214,219,228)');put('color','rgb(24,28,36)');put('border-bottom','2px solid rgb(160,168,182)')}}   /* 표 머리글: 위 머리글(thead)은 진한 남색 띠 · 흰 굵은 글자(2026-12-09 사용자 지시 "표 머리글 잘 보이게"), 그 밖 머리글 칸은 회색 */
     else if(o.bgc&&o.bgc.a>.5&&isN(hsl(o.bgc))&&hsl(o.bgc).l>=.11&&hsl(o.bgc).l<.155&&parseFloat(getComputedStyle(e).borderTopLeftRadius)>0){put('box-shadow','0 1px 3px rgba(20,25,35,.12),0 3px 10px rgba(20,25,35,.08)');if(o.bw>0){const bx=hsl(o.bc||{r:0,g:0,b:0});if(isN(bx))put('border-color','rgb(158,166,180)')}else put('outline','1.5px solid rgb(158,166,180)')}   /* 2026-12-08 카드 테두리 진하게 */   /* 카드: 테두리선 · 그림자 */
     if(set.length)e[SET]=set}
 
