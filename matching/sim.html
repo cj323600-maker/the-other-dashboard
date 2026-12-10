@@ -142,4 +142,4 @@ function render(){if(!DT){document.getElementById('app').innerHTML=`<div class="
  document.getElementById('app').innerHTML=h;}
 render();
 (function(){if(parent===window)return;var l=0;function s(){var h=Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height)+8;if(h!=l){l=h;parent.postMessage({kaaH:h,id:'sim'},'*')}}new ResizeObserver(s).observe(document.querySelector('.wrap'));addEventListener('load',s);s()})();
-</script></body></html>
+</script><script id="fitzoom">(function(){var d=document.documentElement,t=0;function f(){d.style.zoom="";var w=d.clientWidth,s=Math.max(d.scrollWidth,document.body?document.body.scrollWidth:0);if(s>w+1)d.style.zoom=Math.max(.6,w/s).toFixed(3);}function q(){clearTimeout(t);t=setTimeout(f,120)}addEventListener("load",f);addEventListener("resize",q);document.addEventListener("click",q,true);setTimeout(f,600)})();</script></body></html>
