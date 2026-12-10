@@ -35,7 +35,7 @@ details.col>summary{list-style:none;cursor:pointer}details.col>summary::-webkit-
 .it .rp{margin-top:6px;background:var(--in);border-radius:8px;padding:6px 10px;font-size:14px;color:#F2C48C}
 .it .nb{display:flex;gap:8px;margin-top:9px}
 .it .nb div{flex:1;background:var(--in);border-radius:10px;padding:7px 10px}.it .nb span{display:block;font-size:12.5px;color:var(--mut);font-weight:600}.it .nb b{font-size:16.5px;font-weight:800;font-variant-numeric:tabular-nums}
-.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}#dn{position:fixed;inset:0;z-index:50;background:rgba(10,12,18,.6);display:flex;align-items:center;justify-content:center;padding:16px}#dn[hidden]{display:none}#dn .dbx{background:#202027;border:1px solid #3A3A45;border-radius:14px;padding:18px;width:min(460px,100%);display:flex;flex-direction:column;gap:10px}#dn h3{margin:0 0 4px;font-size:16px}#dn label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:#CFD3DB}#dn select,#dn input{font:inherit;font-size:15px;padding:9px 10px;border-radius:9px;border:1px solid #3A3A45;background:#17171C;color:#F2F4F7}
 .acts button{flex:1;min-width:76px;background:#2A2A34;border:1px solid #3A3A45;border-radius:10px;padding:9px 6px;font-size:14.5px;font-weight:700;cursor:pointer}
 .acts button.p{background:var(--b1);border-color:var(--b1)}
 .none{padding:22px 16px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
@@ -120,10 +120,10 @@ function run(){
   for(const e of all){for(const ps of ['::before','::after']){const cs=getComputedStyle(e,ps);const ct=cs.content;if(!ct||ct==='none'||ct==='normal'||!/[^"' ]/.test(ct.replace(/^["']|["']$/g,'')))continue;
     if(cs.display==='none'||cs.visibility==='hidden')continue;const fg=P(cs.color);if(!fg)continue;const b=ebg(e),lb=LU(b)+.05,lf=LU(fg)+.05;if(Math.max(lf,lb)/Math.min(lf,lb)>=4.5)continue;
     const white=1.05/lb>lb/(LU({r:27,g:29,b:34})+.05);e.classList.add(white?'lmPw':'lmPd');(e.__lmc=e.__lmc||[]).push(white?'lmPw':'lmPd')}}
-  document.documentElement.style.setProperty('color-scheme','light','important');
+  document.documentElement.style.setProperty('color-scheme','light','important');document.documentElement.classList.add('lmok');
 }
 let q=0,busy=false;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;busy=true;mo.disconnect();try{run()}catch(e){console.error("lm",e.message)}mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','open','hidden','style']});busy=false})};
-const mo=new MutationObserver(()=>{if(!busy)go()});
+const mo=new MutationObserver(()=>{if(!busy)go()});window.__lmRun=()=>{if(q){cancelAnimationFrame(q);q=0}busy=true;mo.disconnect();try{run()}catch(e){console.error('lm',e.message)}mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','open','hidden','style']});busy=false;document.documentElement.classList.add('lmok')};   /* 2026-12-10: 화면이 내용을 바꾼 직후 바로 다시 칠할 때 씀(출품 구조 분석) */
 const st=document.createElement('style');st.textContent='*,*::before,*::after{transition:none!important}.lmPd::before,.lmPd::after{color:#1B1D22!important}.lmPw::before,.lmPw::after{color:#fff!important}::-webkit-scrollbar{background:#E1E4E9}::-webkit-scrollbar-thumb{background:#C5CAD3;border-radius:8px}';
 const start=()=>{document.head.appendChild(st);go()};document.head?document.head.appendChild(st):0;
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>setTimeout(start,50)):setTimeout(start,50);
@@ -166,7 +166,7 @@ function take(e,ts){if(!e||typeof e!=='object'||!e.n||SEEN[e.n])return 0;if(e.t!
 var SN=['요청','수락','완료','보류','요청 취소','미완료'];   /* 2026-12-08 사용자 지시: 보류 폐지(3은 예전 기록, 무시), 미완료(5) 추가, 전략기획팀 기록 삭제(9) */
 function build(){EV.sort(function(a,b){return a.ts-b.ts});M={};
  EV.forEach(function(e){if(e.t==='add'){if(M[e.id])return;M[e.id]={id:e.id,a:e.by,b:e.b,o:e.o,m:e.m,q:e.q||'-',d:e.d||NEXT,s:0,r:'',h:[{ts:e.ts,by:e.by,k:'요청'}],u:e.ts};return}
-  var x=M[e.id];if(!x)return;if(e.s==9){if(e.by==='전략기획')delete M[e.id];return}var fin=0;var ok={0:[1,4],1:[2,5]}[x.s]||[];if(e.s!=null&&ok.indexOf(+e.s)>=0){x.s=+e.s;fin=e.r?1:0;if(fin)x.z=e.r;x.h.push({ts:e.ts,by:e.by,k:SN[e.s],r:fin?e.r:''})}if(!fin&&e.s==null&&e.r!=null&&e.r!==''){x.r=e.r;x.rb=e.by;x.h.push({ts:e.ts,by:e.by,k:'회신',r:e.r})}x.u=e.ts});
+  var x=M[e.id];if(!x)return;if(e.s==9){if(e.by==='전략기획')delete M[e.id];return}var fin=0;var ok={0:[1,4],1:[2,5]}[x.s]||[];if(e.s!=null&&ok.indexOf(+e.s)>=0){x.s=+e.s;fin=e.r?1:0;if(fin)x.z=e.r;x.h.push({ts:e.ts,by:e.by,k:SN[e.s],r:fin?e.r:''});if(+e.s===2&&e.k){x.res={w:e.w,k:e.k,c:e.c,u:e.u}}}if(!fin&&e.s==null&&e.r!=null&&e.r!==''){x.r=e.r;x.rb=e.by;x.h.push({ts:e.ts,by:e.by,k:'회신',r:e.r})}x.u=e.ts});
  L=Object.keys(M).map(function(k){return M[k]}).sort(function(a,b){return b.u-a.u})}
 var dt=0;function draw(){clearTimeout(dt);dt=setTimeout(function(){build();led();note()},80)}
 function note(){var n=new Date();stl((live?'팀 공유 저장 연결됨':'팀 공유 저장 연결 중')+' · 요청 '+L.length+'건 · '+n.getHours()+':'+('0'+n.getMinutes()).slice(-2)+' 기준'+(me?' · 내 팀 '+me:(inbox().length?' · 올릴 요청 '+inbox().length+'건 대기':'')+' · 내 팀을 먼저 고르기'),live)}
@@ -204,7 +204,11 @@ function setMe(t){me=TEAMS.indexOf(t)>=0?t:'';try{me?localStorage.setItem(MK,me)
  document.getElementById('meh').textContent=me?'이 기기에서 누르는 수락 · 완료 · 미완료 · 요청 취소는 '+me+' 이름으로 기록':'팀을 고르면 이 기기에 저장되고 그 팀 이름으로 기록';flush();draw()}
 document.getElementById('flt').addEventListener('click',function(e){if(e.target.dataset.t){lf=e.target.dataset.t;led()}});
 document.getElementById('led').addEventListener('click',function(e){var a=e.target.dataset.a;if(!a||!need())return;var id=e.target.dataset.id,x=M[id];if(!x)return;
- var o={t:'upd',id:id,s:+a};if(a=='9'){if(!confirm('이 기록을 지웁니다 · 목록 · 팀별 활동 · 처리 이력에서 모두 빠집니다'))return}else if(a=='4'||a=='5'){var z=prompt((a=='4'?'요청 취소':'미완료')+' 사유(꼭 적기 · 연락처 · 개인 이름은 적지 않기)','');if(z===null)return;if(!z.trim()){alert('사유를 적어 주세요');return}o.r=z.trim().slice(0,200)}else if(a=='2'){var z2=prompt('완료 결과 한 줄(비워 두어도 됨 · 연락처 · 개인 이름은 적지 않기)','');if(z2===null)return;if(z2.trim())o.r=z2.trim().slice(0,200)}send(o)});
+ var o={t:'upd',id:id,s:+a};if(a=='9'){if(!confirm('이 기록을 지웁니다 · 목록 · 팀별 활동 · 처리 이력에서 모두 빠집니다'))return}else if(a=='4'||a=='5'){var z=prompt((a=='4'?'요청 취소':'미완료')+' 사유(꼭 적기 · 연락처 · 개인 이름은 적지 않기)','');if(z===null)return;if(!z.trim()){alert('사유를 적어 주세요');return}o.r=z.trim().slice(0,200)}else if(a=='2'){openDone(o,x);return}send(o)});
+/* 2026-12-10 사용자 지시(실행 추적 기록 보강 '누가 / 언제 / 무엇을 했고 결과가 어떠했는지'): 완료할 때 한 일 · 결과 종류 · 결과 대수를 고르게 함(개인 이름은 공개 통로라 받지 않음, 누가 = 팀) */
+var HW=['전화','방문','문자 · 메일','회의 · 협의','기타'],HR=[['희망가 조정','대'],['재출품','대'],['낙찰','대'],['신규 출품 확보','대'],['회원 연락','개소'],['회원 가입','개소'],['기타','건']];
+function openDone(o,x){var d=document.getElementById('dn');d.innerHTML='<div class="dbx"><h3>완료 기록 · '+esc(x.o)+'</h3><label>한 일<select id="dw">'+HW.map(function(w){return '<option>'+w+'</option>'}).join('')+'</select></label><label>결과 종류<select id="dk">'+HR.map(function(r,i){return '<option value="'+i+'">'+r[0]+' ('+r[1]+')</option>'}).join('')+'</select></label><label>결과 수<input id="dq" type="number" min="0" step="1" inputmode="numeric" placeholder="숫자만"></label><label>메모(선택 · 연락처 · 개인 이름은 적지 않기)<input id="dm" maxlength="150"></label><div class="acts"><button class="p" id="dok">완료 기록 보내기</button><button id="dno">닫기</button></div></div>';d.hidden=false;
+ document.getElementById('dno').onclick=function(){d.hidden=true};document.getElementById('dok').onclick=function(){var q=document.getElementById('dq').value.trim();if(q!==''&&!(+q>=0)){alert('결과 수는 숫자로 적어 주세요');return}var k=HR[+document.getElementById('dk').value];o.w=document.getElementById('dw').value;o.k=k[0];o.u=k[1];if(q!=='')o.c=Math.round(+q);var m=document.getElementById('dm').value.trim();o.r=(o.w+' · '+o.k+(q!==''?' '+Math.round(+q)+k[1]:'')+(m?' · '+m:'')).slice(0,200);d.hidden=true;send(o)}}
 document.getElementById('add').onclick=function(){if(!need())return;var v=function(i){return document.getElementById(i).value.trim()};if(!v('fo')||!v('fm')){alert('대상과 요청 내용을 적어 주세요');return}
  send({t:'add',id:'R'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),b:v('fb'),o:v('fo'),m:v('fm'),q:v('fq')||'-',d:v('fd')||NEXT});document.getElementById('fo').value='';document.getElementById('fm').value='';document.getElementById('fq').value='';document.getElementById('nw').open=false};
 ['fa','fb'].forEach(function(id){document.getElementById(id).innerHTML=TEAMS.map(function(t){return '<option>'+t+'</option>'}).join('')});
@@ -214,4 +218,4 @@ pullArc();setInterval(pullArc,3e5);sub();
 flush();
 
 (function(){if(parent===window)return;var id='req',l=0;function s(){var h=Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height)+8;if(h!=l){l=h;parent.postMessage({kaaH:h,id:id},'*')}}new ResizeObserver(s).observe(document.querySelector('.wrap'));addEventListener('load',s);s()})();
-</script></body></html>
+</script><div id="dn" hidden></div></body></html>
