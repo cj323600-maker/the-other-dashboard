@@ -37,6 +37,14 @@ td.rt{min-width:150px}td.rt .rb{display:flex;align-items:center;gap:8px;justify-
 td.df{font-weight:800;font-size:16.5px}.note{font-size:14px;color:#D0D3DA}
 summary{font-size:16px}
 @media(max-width:760px){.hero b.big{font-size:22px}.kp b{font-size:30px}.cmp .ar b{font-size:32px}table.cd td{font-size:14.5px}td.rt{min-width:0}}
+/* 2026-12-10 사용자 지시("크기 좀 줄여줘, 다 튀어나온다"): 결론 띠 · 숫자 카드 · 제목 · 표 크기 축소 */
+.hero{padding:12px 18px;border-radius:14px}.hero p{font-size:13.5px}.hero b.big{font-size:23px;margin:2px 0 8px}.hero .hc{gap:6px}.hero .hc span{font-size:13.5px;padding:4px 11px}
+h2{font-size:17px;margin:14px 0 8px}h2 small{font-size:13px}
+.kp{gap:8px}.kp>div{padding:10px 14px;border-radius:12px}.kp span{font-size:13.5px}.kp b{font-size:27px;margin-top:2px}.kp b small{font-size:14px}.kp i{font-size:13px;margin-top:2px}
+.cmp{gap:8px}.cmp>div{padding:11px 14px;border-radius:12px}.cmp span{font-size:13.5px}.cmp .ar{margin-top:4px;gap:8px}.cmp .ar b{font-size:28px}.cmp .ar em{font-size:15px}.cmp .pl{font-size:13.5px;padding:3px 11px;margin-top:6px}
+.cmp .vb{margin-top:8px;gap:4px}.cmp .vb div{font-size:12.5px}.cmp .vb i{height:9px}
+table{font-size:14px}th{font-size:13px;padding:8px 6px}td{padding:8px 6px}td.df{font-size:14.5px}.note{font-size:13px}summary{font-size:14.5px}
+@media(max-width:760px){.hero b.big{font-size:19px}.kp b{font-size:24px}.cmp .ar b{font-size:24px}table.cd td{font-size:13.5px}}
 </style><!--FONT--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="kaafont">html,body,button,input,select,textarea,table,th,td,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}</style><!--/FONT--><!--MTLIGHT--><script>/* 매칭 테이블 화이트 화면(2026-12-08 사용자 지시 "화이트 시안으로 매칭 테이블 교체"): 화면 내용 · 배치는 그대로, 어두운 색을 밝은 화면용으로 바꿈. 덧붙인 글자 · 마우스 올림 상태까지 대비 4.5 이상. tools/mt_light.py가 빌드 때 넣음. */
 (function(){
 const P=s=>{const m=s&&s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return{r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1}};
@@ -98,10 +106,10 @@ function run(){
   for(const e of all){for(const ps of ['::before','::after']){const cs=getComputedStyle(e,ps);const ct=cs.content;if(!ct||ct==='none'||ct==='normal'||!/[^"' ]/.test(ct.replace(/^["']|["']$/g,'')))continue;
     if(cs.display==='none'||cs.visibility==='hidden')continue;const fg=P(cs.color);if(!fg)continue;const b=ebg(e),lb=LU(b)+.05,lf=LU(fg)+.05;if(Math.max(lf,lb)/Math.min(lf,lb)>=4.5)continue;
     const white=1.05/lb>lb/(LU({r:27,g:29,b:34})+.05);e.classList.add(white?'lmPw':'lmPd');(e.__lmc=e.__lmc||[]).push(white?'lmPw':'lmPd')}}
-  document.documentElement.style.setProperty('color-scheme','light','important');
+  document.documentElement.style.setProperty('color-scheme','light','important');document.documentElement.classList.add('lmok');
 }
 let q=0,busy=false;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;busy=true;mo.disconnect();try{run()}catch(e){console.error("lm",e.message)}mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','open','hidden','style']});busy=false})};
-const mo=new MutationObserver(()=>{if(!busy)go()});
+const mo=new MutationObserver(()=>{if(!busy)go()});window.__lmRun=()=>{if(q){cancelAnimationFrame(q);q=0}busy=true;mo.disconnect();try{run()}catch(e){console.error('lm',e.message)}mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','open','hidden','style']});busy=false;document.documentElement.classList.add('lmok')};   /* 2026-12-10: 화면이 내용을 바꾼 직후 바로 다시 칠할 때 씀(출품 구조 분석) */
 const st=document.createElement('style');st.textContent='*,*::before,*::after{transition:none!important}.lmPd::before,.lmPd::after{color:#1B1D22!important}.lmPw::before,.lmPw::after{color:#fff!important}::-webkit-scrollbar{background:#E1E4E9}::-webkit-scrollbar-thumb{background:#C5CAD3;border-radius:8px}';
 const start=()=>{document.head.appendChild(st);go()};document.head?document.head.appendChild(st):0;
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>setTimeout(start,50)):setTimeout(start,50);
