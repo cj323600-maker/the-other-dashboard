@@ -5,7 +5,7 @@
 "use strict";
 var H = "https://cj323600-maker.github.io/";
 var SRC = {daily: ["일간보고", "Daily-dashboard/"], weekly: ["주간보고", "week-dashboard/"], monthly: ["월간보고", "Month-dashboard/"], member: ["회원사 분석", "Country-dashboard/"],
-  trend: ["출품 및 낙찰 추이", "Auction-dashboard/"], market: ["수출시장 환경모니터", "the-other-dashboard/market/"], kmarket: ["국내 경매장 시장", "the-other-dashboard/kmarket/"], matching: ["수요-공급 매칭테이블", "the-other-dashboard/matching/"]};
+  trend: ["출품 및 낙찰 추이", "Auction-dashboard/"], market: ["수출시장 환경모니터", "the-other-dashboard/market/"], kmarket: ["국내 경매장 시장", "the-other-dashboard/kmarket/"], matching: ["수요-공급 매칭테이블", "Matching-dashboard/detail.html"]};
 var ENT = {"&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&nbsp;": " "};
 function text(h) { return h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, function (e) { return ENT[e] || " "; }).replace(/\s+/g, " "); }
 var num = function (s) { return s == null ? null : +String(s).replace(/,/g, ""); };

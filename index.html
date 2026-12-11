@@ -247,7 +247,7 @@ var MODS=[
   {key:"member", grp:"분석",name:"회원사 분석",       dir:"member", src:"Country-dashboard", c:"var(--c-member)", ic:"member", subSel:"small"},
   {key:"trend",  grp:"분석",name:"출품 및 낙찰 추이", dir:"trend",  src:"Auction-dashboard", c:"var(--c-trend)",  ic:"trend"},
   {key:"supply", grp:"분석",name:"출품 구조 분석",     dir:"supply", self:true,              c:"var(--c-trend)",  ic:"pie",   subSel:".sub"},
-  {key:"matching",grp:"분석",name:"수요-공급 매칭테이블",dir:"matching",self:true,             c:"var(--c-matching)",ic:"grid", subSel:".sub"},
+  {key:"matching",grp:"분석",name:"수요-공급 매칭테이블",dir:"matching",src:"Matching-dashboard",live:"detail.html",newwin:true,c:"var(--c-matching)",ic:"grid", subSel:".sub"},
   {key:"market", grp:"시장",name:"수출시장 환경모니터",dir:"market", self:true,              c:"var(--c-market)", ic:"globe", subSel:".hd p"},
   {key:"kmarket",grp:"시장",name:"국내 경매장 시장", dir:"kmarket",self:true,              c:"var(--c-kmarket)",ic:"market",subSel:".sub"},
   {key:"check",  grp:"관리",name:"보고서 점검 프로그램",dir:"check",  self:true,              c:"var(--c-check)",  ic:"check", subSel:".sub", noList:true},
@@ -289,7 +289,7 @@ function liveUrl(m){if(m.self)return m.dir+"/";return(/\.github\.io$/.test(h)?"/
 function ago(t){if(!t)return"";var s=(now-t)/1000,x=new Date(t);var rel=s<3600?Math.max(1,Math.round(s/60))+"분 전":s<86400?Math.round(s/3600)+"시간 전":Math.round(s/86400)+"일 전";return md(x)+" "+pad(x.getHours())+":"+pad(x.getMinutes())+" · "+rel;}
 function fresh(m){var v=LIVE[m.key];return v&&v.lm&&(now-v.lm)<36*3600000;}
 function loadLive(m){
-  return fetch(liveUrl(m)+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;var lm=Date.parse(r.headers.get("last-modified")||"");return r.text().then(function(t){return[t,lm];});})
+  return fetch(liveUrl(m)+(m.live||"")+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;var lm=Date.parse(r.headers.get("last-modified")||"");return r.text().then(function(t){return[t,lm];});})
   .then(function(a){var doc=new DOMParser().parseFromString(a[0],"text/html");var st=txt(doc.querySelector(m.subSel||".sub")).replace(/\[대외비\]/g,"").trim();if(st.length>90)st=st.slice(0,90)+"…";
     LIVE[m.key]={title:(doc.title||m.name).trim(),sub:st,lm:isNaN(a[1])?0:a[1]};if(m.key==="daily"){renderAuction(st);KPI=readKpi(doc);MACRO=readMacro(doc);}if(m.key==="weekly")WSUM=readWeek(doc);if(m.key==="trend")RND=readRounds(a[0]);})
   .catch(function(){LIVE[m.key]={title:m.name+" 최신본",sub:"",lm:0};});
@@ -406,7 +406,7 @@ function renderHome(){
 }
 function renderModule(m,sub){
   // 2026-11-20: 수요-공급 매칭테이블은 별도 ERP(자체 메뉴)로 운영. 메뉴를 누르면 그 화면으로 이동하고, 뒤로 가기는 홈으로 돌아옴
-  if(m.key==="matching"&&!sub){try{history.replaceState(null,"","#home");}catch(e){}location.href=liveUrl(m)+"m.html";return;}   // 2026-11-26: 첫 화면 = 한눈에 보기(m.html), 상세는 그 안에서 이동
+  if(m.key==="matching"&&!sub){try{history.replaceState(null,"","#home");}catch(e){}var w_=window.open(liveUrl(m),"_blank");if(!w_)location.href=liveUrl(m);else if(typeof route==="function")route();return;}   /* 2026-12-11 사용자 지시: 매칭테이블은 별도 저장소(Matching-dashboard), 새 창으로 열림, 매칭테이블에서 전략 ERP로 돌아가는 링크 없음 */   // 2026-11-26: 첫 화면 = 한눈에 보기(m.html), 상세는 그 안에서 이동
   document.getElementById("ttl").textContent=m.name;
   var v=LIVE[m.key],list=DATA?DATA[m.key]:null,isList=sub==="list",file=sub&&sub.indexOf("f=")===0?decodeURIComponent(sub.slice(2)):null;
   var src=file?href(file):liveUrl(m)+"?v="+((v&&v.lm)||Date.now())+(sub&&sub.indexOf("r=")===0?"#"+sub:""),it=file&&list?list.filter(function(x){return x.path===file;})[0]:null;
