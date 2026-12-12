@@ -105,7 +105,7 @@
 
   /* 팀(2026-12-12 전체 점검): 출품 분류 → 화면 팀 이름. 법인영업 = 제휴 + 법인(협력점 포함), 플랫폼매입 = 매입, 코오롱인증중고차(시너지) = 시너지 */
   var TEAMS = [['출품영업', /출품\s*영업/, ['출품영업']], ['FC', /(^|[^a-z])fc([^a-z]|$)|에프씨/i, ['FC']], ['법인영업', /법인/, ['제휴', '법인(협력점 포함)']],
-    ['코오롱인증중고차(시너지)', /시너지|코오롱\s*인증|인증\s*중고차/, ['시너지']], ['플랫폼매입', /플랫폼/, ['매입']], ['기타', /^$/, ['일반']]];
+    ['코오롱인증중고차(시너지)', /시너지|코오롱\s*인증|인증\s*중고차/, ['시너지']], ['플랫폼매입', /플랫폼/, ['매입']], ['제휴(법인영업 소속 분류)', /제휴/, ['제휴']], ['기타', /^$/, ['일반']]];
   function teamOf(k) { for (var i = 0; i < TEAMS.length; i++) if (TEAMS[i][2].indexOf(k) >= 0) return TEAMS[i][0]; return k; }
   function teamAgg(rs) {
     var ag = {}; rs.forEach(function (x) { var t = teamOf(x[2]), a = ag[t] || (ag[t] = [0, 0]); a[0] += x[3]; a[1] += x[4]; });
@@ -210,9 +210,9 @@
     var c = [['2026년 출품 목표', n0(Math.round(sum(ex, 12))) + '대', '', '월 평균 ' + n0(Math.round(sum(ex, 12) / 12)) + '대'], ['출품 실적(~' + md(L) + ')', n0(ya) + '대', '연 목표의 ' + p1(ya / sum(ex, 12) * 100), '', 'nt']];
     if (hw) c.push(['2026년 낙찰 목표', n0(Math.round(sum(wn, 12))) + '대', '', '낙찰 실적 ' + n0(yw) + '대(' + p1(yw / sum(wn, 12) * 100) + ')']);
     var mm = mo || LM, ma = act[mm] || [0, 0];
-    c.push([mm + '월 출품 목표', n0(Math.round(ex[mm - 1])) + '대', ma[0] ? '실적 ' + n0(ma[0]) + '대 · ' + p1(ma[0] / ex[mm - 1] * 100) : '', G.days ? '경매 ' + G.days[mm - 1] + '회 · 주 목표 ' + n0(Math.round(ex[mm - 1] / G.days[mm - 1])) + '대' : '', ma[0] >= ex[mm - 1] ? 'up' : 'dn']);
+    c.push([mm + '월 출품 목표', n0(Math.round(ex[mm - 1])) + '대', ma[0] ? '실적 ' + n0(ma[0]) + '대' + (ex[mm - 1] ? ' · ' + p1(ma[0] / ex[mm - 1] * 100) : '') : '', G.days ? '경매 ' + G.days[mm - 1] + '회 · 주 목표 ' + n0(Math.round(ex[mm - 1] / G.days[mm - 1])) + '대' : '', ma[0] >= ex[mm - 1] ? 'up' : 'dn']);
     var h = kp(nm + ' 2026년 목표 대수', c, mm === LM ? mm + '월 실적은 경매가 지난 회차까지 · 목표는 월 전체' : '');
-    h += table(['월', '출품 목표(대)', '출품 실적(대)', '달성률(%)'].concat(hw ? ['낙찰 목표(대)', '낙찰 실적(대)'] : []), ex.map(function (v, i) { var a = act[i + 1]; return [(i + 1) + '월', Math.round(v), a ? a[0] : '-', a ? a[0] / v * 100 : '-'].concat(hw ? [Math.round(wn[i]), a ? a[1] : '-'] : []); }), [0, 0, 0, 'p', 0, 0], hw ? [4, 5] : []);
+    h += table(['월', '출품 목표(대)', '출품 실적(대)', '달성률(%)'].concat(hw ? ['낙찰 목표(대)', '낙찰 실적(대)'] : []), ex.map(function (v, i) { var a = act[i + 1]; return [(i + 1) + '월', Math.round(v), a ? a[0] : '-', a && v ? a[0] / v * 100 : '-'].concat(hw ? [Math.round(wn[i]), a ? a[1] : '-'] : []); }), [0, 0, 0, 'p', 0, 0], hw ? [4, 5] : []);
     return h + src(G.desc + (Tm ? ' · 실적 = 일보 누적 실적(출품 분류 기준)' : ' · 실적 = 출품 및 낙찰 추이'));
   }
   function ansCountry(o) {
@@ -234,7 +234,7 @@
     var N = o.topN || 10, tot = rows.reduce(function (s, r) { return s + r[4]; }, 0);
     var rsum = rs.reduce(function (s, r) { return s + r[4]; }, 0), rcnt = rs.reduce(function (s, r) { return s + r[3]; }, 0);
     var yr = lastDate().slice(0, 4) + '년 누적';
-    var h = reg.length ? kp(reg.join(' · ') + ' 권역 · ' + yr, [['권역 수출 낙찰', n0(rsum) + '대', p1(rsum / tot * 100), '수출 누적 ' + n0(tot) + '대 중'], ['국가', rs.length + '개국'], ['낙찰 회원사', n0(rcnt) + '개소']]) :
+    var h = reg.length ? kp(reg.join(' · ') + ' 권역 · ' + yr, [['권역 수출 낙찰', n0(rsum) + '대', p1(rsum / tot * 100), '수출 누적 ' + n0(tot) + '대 중'], ['국가', rs.length + '개국'], ['수출 회원사', n0(rs.reduce(function (s2, r) { return s2 + r[2]; }, 0)) + '개소', '', '낙찰 회원사 ' + n0(rcnt) + '개소', 'nt']]) :
       kp(yr + ' 수출 낙찰 순위', rs.slice(0, Math.min(3, N)).map(function (r, i) { return [(i + 1) + '위 ' + r[0], n0(r[4]) + '대', p1(r[4] / tot * 100), '최근 회차 ' + n0(r[7]) + '대']; }), '수출 회원사 누적 낙찰 ' + n0(tot) + '대 · 비중 = 수출 누적 중');
     h += table(['순위(위)', '국가', '누적 낙찰(대)', '비중(%)', '최근 회차(대)'], rs.slice(reg.length ? 0 : 3, N).map(function (r, i) { return [i + (reg.length ? 1 : 4), r[0], r[4], r[4] / tot * 100, r[7]]; }), [0, 0, 0, 'p', 0], [4]);
     return h + src(T.desc);
@@ -452,7 +452,7 @@
       break; }
     return yh + '<p><b>' + esc(t) + '</b></p>' + table(hd.map(function (h) { return h; }), sel.map(function (r) { return r.map(function (c, x) { return x && !/%/.test(hd[x] || '') && /^[\d,]+$/.test(c) ? +c.replace(/,/g, '') : c; }); }), hd.map(function (h) { return /%/.test(h) ? 'p0' : 0; }), [5, 6]) + src('국내 경매장 시장(한국자동차경매협회 주간 속보)');
   }
-  var BASIC = /^(출품|낙찰|낙찰률|낙찰율|실적|성적|회차|경매|결과|대수|몇|대|누적|비교|올해|금년|작년|전년|지난|이번|최근|직전|마지막|주|달|월|년|팀|팀별|분류|분류별|조직|부서|구분|구분별|현황|합계|전체|총|얼마|비율|많은|상위|순위|순서|개|개국|국가|나라|수출|권역|기준|대비|전주|지난주|이번주|금주|이번달|지난달|당월|전월|같은|기간|증감|변화|경매일|요일|건|명|개소|알려|알려줘|정리|정리해줘|보여줘|해줘|줘|좀|어때|어땠어|궁금|말해줘|팀의|팀은|어떻게|되나|돼|됐어|인가|낙찰된|출품된|들어온|나온|기록|자료|정보|데이터)$/;
+  var BASIC = /^(출품|낙찰|낙찰률|낙찰율|실적|성적|회차|경매|결과|대수|몇|대|누적|비교|올해|금년|작년|전년|지난|이번|최근|직전|마지막|주|달|월|년|팀|팀별|분류|분류별|조직|부서|구분|구분별|현황|합계|전체|총|얼마|비율|많은|상위|순위|순서|개|개국|국가|나라|수출|권역|기준|대비|전주|지난주|이번주|금주|이번달|지난달|당월|전월|같은|기간|증감|변화|경매일|요일|건|명|개소|알려|알려줘|정리|정리해줘|보여줘|해줘|줘|좀|어때|어땠어|궁금|말해줘|팀의|팀은|어떻게|되나|돼|됐어|인가|낙찰된|출품된|들어온|나온|기록|자료|정보|데이터|제일|가장|어느|어디|어디야|적은|적게|낮은|높았던|낮았던|꼴찌|1등|비중|차지|차지하는|요새|요즘|월별|추이|많이|최고|최저|평균|분기|상반기|하반기|순|등|쪽|한번|다시|그럼|그러면|이랑|하고|팔았|했어|했나|했냐|나왔어|됐나|인지|인데|우리|회사|전사)$/;
   function resid(q) {
     return q.replace(/\d{1,2}\s*[\/.]\s*\d{1,2}/g, ' ').replace(/[^\w가-힣]/g, ' ').split(/\s+/).map(strip).filter(function (t) {
       if (/^(kai|라이브|옥션|월간보고|주간보고|일간보고|월보|주보|일보|환경모니터|매칭테이블|매칭|테이블|분석|화면|보고|보고서|내용|핵심|요약)$/i.test(t)) return false;
@@ -477,7 +477,515 @@
     if (W && o.md && fin && !/예상/.test(q) && W.text.slice(0, 400).indexOf(o.md[0] + '/' + o.md[1] + '(') >= 0) return [W];
     return null;
   }
-  function answer(q) {
+  /* ================= 말투 해석 층(2026-12-12 사용자 지적 "봇이 말을 못 알아먹는다") =================
+     ① norm: 줄임말 · 구어 · 붙여 쓴 질문을 표준 낱말로 바꾼다 ② follow: 앞 질문을 기억해 이어 묻는 말을 채운다
+     ③ pre: 팀 순위 · 비교 · 목표 · 예상, 기간 비교 · 최고 · 최저, 자료에 없는 것 안내를 화면 글자 검색보다 먼저 답한다 */
+  var SEGW = ['출품영업', '법인영업', '플랫폼매입', '코오롱인증중고차', '인증중고차', '시너지', '낙찰률', '낙찰율', '낙찰취소', '낙찰대수', '출품대수', '재출품', '신규출품', '매출이익', '영업이익', '매출액', '달성률', '유찰재고', '유찰', '재고', '가격조정', '회원부족', '수출', '내수', '국가별', '국가', '팀별', '회차', '경매', '출품', '낙찰', '실적', '목표', '공매', '환율', '금리', '유가', '누적', '비교', '순위', '예상', '알려줘', '알려주세요', '보여줘', '정리해줘', '어때', '얼마야', '얼마', '몇대', '몇', '지난주', '이번주', '저번주', '다음주', '지난달', '이번달', '저번달', '올해', '작년', '최근', '직전', '현황', '판정', '차량', '회원사', '점유율', '타경매장', '경매장'];
+  var SEGRE = new RegExp('(' + SEGW.slice().sort(function (a, b) { return b.length - a.length; }).join('|') + ')', 'g');
+  var ALIAS = [
+    [/러샤|russia|러시아\s*쪽/gi, '러시아'], [/키르기즈스탄|키르기스탄|키르기즈|키르기스(?!스)|키르키스스탄|키르키즈스탄/g, '키르기스스탄'], [/uae|아랍\s*에미리트|에미리트|아부다비/gi, '두바이'], [/터키/g, '튀르키예'], [/카자흐(?!스)/g, '카자흐스탄'], [/우즈벡(?!키)/g, '우즈베키스탄'], [/사우디\s*아라비아/g, '사우디'], [/타지크(?!스)/g, '타지키스탄'], [/아제르(?!바)/g, '아제르바이잔'],
+    [/중앙아(?!시)|씨아이에스|스탄\s*국가(들)?/g, 'CIS 권역'], [/남미|중남미|북미|아메리카/g, '미주 권역'], [/동남아(시아)?/g, '아시아 권역'], [/아랍(?!\s*에)\s*(쪽)?/g, '중동 '],
+    [/소렌토/g, '쏘렌토'], [/산타페/g, '싼타페'], [/그랜져|그렌저|그렌져/g, '그랜저'], [/소나타/g, '쏘나타'], [/스포티쥐|스포티지알/g, '스포티지'], [/카니발리|카니벌/g, '카니발'], [/펠리세이드|팰리세이트|펠리세이트/g, '팰리세이드'], [/아반테/g, '아반떼'], [/제네시스\s*(g\s*80|지팔공)/gi, 'G80'],
+    [/바이어|수출\s*업체|수출\s*상(?=[^가-힣]|$)|수출\s*업자/g, '수출 회원사'], [/수출\s*국(?!가)|구매\s*국/g, '수출 국가'], [/몇\s*군데|몇\s*곳|몇\s*개\s*업체/g, '몇 개소'], [/(차를?|우리\s*차)?\s*(제일|가장)?\s*많이\s*(사가는|사는|가져가는)\s*(데|곳|나라)/g, ' 수출 국가 순위 '],
+    [/사가(?=[^가-힣]|$)|사감|가져가(는|요|나)?/g, ' 수출 낙찰 '],
+    [/카이(?=\s|$)/g, 'KAI'], [/재고자산/g, '재고 자산'], [/판단불가/g, '판단 불가'], [/유찰재고/g, '유찰 재고'],
+    [/미낙찰\s*(차량|차)|유찰된\s*(차량|차)|유찰\s*(차량|차)(?!종)|팔리지\s*않은\s*(차량|차)|남은\s*(거|것|물량)|남아\s*있는\s*(거|것|물량)/g, '유찰 재고 '],
+    [/응찰자?\s*(가)?\s*없|입찰\s*(이)?\s*없/g, '회원 부족 '], [/상태\s*(를)?\s*확인(해야|할|이\s*필요)/g, '차량 상태 확인 '],
+    [/ㅊㅍㅇㅇ/g, '출품영업'], [/ㅂㅇㅇㅇ/g, '법인영업'], [/ㅍㄹㅍㅁㅇ/g, '플랫폼매입'],
+    [/출영|출품\s*영업\s*[1-9]?\s*팀|출품\s*팀/g, '출품영업'], [/플매|플랫폼\s*매입\s*팀|플랫폼\s*팀|(^|[^가-힣])매입\s*팀/g, '$1플랫폼매입'],
+    [/코인중|인증\s*중고(?!차)|코오롱\s*인증(?!\s*중고)/g, '코오롱인증중고차'], [/에프\s*씨/g, 'FC'], [/법인\s*팀|법인\s*영업\s*팀/g, '법인영업'],
+    [/최현우(\s*팀장)?(네|님)?(\s*팀)?/g, '출품영업'], [/김지훈(\s*팀장)?(네|님)?(\s*팀)?/g, '법인영업'], [/조성익(\s*팀장)?(네|님)?(\s*팀)?/g, '플랫폼매입'], [/조창규(\s*(본부장|팀장|사업부장))?(네|님)?(\s*팀)?/g, 'FC 시너지'],
+    [/저번\s*주|전\s*주(?=[^가-힣]|$)|지난\s*번\s*경매|저번\s*경매/g, '지난주'], [/저번\s*달|전\s*달(?=[^가-힣]|$)/g, '지난달'], [/요새|요즘|요근래|근래/g, '최근 회차'],
+    [/(어제|엊그제|그저께|그제)\s*(경매|회차)?/g, '최근 경매'], [/(다음|담|차)\s*주(\s*(경매|회차))?|차주|다음\s*번\s*(경매|회차)/g, '다음 경매'], [/내년도?/g, '__NY__'], [/내후년/g, '__NY2__'],
+    [/안\s*팔린|안\s*팔리는|안\s*팔리고|안\s*나가는|안\s*나간|못\s*판|못\s*팔고|남아\s*있는\s*차|남은\s*차|쌓인\s*차|쌓여\s*있는|쌓였|악성\s*재고|장기\s*재고|묶인\s*차/g, '유찰 재고 '],
+    [/(값|가격|희망가)\s*(을|를|이)?\s*(내려야|내릴|낮춰야|낮출|깎아야|인하|비싼|높은|높게)|비싸게\s*(나온|올린)|비싼\s*차/g, '가격 조정 '],
+    [/(살|사려는|사는|찾는)\s*(사람|회원|데)\s*(이|가)?\s*없|수요\s*(가)?\s*(없|부족|약)|회원\s*(이)?\s*(없|모자)/g, '회원 부족 '],
+    [/원\s*달러|달러\s*값|달러\s*환율/g, '원/달러 환율'], [/기름\s*값|원유\s*(가격|값)?|오일\s*가격/g, '유가 두바이유'], [/해상\s*운임|컨테이너\s*운임|운송비/g, '운임 SCFI'],
+    [/경쟁\s*(사|업체|경매장)|타\s*사(?=[^가-힣]|$)|다른\s*(데|곳|회사)|타\s*옥션|다른\s*옥션/g, '타 경매장'],
+    [/해외|외국/g, '수출 국가'], [/어느\s*나라|어디\s*나라|무슨\s*나라/g, '국가 순위'],
+    [/돈\s*(을)?\s*얼마\s*(나)?\s*(벌|남)|얼마\s*(나)?\s*벌었|(^|[^가-힣])(수익|이익|마진)(?!률)/g, '$1매출이익'],
+    [/몇\s*프로|몇\s*퍼(센트)?|진도율|진척/g, '달성률'], [/(목표\s*(를|는|은)?\s*)?(채웠|채웠나|넘겼|넘었|못\s*채운|못\s*채웠|못\s*미친)/g, '목표 달성 '], [/물량/g, '출품 대수'],
+    [/낙찰율/g, '낙찰률'], [/팔린\s*(대수|차)|판\s*(대수|차)|팔았|팔렸|나갔/g, '낙찰 '], [/들어온\s*(차|대수)|나온\s*(차|대수)|들어왔|냈어|냈나|냈냐/g, '출품 '],
+    [/(^|[^a-z])vs\.?(?![a-z])/gi, '$1 비교 ']];
+  /* 시간 표현을 표준 꼴(20YY년 · N월 · M/D)로 */
+  function normTime(s) {
+    var R = rounds(), L = lastDate(), LY = +L.slice(0, 4), LM = +L.slice(5, 7), done = thisWeekDone(), m;
+    var mdOf = function (r) { return r ? (+r[0].slice(5, 7)) + '/' + (+r[0].slice(8, 10)) : ''; };
+    s = s.replace(/재작년/g, (LY - 2) + '년').replace(/(^|[^\d.\/])['’]?(2[4-9])\s*년/g, '$120$2년').replace(/(^|\s)(2[4-9])\.(1[0-2]|0?[1-9])(?=\s|$)/g, '$120$2년 $3월');
+    [['십이월', 12], ['십일월', 11], ['시월', 10], ['구월', 9], ['팔월', 8], ['칠월', 7], ['유월', 6], ['오월', 5], ['사월', 4], ['삼월', 3]].forEach(function (k) { s = s.replace(new RegExp('(^|\\s)' + k[0], 'g'), '$1' + k[1] + '월'); });
+    s = s.replace(/(^|\s)(1[0-2]|0?[1-9])([0-3]\d)(?=\s*(회차|경매))/g, function (x, a, mo, d) { return a + (+mo) + '/' + (+d) + ' '; });
+    s = s.replace(/전\s*달(?!하|받|드|해|됐|된|이\s*안)/g, '지난달').replace(/yoy/gi, '전년 대비').replace(/mom|전월\s*비(?!교)/gi, '지난달 이번달 비교');
+    s = s.replace(/올\s*한\s*해|연초\s*부터|올해\s*들어(서)?|금년\s*들어(서)?|올\s*들어/g, '올해 ').replace(/(\d{1,2}\s*월|하반기|상반기|분기)\s*들어(서)?/g, '$1 ').replace(/누계/g, '누적').replace(/지금\s*까지|현재\s*까지|여태(까지)?/g, ' ');
+    s = s.replace(/(최근|지난)\s*(한|1)\s*(달|개월)/g, '최근 4주 ');
+    s = s.replace(/여름(철)?(에)?/g, '6~8월 ').replace(/연말(에)?/g, '12월 ').replace(/연초(에)?/g, '1월 ');
+    if (LY === 2026) s = s.replace(/추석\s*(주간|주|연휴|때)?(\s*(경매|회차))?/g, '9/22 회차 ');
+    // 지지난주 · N주 전 · 지난 수요일
+    s = s.replace(/지지난\s*주|전전\s*주|저저번\s*주/g, function () { return mdOf(R[R.length - (done ? 3 : 2)]) + ' 회차 '; });
+    s = s.replace(/(\d|한|두|세|네)\s*주\s*전/g, function (x, n) { n = { '한': 1, '두': 2, '세': 3, '네': 4 }[n] || +n; return mdOf(R[R.length - (done ? 1 : 0) - n]) + ' 회차 '; });
+    s = s.replace(/지난\s*주\s*수요일/g, '지난주 ').replace(/(지난|저번|이번)\s*수요일(\s*(경매|회차))?/g, '최근 경매 ').replace(/수요일\s*(경매|회차)/g, '최근 경매 ');
+    // 작년 이맘때 · 전년 동월
+    if ((m = s.match(/(작년|전년|지난해)\s*(이맘때|같은\s*달|같은\s*기간|동월|동기)(\s*(대비|보다|이랑|랑|하고|와|과))?/))) s = s.replace(m[0], /\d{1,2}\s*월/.test(s.replace(m[0], '')) ? ' 전년 대비 ' : (LY - 1) + '년 ' + LM + '월 ');
+    if (/지난\s*달/.test(s) && /이번\s*달|당월/.test(s)) s = s.replace(/지난\s*달/, (LM === 1 ? 12 : LM - 1) + '월 ').replace(/이번\s*달|당월/, LM + '월 ');
+    // N월 첫째 주 · 마지막 주 · N주차 → 그 달 N번째 회차
+    var ORD = { '첫째': 1, '첫': 1, '첫번째': 1, '첫 번째': 1, '1번째': 1, '둘째': 2, '두번째': 2, '두 번째': 2, '2번째': 2, '셋째': 3, '세번째': 3, '세 번째': 3, '3번째': 3, '넷째': 4, '네번째': 4, '네 번째': 4, '4번째': 4, '다섯째': 5, '다섯번째': 5, '5번째': 5, '마지막': -1 };
+    s = s.replace(/(20\d\d년\s*)?(\d{1,2})\s*월\s*(첫\s?번째|두\s?번째|세\s?번째|네\s?번째|다섯번째|[1-5]번째|첫째|둘째|셋째|넷째|다섯째|마지막|첫)\s*(주차|주|경매|회차)/g, function (x, yy, mo, k) {
+      var y = yy ? +yy.slice(0, 4) : LY, rs = R.filter(function (r) { return r[1] === y && r[2] === +mo; }), n = ORD[k.replace(/\s/g, '')] || ORD[k], r = n < 0 ? rs[rs.length - 1] : rs[n - 1];
+      return r ? (yy || '') + mdOf(r) + ' 회차 ' : x; });
+    if (/출품|낙찰/.test(s) && !/주보|주간|매출|이익|결론|총평|목표|달성|보관|신규|재출품|회원|수출|내수/.test(s)) s = s.replace(/(20\d\d년\s*)?(\d{1,2})\s*월\s*([1-5])\s*주차/g, function (x, yy, mo, k) { var y = yy ? +yy.slice(0, 4) : LY, rs = R.filter(function (r) { return r[1] === y && r[2] === +mo; }), r = rs[+k - 1]; return r ? (yy || '') + mdOf(r) + ' 회차 ' : x; });
+    // 월 없는 "N일 경매" → 가장 가까운 그 날짜 회차
+    s = s.replace(/(\d{1,2}\s*월\s*|\d\s*[\/.]\s*)?(\d{1,2})\s*일\s*(경매|회차)/g, function (x, pre0, d) { if (pre0) return x; for (var i = R.length - 1; i >= Math.max(0, R.length - 30); i--) if (+R[i][0].slice(8, 10) === +d) return mdOf(R[i]) + ' 회차'; return x; });
+    return s;
+  }
+  function norm(q) {
+    var s = String(q).replace(/\s+/g, ' ').trim();
+    if (s.length >= 7 && s.indexOf(' ') < 0) s = s.replace(/(\d{1,2}월|\d{1,2}일|20\d\d년|\d주차|\d+회차)/g, ' $1 ').replace(SEGRE, ' $1 ').replace(/\s+/g, ' ').trim();   // 붙여 쓴 질문 띄우기
+    ALIAS.forEach(function (a) { s = s.replace(a[0], a[1]); });
+    s = normTime(s);
+    var LY = +lastDate().slice(0, 4);
+    s = s.replace(/__NY__/g, (LY + 1) + '년').replace(/__NY2__/g, (LY + 2) + '년');
+    if (/(^|[^가-힣])영업\s*팀/.test(s) && !/출품\s*영업|법인\s*영업/.test(s)) s = s.replace(/영업\s*팀/, '출품영업 법인영업 ');   // 영업팀 = 두 팀을 나란히
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  /* 기간 묶음: 분기 · 반기 · 최근 N개 회차 · N~M월 */
+  function span(q, o) {
+    var Y = o.year || +lastDate().slice(0, 4), m, R = rounds();
+    if ((m = q.match(/([1-4])\s*분기|([1-4])\s*[qQ](?![a-z])|[qQ]\s*([1-4])/))) { var k = +(m[1] || m[2] || m[3]); return { y: Y, a: k * 3 - 2, b: k * 3, t: Y + '년 ' + k + '분기(' + (k * 3 - 2) + '~' + (k * 3) + '월)' }; }
+    if (/상반기/.test(q)) return { y: Y, a: 1, b: 6, t: Y + '년 상반기(1~6월)' };
+    if (/하반기/.test(q)) return { y: Y, a: 7, b: 12, t: Y + '년 하반기(7~12월)' };
+    if ((m = q.match(/(\d{1,2})\s*월?\s*(?:~|부터|에서|-)\s*(\d{1,2})\s*월/)) && +m[1] >= 1 && +m[2] <= 12 && +m[1] < +m[2]) return { y: Y, a: +m[1], b: +m[2], t: Y + '년 ' + m[1] + '~' + m[2] + '월' };
+    if ((m = q.match(/(?:최근|지난)\s*(\d{1,2})\s*(?:개\s*)?(주|회차|회|번)/)) && +m[1] >= 2) { var n = Math.min(+m[1], 26), rs = R.slice(-n); return { rs: rs, t: '최근 ' + n + '개 회차(' + md(rs[0][0]) + '~' + md(rs[rs.length - 1][0]) + ')' }; }
+    if ((m = q.match(/(?:최근|지난)\s*(한|두|세|석|\d)\s*달|(?:최근|지난)\s*(\d)\s*개월/))) { var nn = { '한': 1, '두': 2, '세': 3, '석': 3 }[m[1]] || +(m[1] || m[2]), L = lastDate(), lm = +L.slice(5, 7), ly = +L.slice(0, 4); if (nn >= 2 && lm - nn + 1 >= 1) return { y: ly, a: lm - nn + 1, b: lm, t: ly + '년 ' + (lm - nn + 1) + '~' + lm + '월' }; }
+    return null;
+  }
+  function spanRows(sp) { return sp.rs || rounds().filter(function (r) { return r[1] === sp.y && r[2] >= sp.a && r[2] <= sp.b; }); }
+  function inSpan(sp, d) { if (sp.rs) return sp.rs.some(function (r) { return r[0] === d; }); var y = +d.slice(0, 4), mo = +d.slice(5, 7); return y === sp.y && mo >= sp.a && mo <= sp.b; }
+
+  /* 질문의 기간 → 팀 분류 행 고르기. 반환 {rs, t} */
+  function scope(o, q, dflt) {
+    var all = teams(), L = all[all.length - 1][0], r = findRound(o), sp = span(q, o);
+    if (r) return { rs: all.filter(function (x) { return x[0] === r[0]; }), t: md(r[0]) + ' 회차', r: r };
+    if (sp) return { rs: all.filter(function (x) { return inSpan(sp, x[0]); }), t: sp.t };
+    if (o.month) { var y = o.year || +L.slice(0, 4); return { rs: all.filter(function (x) { return +x[0].slice(0, 4) === y && x[1] === o.month; }), t: y + '년 ' + o.month + '월' }; }
+    if (o.year) return { rs: all.filter(function (x) { return +x[0].slice(0, 4) === o.year; }), t: o.year + '년' };
+    if (dflt === 'month') { var m0 = +L.slice(5, 7), y0 = +L.slice(0, 4); return { rs: all.filter(function (x) { return +x[0].slice(0, 4) === y0 && x[1] === m0; }), t: y0 + '년 ' + m0 + '월 누적' }; }
+    return { rs: all.filter(function (x) { return x[0] === L; }), t: md(L) + ' 회차' };
+  }
+  function teamsHit(q) { var out = []; for (var i = 0; i < TEAMS.length - 1; i++) if (TEAMS[i][1].test(q)) out.push(TEAMS[i]); if (out.length > 1 && out.some(function (t) { return t[0] === '법인영업'; })) out = out.filter(function (t) { return t[0] !== '제휴(법인영업 소속 분류)'; }); return out; }
+  function agg(rs, T) { var n = 0, w = 0; rs.forEach(function (x) { if (T[2].indexOf(x[2]) >= 0) { n += x[3]; w += x[4]; } }); return { n: n, w: w, p: n ? w / n * 100 : 0 }; }
+  var MAIN5 = function () { return TEAMS.filter(function (t) { return !/기타|제휴/.test(t[0]); }); };
+  var HI = /제일|가장|젤|최고|최대|최다|1\s*등|1\s*위|탑|top|많은|많이|많았|높은|높았|큰|컸|상위|순위|순서|랭킹|잘\s*(한|했|나가|팔)|좋은|좋았/i, LO = /적은|적게|적었|낮은|낮았|꼴찌|꼴등|최하|최저|최소|못\s*한|못\s*했|부진|안\s*좋|저조|나쁜|나빴/;
+  function metricOf(q) { return /낙찰\s*률|성사율|낙찰\s*비율/.test(q) ? 2 : /낙찰/.test(q) ? 1 : /출품/.test(q) ? 0 : 2; }
+
+  /* 팀 순위 */
+  function ansTeamRank(q, o) {
+    var sc = scope(o, q), mi = metricOf(q), lo = LO.test(q) && !/많|높|최고|1\s*등/.test(q), MN = ['출품', '낙찰', '낙찰률'];
+    if (!sc.rs.length) return '<p>' + esc(sc.t) + ' 팀별 자료가 없습니다. 팀별 자료는 2026년 회차만 있습니다.</p>';
+    var L = MAIN5().map(function (T) { var a = agg(sc.rs, T); return [T[0], a.n, a.w, a.p]; }).filter(function (r) { return r[1] > 0; });
+    L.sort(function (a, b) { return b[mi + 1] - a[mi + 1]; });
+    var tn = L.reduce(function (s, r) { return s + r[1]; }, 0), fmt = function (r) { return mi === 2 ? p1(r[3]) : n0(r[mi + 1]) + '대'; };
+    var top = lo ? L.slice().reverse() : L;
+    var h = kp(sc.t + ' 팀별 ' + MN[mi] + (lo ? ' 낮은 순' : ' 순위'), top.slice(0, 3).map(function (r, i) { return [(lo ? (i === 0 ? '최하위 ' : '아래에서 ' + (i + 1) + '번째 ') : (i + 1) + '위 ') + r[0], fmt(r), mi === 0 ? '전체의 ' + p1(r[1] / tn * 100) : '', mi === 2 ? '출품 ' + n0(r[1]) + ' · 낙찰 ' + n0(r[2]) + '대' : mi === 1 ? '낙찰률 ' + p1(r[3]) : '낙찰 ' + n0(r[2]) + '대', 'nt']; }), '5개 팀 기준(기타 분류 제외)');
+    h += table(['순위(위)', '팀', '출품(대)', '낙찰(대)', '낙찰률(%)'], L.map(function (r, i) { return [i + 1, r[0], r[1], r[2], r[3]]; }), [0, 0, 0, 0, 'p']);
+    return h + src('일보 누적 실적(출품 분류 기준, 경매 다음 날 집계라 공식 낙찰과 조금 다를 수 있음)');
+  }
+  /* 여러 팀 비교 */
+  function ansTeamCmp(Ts, q, o) {
+    var sc = scope(o, q, 'month');
+    if (!sc.rs.length) return '<p>' + esc(sc.t) + ' 팀별 자료가 없습니다. 팀별 자료는 2026년 회차만 있습니다.</p>';
+    var tn = sc.rs.reduce(function (s, x) { return s + x[3]; }, 0), L = Ts.map(function (T) { var a = agg(sc.rs, T); return [T[0], a.n, a.w, a.p, tn ? a.n / tn * 100 : 0]; });
+    var h = kp(L.map(function (r) { return r[0]; }).join(' · ') + ' 비교 · ' + sc.t, L.map(function (r) { return [r[0], n0(r[1]) + ' / ' + n0(r[2]) + '대', '낙찰률 ' + p1(r[3]), '출품 / 낙찰 · 전체 출품의 ' + p1(r[4]), 'nt']; }));
+    h += table(['팀', '출품(대)', '낙찰(대)', '낙찰률(%)', '출품 비중(%)'], L, [0, 0, 0, 'p', 'p']);
+    if (L.length === 2) h += '<p class="cbkc">' + esc(L[0][0]) + ' − ' + esc(L[1][0]) + ' = 출품 ' + diffTxt(L[0][1], L[1][1], '대') + ' · 낙찰 ' + diffTxt(L[0][2], L[1][2], '대') + ' · 낙찰률 ' + dP(L[0][3], L[1][3]) + '</p>';
+    return h + src('일보 누적 실적(출품 분류 기준, 경매 다음 날 집계)');
+  }
+  /* 두 기간 비교(팀 또는 전사). A = 기준(앞선 기간), B = 비교 대상(나중 기간) */
+  function monthsIn(q) { var out = [], re = /(\d{1,2})\s*월(?!\s*\d{1,2}\s*일)/g, m; while ((m = re.exec(q))) { var v = +m[1]; if (v >= 1 && v <= 12 && out.indexOf(v) < 0) out.push(v); } return out; }
+  function ansPeriodCmp(T, A, B) {   // A,B = {t, f(date,row)} 필터
+    function one(P) { if (T) { var a = agg(teams().filter(function (x) { return P.f(x[0]); }), T); return a; } var s = sum(rounds().filter(function (r) { return P.f(r[0]); })); return { n: s.n, w: s.w, p: s.p, c: s.c }; }
+    var a = one(A), b = one(B); if (!a.n || !b.n) return null;
+    var nm = T ? T[0] : '전사';
+    var h = kp(nm + ' · ' + B.t + '(' + A.t + ' 대비)', [['출품', n0(b.n) + '대', diffTxt(b.n, a.n, '대'), A.t + ' ' + n0(a.n) + '대'], ['낙찰', n0(b.w) + '대', diffTxt(b.w, a.w, '대'), A.t + ' ' + n0(a.w) + '대'], ['낙찰률', p1(b.p), dP(b.p, a.p), A.t + ' ' + p1(a.p)]],
+      (a.c && b.c && a.c !== b.c ? '회차 수가 다름(' + A.t + ' ' + a.c + '개 · ' + B.t + ' ' + b.c + '개 회차) · 회차당 출품 ' + n0(Math.round(a.n / a.c)) + ' → ' + n0(Math.round(b.n / b.c)) + '대, 낙찰 ' + n0(Math.round(a.w / a.c)) + ' → ' + n0(Math.round(b.w / b.c)) + '대' : ''));
+    h += table(['기간', '출품(대)', '낙찰(대)', '낙찰률(%)'], [[A.t, a.n, a.w, a.p], [B.t, b.n, b.w, b.p]], [0, 0, 0, 'p']);
+    return h + src(T ? '일보 누적 실적(출품 분류 기준, 경매 다음 날 집계)' : '출품 및 낙찰 추이(낙찰취소 반영 공식 값)');
+  }
+  /* 팀 월별 추이 */
+  function ansTeamTrend(T, o) {
+    var y = o.year || +lastDate().slice(0, 4), by = {}; teams().forEach(function (x) { if (+x[0].slice(0, 4) !== y || T[2].indexOf(x[2]) < 0) return; var a = by[x[1]] || (by[x[1]] = [0, 0, {}]); a[0] += x[3]; a[1] += x[4]; a[2][x[0]] = 1; });
+    var ks = Object.keys(by).map(Number).sort(function (a, b) { return a - b; }); if (!ks.length) return '<p>' + esc(T[0]) + ' ' + y + '년 자료가 없습니다. 팀별 자료는 2026년 회차만 있습니다.</p>';
+    var tn = 0, tw = 0; ks.forEach(function (k) { tn += by[k][0]; tw += by[k][1]; });
+    return kp(T[0] + ' · ' + y + '년 월별', [['출품', n0(tn) + '대'], ['낙찰', n0(tw) + '대'], ['낙찰률', p1(tn ? tw / tn * 100 : 0)]]) +
+      table(['월', '회차(회)', '출품(대)', '낙찰(대)', '낙찰률(%)'], ks.map(function (k) { return [k + '월', Object.keys(by[k][2]).length, by[k][0], by[k][1], by[k][0] ? by[k][1] / by[k][0] * 100 : 0]; }), [0, 0, 0, 0, 'p'], [1]) + src('일보 누적 실적(출품 분류 기준, 경매 다음 날 집계)');
+  }
+
+  /* 팀 성적표(일보 = 다음 회차 예상, 주보 = 최근 회차 실적, 월보 = 마감월): 화면의 "팀 · 출품대수 …" 표를 읽는다 */
+  function board(name) {
+    var d = KB.docs.filter(function (x) { return x.name === name; })[0]; if (!d) return null;
+    if (d.BD) return d.BD;
+    var L = d.text.split('\n').map(function (l) { return l.trim(); }), i = -1;
+    for (var k = 0; k < L.length; k++) if (/^팀 · 출품대수/.test(L[k])) { i = k; break; }
+    if (i < 0) return null;
+    var hd = L[i]; if (!/·\s*$/.test(hd) || cells(hd).length < 6) hd += ' ' + (L[i + 1] || '');
+    var H = cells(hd), col = function (re) { for (var c = 0; c < H.length; c++) if (re.test(H[c])) return c; return -1; };
+    var cN = col(/^출품대수/), cW = col(/^낙찰대수/), cR = col(/^낙찰률/), cNew = col(/^신규 출품/), cP = col(/^매출이익(?!만원)/), cA = col(/^달성률/), c1 = col(/1대당|^매출이익만원/), cY = col(/미달 원인/);
+    var pr = function (s) { var m = (s || '').replace(/,/g, '').match(/^([\d.]+)\s*\/\s*([\d.]+|–|-)/); return m ? [+m[1], isNaN(+m[2]) ? null : +m[2]] : null; };
+    var rows = [], per1 = {};
+    for (var t = 0; t < i; t++) { var m1 = L[t].match(/^(.+?)[\d.]+%출품 [\d,]+대/); if (m1) { var m2 = ((L[t] + ' ' + (L[t + 1] || '')).match(/낙찰 1대당 ([\d.]+)만원/)); if (m2) per1[m1[1]] = +m2[1]; } }
+    for (var j = i + 1; j < L.length && j < i + 14; j++) {
+      var c = L[j].split(' · ').map(function (x) { return x.trim(); }); if (c.length < 5) { if (rows.length) break; continue; }
+      var nm = c[0], n = pr(c[cN]), w = pr(c[cW]); if (!n) { if (rows.length) break; continue; }
+      rows.push({ nm: nm, n: n, w: w, r: c[cR], nw: cNew >= 0 ? (c[cNew] || '').replace(/(\d%)(신규)/, '$1 · $2') : '', p: cP >= 0 ? pr(c[cP]) : null, a: cA >= 0 ? c[cA] : '', one: c1 >= 0 && /^[\d.]+$/.test(c[c1] || '') ? +c[c1] : per1[nm], why: cY >= 0 ? (c[cY] || '').replace(/(억원)(?=[가-힣])/g, '$1 · ') : '' });
+      if (/^합계/.test(nm)) break;
+    }
+    var ttl = (L[3] || '').replace(/\s*\(.*$/, ''), fc = name === '일간보고';
+    return (d.BD = { rows: rows, t: ttl, fc: fc, name: name, unit: name === '월간보고' ? '월 목표' : '주 목표', head: L[1] || '' });
+  }
+  function bRow(B, T) { return B.rows.filter(function (r) { return r.nm === T[0]; })[0]; }
+  function pct(a, b) { return b ? p1(a / b * 100) : '-'; }
+  function whichBoard(q, o) {
+    if (/예상|다음\s*(경매|회차)|확정|원인|왜|이유/.test(q) || o.latest === 'up') return board('일간보고');
+    var M = board('월간보고'); if (M && (/월보|월간|마감/.test(q) || (o.month && new RegExp('(^|[^\\d])' + o.month + '월 마감').test(M.t)))) return M;
+    return board('주간보고') || board('일간보고');
+  }
+  function ansBoardTeam(T, B, q) {
+    var r = bRow(B, T); if (!r) return null;
+    var f = B.fc ? '예상 ' : '', c = [['출품', n0(r.n[0]) + '대', r.n[1] ? '달성률 ' + pct(r.n[0], r.n[1]) : '', r.n[1] ? B.unit + ' ' + n0(r.n[1]) + '대' : '', r.n[1] && r.n[0] >= r.n[1] ? 'up' : 'dn'],
+      [f + '낙찰', n0(r.w[0]) + '대', r.w[1] ? '달성률 ' + pct(r.w[0], r.w[1]) : '', (r.w[1] ? B.unit + ' ' + n0(r.w[1]) + '대 · ' : '') + '낙찰률 ' + r.r, r.w[1] && r.w[0] >= r.w[1] ? 'up' : 'dn']];
+    if (r.p) c.push([f + '매출이익', r.p[0].toFixed(2) + '억원', r.a ? '달성률 ' + r.a : '', r.p[1] != null ? B.unit + ' ' + r.p[1].toFixed(2) + '억원' : '', parseFloat(r.a) >= 100 ? 'up' : 'dn']);
+    if (r.one != null) c.push(['낙찰 1대당 매출이익', r.one.toFixed(1) + '만원', '', '', 'nt']);
+    var cap = (r.nw ? '신규 출품 비중 ' + r.nw : '') + (r.why ? (r.nw ? ' · ' : '') + '미달 원인: ' + r.why : (/원인|왜|이유/.test(q) && parseFloat(r.a) >= 100 ? ' · 매출이익 목표를 달성해 미달 원인이 없습니다' : ''));
+    return kp(T[0] + ' · ' + B.t + (B.fc ? ' 예상' : ' 실적'), c, cap) + src(B.name + ' 팀별 성적표' + (B.fc ? '(경매 전 예상, 달성률 = ' + B.unit + ' 대비)' : '(달성률 = ' + B.unit + ' 대비)'));
+  }
+  function ansBoardAll(B, q) {
+    var rows = B.rows.filter(function (r) { return !/^합계/.test(r.nm); }), tot = B.rows.filter(function (r) { return /^합계/.test(r.nm); })[0];
+    var one = /1\s*대당|대당/.test(q), want = /못|미달|부진|안\s*좋|낮은|꼴찌/.test(q) ? 'lo' : /달성한|달성\s*팀|채운|넘긴|잘\s*한|높은|1\s*등|제일/.test(q) ? 'hi' : '';
+    var key = one ? function (r) { return r.one == null ? -1 : r.one; } : function (r) { return parseFloat(r.a) || 0; };
+    var S = rows.slice().sort(function (a, b) { return key(b) - key(a); }); if (want === 'lo') S.reverse();
+    var ok = rows.filter(function (r) { return parseFloat(r.a) >= 100; }), ng = rows.filter(function (r) { return r.a && parseFloat(r.a) < 100; });
+    var f = B.fc ? '예상 ' : '';
+    var h = one ? kp(B.t + ' 팀별 낙찰 1대당 매출이익' + (B.fc ? '(예상)' : ''), S.slice(0, 3).map(function (r, i) { return [(want === 'lo' ? '낮은 순 ' : '') + (i + 1) + '위 ' + r.nm, r.one != null ? r.one.toFixed(1) + '만원' : '-', '', '낙찰 ' + n0(r.w[0]) + '대', 'nt']; })) :
+      kp(B.t + ' 팀별 ' + f + '매출이익 달성률(' + B.unit + ' 대비)', [['목표 달성', ok.length + '개 팀', '', ok.map(function (r) { return r.nm + ' ' + r.a; }).join(' · ') || '없음', 'up'], ['목표 미달', ng.length + '개 팀', '', ng.map(function (r) { return r.nm + ' ' + r.a; }).join(' · ') || '없음', 'dn']].concat(tot && tot.p ? [['합계 ' + f + '매출이익', tot.p[0].toFixed(2) + '억원', tot.a ? '달성률 ' + tot.a : '', tot.p[1] != null ? '목표 ' + tot.p[1].toFixed(2) + '억원' : '', parseFloat(tot.a) >= 100 ? 'up' : 'dn']] : []));
+    var fr = function (v) { return v ? n0(v[0]) + ' / ' + (v[1] == null ? '-' : n0(v[1])) : '-'; }, fp = function (v) { return v ? v[0].toFixed(2) + ' / ' + (v[1] == null ? '-' : v[1].toFixed(2)) : '-'; };
+    h += table(['팀', '출품 / 목표(대)', f + '낙찰 / 목표(대)', '낙찰률(%)', f + '매출이익 / 목표(억원)', '달성률(%)', '낙찰 1대당(만원)'], S.concat(tot ? [tot] : []).map(function (r) { return [r.nm, fr(r.n), fr(r.w), r.r, fp(r.p), r.a || '-', r.one != null ? r.one.toFixed(1) : '-']; }), null, [3]);
+    return h + src(B.name + ' 팀별 성적표(달성률 = 매출이익 ' + B.unit + ' 대비)');
+  }
+  var LEAD = { '출품영업': '최현우 팀장', 'FC': '조창규 본부장', '법인영업': '김지훈 팀장', '플랫폼매입': '조성익 팀장', '코오롱인증중고차(시너지)': '조창규 본부장(겸직)' };
+  var NOORG = [[/경매\s*운영\s*사업부|경매\s*영업\s*사업부|사업부/, '사업부'], [/경매\s*운영(?!\s*사업)/, '경매운영팀'], [/회원\s*운영/, '회원운영팀'], [/소매\s*판매|소매\s*팀/, '소매판매팀'], [/경매\s*지원/, '경매지원팀']];
+  var NODATA = [[/(팀|부서|회사|직원|팀별)\s*인원|인원\s*(수|몇)|직원\s*수|임직원|퇴사|채용/, '인원 · 인사 자료'], [/인센티브|성과급|연봉|급여|월급|보너스/, '인센티브 · 급여 자료'], [/날씨|주가|주식|코스피|비트코인|맛집|점심/, '그 내용']];
+
+  /* 전사: 회차 · 월 가운데 최고 · 최저 · 평균 */
+  function ansExtreme(q, o) {
+    var mi = metricOf(q), lo = LO.test(q) && !/많|높|최고/.test(q), R = rounds(), sp = span(q, o), y = o.year || +lastDate().slice(0, 4);
+    var rs = sp ? spanRows(sp) : R.filter(function (r) { return r[1] === y && (!o.month || r[2] === o.month); }), ttl = sp ? sp.t : y + '년' + (o.month ? ' ' + o.month + '월' : ''); if (!rs.length) return null;
+    var MN = ['출품', '낙찰', '낙찰률'], byMonth = /달|월/.test(q.replace(/\d{1,2}\s*월|이번\s*달|지난\s*달/g, '')) && !/회차|경매|주(?!차)/.test(q);
+    var items;
+    if (byMonth) { var by = {}; rs.forEach(function (r) { var k = r[1] + '-' + r[2]; (by[k] || (by[k] = [])).push(r); }); items = Object.keys(by).map(function (k) { var s = sum(by[k]); return [k.split('-')[1] + '월(' + s.c + '개 회차)', s.n, s.w, s.p]; }); }
+    else items = rs.map(function (r) { return [md(r[0]) + (sp && sp.rs ? '' : ''), r[3], r[4], r[5]]; });
+    if (/평균|회차당/.test(q) && !HI.test(q.replace(/평균/, '')) && !LO.test(q)) { var s2 = sum(rs); return kp(ttl + ' 회차당 평균 · ' + s2.c + '개 회차', [['회차당 출품', n0(Math.round(s2.n / s2.c)) + '대', '', '합계 ' + n0(s2.n) + '대'], ['회차당 낙찰', n0(Math.round(s2.w / s2.c)) + '대', '', '합계 ' + n0(s2.w) + '대'], ['낙찰률', p1(s2.p)]]) + src('출품 및 낙찰 추이(낙찰취소 반영 공식 값)'); }
+    var S = items.slice().sort(function (a, b) { return lo ? a[mi + 1] - b[mi + 1] : b[mi + 1] - a[mi + 1]; }), fmt = function (r) { return mi === 2 ? p1(r[3]) : n0(r[mi + 1]) + '대'; };
+    return kp(ttl + ' ' + MN[mi] + (lo ? ' 낮은 ' : ' 높은 ') + (byMonth ? '달' : '회차') + ' 순', S.slice(0, 3).map(function (r, i) { return [(i + 1) + '위 ' + r[0], fmt(r), '', '출품 ' + n0(r[1]) + ' · 낙찰 ' + n0(r[2]) + '대 · ' + p1(r[3]), 'nt']; }), (byMonth ? items.length + '개 달' : items.length + '개 회차') + ' 가운데') +
+      table([byMonth ? '월' : '경매일', '출품(대)', '낙찰(대)', '낙찰률(%)'], S.slice(0, 10), [0, 0, 0, 'p']) + src('출품 및 낙찰 추이(낙찰취소 반영 공식 값)');
+  }
+  function ansSpan(sp, o, q) {
+    var rs = spanRows(sp); if (!rs.length) return '<p>' + esc(sp.t) + ' 경매 회차 자료가 없습니다. 자료 범위는 ' + rounds()[0][0] + ' ~ ' + lastDate() + '입니다.</p>';
+    var s = sum(rs), t = null;
+    if (!sp.rs) { var py = rounds().filter(function (r) { return r[1] === sp.y - 1 && r[2] >= sp.a && r[2] <= sp.b && r[0].slice(5) <= rs[rs.length - 1][0].slice(5); }); if (py.length) t = sum(py); }
+    var h = kp(sp.t + ' · ' + s.c + '개 회차', [['출품', n0(s.n) + '대', t ? diffTxt(s.n, t.n, '대') : '', '회차당 ' + n0(Math.round(s.n / s.c)) + '대'], ['낙찰', n0(s.w) + '대', t ? diffTxt(s.w, t.w, '대') : '', '회차당 ' + n0(Math.round(s.w / s.c)) + '대'], ['낙찰률', p1(s.p), t ? dP(s.p, t.p) : '']], t ? '증감 = 전년 같은 기간(' + t.c + '개 회차, 출품 ' + n0(t.n) + ' · 낙찰 ' + n0(t.w) + '대 · ' + p1(t.p) + ') 대비' : '');
+    if (o.team) { var tm = teams().filter(function (x) { return inSpan(sp, x[0]); }); if (tm.length) return h + teamAgg(tm) + src('일보 누적 실적(경매 다음 날 집계 기준)'); }
+    if (sp.rs || rs.length <= 6) h += table(['경매일', '출품(대)', '낙찰(대)', '낙찰률(%)'], rs.map(function (r) { return [md(r[0]), r[3], r[4], r[5]]; }), [0, 0, 0, 'p']);
+    else { var by = {}; rs.forEach(function (r) { (by[r[2]] || (by[r[2]] = [])).push(r); }); h += table(['월', '회차(회)', '출품(대)', '낙찰(대)', '낙찰률(%)'], Object.keys(by).map(function (k) { var u = sum(by[k]); return [k + '월', u.c, u.n, u.w, u.p]; }), [0, 0, 0, 0, 'p'], [1]); }
+    return h + src('출품 및 낙찰 추이(낙찰취소 반영 공식 값)');
+  }
+
+  /* 화면 글자 검색보다 먼저 답하는 질문들 */
+  /* ---------- 수출 · 국가 · 차종(2026-12-12 탐침 172문항 중 104문항 실패 → 다시 짬) ---------- */
+  var BRAND = [[/벤츠|메르세데스/i, /클래스|^EQ[A-Z]$|^CLE$/], [/bmw|비엠더블유|비엠|베엠베/i, /^\d시리즈|^[XM]시리즈|^X\d|^Z\d|^i\d$/], [/아우디/, /^[AQ]\d$|^S[Q]?\d$|^A\d\(/], [/제네시스/, /^G[V]?\d\d|^EQ900|^제네시스/], [/볼보/, /^XC\d\d|^[SV]\d\d$/], [/렉서스/, /^(ES|LS|IS|GS|RX|NX|CT)(\(|$)/], [/포르쉐/, /카이엔|마칸|파나메라|박스터/], [/랜드로버/, /레인지로버|디스커버리|프리랜더/]];
+  function ctable() { return KB.tables['수출 국가별 회원사 · 낙찰']; }
+  function cname(r) { return r[0].replace(/\(.*\)/, '').trim(); }
+  function countriesHit(q) { return ctable().rows.filter(function (r) { var nm = cname(r); return nm.length >= 2 && !/미확정|^기타$/.test(r[0]) && q.replace(/두바이유/g, ' ').indexOf(nm) >= 0; }); }
+  function regionsHit(q) { var all = ctable().rows.map(function (r) { return r[1]; }).filter(function (v, i, a) { return v && v !== '기타' && a.indexOf(v) === i; }); return all.filter(function (v) { return v.split('/').some(function (p) { return p === '아시아' ? /(^|[^앙남])아시아/.test(q) : p === 'CIS' ? /cis|중앙\s*아시아/i.test(q) : q.indexOf(p) >= 0; }); }); }
+  function carsHit(q) {   // 차종 이름: 원문 낱말 → 조사 뗀 낱말 → 브랜드 묶음
+    var T = KB.tables['수출 차종 × 국가']; if (!T) return null;
+    var names = T.names || (T.names = T.rows.map(function (r) { return r[0]; }).filter(function (v, i, a) { return a.indexOf(v) === i && v !== '미상'; }));
+    for (var b = 0; b < BRAND.length; b++) if (BRAND[b][0].test(q)) { var bn = names.filter(function (n) { return BRAND[b][1].test(n); }); if (bn.length) return { names: bn, label: q.match(BRAND[b][0])[0] }; }
+    var raw = q.replace(/[^\w가-힣\-]/g, ' ').split(/\s+/).filter(function (t) { return t.length >= 2 && !BASIC.test(t) && !STOP.test(t); }), nz = function (x) { return x.replace(/\s/g, '').toLowerCase(); };
+    var sets = [raw, raw.map(strip).filter(function (t) { return t.length >= 2 && !BASIC.test(t); })];
+    for (var pass = 0; pass < 3; pass++) for (var k = 0; k < 2; k++) {
+      var hit = names.filter(function (n) { var a = nz(n); return sets[k].some(function (t) { t = nz(t); return pass === 0 ? a === t : pass === 1 ? (a.indexOf(t) === 0 && t.length >= 2 && a.length - t.length <= 4) || (t.indexOf(a) === 0 && a.length >= 2 && t.length - a.length <= 2) : t.length >= 3 && a.indexOf(t) >= 0; }); });
+      if (hit.length) return { names: hit.slice(0, 8), label: hit.slice(0, 4).join(' · ') };
+    }
+    return null;
+  }
+  function rankOf(r) { var S = ctable().rows.filter(function (x) { return !/미확정|^기타$/.test(x[0]); }).sort(function (a, b) { return b[4] - a[4]; }); return S.indexOf(r) + 1; }
+  function ansCountryOne(hits, q, o, note) {
+    var T = ctable(), tot = T.rows.reduce(function (s, r) { return s + r[4]; }, 0), t7 = T.rows.reduce(function (s, r) { return s + (r[7] || 0); }, 0), L = lastDate(), LM = +L.slice(5, 7), PM = LM === 1 ? 12 : LM - 1;
+    var h = note || '';
+    if (hits.length === 1) {
+      var r = hits[0], d = r[6] - r[5];
+      h += kp(r[0] + ' · ' + L.slice(0, 4) + '년 누적(~' + md(L) + ')', [['누적 낙찰', n0(r[4]) + '대', '수출의 ' + p1(r[4] / tot * 100), '수출 국가 ' + rankOf(r) + '위 · ' + r[1], 'nt'], ['최근 회차(' + md(L) + ')', n0(r[7]) + '대', t7 ? '그 회차 수출의 ' + p1(r[7] / t7 * 100) : '', '', 'nt'],
+        [LM + '월 회차당 평균', n0(r[6]) + '대', (d >= 0 ? '+' : '▼') + n0(Math.abs(d)) + '대' + (r[5] ? '(' + (d >= 0 ? '+' : '▼') + Math.abs(d / r[5] * 100).toFixed(1) + '%)' : ''), PM + '월 회차당 ' + n0(r[5]) + '대 대비'], ['수출 회원사', n0(r[2]) + '개소', '', '낙찰 회원사 ' + n0(r[3]) + '개소', 'nt']]);
+    } else h += table(['국가', '권역', '순위(위)', '누적 낙찰(대)', '수출 비중(%)', PM + '월 회차당(대)', LM + '월 회차당(대)', '최근 회차(대)', '수출 회원사(개소)'], hits.map(function (r) { return [r[0], r[1], rankOf(r), r[4], r[4] / tot * 100, r[5], r[6], r[7], r[2]]; }), [0, 0, 0, 0, 'p', 0, 0, 0, 0], [1, 8]);
+    return h + src(T.desc);
+  }
+  function ansCountryCars(hits, q) {   // 국가 → 많이 사는 차종
+    var X = KB.tables['수출 차종 × 국가'], nm = hits.map(function (r) { return r[0]; }), rs = X.rows.filter(function (r) { return nm.indexOf(r[1]) >= 0 && r[0] !== '미상'; }), ag = {};
+    rs.forEach(function (r) { var a = ag[r[0]] || (ag[r[0]] = [r[0], 0, 0]); a[1] += r[3]; a[2] += r[4]; });
+    var L = Object.keys(ag).map(function (k) { return ag[k]; }).sort(function (a, b) { return b[1] - a[1]; }), tot = L.reduce(function (s, a) { return s + a[1]; }, 0); if (!L.length) return null;
+    return kp(nm.join(' · ') + ' 회원사가 많이 낙찰한 차종 · 2026년 누적', L.slice(0, 3).map(function (a, i) { return [(i + 1) + '위 ' + a[0], n0(a[1]) + '대', p1(a[1] / tot * 100), '최근 회차 ' + n0(a[2]) + '대', 'nt']; }), '차종이 확인된 낙찰 ' + n0(tot) + '대 중 비중') +
+      table(['순위(위)', '차종', '2026년 낙찰(대)', '비중(%)', '최근 회차(대)'], L.slice(3, 12).map(function (a, i) { return [i + 4, a[0], a[1], a[1] / tot * 100, a[2]]; }), [0, 0, 0, 'p', 0], [4]) + src(X.desc);
+  }
+  function ansCarTop(q, o) {   // 수출 차종 순위
+    var X = KB.tables['수출 차종 × 국가'], ag = {}, lt = o.latest === 1;
+    X.rows.forEach(function (r) { if (r[0] === '미상') return; var a = ag[r[0]] || (ag[r[0]] = [r[0], 0, 0]); a[1] += r[3]; a[2] += r[4]; });
+    var ix = lt ? 2 : 1, L = Object.keys(ag).map(function (k) { return ag[k]; }).sort(function (a, b) { return b[ix] - a[ix]; }), tot = L.reduce(function (s, a) { return s + a[ix]; }, 0), N = o.topN || 10;
+    return kp('수출 회원사가 많이 낙찰한 차종 · ' + (lt ? md(X.last) + ' 회차' : '2026년 누적'), L.slice(0, 3).map(function (a, i) { return [(i + 1) + '위 ' + a[0], n0(a[ix]) + '대', p1(a[ix] / tot * 100), '', 'nt']; }), '차종이 확인된 수출 낙찰 ' + n0(tot) + '대 중 비중') +
+      table(['순위(위)', '차종', '낙찰(대)', '비중(%)'], L.slice(3, Math.max(N, 4)).map(function (a, i) { return [i + 4, a[0], a[ix], a[ix] / tot * 100]; }), [0, 0, 0, 'p']) + src(X.desc);
+  }
+  function ansCarCell(cars, hits) {   // 차종 × 국가 칸 값
+    var X = KB.tables['수출 차종 × 국가'], nm = hits.map(function (r) { return r[0]; }), rs = X.rows.filter(function (r) { return cars.names.indexOf(r[0]) >= 0; }), mine = rs.filter(function (r) { return nm.indexOf(r[1]) >= 0; });
+    var a = mine.reduce(function (s, r) { return s + r[3]; }, 0), b = mine.reduce(function (s, r) { return s + r[4]; }, 0), all = rs.reduce(function (s, r) { return s + r[3]; }, 0);
+    return kp(cars.label + ' × ' + nm.join(' · ') + ' · 2026년 누적', [['낙찰', n0(a) + '대', all ? cars.label + ' 수출의 ' + p1(a / all * 100) : '', cars.label + ' 수출 낙찰 ' + n0(all) + '대 중', 'nt'], ['최근 회차(' + md(X.last) + ')', n0(b) + '대']]) +
+      (mine.length > 1 ? table(['차종', '국가', '2026년 낙찰(대)', '최근 회차(대)'], mine.sort(function (x, y) { return y[3] - x[3]; }).slice(0, 10).map(function (r) { return [r[0], r[1], r[3], r[4]]; })) : '') + src(X.desc);
+  }
+  function ansRegionAll(regs, q) {
+    var T = ctable(), by = {}, tot = 0; T.rows.forEach(function (r) { var a = by[r[1]] || (by[r[1]] = [r[1], 0, 0, 0, 0, 0]); a[1] += r[4]; a[2] += r[2]; a[3] += r[3]; a[4] += r[7] || 0; if (!/미확정|^기타$/.test(r[0])) a[5]++; tot += r[4]; });
+    var L = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return (a[0] === '기타') - (b[0] === '기타') || b[1] - a[1]; });
+    if (regs && regs.length) L = L.filter(function (a) { return regs.indexOf(a[0]) >= 0; });
+    var nC = T.rows.filter(function (r) { return !/미확정|^기타$/.test(r[0]); }).length;
+    return kp((regs && regs.length ? regs.join(' · ') + ' 권역' : '권역별 수출 낙찰') + ' · ' + lastDate().slice(0, 4) + '년 누적', L.slice(0, 3).map(function (a, i) { return [(regs && regs.length ? '' : (i + 1) + '위 ') + a[0], n0(a[1]) + '대', '수출의 ' + p1(a[1] / tot * 100), '국가 ' + a[5] + '개국 · 수출 회원사 ' + n0(a[2]) + '개소', 'nt']; }), '수출 회원사 누적 낙찰 ' + n0(tot) + '대 · 국가 ' + nC + '개국 · 권역 ' + (Object.keys(by).length - (by['기타'] ? 1 : 0)) + '개') +
+      table(['권역', '누적 낙찰(대)', '수출 비중(%)', '국가(개국)', '수출 회원사(개소)', '낙찰 회원사(개소)', '최근 회차(대)'], L.map(function (a) { return [a[0], a[1], a[1] / tot * 100, a[5], a[2], a[3], a[4]]; }), [0, 0, 'p', 0, 0, 0, 0], [5, 6]) + src(T.desc);
+  }
+  function ansExportTotal(q, o) {
+    var T = ctable(), R = rounds(), LY = +lastDate().slice(0, 4), tot = T.rows.reduce(function (s, r) { return s + r[4]; }, 0), t7 = T.rows.reduce(function (s, r) { return s + (r[7] || 0); }, 0), LR = R[R.length - 1];
+    var yw = sum(R.filter(function (r) { return r[1] === LY; })).w, dom = /내수/.test(q) && !/수출/.test(q);
+    var mem = T.rows.reduce(function (s, r) { return s + r[2]; }, 0), act = T.rows.reduce(function (s, r) { return s + r[3]; }, 0);
+    var c = dom ? [[LY + '년 내수 낙찰(전사 − 수출 회원사)', n0(yw - tot) + '대', '전사의 ' + p1((yw - tot) / yw * 100), '전사 낙찰 ' + n0(yw) + '대', 'nt'], ['최근 회차(' + md(LR[0]) + ') 내수', n0(LR[4] - t7) + '대', '그 회차의 ' + p1((LR[4] - t7) / LR[4] * 100), '낙찰 ' + n0(LR[4]) + '대 중', 'nt']] :
+      [[LY + '년 수출 회원사 낙찰', n0(tot) + '대', '전사의 ' + p1(tot / yw * 100), '전사 낙찰 ' + n0(yw) + '대', 'nt'], ['최근 회차(' + md(LR[0]) + ') 수출', n0(t7) + '대', '그 회차의 ' + p1(t7 / LR[4] * 100), '낙찰 ' + n0(LR[4]) + '대 중', 'nt'], ['수출 회원사', n0(mem) + '개소', '', '낙찰 회원사 ' + n0(act) + '개소', 'nt']];
+    var cap = (o.month || (o.year && o.year !== LY) || (o.md && !(findRound(o) && findRound(o)[0] === LR[0]))) ? '국가 · 수출 회원사 값은 ' + LY + '년 누적과 최근 회차(' + md(LR[0]) + ')만 게시돼 있습니다. 월별 수출 대수 · 비중은 월간보고 · 회원사 분석 화면에 있습니다.' : '수출 = 수출 회원사 낙찰 기준(회원사 분석)';
+    return kp(dom ? '내수 낙찰' : '수출 낙찰', c, cap) + src(T.desc);
+  }
+  function ansCountryDelta(q, o, regs) {
+    var T = ctable(), L = lastDate(), LM = +L.slice(5, 7), PM = LM === 1 ? 12 : LM - 1, down = /줄|빠진|빠졌|감소|떨어/.test(q) && !/늘|증가/.test(q);
+    var rs = T.rows.filter(function (r) { return !/미확정|^기타$/.test(r[0]) && (r[5] || r[6]) && (!regs.length || regs.indexOf(r[1]) >= 0); }).map(function (r) { return [r[0], r[5], r[6], r[6] - r[5], r[1]]; });
+    rs = rs.filter(function (r) { return down ? r[3] < 0 : /늘|증가|올랐/.test(q) ? r[3] > 0 : true; }).sort(function (a, b) { return down ? a[3] - b[3] : b[3] - a[3]; });
+    if (!rs.length) return null;
+    return kp(PM + '월 → ' + LM + '월 회차당 평균 수출 낙찰 ' + (down ? '감소' : '증가') + ' 국가', rs.slice(0, 3).map(function (r) { return [r[0], n0(r[2]) + '대', (r[3] >= 0 ? '+' : '▼') + n0(Math.abs(r[3])) + '대', PM + '월 회차당 ' + n0(r[1]) + '대']; }), '회차당 평균 낙찰 기준 · ' + LM + '월은 경매가 지난 회차까지') +
+      table(['국가', '권역', PM + '월 회차당(대)', LM + '월 회차당(대)', '증감(대)'], rs.slice(0, 12).map(function (r) { return [r[0], r[4], r[1], r[2], (r[3] >= 0 ? '+' : '▼') + n0(Math.abs(r[3]))]; }), null, [1]) + src(T.desc);
+  }
+  var WORLD = /일본|미국|독일|인도(?!네)|인도네시아|영국|프랑스|호주|멕시코|필리핀|태국|말레이시아|나이지리아|가나|케냐|페루|파라과이|볼리비아|아르헨티나|폴란드|루마니아|벨라루스|아르메니아|투르크메니스탄|오만|카타르|쿠웨이트|레바논|이스라엘|리투아니아|에티오피아|라오스|미얀마|방글라데시|스리랑카|네팔|대만|홍콩|싱가포르/;
+  function exportIntent(q, o) {
+    if (/내수/.test(q) && /수출/.test(q)) return null;
+    if (/규제|인증|관세|재활용|수수료|법|환경\s*모니터|환율|금리|유가|두바이유|운임|시세|기사|뉴스|단속|밀반출|매칭|오더|kai|라이브|카이|주보|월보|일보|보관|예상|다음\s*(경매|회차)|출품\s*구조|공매/i.test(q)) return null;
+    var hits = countriesHit(q), regs = regionsHit(q), stockish = /재고|유찰|판정|가격\s*조정|회원\s*부족/.test(q), ex = /수출|국가|나라|바이어|해외|사가|사감|가져가|권역|개국/.test(q), LY = +lastDate().slice(0, 4), LR = rounds()[rounds().length - 1];
+    if (stockish) return null;
+    var cars = (ex || hits.length || regs.length || /어디/.test(q)) ? carsHit(q.replace(/수출|국가|나라|어디|회원사|낙찰|출품/g, ' ')) : null;
+    var perNote = '';
+    var rr = findRound(o), notLatest = (o.year && o.year !== LY) || o.month || (rr && rr[0] !== LR[0]);
+    if (rr && rr[0] === LR[0]) o.latest = 1;
+    if (notLatest && (hits.length || regs.length || ex)) perNote = '<p class="cbm">국가별 값은 ' + LY + '년 누적 · 직전 달과 이번 달 회차당 평균 · 최근 회차(' + md(LR[0]) + ')만 게시돼 있어 ' + LY + '년 누적으로 답합니다.</p>';
+    var m = q.match(/(?:탑|top|상위)\s*(\d{1,2})|(\d{1,2})\s*(?:위까지|등까지|개만|개국|개 나라|나라)/i); if (m) o.topN = Math.min(+(m[1] || m[2]), 30);
+    if (!hits.length && ex && WORLD.test(q)) { var wn = q.match(WORLD)[0]; return '<p><b>' + esc(wn) + '은(는) 수출 회원사 국가 목록에 없습니다.</b></p><p>회원사 분석의 수출 회원사 국가는 ' + ctable().rows.filter(function (r) { return !/미확정|^기타$/.test(r[0]); }).length + '개국입니다. 상위 국가는 "수출 국가 순위"로 볼 수 있습니다.</p>'; }
+    var whatCar = /무슨\s*차|어떤\s*차|뭐\s*(를)?\s*(사|가져|많이)|차종|인기\s*(차|모델)|많이\s*(사는|사가는|팔리는|나가는)\s*차|모델/.test(q);
+    if (hits.length && cars) return perNote + ansCarCell(cars, hits);
+    if (hits.length && whatCar) return perNote + (ansCountryCars(hits, q) || '');
+    if (cars && !hits.length && (ex || /어디/.test(q))) return perNote + ansCarCountry(cars.names, o);
+    if (!hits.length && whatCar && ex) return perNote + ansCarTop(q, o);
+    if (/회원사/.test(q) && /그룹|미낙찰|낙찰\s*(을)?\s*안\s*한|회원사당|내수\s*회원/.test(q)) {
+      var D0 = KB.docs.filter(function (d) { return d.name === '회원사 분석'; })[0], LS0 = D0 ? D0.text.split('\n').map(function (l) { return l.trim(); }) : [], gi = -1, G = [];
+      for (var z = 0; z < LS0.length; z++) if (/^회원사 그룹 구성/.test(LS0[z])) { gi = z; break; }
+      if (gi >= 0) for (var z2 = gi + 1; z2 < gi + 14 && z2 < LS0.length; z2++) { var gm = LS0[z2].match(/^(A|B|C|D|미낙찰) ([\d,]+)$/); if (gm) G.push([gm[1] === '미낙찰' ? '미낙찰' : gm[1] + '그룹', gm[2]]); }
+      var val = function (lb) { var k = LS0.indexOf(lb); return k >= 0 ? LS0[k + 1] : ''; }, dm0 = D0 && D0.text.match(/내수 ([\d,]+)개소/);
+      if (G.length) return kp(LS0[gi], G.map(function (g) { return [g[0], g[1] + '개소']; }), '그룹 = 올해 낙찰 대수 기준 구분(회원사 분석 화면의 기준) · 회원사당 ' + val('회원사당') + ' · 평균 낙찰가 ' + val('평균 낙찰가') + (dm0 ? ' · 내수 회원사 ' + dm0[1] + '개소' : '')) + src('회원사 분석(수출 회원사)');
+      return null;
+    }
+    if (/회원사|바이어|수출\s*업체|수출상|업체/.test(q) && /평균\s*낙찰가|상위\s*회원사/.test(q)) return null;   // 회원사 분석 화면 글자로
+    if (hits.length) return ansCountryOne(hits, q, o, perNote);
+    var delta = /늘어난|줄어든|늘었|줄었|빠졌|빠진|증감|증가|감소|변화|떨어진|떨어졌|올랐/.test(q);
+    if (delta && (ex || regs.length) && !/비중/.test(q)) { var dl = ansCountryDelta(q, o, regs); if (dl) return dl; }
+    if (regs.length === 1 && !/권역별|지역별|대륙별/.test(q)) { o.country = true; return perNote + ansCountry(o); }
+    if (regs.length || /권역별|권역\s*(현황|순위|비중|몇)|지역별|대륙별/.test(q)) return perNote + ansRegionAll(regs, q);
+    if (!ex) return null;
+    var rankish = HI.test(q) || /어디|어느|순위|순서|몇\s*위|몇\s*등|국가별|나라별|국가\s*순|개국/.test(q) || o.topN;
+    if (/몇\s*개국|국가\s*(수|가\s*몇)|나라\s*(수|가\s*몇)|몇\s*개\s*(나라|국가)/.test(q)) return ansRegionAll(null, q);
+    if (rankish && !/비중|비율|퍼센트|반\s*넘/.test(q)) { o.country = true; return perNote + ansCountry(o); }
+    if (/회원사|바이어|수출\s*업체|수출상/.test(q) && /몇|개소|회원사\s*수|곳|군데/.test(q) && !/낙찰|몇\s*대|비중|비율/.test(q)) {
+      var T = ctable(), mem = T.rows.reduce(function (s, r) { return s + r[2]; }, 0), act = T.rows.reduce(function (s, r) { return s + r[3]; }, 0), D = KB.docs.filter(function (d) { return d.name === '회원사 분석'; })[0], dm = D && D.text.match(/내수 ([\d,]+)개소/);
+      return kp('수출 회원사 · ' + LY + '년(~' + md(lastDate()) + ')', [['수출 회원사', n0(mem) + '개소'], ['낙찰 회원사', n0(act) + '개소', p1(act / mem * 100), '올해 1대 이상 낙찰', 'nt']].concat(dm ? [['내수 회원사', dm[1] + '개소']] : [])) + src(T.desc);
+    }
+    if (!o.month && /수출|내수|해외/.test(q) && /몇\s*대|대수|얼마|비중|비율|퍼센트|총|합계|전체|낙찰|반\s*넘|실적|어때|많이|늘|줄/.test(q)) return ansExportTotal(q, o);
+    return null;
+  }
+
+  /* ---------- 유찰 재고(조건을 모두 함께 적용) ---------- */
+  var FUEL = [[/전기\s*차|전기|ev(?![a-z0-9])/i, '전기'], [/디젤|경유/, '디젤'], [/가솔린|휘발유/, '가솔린'], [/lpg|엘피지|가스\s*차/i, 'LPG'], [/하이브리드|하브/, '하이브리드']];
+  var STW = /^(재고|유찰|유찰된|판정|차량|차|차들|차는|알려|알려줘|정리|목록|리스트|현황|얼마|얼마나|있는|있어|있나|있나요|대수|가격|조정|회원|부족|출품|몇|몇대|현재|지금|남은|전체|모든|총|상태|확인|판단|불가|대|중|중에|중에서|것|거|많은|많이|제일|가장|순위|순|차종|차종별|팀별|별|희망가|낙찰가|중앙값|비싼|높은|큰|차이|대비|오래된|장기|이상|넘게|번|회|돼|되나|어때|보여줘|해줘|줘|좀|뭐야|뭐|어떤|무슨|어디|어느|팀|유종|출품처|출품번호|번호|만|및|그리고|우리|회사|이번|최근)$/;
+  function stockIntent(q, o) {
+    if (!/유찰|재고|판정|가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가|출품\s*번호|\d{3,4}\s*번\s*차/.test(q)) return null;
+    if (/재고\s*(자산|평가|기간|원가|금액|추이)|평가액|kai|라이브|카이|매칭|공매|오더|시뮬|낙찰률|낙찰\s*률|한\s*번도|재출품|유찰\s*(률|율)|주보|일보|월보|보관(?!\s*일)|수출\s*업체|조건|모집|활성|erp|매입\s*원가/i.test(q)) return null;
+    if ((o.md || o.month || (o.year && o.year !== +lastDate().slice(0, 4))) && !/재고/.test(q)) return null;   // 지난 회차의 유찰 대수는 이 표로 답할 수 없음
+    var J = KB.tables['유찰 재고 판정별'], V = KB.tables['현재 유찰 재고 차량'], tot = J.total || J.rows.reduce(function (s, r) { return s + r[1]; }, 0);
+    if (/차대\s*번호|차대|vin/i.test(q)) return '<p><b>차대번호는 게시하지 않는 정보라 답하지 않습니다.</b></p><p>유찰 재고는 출품번호 · 차종 · 연식 · 트림 · 유찰 횟수 · 희망가 · 낙찰가 중앙값 · 판정 · 출품 팀으로 찾을 수 있습니다.</p>';
+    if (/색상|색깔|컬러|보관\s*일|입고\s*일|매입\s*(가|원가)|원가|마진|연락처|전화|대표/.test(q)) return '<p><b>그 항목은 유찰 재고 게시 자료에 없습니다.</b></p><p>있는 칸은 출품번호 · 차종 · 연식 · 트림 · 사고 구분 · 주행거리 · 최근 기간 유찰 횟수 · 희망가 · 낙찰가 중앙값 · 출품처 · 출품 팀 · 유종 · 평가등급 · 판정입니다.</p>';
+    if (o.year && o.year !== +lastDate().slice(0, 4)) return '<p><b>유찰 재고는 현재(' + esc(J.last) + ' 경매 기준) 값만 게시돼 있습니다.</b> 지난 시점의 유찰 재고는 자료에 없습니다.</p>' + kp('현재 유찰 재고 ' + n0(tot) + '대 · ' + J.last + ' 경매 기준', J.rows.map(function (r) { return [r[0], n0(r[1]) + '대', p1(r[1] / tot * 100)]; })) + src(J.desc);
+    var conds = [], rows = V.rows.slice(), m;
+    if ((m = q.match(/출품\s*번호\s*(\d{3,4})|(\d{3,4})\s*번(?:\s*차)?/))) { var no = m[1] || m[2], one = rows.filter(function (r) { return String(r[0]) === no; })[0];
+      if (!one) return '<p><b>출품번호 ' + no + '은(는) 유찰 재고 목록(가격 조정 · 회원 부족 판정 ' + n0(V.rows.length) + '대)에 없습니다.</b></p>';
+      return kp('출품번호 ' + no + ' · ' + one[1], [['희망가', n0(one[6]) + '만원', (one[8] >= 0 ? '+' : '▼') + Math.abs(one[8]) + '%', '낙찰가 중앙값 ' + n0(one[7]) + '만원 대비', one[8] > 0 ? 'dn' : 'up'], ['최근 기간 유찰', one[5] + '회'], ['판정', one[13]], ['출품 팀', one[10], '', one[9], 'nt']], one[2] + ' · ' + one[3] + ' · 주행 ' + one[4] + '만 km · ' + one[11] + ' · 평가 ' + one[12]) + src(V.desc); }
+    var jd = /가격\s*조정/.test(q) ? '가격 조정' : /회원\s*부족/.test(q) ? '회원 부족' : /차량\s*상태\s*확인|상태\s*확인/.test(q) ? '차량 상태 확인' : /판단\s*불가/.test(q) ? '판단 불가' : '';
+    var Ts = teamsHit(q).filter(function (t) { return !/제휴/.test(t[0]); }), fu = FUEL.filter(function (f) { return f[0].test(q); })[0], cars = carsHit(q.replace(/가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가/g, ' '));
+    var nmin = (m = q.match(/(\d)\s*(?:회|번|차례)\s*(?:이상|넘게|넘는|초과)/)) ? +m[1] + (/넘|초과/.test(m[0]) ? 1 : 0) : /오래된|장기|묵은|묵힌|오래\s*(안|못)/.test(q) ? 5 : 0;
+    if ((jd === '차량 상태 확인' || jd === '판단 불가')) { var jr = J.rows.filter(function (r) { return r[0] === jd; })[0];
+      return kp(jd + ' 판정 ' + n0(jr[1]) + '대 · ' + J.last + ' 경매 기준', [[jd, n0(jr[1]) + '대', p1(jr[1] / tot * 100), '현재 유찰 재고 ' + n0(tot) + '대 중', 'nt']], '차량 목록은 가격 조정 · 회원 부족 판정만 게시돼 있습니다. ' + jd + ' 차량 목록은 매칭테이블 화면에서 확인합니다.') + src(J.desc); }
+    if (jd) { rows = rows.filter(function (r) { return r[13] === jd; }); conds.push(jd); }
+    if (Ts.length) { rows = rows.filter(function (r) { return Ts.some(function (t) { return r[10] === t[0]; }); }); conds.push(Ts.map(function (t) { return t[0]; }).join(' · ')); }
+    if (fu) { rows = rows.filter(function (r) { return r[11] === fu[1]; }); conds.push(fu[1]); }
+    var used = false;
+    if (cars) { var cr = rows.filter(function (r) { return cars.names.some(function (n) { return r[1].indexOf(n) >= 0 || (r[1] + ' ' + r[2]).replace(/\s/g, '').indexOf(n.replace(/\s/g, '')) >= 0; }); }); if (cr.length || true) { rows = cr; conds.push(cars.label); used = true; } }
+    var toks = q.replace(/[^\w가-힣 ]/g, ' ').split(' ').map(function (t) { return t.trim(); }).filter(function (t) { return t.length >= 2 && !STW.test(t) && !STW.test(strip(t)) && !/^\d/.test(t) && !teamsHit(t).length && !FUEL.some(function (f) { return f[0].test(t); }); });
+    if (!used && toks.length) {   // 출품처 · 트림 · 차종 글자 찾기
+      var tk = toks.map(strip), fr = rows.filter(function (r) { var s = (r[1] + ' ' + r[2] + ' ' + r[9]).replace(/\s/g, ''); return tk.some(function (t) { return t.length >= 2 && s.indexOf(t.replace(/\s/g, '')) >= 0; }); });
+      if (fr.length) { rows = fr; conds.push(tk.join(' · ')); used = true; }
+      else if (!jd && !Ts.length && !fu && !nmin && !/희망가|비싼|차이|순위|차종|많이|제일/.test(q)) return '<p><b>유찰 재고 목록에서 "' + esc(tk.join(' ')) + '"을(를) 찾지 못했습니다.</b> 차종 이름(예 그랜저 · 카니발 · E클래스) · 출품처 · 팀 · 유종 · 판정으로 찾을 수 있습니다.</p>' + kp('현재 유찰 재고 ' + n0(tot) + '대 · ' + J.last + ' 경매 기준', J.rows.map(function (r) { return [r[0], n0(r[1]) + '대', p1(r[1] / tot * 100)]; })) + src(J.desc);
+    }
+    if (nmin) { rows = rows.filter(function (r) { return r[5] >= nmin; }); conds.push('최근 기간 유찰 ' + nmin + '회 이상'); }
+    var listy = conds.length || /희망가|비싼|차이|차종\s*(별|순위)|순위|목록|리스트|제일|가장|많이\s*(된|유찰)|여러\s*번/.test(q);
+    if (!listy) {
+      if (o.team || /팀별|어느\s*팀|팀\s*(중|순위)/.test(q)) { var ag = {}; V.rows.forEach(function (r) { var a = ag[r[10]] || (ag[r[10]] = { p: 0, m: 0 }); a[r[13] === '가격 조정' ? 'p' : 'm']++; }); var ks = Object.keys(ag).sort(function (a, b) { return (ag[b].p + ag[b].m) - (ag[a].p + ag[a].m); });
+        return kp('출품 팀별 유찰 재고 · ' + J.last + ' 경매 기준', ks.slice(0, 3).map(function (k, i) { return [(i + 1) + '위 ' + k, n0(ag[k].p + ag[k].m) + '대', p1((ag[k].p + ag[k].m) / V.rows.length * 100), '가격 조정 ' + ag[k].p + ' · 회원 부족 ' + ag[k].m + '대', 'nt']; }), '가격 조정 · 회원 부족 판정 ' + n0(V.rows.length) + '대 기준') + table(['출품 팀', '가격 조정(대)', '회원 부족(대)', '합계(대)'], ks.map(function (k) { return [k, ag[k].p, ag[k].m, ag[k].p + ag[k].m]; })) + src(V.desc); }
+      return kp('현재 유찰 재고 ' + n0(tot) + '대 · ' + J.last + ' 경매 기준', J.rows.map(function (r) { return [r[0], n0(r[1]) + '대', p1(r[1] / tot * 100)]; })) + src(J.desc);
+    }
+    var ttl = (conds.length ? conds.join(' · ') + ' ' : '') + '유찰 재고';
+    if (!rows.length) return '<p><b>' + esc(ttl) + ' 0대</b>(가격 조정 · 회원 부족 판정 ' + n0(V.rows.length) + '대 가운데 맞는 차량이 없습니다, ' + esc(J.last) + ' 경매 기준)</p>' + src(V.desc);
+    var np = rows.filter(function (r) { return r[13] === '가격 조정'; }).length, tg = {}; rows.forEach(function (r) { tg[r[10]] = (tg[r[10]] || 0) + 1; });
+    var tk2 = Object.keys(tg).sort(function (a, b) { return tg[b] - tg[a]; });
+    var h = kp(ttl + ' ' + n0(rows.length) + '대 · ' + J.last + ' 경매 기준', [['대수', n0(rows.length) + '대', '', '가격 조정 · 회원 부족 판정 ' + n0(V.rows.length) + '대 중', 'nt']].concat(jd ? [] : [['가격 조정', n0(np) + '대', p1(np / rows.length * 100)], ['회원 부족', n0(rows.length - np) + '대', p1((rows.length - np) / rows.length * 100)]]).concat(Ts.length === 1 ? [] : tk2.slice(0, jd ? 5 : 1).map(function (k) { return [k, n0(tg[k]) + '대', p1(tg[k] / rows.length * 100), '', 'nt']; })));
+    if (/차종\s*(별|순위)|많은\s*차종|어떤\s*차종|무슨\s*차/.test(q)) { var cg = {}; rows.forEach(function (r) { cg[r[1]] = (cg[r[1]] || 0) + 1; }); var ck = Object.keys(cg).sort(function (a, b) { return cg[b] - cg[a]; }).slice(0, 10);
+      return h + table(['순위(위)', '차종 · 연식', '유찰 재고(대)'], ck.map(function (k, i) { return [i + 1, k, cg[k]]; })) + src(V.desc); }
+    var by = /차이|대비|중앙값/.test(q) ? 8 : /희망가|비싼|고가/.test(q) ? 6 : 5, S = rows.slice().sort(function (a, b) { return b[by] - a[by] || b[5] - a[5]; });
+    h += '<p class="cbm">' + (by === 8 ? '낙찰가 중앙값 대비 희망가가 높은' : by === 6 ? '희망가가 높은' : '유찰이 많은') + ' 순 ' + Math.min(10, S.length) + '대</p>' + table(['출품번호', '차종 · 연식', '유찰(회)', '희망가(만원)', '낙찰가 중앙값(만원)', '중앙값 대비(%)', '판정', '출품 팀'], S.slice(0, 10).map(function (r) { return [r[0], r[1], r[5], r[6], r[7], (r[8] >= 0 ? '+' : '▼') + Math.abs(r[8]), r[13], r[10]]; }), null, [0, 5, 7]);
+    return h + src(V.desc);
+  }
+  function pre(q, o) {
+    var Ts = teamsHit(q), T = Ts[0], LY = +lastDate().slice(0, 4), i, sp = span(q, o);
+    var docish = /주보|월보|일보|주간\s*보고|월간\s*보고|일간\s*보고|보관|공매|재고|유찰|kai|라이브|매칭|환경\s*모니터|출품\s*구조/i.test(q);
+    for (i = 0; i < NODATA.length; i++) if (NODATA[i][0].test(q)) return '<p><b>' + NODATA[i][1] + '는 게시 자료에 없습니다.</b></p><p>KAA Bot은 ERP에 게시된 화면의 숫자(출품 · 낙찰 · 낙찰률 · 팀 실적 · 매출이익 · 수출 국가 · 유찰 재고 · 공매 · 시장)로 답합니다.</p>';
+    if (o.year && o.year > LY) return '<p><b>' + o.year + '년 자료는 아직 게시 자료에 없습니다.</b></p><p>실적 · 목표는 ' + LY + '년까지 있습니다(자료 범위 ' + rounds()[0][0] + ' ~ ' + lastDate() + '). ' + LY + '년 값이 필요하면 "' + (T ? T[0] + ' ' : '') + LY + '년 목표"처럼 물어 주세요.</p>';
+    if (o.year && o.year < 2024 && !docish && !/경매장|시장|협회|점유율|환율|금리|유가/.test(q)) return '<p><b>' + o.year + '년 자료는 게시 자료에 없습니다.</b></p><p>회차별 출품 · 낙찰은 2024년 1월부터 있습니다.</p>';
+    var st0 = stockIntent(q, o); if (st0) return st0;
+    var ex0 = exportIntent(q, o); if (ex0) return ex0;
+    if (!docish) for (i = 0; i < NOORG.length; i++) if (NOORG[i][0].test(q) && !T && /실적|출품|낙찰|목표|달성|성적|어때/.test(q)) {
+      var da = docAnswer(q, o);
+      return '<p><b>' + NOORG[i][1] + '은(는) 출품 실적을 집계하는 단위가 아닙니다.</b> 출품 · 낙찰 실적은 출품영업 · FC · 법인영업 · 플랫폼매입 · 코오롱인증중고차(시너지) 5개 팀 기준입니다.</p>' + (typeof da === 'string' && da ? '<p class="cbm">게시 화면에서 ' + NOORG[i][1].replace(/팀$/, '') + ' 글자가 든 줄은 아래와 같습니다.</p>' + da : '');
+    }
+    if (docish) return null;
+    if (T && /영업\s*이익|매출액/.test(q)) { var Bn = whichBoard(q, o), hb = Bn && ansBoardTeam(T, Bn, q); return '<p><b>팀별 영업이익 · 매출액은 게시 자료에 없습니다.</b> 팀 단위로는 출품 · 낙찰 · 매출이익까지 게시됩니다(영업이익 · 매출액은 전사 값만).</p>' + (hb || ''); }
+    if (T && /팀장|담당자|책임자|누구|리더/.test(q) && !/실적|출품|낙찰|목표/.test(q.replace(TEAMW, ' '))) return '<p><b>' + esc(T[0]) + ' · ' + (LEAD[T[0]] || '법인영업 김지훈 팀장 소속 분류') + '</b></p>' + src('조직 표기(주간보고 · 일간보고 팀별 성적표)');
+    var goal = /목표|달성|미달|매출\s*이익|1\s*대당|대당|원인|왜|이유|신규\s*출품\s*(비중|률)/.test(q), fut = /예상|다음\s*(경매|회차)/.test(q) || o.latest === 'up';
+    // 팀 하나 + 예상 · 주 목표 · 매출이익 · 1대당 · 원인 → 팀 성적표
+    if (Ts.length === 1 && (fut || (goal && !(/목표|달성/.test(q) && !/주\s*목표|이번\s*주|지난\s*주|회차|경매|매출\s*이익|원인|왜|이유|1\s*대당|대당/.test(q)) && !/연간|올해|년\s*목표|목표\s*대수/.test(q)))) {
+      var B = whichBoard(q, o), h1 = B && ansBoardTeam(T, B, q);
+      if (h1) return h1;
+    }
+    if (Ts.length === 1 && /목표|달성/.test(q) && !/영업\s*이익|매출액/.test(q)) { var h2 = ansTarget(T, o), MB = board('월간보고'); if (h2) return (o.month && MB && new RegExp('(^|[^\\d])' + o.month + '월 마감').test(MB.t) ? (ansBoardTeam(T, MB, q) || '') : '') + h2; }
+    // 팀 여러 개 · 팀 전체의 목표 · 매출이익 · 1대당
+    if (!T && /팀/.test(q) && goal && !/영업\s*이익|매출액/.test(q) && !/목표\s*대수|연간/.test(q)) { var B2 = whichBoard(q, o); if (B2) return ansBoardAll(B2, q); }
+    if (!T && /팀|어디|어느/.test(q) && /1\s*대당|대당/.test(q)) { var B3 = whichBoard(q, o); if (B3) return ansBoardAll(B3, q); }
+    // 팀 순위
+    if (!T && (/팀|조직|부서/.test(q)) && (HI.test(q) || LO.test(q) || /어디|어느/.test(q)) && !/국가|나라|수출|경매장|목표|달성/.test(q)) return ansTeamRank(q, o);
+    // 여러 팀 비교
+    if (Ts.length >= 2 && !goal) return ansTeamCmp(Ts, q, o);
+    if (Ts.length >= 2 && goal) { var B4 = whichBoard(q, o); if (B4) { var hh = Ts.map(function (t) { return ansBoardTeam(t, B4, q); }).filter(Boolean).join(''); if (hh) return hh; } }
+    // 기간 두 개 비교(팀 또는 전사)
+    var ms = monthsIn(q), cmpw = /대비|비교|보다|차이|증감|늘었|줄었|변화|vs|어떻게\s*달라/i.test(q);
+    if (ms.length >= 3 && !sp && !/국가|나라|수출|환율|금리|매출\s*이익|영업\s*이익|목표/.test(q)) { var lo3 = Math.min.apply(null, ms), hi3 = Math.max.apply(null, ms), y3 = o.year || LY, sp3 = { y: y3, a: lo3, b: hi3, t: y3 + '년 ' + lo3 + '~' + hi3 + '월' }; return T ? ansTeamSpan(T, sp3) : ansSpan(sp3, o, q); }
+    if (ms.length === 2 && !sp && !/국가|나라|수출|환율|금리|매출\s*이익|영업\s*이익|목표/.test(q)) {
+      var y = o.year || LY, a = Math.min(ms[0], ms[1]), b = Math.max(ms[0], ms[1]);
+      var r1 = ansPeriodCmp(T, { t: a + '월', f: function (d) { return +d.slice(0, 4) === y && +d.slice(5, 7) === a; } }, { t: b + '월', f: function (d) { return +d.slice(0, 4) === y && +d.slice(5, 7) === b; } });
+      if (r1) return r1;
+    }
+    var ys = (q.match(/20\d\d/g) || []).map(Number).filter(function (v, k, arr) { return arr.indexOf(v) === k; });
+    if (!ys.length && /작년|전년|지난해/.test(q) && /올해|금년/.test(q)) ys = [LY - 1, LY];
+    if (ys.length === 2 && !o.md && !/국가|나라|수출|환율|금리|매출\s*이익|목표|점유율|경매장/.test(q)) {
+      var ya = Math.min(ys[0], ys[1]), yb = Math.max(ys[0], ys[1]), lim = yb === LY ? lastDate().slice(5) : '12-31', mo = o.month;
+      var r2 = ansPeriodCmp(T, { t: ya + '년' + (mo ? ' ' + mo + '월' : yb === LY ? '(같은 기간)' : ''), f: function (d) { return +d.slice(0, 4) === ya && (mo ? +d.slice(5, 7) === mo : d.slice(5) <= lim); } }, { t: yb + '년' + (mo ? ' ' + mo + '월' : ''), f: function (d) { return +d.slice(0, 4) === yb && (mo ? +d.slice(5, 7) === mo : true); } });
+      if (r2) return r2;
+    }
+    if (T && cmpw && /지난\s*주|전\s*주|직전|지난\s*(회차|경매)|얼마나\s*(줄|늘)/.test(q)) {   // 최근 회차와 그 전 회차
+      var R = rounds(), rb = R[R.length - 1], ra = R[R.length - 2];
+      var r3 = ansPeriodCmp(T, { t: md(ra[0]), f: function (d) { return d === ra[0]; } }, { t: md(rb[0]), f: function (d) { return d === rb[0]; } }); if (r3) return r3;
+    }
+    var mds = [], reD = /(\d{1,2})\s*\/\s*(\d{1,2})(?!\d)/g, mD; while ((mD = reD.exec(q))) { var rr = rounds().filter(function (r) { return +r[0].slice(5, 7) === +mD[1] && +r[0].slice(8, 10) === +mD[2] && (!o.year || r[1] === o.year); }).pop(); if (rr && mds.indexOf(rr) < 0) mds.push(rr); }
+    if (mds.length === 2 && !/국가|나라|수출|매출\s*이익|목표/.test(q)) { mds.sort(function (x, z) { return x[0] < z[0] ? -1 : 1; }); var r4 = ansPeriodCmp(T, { t: md(mds[0][0]), f: function (d) { return d === mds[0][0]; } }, { t: md(mds[1][0]), f: function (d) { return d === mds[1][0]; } }); if (r4) return r4; }
+    if (o.md && !findRound(o) && !o.year) {   // 아직 열리지 않은 경매일
+      var dd = LY + '-' + ('0' + o.md[0]).slice(-2) + '-' + ('0' + o.md[1]).slice(-2);
+      if (dd > lastDate() && new Date(dd + 'T00:00:00').getDay() === 3) { var bf = blockOf(/^\d+월 \d주차 · 경매일/, 7); return '<p><b>' + o.md[0] + '/' + o.md[1] + '(수) 경매는 아직 열리지 않았습니다.</b> 가장 최근 회차는 ' + md(lastDate()) + '입니다.' + (bf ? ' 일간보고의 다음 회차 예상은 아래와 같습니다.' : '') + '</p>' + (bf || ''); }
+    }
+    if (!T && /(직전|지난|전)\s*(회차|경매|주)\s*(대비|보다)|지난주\s*(대비|보다)|얼마나\s*(빠졌|줄었|늘었|떨어졌|올랐)/.test(q) && !o.md && !o.month && !/국가|나라|수출|매출|이익|목표|재출품|신규|환율|금리|유가/.test(q)) return ansRound(rounds()[rounds().length - 1], o);
+    if (!T && /연도별|년도별|해마다|매년|3개년|삼\s*개년/.test(q) && /출품|낙찰|실적/.test(q) && !/국가|나라|수출|매출|이익|목표|회원/.test(q)) {
+      var YS = {}; rounds().forEach(function (r) { (YS[r[1]] || (YS[r[1]] = [])).push(r); });
+      return table(['연도', '회차(회)', '출품(대)', '낙찰(대)', '낙찰률(%)', '회차당 출품(대)', '회차당 낙찰(대)'], Object.keys(YS).map(function (k) { var u = sum(YS[k]); return [k + '년' + (+k === LY ? '(~' + md(lastDate()) + ')' : ''), u.c, u.n, u.w, u.p, Math.round(u.n / u.c), Math.round(u.w / u.c)]; }), [0, 0, 0, 0, 'p', 0, 0], [1]).replace(/(\d),(\d{3})년/g, '$1$2년') + src('출품 및 낙찰 추이(낙찰취소 반영 공식 값)');
+    }
+    if (T && /월별|추이|흐름|트렌드/.test(q)) return ansTeamTrend(T, o);
+    if (T && /비중|차지/.test(q) && !/신규|재출품|수출|내수/.test(q)) return ansTeam(T, o);
+    // 전사 최고 · 최저 · 평균
+    if (!T && !o.md && !o.latest && (HI.test(q) || LO.test(q) || /평균|회차당/.test(q)) && (/평균|회차당/.test(q) || /회차|경매|주(?!보)|달|월|날|때/.test(q.replace(/\d{1,2}\s*월/g, ''))) && /출품|낙찰|실적|성적/.test(q) && !/국가|나라|수출|팀|경매장|차종|회원|목표|매출|재출품|신규|대비|비교/.test(q)) { var e1 = ansExtreme(q, o); if (e1) return e1; }
+    if (sp && !T && !/국가|나라|수출|환율|금리|매출\s*이익|영업\s*이익|목표|경매장|점유율|회원/.test(q)) return ansSpan(sp, o, q);
+    if (sp && T) return ansTeamSpan(T, sp);
+    if (!T && o.year && !o.month && !o.md && /누적|전체|합계|총/.test(q) && !docHint(q).length && !/재고|유찰|국가|나라|수출|회원|공매|경매장|시장/.test(q)) return ansYear(o.year);
+    var hasPer = o.md || o.month || o.year || o.latest === 1 || o.latest === 2;
+    if (hasPer && /출품|낙찰|실적|성적|결과|몇\s*대|대수|어땠|어때/.test(q) && !docHint(q).length && !/재고|유찰|국가|나라|수출|내수|권역|회원|비중|구성|차종|업체|경매장|점유율|시장|환율|금리|유가|취소|신규|재출품|초회|차수|응찰|입찰/.test(q) && !(/누적/.test(q) && !o.year) && !/대비|비교/.test(q) && !cHitQ(q)) {
+      var rr2 = findRound(o);
+      if (T) return ansTeam(T, o);
+      if (rr2) return ansRound(rr2, o);
+      if (o.md) return null;
+      if (o.month) return ansMonth(o.year || LY, o.month, o);
+      if (o.year) return ansYear(o.year);
+    }
+    return null;
+  }
+  function cHitQ(q) { return KB.tables['수출 국가별 회원사 · 낙찰'].rows.some(function (r) { var nm = r[0].replace(/\(.*\)/, '').trim(); return nm.length >= 2 && !/미확정/.test(r[0]) && q.indexOf(nm) >= 0; }) || !!(/수출|국가|나라/.test(q) && carHit(q)); }
+  function ansTeamSpan(T, sp) {
+    var rs = teams().filter(function (x) { return inSpan(sp, x[0]) && T[2].indexOf(x[2]) >= 0; }); if (!rs.length) return '<p>' + esc(T[0]) + ' ' + esc(sp.t) + ' 자료가 없습니다. 팀별 자료는 2026년 회차만 있습니다.</p>';
+    var by = {}, ds = [], n = 0, w = 0; rs.forEach(function (x) { if (!by[x[0]]) { by[x[0]] = [0, 0]; ds.push(x[0]); } by[x[0]][0] += x[3]; by[x[0]][1] += x[4]; n += x[3]; w += x[4]; });
+    var tn = 0; teams().forEach(function (x) { if (by[x[0]]) tn += x[3]; });
+    return kp(T[0] + ' · ' + sp.t + '(' + ds.length + '개 회차)', [['출품', n0(n) + '대', tn ? '전사의 ' + p1(n / tn * 100) : '', '회차당 ' + n0(Math.round(n / ds.length)) + '대', 'nt'], ['낙찰', n0(w) + '대', '', '회차당 ' + n0(Math.round(w / ds.length)) + '대'], ['낙찰률', p1(n ? w / n * 100 : 0)]]) +
+      (ds.length <= 14 ? table(['경매일', '출품(대)', '낙찰(대)', '낙찰률(%)'], ds.map(function (d) { return [md(d), by[d][0], by[d][1], by[d][0] ? by[d][1] / by[d][0] * 100 : 0]; }), [0, 0, 0, 'p']) : '') + src('일보 누적 실적(출품 분류 기준, 경매 다음 날 집계)');
+  }
+
+  /* 이어 묻기: 앞 질문의 기간 · 팀 자리를 새 말로 바꿔 끼운다 */
+  var PERW = /(20\d\d\s*년도?|올해|금년|작년|전년도?|지난해|재작년|\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\s*\/\s*\d{1,2}|\d{1,2}\s*월(\s*\d\s*주차)?|[1-4]\s*분기|상반기|하반기|지난\s*주|이번\s*주|금주|전주|지난\s*달|이번\s*달|당월|전월|(최근|직전|지난|이번|마지막|다음)\s*(회차|경매))/g;
+  var TEAMW = /출품\s*영업|법인\s*영업|플랫폼\s*매입|플랫폼|코오롱\s*인증\s*중고차(\(시너지\))?|인증\s*중고차|시너지|제휴|(^|[^a-zA-Z])fc(?![a-zA-Z])|법인/gi;
+  function follow(q) {
+    var c = ST.ctx; if (!c || !c.q) return q;
+    var lead = /^(그럼|그러면|그렇다면|그건|그거|그리고|그중|거기서|그때|반대로|근데|그런데|또|then)[\s,]*/i.test(q), body = q.replace(/^(그럼|그러면|그렇다면|그건|그거|그리고|그중|거기서|그때|반대로|근데|그런데|또)[\s,]*/, '');
+    var per = body.match(PERW), tm = teamsHit(body), C = KB.tables['수출 국가별 회원사 · 낙찰'].rows, ctry = C.filter(function (r) { var nm = r[0].replace(/\(.*\)/, '').trim(); return nm.length >= 2 && !/미확정/.test(r[0]) && body.indexOf(nm) >= 0; }).map(function (r) { return r[0].replace(/\(.*\)/, '').trim(); });
+    var rest = body.replace(PERW, ' ').replace(TEAMW, ' '); ctry.forEach(function (n) { rest = rest.replace(n, ' '); });
+    var extra = rest.replace(/[^\w가-힣]/g, ' ').split(/\s+/).map(strip).filter(function (t) { return t.length >= 1 && !/^(은|는|요|도|만|쪽|팀|팀은|팀도|팀별|팀별로|국가별|국가별로|월별|월별로|회차별|회차별로|어때|어땠어|어떤데|얼마|얼마야|몇|몇대|대|알려줘|알려|보여줘|정리해줘|해줘|줘|좀|그럼|으로|로|에는|엔|때|때는|쪽은|건|거|것|것도|기준|기준으로|으로는|로는|비교|비교해줘|대비|보다|랑|이랑|하고|다시|한번|더|자세히)$/.test(t); });
+    var view = /팀별|국가별|월별|회차별/.test(body) ? body.match(/팀별|국가별|월별|회차별/)[0] : '';
+    var short = extra.length === 0 && (per || tm.length || ctry.length || view);
+    if (!short && !(lead && extra.length <= 1 && (per || tm.length || ctry.length || view))) return lead ? body : q;
+    var base = c.q;
+    if (per) base = base.replace(PERW, ' ');
+    if (tm.length) base = base.replace(TEAMW, '$2 ').replace(/팀별|어느\s*팀|팀\s*순위/g, ' ');
+    if (ctry.length) C.forEach(function (r) { var nm = r[0].replace(/\(.*\)/, '').trim(); if (nm.length >= 2) base = base.replace(nm, ' '); });
+    if (view) base = base.replace(/팀별|국가별|월별|회차별/g, ' ');
+    var add = (tm.length ? body.match(TEAMW).join(' ') + ' ' : '') + (ctry.length ? ctry.join(' ') + ' ' : '') + (per ? per.join(' ') + ' ' : '') + (view ? view + ' ' : '') + (/비교|대비|보다/.test(body) ? '비교 ' : '');
+    var nq = (add + base).replace(/\s+/g, ' ').trim();
+    ST.note = nq; return nq;
+  }
+  function answer(q0) {
+    ST.note = '';
+    var q = follow(norm(q0)), o = parse(q), h = null;
+    try { h = pre(q, o); } catch (e) { h = null; }
+    if (h == null) h = answer0(q);
+    var note = ST.note; ST.note = '';
+    if (!/^(안녕|하이|hi|hello)/i.test(q) && q.length >= 2) ST.ctx = { q: q };
+    if (note && typeof h === 'string') h = '<p class="cbm">이어서 이해한 질문: ' + esc(note) + '</p>' + h;
+    else if (note && h && h.then) h = h.then(function (x) { return '<p class="cbm">이어서 이해한 질문: ' + esc(note) + '</p>' + x; });
+    return h;
+  }
+  function answer0(q) {
     var o = parse(q), hh = docHint(q), res = resid(q), da, fd = focusDoc(q, o);
     if (/^(안녕|하이|hi|hello|ㅎㅇ)|누구|뭐\s*할\s*수|무엇을\s*할|뭘\s*할|도움말|사용법|어떻게\s*써|뭐\s*(물어|질문)|무엇을\s*(물어|질문)|어떤\s*질문/i.test(q) && res.length <= 2) return HELP;
     if (fd && !/공매|보관|지난\s*(주보|월보)/.test(q)) { da = ansDocs(q, fd) || summ(fd[0], fd[0].name + ' 첫 화면 핵심 내용입니다.'); if (da) return da; }
@@ -577,7 +1085,7 @@
     var b = t.closest('button');
     if (b && b.dataset.q) { ask(b.dataset.q, sec); return; }
     if (b && b.dataset.act === 'open') { ST.open = true; renderAll(true); load().catch(function () {}); return; }
-    if (b && b.dataset.act === 'reset') { ST.open = false; ST.msgs = []; ST.draft = ''; renderAll(); return; }
+    if (b && b.dataset.act === 'reset') { ST.open = false; ST.ctx = null; ST.msgs = []; ST.draft = ''; renderAll(); return; }
   });
   document.addEventListener('submit', function (e) {
     var f = e.target; if (!f.classList || !f.classList.contains('cbf')) return;
@@ -587,5 +1095,6 @@
   function mount() { document.querySelectorAll('section.chb:not([data-on])').forEach(function (s) { s.setAttribute('data-on', '1'); render(s); }); }
   new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState !== 'loading') mount(); else document.addEventListener('DOMContentLoaded', mount);
+  window.__kaaBotReset = function () { ST.ctx = null; };
   window.__kaaBotAnswer = function (q) { return load().then(function () { return answer(q); }); }; // 점검용(답이 Promise일 수 있음)
 })();
