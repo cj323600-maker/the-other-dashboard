@@ -1230,7 +1230,7 @@
   function aiLoad(go) {
     if (window.__kaaAI) { if (go) window.__kaaAI.start(); return; }
     if (aiLoad.p) { if (go) aiLoad.p.then(function () { window.__kaaAI && window.__kaaAI.start(); }); return; }
-    aiLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'ai.js?v=1213d'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    aiLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'ai.js?v=1213e'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     aiLoad.p.then(function () { if (go && window.__kaaAI) window.__kaaAI.start(); });
   }
   function aiPill() {
@@ -1238,7 +1238,8 @@
     if (st === 'ready') return '<i style="' + S + 'background:#3DD68C;color:#0B2A1A">AI 켜짐</i>';
     if (st === 'loading') return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff">AI 준비 중' + (A.pct ? ' ' + A.pct + '%' : '') + '</i>';
     if (st === 'fail') return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff">AI 꺼짐</i>';
-    return '<button type="button" data-act="ai" title="AI 모델 약 120MB를 한 번 내려받습니다">AI 켜기(약 120MB)</button>';
+    if (!aiPill.t) aiPill.t = setTimeout(function () { aiLoad(true); }, 0);   // 어느 화면에서 열어도 자동으로 켠다
+    return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff">AI 준비 중</i>';
   }
   window.addEventListener('kaa-ai', function () { if (ST.open) { ST.draft = (document.querySelector('section.chb .cbf input') || {}).value || ST.draft; renderAll(); } });
   /* 일상 말 → 봇이 아는 낱말(규칙이 엉뚱한 답을 내던 질문) */
@@ -1389,7 +1390,7 @@
   }
   function ask(q, sec) {
     q = String(q || '').trim(); if (!q || ST.busy) return;
-    ST.open = true; aiLoad(!MOB); ST.draft = ''; ST.msgs.push({ who: 'u', t: q }); ST.busy = true; renderAll(true);
+    ST.open = true; aiLoad(true); ST.draft = ''; ST.msgs.push({ who: 'u', t: q }); ST.busy = true; renderAll(true);
     load().then(function () {
       var ER = '<p>답을 만드는 중 오류가 났습니다. 다른 표현으로 다시 물어 주세요.</p>';
       Promise.resolve().then(function () { return answer(q); }).catch(function () { return ER; }).then(function (h) {
@@ -1398,6 +1399,7 @@
     }, function () { ST.busy = false; ST.msgs.push({ who: 'a', h: '<p>자료를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</p>' }); renderAll(true); });
   }
   function renderAll(focus) {
+    if (ST.open) aiLoad(true);   // 대화가 열려 있으면 PC · 휴대폰 모두 AI를 자동으로 켠다
     document.querySelectorAll('section.chb').forEach(function (s) { render(s); if (focus) { var i = s.querySelector('.cbf input'); if (i && matchMedia('(hover:hover)').matches) i.focus(); } });
   }
 
@@ -1424,7 +1426,7 @@
     var b = t.closest('button');
     if (b && b.dataset.q) { ask(b.dataset.q, sec); return; }
     if (b && b.dataset.act === 'ai') { aiLoad(true); return; }
-    if (b && b.dataset.act === 'open') { ST.open = true; aiLoad(!MOB); renderAll(true); load().catch(function () {}); return; }
+    if (b && b.dataset.act === 'open') { ST.open = true; aiLoad(true); renderAll(true); load().catch(function () {}); return; }
     if (b && b.dataset.act === 'reset') { ST.open = false; ST.ctx = null; ST.msgs = []; ST.draft = ''; renderAll(); return; }
   });
   document.addEventListener('submit', function (e) {
