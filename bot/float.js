@@ -8,14 +8,17 @@
   if (window.__kaaFloat) return; window.__kaaFloat = 1;
   var S = document.currentScript, B = (S && S.src || '').replace(/[^\/]*$/, '');
   if (!B) return;
-  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'chat.css?v=1212d'; document.head.appendChild(css);
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'chat.css?v=1212f'; document.head.appendChild(css);
   var st = document.createElement('style');
   st.textContent =
     '.kbl{position:absolute;z-index:40;display:inline-flex;align-items:center;gap:0;height:36px;padding:0 16px 0 54px;border-radius:999px;border:1px solid #2F4E80;background:linear-gradient(135deg,#12325F,#081A36);color:#EAF0F8;font:800 14.5px "Pretendard Variable",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 0 rgba(78,161,255,.0);white-space:nowrap;transition:border-color .16s,box-shadow .16s}' +
     '.kbo{position:absolute;left:-8px;top:50%;width:56px;height:56px;margin-top:-28px;border-radius:50%;background:radial-gradient(60% 60% at 50% 40%,#163C70 0%,#081A36 70%,#050F21 100%);border:1px solid #4A78B8;box-shadow:0 0 0 3px rgba(78,161,255,.12),0 0 18px rgba(78,161,255,.35);overflow:hidden;animation:kbg 3s ease-in-out infinite}' +
     '.kbo canvas{display:block;width:56px;height:56px}' +
     '@keyframes kbg{0%,100%{box-shadow:0 0 0 3px rgba(78,161,255,.12),0 0 14px rgba(78,161,255,.28)}50%{box-shadow:0 0 0 5px rgba(78,161,255,.28),0 0 24px rgba(78,161,255,.5)}}' +
-    '.kbl b{color:#1B64DA;font-weight:800;margin-left:6px}' +
+    '.kbl b{color:#8FC0FF;font-weight:800;margin-left:6px}' +
+    '.kbl.kin{position:relative;display:flex;width:100%;box-sizing:border-box;height:44px;margin:8px 0 2px;padding:0 14px 0 52px;justify-content:flex-start;z-index:1}' +
+    '.kbl.kin .kbo{left:6px;top:50%;margin:-20px 0 0;width:40px;height:40px}.kbl.kin .kbo canvas{width:40px;height:40px}' +
+    '.kbl.kin .kbt{font-size:14.5px}.kbl.kin .kbt b{margin-left:6px}' +
     '.kbl:hover{border-color:#1B64DA;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 3px rgba(78,161,255,.28)}' +
     '.kbl.mob{position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));width:62px;height:62px;padding:0;border-radius:50%;justify-content:center;z-index:55;border:0;background:none;box-shadow:none}' +
     '.kbl.mob .kbo{left:0;top:0;margin:0;width:62px;height:62px}.kbl.mob .kbo canvas{width:62px;height:62px}.kbl.mob .kbt{display:none}' +
@@ -42,8 +45,14 @@
   function nav() { var n = document.querySelectorAll('nav.tbar'); for (var i = 0; i < n.length; i++) { var r = n[i].getBoundingClientRect(); if (r.width && getComputedStyle(n[i]).position !== 'fixed') return n[i]; } return null; }
   function place() {
     var n = innerWidth > 760 ? nav() : null;
-    if (!n) { L.classList.add('mob'); L.style.top = L.style.left = ''; return; }
-    L.classList.remove('mob');
+    if (!n) {   // 폰: 떠 있는 구가 표 숫자를 가려(2026-12-12 사용자 지적) 제목 줄 아래 한 줄로
+      var tb = document.querySelector('.topbar');
+      L.classList.remove('mob'); L.classList.add('kin'); L.style.top = L.style.left = '';
+      if (tb && L.previousElementSibling !== tb) tb.parentNode.insertBefore(L, tb.nextSibling);
+      else if (!tb) L.classList.add('mob');
+      return;
+    }
+    L.classList.remove('mob', 'kin'); if (L.parentNode !== document.body) document.body.appendChild(L);
     var r = n.getBoundingClientRect(), p = n.parentElement.getBoundingClientRect(), cs = getComputedStyle(n.parentElement);
     var right = p.right - parseFloat(cs.paddingRight || 0);
     var top = r.top + scrollY + (r.height - L.offsetHeight) / 2;
@@ -64,7 +73,7 @@
 
   function start() {
     document.body.appendChild(L); document.body.appendChild(P);
-    var c = document.createElement('script'); c.src = B + 'chat.js?v=1212d'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
+    var c = document.createElement('script'); c.src = B + 'chat.js?v=1212f'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
     place(); addEventListener('resize', place); document.addEventListener('change', function () { setTimeout(place, 30); });
     setTimeout(place, 400); setTimeout(place, 1800);
   }
