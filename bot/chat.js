@@ -21,6 +21,21 @@
     return KBP;
   }
 
+  /* 글꼴: 어느 화면에 붙어도 Pretendard Variable로(2026-12-12 사용자 지시 "폰트 고급지게") */
+  (function () {
+    var F = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
+    if (!document.querySelector('link[href*="pretendardvariable"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = F; document.head.appendChild(l); }
+    if (document.getElementById('kaabotfont')) return;
+    var st = document.createElement('style'); st.id = 'kaabotfont';
+    st.textContent = 'section.chb,section.chb *,.kbp,.kbp *,.kbl,.kbl *{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"ss06","tnum"}' +
+      'section.chb .chh b,section.chb .cbh b,section.chb .chc h4{font-weight:700;letter-spacing:-.025em}' +
+      'section.chb .cba>div,section.chb .cbu>div{font-weight:450;letter-spacing:-.012em;line-height:1.65}' +
+      'section.chb .cba b{font-weight:700}section.chb .chh small,section.chb .cbx a,section.chb .cbs,section.chb .cbl li span{letter-spacing:-.005em;font-weight:500}' +
+      'section.chb .cbt th{font-weight:600;letter-spacing:-.01em}section.chb .chq button,section.chb .cbx button{font-weight:550;letter-spacing:-.01em}' +
+      'section.chb .chgo,section.chb .cbf button{font-weight:700;letter-spacing:-.015em}section.chb .cbf input{font-weight:450;letter-spacing:-.01em}';
+    document.head.appendChild(st);
+  })();
+
   /* ---------- 질문 해석 ---------- */
   function rounds() { return KB.tables['회차별 출품 · 낙찰'].rows; } // [경매일,연도,월,출품,낙찰,률]
   function teams() { return KB.tables['회차별 출품 분류별 실적'].rows; } // [경매일,월,분류,출품,낙찰,률]
@@ -159,11 +174,26 @@
   var STOP = /^(알려줘|알려|정리해줘|정리|보여줘|해줘|줘|좀|어때|얼마|현황|관련|대해|무엇|뭐야|있어|있나요|부탁|해주세요|주세요)$/;
   function strip(t) { return t.replace(/(은|는|이|가|을|를|의|에|에서|으로|로|와|과|도|만|이랑|랑|하고)$/, ''); }
   function tidy(L) { return L.replace(/([가-힣)])(\d)/g, '$1 $2').replace(/(\d(?:%|대|bp|명|건|개소|억원))(?=[가-힣])/g, '$1 ').replace(/\s+/g, ' '); }
-  function ansDocs(q) {
-    var toks = q.replace(/[^\w가-힣/.%]/g, ' ').split(' ').map(strip).filter(function (t) { return t.length >= 2 && !STOP.test(t); });
-    if (!toks.length) return null;
+  /* 화면 이름 낱말 → 문서 이름 */
+  var DOCMAP = [[/월간|월보|마감/, '월간보고'], [/주간|주보|주차/, '주간보고'], [/일간|일보/, '일간보고'], [/환경\s*모니터|수출\s*시장|환율|금리|국제\s*동향|규제/, '수출시장 환경모니터'],
+    [/국내\s*경매장|타\s*경매장|협회|경매장\s*시장/, '국내 경매장 시장'], [/kai|라이브|셀카|코인중\s*재고/i, 'KAI 라이브 옥션'], [/출품\s*구조|출품대행|자사|유도|성약/, '출품 구조 분석'],
+    [/예측|정기\s*점검|오차/, '예측통계'], [/회원사/, '회원사 분석'], [/매칭|공급\s*부족|오더/, '매칭테이블'], [/추이/, '추이']];
+  function docHint(q) { var h = []; DOCMAP.forEach(function (m) { if (m[0].test(q)) h.push(m[1]); }); return h; }
+  function arcWant(q, o) { return /보관|지난\s*(일보|주보|월보|보고)|과거|그때|당시/.test(q) || (!!o.md && /(일보|주보|월보|일간|주간|월간)/.test(q)) || /\d{1,2}\s*월\s*\d\s*주차|\d{1,2}\s*월\s*마감/.test(q); }
+  function arcName(q, o) {  // 질문의 날짜 · 주차 · 마감월에 맞는 보관본 이름 조각
+    var L = lastDate(), Y = o.year || +L.slice(0, 4), m;
+    if ((m = q.match(/(\d{1,2})\s*월\s*(\d)\s*주차/))) return m[1] + '월 ' + m[2] + '주차';
+    if ((m = q.match(/(\d{1,2})\s*월\s*마감/))) return m[1] + '월 마감';
+    if (o.md) return Y + '-' + ('0' + o.md[0]).slice(-2) + '-' + ('0' + o.md[1]).slice(-2);
+    return '';
+  }
+  var ARC = null, ARCP = null;
+  function loadArc() { if (!ARCP) ARCP = fetch(BASE + 'kb_arc.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { ARC = j; return j; }); return ARCP; }
+  function ansDocs(q, docs, note) {
+    var toks = q.replace(/[^\w가-힣/.%]/g, ' ').split(' ').map(strip).filter(function (t) { return t.length >= 2 && !STOP.test(t) && !/^(일보|주보|월보|일간보고|주간보고|월간보고|보관본|보관|지난|과거)$/.test(t) && !/^\d{1,2}\/\d{1,2}$/.test(t); });
+    if (!toks.length) toks = ['결론', '총평'];
     var best = [];
-    KB.docs.forEach(function (d) {
+    docs.forEach(function (d) {
       d.text.split('\n').forEach(function (line) {
         var L = line.trim(); if (L.length < 6 || L.length > 400) return;
         var sc = 0; toks.forEach(function (t) { if (L.indexOf(t) >= 0) sc += t.length >= 3 ? 2 : 1; });
@@ -172,13 +202,39 @@
     });
     best.sort(function (a, b) { return b.s - a.s; });
     var seen = {}, out = [];
-    for (var i = 0; i < best.length && out.length < 4; i++) { if (seen[best[i].l]) continue; seen[best[i].l] = 1; if (best[i].s < Math.max(1, best[0].s * 0.6)) break; out.push(best[i]); }
+    for (var i = 0; i < best.length && out.length < 5; i++) { if (seen[best[i].l]) continue; seen[best[i].l] = 1; if (best[i].s < Math.max(1, best[0].s * 0.6)) break; out.push(best[i]); }
     if (!out.length) return null;
-    return '<p>게시된 화면에서 찾은 내용입니다.</p><ul class="cbl">' + out.map(function (x) { return '<li>' + esc(tidy(x.l)) + '<span>' + esc(x.d) + '</span></li>'; }).join('') + '</ul>';
+    return '<p>' + esc(note || '게시된 화면에서 찾은 내용입니다.') + '</p>' + lst(out);
+  }
+  function lst(items) {  // items = [{l, d}] · 출처가 하나면 맨 아래에 한 번만
+    var one = items.every(function (x) { return x.d === items[0].d; });
+    return '<ul class="cbl">' + items.map(function (x) { return '<li>' + esc(tidy(x.l)) + (one ? '' : '<span>' + esc(x.d) + '</span>') + '</li>'; }).join('') + '</ul>' + (one ? src(items[0].d) : '');
+  }
+  function summ(d, note) {  // 맞는 줄이 없을 때 그 화면 앞부분(제목 · 핵심 숫자) 보여 주기
+    var ls = d.text.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l.length >= 6 && l.length <= 220 && /\d/.test(l); }).slice(0, 7);
+    if (!ls.length) return null;
+    return '<p>' + esc(note || (d.name + ' 핵심 내용입니다.')) + '</p>' + lst(ls.map(function (l) { return { l: l, d: d.name }; }));
+  }
+  function pick(docs, hint) { return hint.length ? docs.filter(function (d) { return hint.some(function (h) { return d.name.indexOf(h) >= 0; }); }) : docs; }
+  function docAnswer(q, o) {
+    var hint = docHint(q), q0 = q;
+    if (hint.length) { var q2 = q.replace(/월간\s*보고|주간\s*보고|일간\s*보고|월보|주보|일보|수출시장\s*환경\s*모니터|환경\s*모니터|국내\s*경매장\s*시장|kai|라이브\s*옥션|출품\s*구조\s*분석|예측\s*통계|정기\s*점검|회원사\s*분석|매칭\s*테이블/gi, ' '); if (q2.replace(/[\s\d\/.월일주차]/g, '').length >= 2) q = q2; }
+    if (arcWant(q0, o)) {
+      return loadArc().then(function () {
+        var nm = arcName(q0, o), ds = pick(ARC.docs, hint);
+        if (nm) ds = ds.filter(function (d) { return d.name.indexOf(nm) >= 0; });
+        if (!ds.length) return '<p>' + esc(nm || '해당') + ' 보관본을 찾지 못했습니다. 보관본은 일간보고 ' + ARC.docs.filter(function (d) { return /일간/.test(d.name); }).length + '건 · 주간보고 · 월간보고가 있습니다. 날짜(예 12/3 일보) · 주차(예 11월 4주차 주보) · 마감월(예 10월 마감 월보)로 물어 주세요.</p>';
+        return (/총평|결론|요약|핵심|어땠/.test(q0) ? summ(ds[0], ds[0].name + ' 첫 화면 핵심 내용입니다.') : null) || ansDocs(q, ds, '지난 보관본에서 찾은 내용입니다.') || summ(ds[0], ds[0].name + '에서 맞는 줄이 없어 첫 화면 핵심 내용을 보여 드립니다.') || '<p>' + esc(ds[0].name) + '에서 맞는 줄을 찾지 못했습니다. 낱말을 바꿔 물어 주세요.</p>';
+      }, function () { return '<p>보관본 자료를 불러오지 못했습니다. 잠시 뒤 다시 물어 주세요.</p>'; });
+    }
+    var ds = pick(KB.docs, hint);
+    return ansDocs(q, ds) || (hint.length && ds.length ? summ(ds[0], ds[0].name + '에서 맞는 줄이 없어 첫 화면 핵심 내용을 보여 드립니다.') : null) || (hint.length ? ansDocs(q, KB.docs) : null);
   }
 
   function answer(q) {
     var o = parse(q), r;
+    var hh = docHint(q), sp = hh.some(function (h) { return /월간|환경|국내|KAI|출품 구조|예측/.test(h); });
+    if (arcWant(q, o) || sp || (hh.length && !/출품|낙찰|재고|유찰|국가|나라/.test(q))) { var da = docAnswer(q, o); if (da) return da; }
     if (o.stock) return ansStock(o);
     if (o.country) return ansCountry(o);
     if ((r = findRound(o))) return ansRound(r, o);
@@ -186,7 +242,7 @@
     if (o.month) return ansMonth(o.year || +lastDate().slice(0, 4), o.month, o);
     if (o.year) return ansYear(o.year);
     if (/출품|낙찰|실적|회차|경매/.test(o.q)) return ansRound(rounds()[rounds().length - 1], o);
-    var d = ansDocs(q); if (d) return d;
+    var d = docAnswer(q, o); if (d) return d;
     return '<p>게시된 자료에서 맞는 답을 찾지 못했습니다. 회차(예 12/9) · 월 · 연도 · 팀 · 수출 국가 · 유찰 재고 낱말을 넣어 다시 물어 주세요.</p>';
   }
 
@@ -196,7 +252,7 @@
     return '<div class="cba"><span class="chd"></span><div>' + m.h + '</div></div>';
   }
   function render(sec) {
-    var head = '<div class="chh"><b><span class="chd"></span>KAA Bot</b><small>게시된 일보 · 주보 · 추이 · 회원사 분석 · 매칭테이블 숫자로 바로 답합니다</small></div>';
+    var head = '<div class="chh"><b><span class="chd"></span>KAA Bot</b><small>게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다</small></div>';
     var chips = '<div class="chq">' + QS.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
     if (!ST.open) {
       sec.innerHTML = head + '<div class="chc"><canvas class="chglobe" width="440" height="440" aria-hidden="true"></canvas>' +
@@ -205,7 +261,7 @@
     } else {
       sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" data-r="0.44" data-k="2" aria-hidden="true"></canvas><b>KAA Bot</b>' +
         '<span class="cbx"><a href="' + U + '" target="_blank" rel="noopener">자세한 질문은 Claude 봇</a><button type="button" data-act="reset">처음으로</button></span></div>' +
-        '<div class="cbw" role="log" aria-live="polite">' + (ST.msgs.length ? ST.msgs.map(msgHtml).join('') : '<div class="cba"><span class="chd"></span><div><p>회차 · 월 · 연도 · 팀 · 수출 국가 · 유찰 재고를 물어보세요. 게시된 화면의 숫자로 바로 답합니다.</p></div></div>') +
+        '<div class="cbw" role="log" aria-live="polite">' + (ST.msgs.length ? ST.msgs.map(msgHtml).join('') : '<div class="cba"><span class="chd"></span><div><p>회차 · 월 · 연도 · 팀 · 수출 국가 · 유찰 재고, 월간보고 · 환경모니터 · 국내 경매장 시장 · KAI · 출품 구조 분석, 지난 보관본(예 12/3 일보 총평)까지 물어보세요.</p></div></div>') +
         (ST.busy ? '<div class="cba"><span class="chd"></span><div class="cbd"><i></i><i></i><i></i></div></div>' : '') + '</div>' +
         '<form class="cbf"><input type="text" maxlength="120" placeholder="예 11월 팀별 출품 · 낙찰 알려줘" aria-label="질문 입력" value="' + esc(ST.draft) + '"><button type="submit">보내기</button></form>' + chips + '</div>';
       var w = sec.querySelector('.cbw'); if (w) { var la = w.querySelectorAll('.cba'), lu = w.querySelectorAll('.cbu'), last = la[la.length - 1], q = lu[lu.length - 1]; var tgt = (!ST.busy && q && last && last.offsetTop > q.offsetTop) ? q : null; w.scrollTop = tgt ? Math.max(0, tgt.offsetTop - w.offsetTop - 8) : w.scrollHeight; }
@@ -216,8 +272,10 @@
     q = String(q || '').trim(); if (!q || ST.busy) return;
     ST.open = true; ST.draft = ''; ST.msgs.push({ who: 'u', t: q }); ST.busy = true; renderAll(true);
     load().then(function () {
-      var h; try { h = answer(q); } catch (e) { h = '<p>답을 만드는 중 오류가 났습니다. 다른 표현으로 다시 물어 주세요.</p>'; }
-      setTimeout(function () { ST.busy = false; ST.msgs.push({ who: 'a', h: h }); if (ST.msgs.length > 40) ST.msgs.splice(0, ST.msgs.length - 40); renderAll(true); }, 350);
+      var ER = '<p>답을 만드는 중 오류가 났습니다. 다른 표현으로 다시 물어 주세요.</p>';
+      Promise.resolve().then(function () { return answer(q); }).catch(function () { return ER; }).then(function (h) {
+        setTimeout(function () { ST.busy = false; ST.msgs.push({ who: 'a', h: h || ER }); if (ST.msgs.length > 40) ST.msgs.splice(0, ST.msgs.length - 40); renderAll(true); }, 350);
+      });
     }, function () { ST.busy = false; ST.msgs.push({ who: 'a', h: '<p>자료를 불러오지 못했습니다. 잠시 뒤 다시 시도하거나 <a href="' + U + '" target="_blank" rel="noopener">Claude 봇</a>에서 물어 주세요.</p>' }); renderAll(true); });
   }
   function renderAll(focus) {
@@ -257,5 +315,5 @@
   function mount() { document.querySelectorAll('section.chb:not([data-on])').forEach(function (s) { s.setAttribute('data-on', '1'); render(s); }); }
   new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState !== 'loading') mount(); else document.addEventListener('DOMContentLoaded', mount);
-  window.__kaaBotAnswer = function (q) { return load().then(function () { return answer(q); }); }; // 점검용
+  window.__kaaBotAnswer = function (q) { return load().then(function () { return answer(q); }); }; // 점검용(답이 Promise일 수 있음)
 })();
