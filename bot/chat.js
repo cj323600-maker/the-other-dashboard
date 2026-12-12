@@ -151,6 +151,32 @@
     return h + src(T.desc);
   }
 
+
+  /* 공매(2026-12-12 사용자 지적 "공매 물어봤는데 엉뚱한 소리"): 일보 공매 탭과 같은 원천, 낙찰률 = 낙찰 ÷ (낙찰 + 유찰) */
+  function ansPub(o) {
+    var T = KB.tables['공매 회차별']; if (!T) return null;
+    var R = T.rows, m, sel, ttl, L = lastDate(), LY = +L.slice(0, 4);
+    function rt(w, l) { return w + l ? p1(w / (w + l) * 100) : '-'; }
+    function sum(rs) { var a = { n: 0, w: 0, l: 0, rp: 0 }; rs.forEach(function (r) { a.n += r[3]; a.w += r[4]; a.l += r[5]; a.rp += r[6] + r[7]; }); return a; }
+    if ((m = o.q.match(/(\d{1,3})\s*회차/))) { sel = R.filter(function (r) { return r[0] === +m[1]; }); ttl = m[1] + '회차 공매'; }
+    else if (o.month) { sel = R.filter(function (r) { return +r[1].slice(0, 4) === (o.year || LY) && +r[1].slice(5, 7) === o.month; }); ttl = o.month + '월 공매(시작일 기준, 일보와 같음)'; }
+    else if (o.latest || /최근|마지막|직전/.test(o.q)) { var dn = R.filter(function (r) { return r[4] + r[5] > 0; }); sel = dn.slice(-1); ttl = '최근 종료 공매 ' + (sel[0] ? sel[0][0] + '회차' : ''); }
+    if (sel && !sel.length) return '<p>' + esc(ttl) + ' 자료가 없습니다. 공매 자료는 ' + R[0][0] + '회차(' + md(R[0][1]) + ' 시작)부터 있습니다.</p>' + src(T.desc);
+    var all = sum(R), h = '';
+    if (!sel) {  // 기본: 누적 + 이번 달
+      var mm = R[R.length - 1][1].slice(0, 7), cur = R.filter(function (r) { return r[1].slice(0, 7) === mm; }), c = sum(cur);
+      h += '<p><b>공매 누적(' + R[0][0] + '~' + R[R.length - 1][0] + '회차) 출품 ' + n0(all.n) + '대 · 낙찰 ' + n0(all.w) + '대 · 유찰 ' + n0(all.l) + '대 · 낙찰률 ' + rt(all.w, all.l) + '</b>(종료분 기준, 진행 중 · 예정 ' + n0(all.rp) + '대 제외)</p>';
+      h += '<p>' + (+mm.slice(5)) + '월(시작일 기준) 출품 ' + n0(c.n) + '대 · 낙찰 ' + n0(c.w) + '대 · 유찰 ' + n0(c.l) + '대 · 낙찰률 ' + rt(c.w, c.l) + (c.rp ? ' · 진행 중 · 예정 ' + n0(c.rp) + '대' : '') + '</p>';
+      sel = R.slice(-6); ttl = '최근 6개 회차';
+    } else {
+      var a = sum(sel);
+      h += '<p><b>' + esc(ttl) + ' 출품 ' + n0(a.n) + '대 · 낙찰 ' + n0(a.w) + '대 · 유찰 ' + n0(a.l) + '대 · 낙찰률 ' + rt(a.w, a.l) + '</b>' + (a.rp ? '(진행 중 · 예정 ' + n0(a.rp) + '대 제외)' : '') + '</p>';
+    }
+    h += table(['회차', '종료일', '출품(대)', '낙찰(대)', '유찰(대)', '진행 · 예정(대)', '낙찰률(%)', '응찰 회원(명)', '입찰(건)'],
+      sel.map(function (r) { return [r[0] + '회차', md(r[2]), r[3], r[4], r[5], r[6] + r[7], rt(r[4], r[5]), r[8] == null ? '-' : r[8], r[9] == null ? '-' : r[9]]; }), null, [5, 7, 8]);
+    return h + src(T.desc + ' · 공매 유찰 뒤 경매 전환은 일간보고 공매 탭');
+  }
+
   function ansStock(o) {
     var J = KB.tables['유찰 재고 판정별'], V = KB.tables['현재 유찰 재고 차량'];
     var toks = o.q.replace(/[^\w가-힣 ]/g, ' ').split(' ').filter(function (t) { return t.length >= 2 && !/재고|유찰|판정|차량|알려|정리|목록|현황|얼마|있는|대수|가격|조정|회원|부족|출품|몇/.test(t); });
@@ -177,7 +203,7 @@
   /* 화면 이름 낱말 → 문서 이름 */
   var DOCMAP = [[/월간|월보|마감/, '월간보고'], [/주간|주보|주차/, '주간보고'], [/일간|일보/, '일간보고'], [/환경\s*모니터|수출\s*시장|환율|금리|국제\s*동향|규제/, '수출시장 환경모니터'],
     [/국내\s*경매장|타\s*경매장|협회|경매장\s*시장/, '국내 경매장 시장'], [/kai|라이브|셀카|코인중\s*재고/i, 'KAI 라이브 옥션'], [/출품\s*구조|출품대행|자사|유도|성약/, '출품 구조 분석'],
-    [/예측|정기\s*점검|오차/, '예측통계'], [/회원사/, '회원사 분석'], [/매칭|공급\s*부족|오더/, '매칭테이블'], [/추이/, '추이']];
+    [/예측|정기\s*점검|오차/, '예측통계'], [/회원사/, '회원사 분석'], [/매칭|공급\s*부족|오더/, '매칭테이블'], [/추이/, '추이'], [/공매/, '일간보고']];
   function docHint(q) { var h = []; DOCMAP.forEach(function (m) { if (m[0].test(q)) h.push(m[1]); }); return h; }
   function arcWant(q, o) { return /보관|지난\s*(일보|주보|월보|보고)|과거|그때|당시/.test(q) || (!!o.md && /(일보|주보|월보|일간|주간|월간)/.test(q)) || /\d{1,2}\s*월\s*\d\s*주차|\d{1,2}\s*월\s*마감/.test(q); }
   function arcName(q, o) {  // 질문의 날짜 · 주차 · 마감월에 맞는 보관본 이름 조각
@@ -233,8 +259,11 @@
 
   function answer(q) {
     var o = parse(q), r;
-    var hh = docHint(q), sp = hh.some(function (h) { return /월간|환경|국내|KAI|출품 구조|예측/.test(h); });
+    var hh = docHint(q), sp = !/공매/.test(q) && hh.some(function (h) { return /월간|환경|국내|KAI|출품 구조|예측/.test(h); });
+    if (/공매/.test(q) && !arcWant(q, o) && !/경매\s*(전환|진행|출품|낙찰)|경로/.test(q)) { var pa0 = ansPub(o); if (pa0) return pa0; }
     if (arcWant(q, o) || sp || (hh.length && !/출품|낙찰|재고|유찰|국가|나라/.test(q))) { var da = docAnswer(q, o); if (da) return da; }
+    if (/공매/.test(q) && !/경매\s*(전환|진행|출품|낙찰)|경로/.test(q)) { var pa = ansPub(o); if (pa) return pa; }
+    if (/공매/.test(q)) { var pd = docAnswer(q, o); if (pd) return pd; }
     if (o.stock) return ansStock(o);
     if (o.country) return ansCountry(o);
     if ((r = findRound(o))) return ansRound(r, o);
