@@ -1,6 +1,6 @@
-/* KAA BOT 떠 있는 창(2026-12-12 사용자 지시: 일간보고 월 누적 카드 위에 봇 추가)
+/* KAA Bot 떠 있는 창(2026-12-12 사용자 지시: 일간보고 월 누적 카드 위에 봇 추가)
    보고서 HTML에 <script src=".../the-other-dashboard/bot/float.js" defer></script> 한 줄로 붙인다.
-   PC: 탭 줄 오른쪽 끝(월 누적 카드 위)에 "KAA BOT" 단추, 누르면 오른쪽에 대화 창.
+   PC: 탭 줄 오른쪽 끝(월 누적 카드 위)에 "KAA Bot" 단추, 누르면 오른쪽에 대화 창.
    폰: 아래 탭 위 오른쪽에 둥근 단추, 누르면 전체 화면 대화 창.
    대화 · 답은 chat.js(포털 홈과 같은 코드 · 같은 kb.json). */
 (function () {
@@ -8,7 +8,7 @@
   if (window.__kaaFloat) return; window.__kaaFloat = 1;
   var S = document.currentScript, B = (S && S.src || '').replace(/[^\/]*$/, '');
   if (!B) return;
-  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'chat.css?v=1212b'; document.head.appendChild(css);
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'chat.css?v=1212c'; document.head.appendChild(css);
   var st = document.createElement('style');
   st.textContent =
     '.kbl{position:absolute;z-index:40;display:inline-flex;align-items:center;gap:0;height:36px;padding:0 16px 0 54px;border-radius:999px;border:1px solid #2F4E80;background:linear-gradient(135deg,#12325F,#081A36);color:#EAF0F8;font:800 14.5px "Pretendard Variable",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 0 rgba(78,161,255,.0);white-space:nowrap;transition:border-color .16s,box-shadow .16s}' +
@@ -19,7 +19,7 @@
     '.kbl:hover{border-color:#1B64DA;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 3px rgba(78,161,255,.28)}' +
     '.kbl.mob{position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));width:62px;height:62px;padding:0;border-radius:50%;justify-content:center;z-index:55;border:0;background:none;box-shadow:none}' +
     '.kbl.mob .kbo{left:0;top:0;margin:0;width:62px;height:62px}.kbl.mob .kbo canvas{width:62px;height:62px}.kbl.mob .kbt{display:none}' +
-    '.kbl.mob::after{content:"KAA BOT";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#1B64DA;color:#FFFFFF;font:800 10.5px/1 "Pretendard Variable",sans-serif;padding:3px 7px;border-radius:999px;white-space:nowrap}' +
+    '.kbl.mob::after{content:"KAA Bot";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#1B64DA;color:#FFFFFF;font:800 10.5px/1 "Pretendard Variable",sans-serif;padding:3px 7px;border-radius:999px;white-space:nowrap}' +
     '@media (prefers-reduced-motion:reduce){.kbo{animation:none}}' +
     '.kbp{position:fixed;z-index:1000;top:14px;right:14px;width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;border-radius:24px;display:none;box-shadow:0 18px 50px rgba(0,0,0,.55)}' +
     '.kbp.on{display:block}' +
@@ -34,9 +34,9 @@
     '@media print{.kbl,.kbp{display:none!important}}';
   document.head.appendChild(st);
 
-  var L = document.createElement('button'); L.type = 'button'; L.className = 'kbl'; L.setAttribute('aria-label', 'KAA BOT 대화 열기');
-  L.innerHTML = '<span class="kbo"><canvas width="160" height="160" data-r="0.44" data-k="2.2" aria-hidden="true"></canvas></span><span class="kbt">KAA BOT<b>물어보기</b></span>';
-  var P = document.createElement('div'); P.className = 'kbp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'KAA BOT');
+  var L = document.createElement('button'); L.type = 'button'; L.className = 'kbl'; L.setAttribute('aria-label', 'KAA Bot 대화 열기');
+  L.innerHTML = '<span class="kbo"><canvas width="160" height="160" data-r="0.44" data-k="2.2" aria-hidden="true"></canvas></span><span class="kbt">KAA Bot<b>물어보기</b></span>';
+  var P = document.createElement('div'); P.className = 'kbp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'KAA Bot');
   P.innerHTML = '<button type="button" class="kbx" aria-label="닫기">×</button><section class="chb"></section>';
 
   function nav() { var n = document.querySelectorAll('nav.tbar'); for (var i = 0; i < n.length; i++) { var r = n[i].getBoundingClientRect(); if (r.width && getComputedStyle(n[i]).position !== 'fixed') return n[i]; } return null; }
@@ -64,7 +64,7 @@
 
   function start() {
     document.body.appendChild(L); document.body.appendChild(P);
-    var c = document.createElement('script'); c.src = B + 'chat.js?v=1212b'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
+    var c = document.createElement('script'); c.src = B + 'chat.js?v=1212c'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
     place(); addEventListener('resize', place); document.addEventListener('change', function () { setTimeout(place, 30); });
     setTimeout(place, 400); setTimeout(place, 1800);
   }
