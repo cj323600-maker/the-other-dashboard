@@ -181,7 +181,17 @@ body.vw .side:not(.ex) .grp.al:after{content:"";position:absolute;right:12px;top
 @media (min-width:1025px) and (max-height:640px){.nav a{padding:6px 12px}.grp{padding:7px 10px 3px}.me{padding:7px 20px 8px}.av{width:30px;height:30px}}
 @media (prefers-reduced-motion:reduce){body.vw .side{transition:none}}
 @media print{body.vw .main{margin-left:0}}
-</style><!--FONT--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="kaafont">html,body,button,input,select,textarea,table,th,td,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}</style><!--/FONT--></head>
+</style><!--FONT--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="kaafont">html,body,button,input,select,textarea,table,th,td,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}</style><!--/FONT--><style id="bot1212">/* 2026-12-12 사용자 지시: 포털 홈 정보 열람 봇 임시 단추(서버 연결 전) */
+.botb{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px 18px;border-radius:16px;text-decoration:none;color:#fff;background:radial-gradient(120% 160% at 12% 30%,#17407A 0%,#0A2148 60%,#061430 100%);border:1px solid #3A5C92;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.botb .bi{flex:none;width:14px;height:14px;background:#4EA1FF;transform:rotate(45deg);border-radius:3px;margin:0 4px}
+.botb .bt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.botb .bt b{font-size:17px;font-weight:800;color:#fff}
+.botb .bt small{font-size:13.5px;color:#D3E0F3;line-height:1.5}
+.botb .bgo{flex:none;background:#2F7BF5;color:#fff;font-weight:800;font-size:15px;border-radius:999px;padding:9px 22px}
+@media (hover:hover){.botb:hover .bgo{background:#1B64DA}}
+@media (max-width:600px){.botb{flex-wrap:wrap;padding:12px 14px;gap:10px}.botb .bgo{margin-left:36px}}
+</style>
+</head>
 <body>
 <!--INTRO--><style>
 #intro{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 16px;text-align:center;transition:opacity .35s ease,visibility .35s}
@@ -394,7 +404,7 @@ function renderHome(){
   if(KPI){KPI.forEach(function(k){html+='<a class="kpi" href="#daily"><div class="kt"><span>'+esc(k.lab)+'</span>'+(k.pill?'<span class="pill '+(k.ok?"ok":"bad")+'">'+esc(k.pill.replace("주 목표 대비 달성률","달성률"))+'</span>':'')+'</div><div class="kv"><span class="'+(k.inv?"":(k.ok?"ok":"bad"))+'">'+esc(k.v)+'</span><small>'+esc(k.unit)+'</small></div><div class="kd">'+esc(k.d)+'</div>'+(k.rg?'<div class="kr">예상 범위 '+esc(k.rg)+'</div>':'')+(k.fin?'<div class="kr">'+esc(k.fin)+'</div>':'')+'</a>';});}
   else if(LIVE.daily){for(var i=0;i<3;i++)html+='<div class="kpi"><div class="kv" style="font-size:16px;color:var(--mut)">표시할 항목 없음</div></div>';}
   else{for(var i=0;i<4;i++)html+='<div class="kpi" aria-label="불러오는 중"><div class="skl" style="width:45%"></div><div class="skl big"></div><div class="skl" style="width:70%"></div></div>';}
-  html+='</div>'+duo()+'<h3 class="sec"><span>보고서와 분석</span><small>'+(up.length?"최근 36시간 갱신 "+up.map(function(m){return m.name;}).join(" · "):"최신본 기준")+'</small></h3><div class="grid">';
+  html+='</div>'+duo()+'<a class="botb" href="https://claude.ai/artifact/XopEFwdjgPLFqecLXHGHQh" target="_blank" rel="noopener"><span class="bi"></span><span class="bt"><b>정보 열람 봇</b><small>출품 · 낙찰 · 팀 실적 · 회원사 · 유찰 재고 질문과 답 · Claude 계정으로 공유받은 사람만 열람</small></span><span class="bgo">봇 열기</span></a><h3 class="sec"><span>보고서와 분석</span><small>'+(up.length?"최근 36시간 갱신 "+up.map(function(m){return m.name;}).join(" · "):"최신본 기준")+'</small></h3><div class="grid">';
   MODS.forEach(function(m){if(m.noList)return;// 2026-11-14: 관리 메뉴(보고서 점검)는 홈 카드에서 제외
     var v=LIVE[m.key],list=DATA?DATA[m.key]:null;
     html+='<a class="mod" href="#'+m.key+'" style="--c:'+m.c+'"><div class="ic">'+ico(m.ic)+'</div><div><h4>'+esc(m.name)+'</h4><div class="upd'+(fresh(m)?" fresh":"")+'">'+(v&&v.lm?"업데이트 "+esc(ago(v.lm)):"")+'</div></div>'
