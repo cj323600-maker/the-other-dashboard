@@ -1091,6 +1091,11 @@
     return out.length ? '<p><b>' + esc((L[3] || '').replace(/\s*\(.*$/, '')) + ' 결론 · 시사점</b></p>' + lst(out) : null;
   }
   function pre(q, o) {
+    if (/kai|라이브|카이/i.test(q) && /몇|대수|재고|차량|얼마나/.test(q) && !/업체|조건|순위|기준/.test(q)) {
+      try { var KL = linesOf('KAI 라이브 옥션'), kc = []; KL.forEach(function (l) { var m = l.match(/^(유찰 재고 \(FC · 코인중\)|업체 조건 차종에 해당하는 차|조건 일치 업체가 1개소 이상인 차|확인 필요만 있는 차)\s*([\d,]+)대$/); if (m) kc.push([m[1], m[2] + '대']); });
+        if (kc.length) return kp('KAI 라이브 옥션 재고 선별', kc, (KL[1] || '').split(' · ')[0]) + src('KAI 라이브 옥션'); } catch (e) {}
+    }
+    if (/내수/.test(q) && !/수출|회원사|회원|주보|월보|일보|보관|예상|재고|유찰|kai|매칭|공매/i.test(q) && /낙찰|몇\s*대|대수|비중|비율|얼마/.test(q) && !teamsHit(q).length) { try { return ansExportTotal(q, o); } catch (e) {} }
     var Ts = teamsHit(q), T = Ts[0], LY = +lastDate().slice(0, 4), i, sp = span(q, o);
     var docish = /주보|월보|일보|주간\s*보고|월간\s*보고|일간\s*보고|보관|공매|재고|유찰|kai|라이브|매칭|환경\s*모니터|출품\s*구조/i.test(q);
     for (i = 0; i < NODATA.length; i++) if (NODATA[i][0].test(q)) return '<p><b>' + NODATA[i][1] + '는 게시 자료에 없습니다.</b></p><p>KAA Bot은 ERP에 게시된 화면의 숫자(출품 · 낙찰 · 낙찰률 · 팀 실적 · 매출이익 · 수출 국가 · 유찰 재고 · 공매 · 시장)로 답합니다.</p>';
@@ -1206,6 +1211,8 @@
     var rest = body.replace(PERW, ' ').replace(TEAMW, ' '); ctry.forEach(function (n) { rest = rest.replace(n, ' '); });
     var extra = rest.replace(/[^\w가-힣]/g, ' ').split(/\s+/).map(strip).filter(function (t) { return t.length >= 1 && !/^(은|는|요|도|만|쪽|팀|팀은|팀도|팀별|팀별로|국가별|국가별로|월별|월별로|회차별|회차별로|어때|어땠어|어떤데|얼마|얼마야|몇|몇대|대|알려줘|알려|보여줘|정리해줘|해줘|줘|좀|그럼|으로|로|에는|엔|때|때는|쪽은|건|거|것|것도|기준|기준으로|으로는|로는|비교|비교해줘|대비|보다|랑|이랑|하고|다시|한번|더|자세히)$/.test(t); });
     var view = /팀별|국가별|월별|회차별/.test(body) ? body.match(/팀별|국가별|월별|회차별/)[0] : '';
+    var mt = body.match(/^(출품|낙찰률|낙찰|유찰|매출이익|영업이익|매출액)\s*(대수|율|률)?\s*(은|는|도|이|가)?\s*(요|얼마\S*|몇\s*대\S*|어때\S*)?\s*[?？]*$/);
+    if (mt && !/^(출품|낙찰률|낙찰|유찰|매출이익|영업이익|매출액)\s*(대수|율|률)?\s*[?？]*$/.test(c.q)) { var b0 = c.q.replace(/출품(?!\s*영업|\s*구조|\s*전문)|낙찰률|낙찰|유찰|매출이익|영업이익|매출액|실적|어땠어|어때|순위/g, ' ').replace(/\s+/g, ' ').trim(); if (b0.length >= 2) { var nq0 = b0 + ' ' + mt[1]; ST.note = nq0; return nq0; } }
     var short = extra.length === 0 && (per || tm.length || ctry.length || view);
     if (!short && !(lead && extra.length <= 1 && (per || tm.length || ctry.length || view))) return lead ? body : q;
     var base = c.q;
@@ -1219,7 +1226,7 @@
   }
   function one(q1) {
     ST.note = ''; ST.near = '';
-    var q = follow(q1), o = parse(q), h = null;
+    var q = follow(q1).replace(/(제일|가장)\s*많이\s*(팔린|낙찰된)\s*(날|회차|주|경매)/, '낙찰 제일 많았던 회차').replace(/(제일|가장)\s*(적게|안)\s*(팔린|낙찰된)\s*(날|회차|주|경매)/, '낙찰 제일 적었던 회차'), o = parse(q), h = null;
     if (/^(고마워|고맙|감사|수고|ㄱㅅ|땡큐|thanks|thank you|thx|굿|좋아|알겠|넵|네$|ㅇㅋ$|오케이$)/i.test(q) && q.length <= 14) return '<p>네. 더 필요한 숫자가 있으면 이어서 물어 주세요.</p>';
     if (/^(최근 회차\s*)?(회사|전사|경매|경매장|실적|매출)?\s*(은|는|이|가)?\s*(상황|분위기|근황|어때|어떤가요?|어떻게\s*돼\S*|잘\s*(되|돼)\S*|괜찮\S*)(\s*(어때|어떤가요?|알려줘|좀))*\s*[?？]*$/.test(q) && !teamsHit(q).length) {
       var R = rounds(), mb = null; try { mb = blockDoc('주간보고', /^\d+월 누적 \(/, 8, (+lastDate().slice(5, 7)) + '월 누적 · 실적 / 월 목표'); } catch (e) {}
