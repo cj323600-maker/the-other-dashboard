@@ -56,7 +56,7 @@
     else if (/이번\s*달|당월|이달/.test(Q)) o.month = LM;
     if (!o.md && /(최근|지난|이번|직전|마지막)\s*(회차|경매)/.test(Q)) o.latest = /직전/.test(Q) ? 2 : 1;
     if (/이번\s*주|금주/.test(Q) && !o.md) o.latest = 1;
-    if (/지난\s*주|전주/.test(Q) && !o.md) o.latest = 2;
+    if (/지난\s*주|전주/.test(Q) && !o.md) o.latest = 'lw';   // 지난주 경매 = 오늘(한국 시각) 전에 끝난 가장 최근 회차(2026-12-12 사용자 지시)
     o.team = /팀|분류|조직|구분별|출품처별|부서/.test(Q);
     o.country = /국가|나라|수출|권역/.test(Q);
     o.stock = /재고|유찰|판정|가격\s*조정|회원\s*부족|차량 상태|판단 불가/.test(Q);
@@ -72,6 +72,7 @@
       var cand = R.filter(function (r) { return +r[0].slice(5, 7) === o.md[0] && +r[0].slice(8, 10) === o.md[1] && (!o.year || r[1] === o.year); });
       return cand.length ? cand[cand.length - 1] : null;
     }
+    if (o.latest === 'lw') { var td = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), pr = R.filter(function (r) { return r[0] < td; }); return pr.length ? pr[pr.length - 1] : R[R.length - 1]; }
     if (o.latest) return R[R.length - o.latest];
     return null;
   }
