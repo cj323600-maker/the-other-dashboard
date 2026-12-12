@@ -1224,7 +1224,57 @@
     var nq = (add + base).replace(/\s+/g, ' ').trim();
     ST.note = nq; return nq;
   }
+  /* 소형 AI: 규칙으로 답을 못 찾은 질문만 뜻으로 의도를 맞춘다(ai.js) */
+  var FALL = /게시된 화면에서 찾은 내용입니다|맞는 답을 찾지 못했습니다/;
+  var MOB = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.connection && navigator.connection.saveData);
+  function aiLoad(go) {
+    if (window.__kaaAI) { if (go) window.__kaaAI.start(); return; }
+    if (aiLoad.p) { if (go) aiLoad.p.then(function () { window.__kaaAI && window.__kaaAI.start(); }); return; }
+    aiLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'ai.js?v=1213c'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    aiLoad.p.then(function () { if (go && window.__kaaAI) window.__kaaAI.start(); });
+  }
+  function aiPill() {
+    var A = window.__kaaAI, st = A ? A.state : 'off', S = 'align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;font-style:normal;font-weight:700;font-size:12.5px;line-height:1.3;white-space:nowrap;';
+    if (st === 'ready') return '<i style="' + S + 'background:#3DD68C;color:#0B2A1A">AI 켜짐</i>';
+    if (st === 'loading') return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff">AI 준비 중' + (A.pct ? ' ' + A.pct + '%' : '') + '</i>';
+    if (st === 'fail') return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff">AI 꺼짐</i>';
+    return '<button type="button" data-act="ai" title="AI 모델 약 120MB를 한 번 내려받습니다">AI 켜기(약 120MB)</button>';
+  }
+  window.addEventListener('kaa-ai', function () { if (ST.open) { ST.draft = (document.querySelector('section.chb .cbf input') || {}).value || ST.draft; renderAll(); } });
   function one(q1) {
+    var h = one0(q1), A = window.__kaaAI;
+    if (typeof h !== 'string' || !A || A.state !== 'ready' || /게시 자료에 없습니다|바로 답합니다|더 필요한 숫자|이어서 이해한 질문|보관본/.test(h)) return h;
+    var fb = FALL.test(h), headOf = function (x) { var d = document.createElement('div'); d.innerHTML = x; return d.textContent.replace(/\s+/g, '').slice(0, 60); };
+    var per = q1.match(PERW) || [], tm = (q1.match(TEAMW) || []).map(function (x) { return x.replace(/^[^a-zA-Z가-힣]+/, ''); }), ct = countriesHit(q1).map(cname);
+    var sk = q1.replace(PERW, ' ').replace(TEAMW, ' '); ct.forEach(function (n) { sk = sk.replace(n, ' '); }); sk = sk.replace(/\s+/g, ' ').trim();
+    if (sk.replace(/[^가-힣a-zA-Z]/g, '').length < 2) return h;
+    var ent = per.concat(tm).concat(ct).join(' ').replace(/\s+/g, ' ').trim(), mk = function (c) { return (ent && !/이번 달|올해|다음 경매|전년/.test(c) ? ent + ' ' : (tm.concat(ct).join(' ') ? tm.concat(ct).join(' ') + ' ' : '')) + c; };
+    var chip = function (rs) { return rs.length ? '<div class="chq" style="margin:8px 0 2px">' + rs.map(function (r) { return '<button type="button" data-q="' + esc(mk(r.c)) + '" style="background:#EEF3FB;color:#12325F;border:1px solid #C9D7EE">' + esc(mk(r.c)) + '</button>'; }).join('') + '</div>' : ''; };
+    return A.match(sk).then(function (r) {
+      if (!r || !r.length || r[0].s < 0.90) return h;
+      if (!fb) {   // 규칙이 답을 냈을 때: AI가 아주 확실하고 답이 다르면 AI 답, 꽤 확실하면 아래에 다른 뜻 단추
+        var mg = r[0].s - (r[1] ? r[1].s : 0), lv = r[0].s >= 0.94 && mg >= 0.025 ? 2 : 0;
+        if (!lv) return h;
+        var qa = mk(r[0].c), ctx0 = ST.ctx;
+        return Promise.resolve(one0(qa)).then(function (ha) {
+          if (typeof ha !== 'string' || FALL.test(ha) || /게시 자료에 없습니다/.test(ha) || headOf(ha) === headOf(h)) { ST.ctx = ctx0; return h; }
+          ST.ctx = ctx0; return h + '<p class="cbm" style="margin-top:10px">다른 뜻이었다면 아래를 눌러 주세요.</p>' + chip([r[0]]);
+        });
+      }
+      var sure = r[0].s >= 0.925 && r[0].s - (r[1] ? r[1].s : 0) >= 0.012, near = r.filter(function (x) { return x.s >= r[0].s - 0.03 && x.s >= 0.90; }).slice(0, 3);
+      if (sure) {
+        var q2 = mk(r[0].c);
+        return Promise.resolve(one0(q2)).then(function (h2) {
+          if (typeof h2 !== 'string' || FALL.test(h2)) return h;
+          if (!/찾지 못했습니다/.test(h)) return '<p class="cbm">AI가 이해한 질문: ' + esc(q2) + '</p>' + h2 + '<div style="height:12px"></div>' + h;
+          return '<p class="cbm">AI가 이해한 질문: ' + esc(q2) + '</p>' + h2 + (near.length > 1 ? '<p class="cbm" style="margin-top:10px">다른 뜻이었다면 아래에서 골라 주세요.</p>' + chip(near.slice(1)) : '');
+        });
+      }
+      if (/찾지 못했습니다/.test(h)) return '<p>질문과 뜻이 가까운 항목을 AI가 골랐습니다. 눌러서 확인해 주세요.</p>' + chip(near);
+      return h + '<p class="cbm" style="margin-top:10px">찾는 내용이 아니면 AI가 고른 가까운 질문을 눌러 주세요.</p>' + chip(near);
+    }).catch(function () { return h; });
+  }
+  function one0(q1) {
     ST.note = ''; ST.near = '';
     var q = follow(q1).replace(/(제일|가장)\s*많이\s*(팔린|낙찰된)\s*(날|회차|주|경매)/, '낙찰 제일 많았던 회차').replace(/(제일|가장)\s*(적게|안)\s*(팔린|낙찰된)\s*(날|회차|주|경매)/, '낙찰 제일 적었던 회차'), o = parse(q), h = null;
     if (/^(고마워|고맙|감사|수고|ㄱㅅ|땡큐|thanks|thank you|thx|굿|좋아|알겠|넵|네$|ㅇㅋ$|오케이$)/i.test(q) && q.length <= 14) return '<p>네. 더 필요한 숫자가 있으면 이어서 물어 주세요.</p>';
@@ -1305,7 +1355,7 @@
         '<button type="button" class="chgo" data-act="open">대화 시작</button>' + chips + '</div>';
     } else {
       sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" data-r="0.44" data-k="2" aria-hidden="true"></canvas><b>KAA Bot</b>' +
-        '<span class="cbx"><i style="align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">BETA</i><button type="button" data-act="reset">처음으로</button></span></div>' +
+        '<span class="cbx"><i style="align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">BETA</i>' + aiPill() + '<button type="button" data-act="reset">처음으로</button></span></div>' +
         '<div class="cbw" role="log" aria-live="polite">' + (ST.msgs.length ? ST.msgs.map(msgHtml).join('') : '<div class="cba"><span class="chd"></span><div><p>회차 · 월 · 연도 · 팀 · 수출 국가 · 유찰 재고, 월간보고 · 환경모니터 · 국내 경매장 시장 · KAI · 출품 구조 분석, 지난 보관본(예 12/3 일보 총평)까지 물어보세요.</p></div></div>') +
         (ST.busy ? '<div class="cba"><span class="chd"></span><div class="cbd"><i></i><i></i><i></i></div></div>' : '') + '</div>' +
         '<form class="cbf"><input type="text" maxlength="120" placeholder="예 11월 팀별 출품 · 낙찰 알려줘" aria-label="질문 입력" value="' + esc(ST.draft) + '"><button type="submit">보내기</button></form>' + chips + '</div>';
@@ -1315,7 +1365,7 @@
   }
   function ask(q, sec) {
     q = String(q || '').trim(); if (!q || ST.busy) return;
-    ST.open = true; ST.draft = ''; ST.msgs.push({ who: 'u', t: q }); ST.busy = true; renderAll(true);
+    ST.open = true; aiLoad(!MOB); ST.draft = ''; ST.msgs.push({ who: 'u', t: q }); ST.busy = true; renderAll(true);
     load().then(function () {
       var ER = '<p>답을 만드는 중 오류가 났습니다. 다른 표현으로 다시 물어 주세요.</p>';
       Promise.resolve().then(function () { return answer(q); }).catch(function () { return ER; }).then(function (h) {
@@ -1349,7 +1399,8 @@
     var t = e.target, sec = t.closest && t.closest('section.chb'); if (!sec) return;
     var b = t.closest('button');
     if (b && b.dataset.q) { ask(b.dataset.q, sec); return; }
-    if (b && b.dataset.act === 'open') { ST.open = true; renderAll(true); load().catch(function () {}); return; }
+    if (b && b.dataset.act === 'ai') { aiLoad(true); return; }
+    if (b && b.dataset.act === 'open') { ST.open = true; aiLoad(!MOB); renderAll(true); load().catch(function () {}); return; }
     if (b && b.dataset.act === 'reset') { ST.open = false; ST.ctx = null; ST.msgs = []; ST.draft = ''; renderAll(); return; }
   });
   document.addEventListener('submit', function (e) {
