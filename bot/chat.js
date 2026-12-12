@@ -1230,7 +1230,7 @@
   function aiLoad(go) {
     if (window.__kaaAI) { if (go) window.__kaaAI.start(); return; }
     if (aiLoad.p) { if (go) aiLoad.p.then(function () { window.__kaaAI && window.__kaaAI.start(); }); return; }
-    aiLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'ai.js?v=1213c'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    aiLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'ai.js?v=1213d'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     aiLoad.p.then(function () { if (go && window.__kaaAI) window.__kaaAI.start(); });
   }
   function aiPill() {
@@ -1241,7 +1241,31 @@
     return '<button type="button" data-act="ai" title="AI 모델 약 120MB를 한 번 내려받습니다">AI 켜기(약 120MB)</button>';
   }
   window.addEventListener('kaa-ai', function () { if (ST.open) { ST.draft = (document.querySelector('section.chb .cbf input') || {}).value || ST.draft; renderAll(); } });
+  /* 일상 말 → 봇이 아는 낱말(규칙이 엉뚱한 답을 내던 질문) */
+  var SYN = [
+    [/이자(율)?(?!\S*수익)/, '금리'], [/(업계|최근|요즘|새로운|자동차|중고차)\s*(소식|뉴스|기사|이슈)|뉴스\s*(뭐|있어|알려)/, '자동차 뉴스'],
+    [/(수입|통관|수출)\s*(규정|규제|제한|정책)\S*\s*(바뀐|바뀌|생긴|강화|변화|변경)\S*(\s*(나라|국가|곳))?(\s*있\S*)?/, '수출 규제 바뀐 나라'],
+    [/공매\S*\s*(몇\s*명|참여|참가|경쟁)\S*(\s*(참여|참가|들어)\S*)?/, '공매 응찰 입찰'],
+    [/(예상|예측|전망)\S*(\s*(것|거|값))?\s*(과|이랑|랑|하고|대비)?\s*실제\S*\s*(얼마나\s*)?(차이|달랐|다른|틀렸|맞았)\S*|(예상|예측|전망)\S*\s*(얼마나\s*)?(맞았|틀렸|빗나)\S*/, '예측 정확도'],
+    [/(다시|또|재)\s*(출품|나온)\S*\s*차\S*(\s*(가|는))?(\s*(얼마나|몇\s*대)\S*(\s*되\S*)?)?/, '재출품 비율'],
+    [/이번\s*주\s*(보고서?|리포트)\s*(요약|정리|핵심|결론)\S*|(주간|금주)\s*(요약|총평)/, '주간보고 결론'],
+    [/(이번|지난)\s*달\s*(보고서?|리포트)\s*(요약|정리|핵심|결론)\S*|월간\s*(요약|총평)/, '월간보고 요약'],
+    [/어느\s*(팀|부서)\s*차\S*\s*(제일|가장)?\s*(많이\s*)?(남|쌓|안\s*팔)\S*|(팀|부서)별\s*(남은|안\s*팔린|쌓인)\s*차\S*/, '유찰 재고 팀별'],
+    [/(외국|해외)\s*(바이어|업체|회원)\S*\s*(사간|사가는|가져간|낙찰)\S*\s*(비율|비중|퍼센트)|(해외|외국)\S*\s*나가는\s*(비율|비중)/, '수출 비중'],
+    [/수출\s*국가\s*수출\s*회원\s*수출\s*낙찰\s*(사간|사가는|가져간)?\s*(비율|비중|퍼센트)/, '수출 비중'],
+    [/(국내|내수)\s*(딜러|상사|업체|회원)\S*\s*(사간|사가는|가져간|낙찰)\S*(\s*(물량|대수|차))?|국내\S*\s*팔린\s*차\S*/, '내수 낙찰 몇 대'],
+    [/(요즘|요새)?\s*(안\s*나가는|안\s*팔리는|못\s*판|쌓인|쌓여\s*있는|남아\s*있는)\s*(차|차량|물량)\S*(\s*얼마나\s*(쌓였|남았|있)\S*)?/, '현재 유찰 재고 몇 대'],
+    [/(새로|신규로?)\s*(가입|들어온|등록)\S*\s*(업체|회원|회원사|상사)\S*|가입\S*\s*(업체|회원사?)\s*(수|몇)\S*/, '신규 회원'],
+    [/(사겠다는|살|찾는|사는)\s*(사람|회원|바이어|업체)\S*\s*(없는|적은|부족한)\s*(차|차량)\S*|수요\S*\s*(없는|부족한)\s*(차|차량)\S*/, '회원 부족 유찰 재고'],
+    [/(물량|공급|차)\S*\s*(모자란|부족한|달리는)\s*(차종|차|차량|모델)\S*|더\s*(가져와야|확보해야)\s*(하는|할)\s*(차|차종|차량)\S*/, '공급 부족 차량 리스트'],
+    [/(부서|조직)별(로)?(\s*(어떻게|얼마나)\s*(했|했는지)\S*)?(\s*(성적|실적))?/, '팀별 출품 낙찰'],
+    [/(어디|어느)\s*(지역|권역|대륙)\S*\s*(많이\s*)?(수출|나가|팔려)\S*|(지역|대륙)별\s*수출/, '권역별 수출 낙찰'],
+    [/(값|가격)\S*\s*(내려야|낮춰야|비싼|비싸게)\S*(\s*(하는|되는|나온|내놓은|할))?\s*(차|차량)\S*/, '가격 조정 유찰 재고'],
+    [/(돈|얼마나?)\s*(얼마나?\s*)?(벌었|남겼|남았어\?*$)\S*|벌이|수익(?!\S*률)/, '매출이익']
+  ];
+  function syn(q) { for (var i = 0; i < SYN.length; i++) if (SYN[i][0].test(q)) { var n = q.replace(SYN[i][0], ' ' + SYN[i][1] + ' ').replace(/\s+/g, ' ').trim(); if (n !== q) return n; } return q; }
   function one(q1) {
+    q1 = syn(q1);
     var h = one0(q1), A = window.__kaaAI;
     if (typeof h !== 'string' || !A || A.state !== 'ready' || /게시 자료에 없습니다|바로 답합니다|더 필요한 숫자|이어서 이해한 질문|보관본/.test(h)) return h;
     var fb = FALL.test(h), headOf = function (x) { var d = document.createElement('div'); d.innerHTML = x; return d.textContent.replace(/\s+/g, '').slice(0, 60); };
