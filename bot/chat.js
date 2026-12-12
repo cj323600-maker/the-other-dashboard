@@ -195,14 +195,14 @@
     return '<div class="cba"><span class="chd"></span><div>' + m.h + '</div></div>';
   }
   function render(sec) {
-    var head = '<div class="chh"><b><span class="chd"></span>정보 열람 봇</b><small>게시된 일보 · 주보 · 추이 · 회원사 분석 · 매칭테이블 숫자로 바로 답합니다</small></div>';
+    var head = '<div class="chh"><b><span class="chd"></span>KAA Bot</b><small>게시된 일보 · 주보 · 추이 · 회원사 분석 · 매칭테이블 숫자로 바로 답합니다</small></div>';
     var chips = '<div class="chq">' + QS.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
     if (!ST.open) {
       sec.innerHTML = head + '<div class="chc"><canvas class="chglobe" width="440" height="440" aria-hidden="true"></canvas>' +
-        '<h4><span class="chd"></span>정보 열람 봇과 대화 시작하기</h4><p>출품 · 낙찰 · 팀 실적 · 수출 국가 · 유찰 재고를 물어보세요</p>' +
+        '<h4><span class="chd"></span>KAA Bot과 대화 시작하기</h4><p>출품 · 낙찰 · 팀 실적 · 수출 국가 · 유찰 재고를 물어보세요</p>' +
         '<button type="button" class="chgo" data-act="open">대화 시작</button>' + chips + '</div>';
     } else {
-      sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" aria-hidden="true"></canvas><b>정보 열람 봇</b>' +
+      sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" aria-hidden="true"></canvas><b>KAA Bot</b>' +
         '<span class="cbx"><a href="' + U + '" target="_blank" rel="noopener">자세한 질문은 Claude 봇</a><button type="button" data-act="reset">처음으로</button></span></div>' +
         '<div class="cbw" role="log" aria-live="polite">' + (ST.msgs.length ? ST.msgs.map(msgHtml).join('') : '<div class="cba"><span class="chd"></span><div><p>회차 · 월 · 연도 · 팀 · 수출 국가 · 유찰 재고를 물어보세요. 게시된 화면의 숫자로 바로 답합니다.</p></div></div>') +
         (ST.busy ? '<div class="cba"><span class="chd"></span><div class="cbd"><i></i><i></i><i></i></div></div>' : '') + '</div>' +

@@ -182,7 +182,7 @@ body.vw .side:not(.ex) .grp.al:after{content:"";position:absolute;right:12px;top
 @media (prefers-reduced-motion:reduce){body.vw .side{transition:none}}
 @media print{body.vw .main{margin-left:0}}
 </style><!--FONT--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="kaafont">html,body,button,input,select,textarea,table,th,td,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}</style><!--/FONT--><style id="bot1212">/* 2026-12-12 사용자 지시: 포털 홈 정보 열람 봇 채팅형 카드(서버 연결 전, 질문 복사 후 봇 화면으로 이동) */
-.chb{margin-top:20px}
+.chb{margin:14px 0 16px}
 .chh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 2px 10px}
 .chh b{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:#fff}
 .chh small{font-size:13.5px;color:#D3E0F3}
@@ -442,11 +442,11 @@ function renderHome(){
   if(bd){var exp=new Date(now.getFullYear(),now.getMonth(),now.getDate());do{exp.setDate(exp.getDate()-1);}while(exp.getDay()===0||exp.getDay()===6);// 2026-11-14: 직전 영업일보다 오래된 일보면 경고
     if(new Date(+bd[1],+bd[2]-1,+bd[3])<exp)stale='<span class="stale">최신 일보 아님 · 기준일 '+(+bd[2])+'/'+(+bd[3])+'</span>';}
   var nmb='';try{if(window.KAA_TRACK_EP&&!localStorage.getItem('kaa_name')&&!localStorage.getItem('kaa_name_skip'))nmb='<div class="nmb"><b>접속 기록에 남길 이름</b><span>공유한 링크를 누가 열었는지 확인하려고 이름을 한 번만 받습니다(이 기기에 기억).</span><input id="nmi" maxlength="20" placeholder="예: 이재준"><button type="button" id="nms">저장</button><button type="button" id="nmk" class="sk">건너뛰기</button></div>';}catch(e){}
-  var html='<div class="page">'+nmb+chkBanner()+'<section class="hero"><div><div class="k">일간보고 최신본'+stale+'</div><h2>'+esc(lv?lv.title:"전략기획 ERP")+'</h2><div class="s">'+esc(dl)+'</div></div><a href="#daily">일간보고 보기 →</a></section><div class="kpis">';
+  var html='<div class="page">'+nmb+chkBanner()+'<section class="chb"></section><section class="hero"><div><div class="k">일간보고 최신본'+stale+'</div><h2>'+esc(lv?lv.title:"전략기획 ERP")+'</h2><div class="s">'+esc(dl)+'</div></div><a href="#daily">일간보고 보기 →</a></section><div class="kpis">';
   if(KPI){KPI.forEach(function(k){html+='<a class="kpi" href="#daily"><div class="kt"><span>'+esc(k.lab)+'</span>'+(k.pill?'<span class="pill '+(k.ok?"ok":"bad")+'">'+esc(k.pill.replace("주 목표 대비 달성률","달성률"))+'</span>':'')+'</div><div class="kv"><span class="'+(k.inv?"":(k.ok?"ok":"bad"))+'">'+esc(k.v)+'</span><small>'+esc(k.unit)+'</small></div><div class="kd">'+esc(k.d)+'</div>'+(k.rg?'<div class="kr">예상 범위 '+esc(k.rg)+'</div>':'')+(k.fin?'<div class="kr">'+esc(k.fin)+'</div>':'')+'</a>';});}
   else if(LIVE.daily){for(var i=0;i<3;i++)html+='<div class="kpi"><div class="kv" style="font-size:16px;color:var(--mut)">표시할 항목 없음</div></div>';}
   else{for(var i=0;i<4;i++)html+='<div class="kpi" aria-label="불러오는 중"><div class="skl" style="width:45%"></div><div class="skl big"></div><div class="skl" style="width:70%"></div></div>';}
-  html+='</div>'+duo()+'<section class="chb"></section><h3 class="sec"><span>보고서와 분석</span><small>'+(up.length?"최근 36시간 갱신 "+up.map(function(m){return m.name;}).join(" · "):"최신본 기준")+'</small></h3><div class="grid">';
+  html+='</div>'+duo()+'<h3 class="sec"><span>보고서와 분석</span><small>'+(up.length?"최근 36시간 갱신 "+up.map(function(m){return m.name;}).join(" · "):"최신본 기준")+'</small></h3><div class="grid">';
   MODS.forEach(function(m){if(m.noList)return;// 2026-11-14: 관리 메뉴(보고서 점검)는 홈 카드에서 제외
     var v=LIVE[m.key],list=DATA?DATA[m.key]:null;
     html+='<a class="mod" href="#'+m.key+'" style="--c:'+m.c+'"><div class="ic">'+ico(m.ic)+'</div><div><h4>'+esc(m.name)+'</h4><div class="upd'+(fresh(m)?" fresh":"")+'">'+(v&&v.lm?"업데이트 "+esc(ago(v.lm)):"")+'</div></div>'
