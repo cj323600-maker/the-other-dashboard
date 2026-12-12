@@ -8,7 +8,7 @@
   if (window.__kaaFloat) return; window.__kaaFloat = 1;
   var S = document.currentScript, B = (S && S.src || '').replace(/[^\/]*$/, '');
   if (!B) return;
-  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'chat.css?v=1212n'; document.head.appendChild(css);
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'chat.css?v=1212o'; document.head.appendChild(css);
   var st = document.createElement('style');
   st.textContent =
     '.kbl{position:absolute;z-index:40;display:inline-flex;align-items:center;gap:0;height:36px;padding:0 16px 0 54px;border-radius:999px;border:1px solid #2F4E80;background:linear-gradient(135deg,#12325F,#081A36);color:#EAF0F8;font:800 14.5px "Pretendard Variable",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 0 rgba(78,161,255,.0);white-space:nowrap;transition:border-color .16s,box-shadow .16s}' +
@@ -41,7 +41,7 @@
   document.head.appendChild(st);
 
   var L = document.createElement('button'); L.type = 'button'; L.className = 'kbl'; L.setAttribute('aria-label', 'KAA Bot 대화 열기');
-  L.innerHTML = '<span class="kbo"><canvas width="160" height="160" data-r="0.44" data-k="2.2" aria-hidden="true"></canvas></span><span class="kbt">KAA Bot<b>물어보기</b></span><i style="position:absolute;top:-9px;right:6px;padding:2px 8px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">베타</i>';
+  L.innerHTML = '<span class="kbo"><canvas width="160" height="160" data-r="0.44" data-k="2.2" aria-hidden="true"></canvas></span><span class="kbt">KAA Bot<b>물어보기</b></span><i style="position:absolute;top:-9px;right:6px;padding:2px 8px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">BETA</i>';
   var P = document.createElement('div'); P.className = 'kbp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'KAA Bot');
   P.innerHTML = '<button type="button" class="kbx" aria-label="닫기">×</button><section class="chb"></section>';
 
@@ -83,7 +83,7 @@
 
   function start() {
     document.body.appendChild(L); document.body.appendChild(P);
-    var c = document.createElement('script'); c.src = B + 'chat.js?v=1212n'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
+    var c = document.createElement('script'); c.src = B + 'chat.js?v=1212o'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
     place(); addEventListener('resize', place); addEventListener('orientationchange', function () { setTimeout(place, 200); }); document.addEventListener('change', function () { setTimeout(place, 30); });
     setTimeout(place, 400); setTimeout(place, 1800);
   }

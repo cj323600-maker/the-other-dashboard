@@ -1226,12 +1226,12 @@
     var head = '<div class="chh"><b><span class="chd"></span>KAA Bot</b><small>게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다 · 베타 버전이라 답이 틀릴 수 있어 숫자는 원본 화면과 함께 확인해 주세요</small></div>';
     var chips = '<div class="chq">' + QS.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
     if (!ST.open) {
-      sec.innerHTML = head + '<div class="chc"><i style="position:absolute;top:14px;right:16px;z-index:2;padding:3px 10px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">베타</i><canvas class="chglobe" width="440" height="440" aria-hidden="true"></canvas>' +
+      sec.innerHTML = head + '<div class="chc"><i style="position:absolute;top:14px;right:16px;z-index:2;padding:3px 10px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">BETA</i><canvas class="chglobe" width="440" height="440" aria-hidden="true"></canvas>' +
         '<h4><span class="chd"></span>KAA Bot과 대화 시작하기</h4><p>출품 · 낙찰 · 팀 실적 · 수출 국가 · 유찰 재고를 물어보세요</p>' +
         '<button type="button" class="chgo" data-act="open">대화 시작</button>' + chips + '</div>';
     } else {
       sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" data-r="0.44" data-k="2" aria-hidden="true"></canvas><b>KAA Bot</b>' +
-        '<span class="cbx"><i style="align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">베타</i><button type="button" data-act="reset">처음으로</button></span></div>' +
+        '<span class="cbx"><i style="align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">BETA</i><button type="button" data-act="reset">처음으로</button></span></div>' +
         '<div class="cbw" role="log" aria-live="polite">' + (ST.msgs.length ? ST.msgs.map(msgHtml).join('') : '<div class="cba"><span class="chd"></span><div><p>회차 · 월 · 연도 · 팀 · 수출 국가 · 유찰 재고, 월간보고 · 환경모니터 · 국내 경매장 시장 · KAI · 출품 구조 분석, 지난 보관본(예 12/3 일보 총평)까지 물어보세요.</p></div></div>') +
         (ST.busy ? '<div class="cba"><span class="chd"></span><div class="cbd"><i></i><i></i><i></i></div></div>' : '') + '</div>' +
         '<form class="cbf"><input type="text" maxlength="120" placeholder="예 11월 팀별 출품 · 낙찰 알려줘" aria-label="질문 입력" value="' + esc(ST.draft) + '"><button type="submit">보내기</button></form>' + chips + '</div>';
