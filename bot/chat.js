@@ -27,7 +27,7 @@
     if (!document.querySelector('link[href*="pretendardvariable"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = F; document.head.appendChild(l); }
     if (document.getElementById('kaabotfont')) return;
     var st = document.createElement('style'); st.id = 'kaabotfont';
-    st.textContent = 'section.chb,section.chb *,.kbp,.kbp *,.kbl,.kbl *{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"ss06","tnum"}' +
+    st.textContent = 'section.chb,section.chb *,.kbp,.kbp *,.kbl,.kbl *{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"tnum"}' +
       'section.chb .chh b,section.chb .cbh b,section.chb .chc h4{font-weight:700;letter-spacing:-.025em}' +
       'section.chb .cba>div,section.chb .cbu>div{font-weight:450;letter-spacing:-.012em;line-height:1.65}' +
       'section.chb .cba b{font-weight:700}section.chb .chh small,section.chb .cbx a,section.chb .cbs,section.chb .cbl li span{letter-spacing:-.005em;font-weight:500}' +
