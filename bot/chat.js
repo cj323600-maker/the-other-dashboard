@@ -203,7 +203,7 @@
         '<h4><span class="chd"></span>KAA Bot과 대화 시작하기</h4><p>출품 · 낙찰 · 팀 실적 · 수출 국가 · 유찰 재고를 물어보세요</p>' +
         '<button type="button" class="chgo" data-act="open">대화 시작</button>' + chips + '</div>';
     } else {
-      sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" aria-hidden="true"></canvas><b>KAA Bot</b>' +
+      sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" data-r="0.44" data-k="2" aria-hidden="true"></canvas><b>KAA Bot</b>' +
         '<span class="cbx"><a href="' + U + '" target="_blank" rel="noopener">자세한 질문은 Claude 봇</a><button type="button" data-act="reset">처음으로</button></span></div>' +
         '<div class="cbw" role="log" aria-live="polite">' + (ST.msgs.length ? ST.msgs.map(msgHtml).join('') : '<div class="cba"><span class="chd"></span><div><p>회차 · 월 · 연도 · 팀 · 수출 국가 · 유찰 재고를 물어보세요. 게시된 화면의 숫자로 바로 답합니다.</p></div></div>') +
         (ST.busy ? '<div class="cba"><span class="chd"></span><div class="cbd"><i></i><i></i><i></i></div></div>' : '') + '</div>' +
@@ -227,17 +227,19 @@
   /* 점 지구 */
   function globe(c) {
     if (c.__on) return; c.__on = 1;
-    var x = c.getContext('2d'), W = c.width, R = W * 0.36, P = [], t = (window.__kaaGlobeT || 0), red = matchMedia('(prefers-reduced-motion: reduce)').matches, N = W > 200 ? 2200 : 700;
+    var x = c.getContext('2d'), W = c.width, R = W * (+c.getAttribute('data-r') || 0.36), KZ = +c.getAttribute('data-k') || 1, P = [], t = (window.__kaaGlobeT || 0), red = matchMedia('(prefers-reduced-motion: reduce)').matches, N = W > 200 ? 2200 : 700;
     for (var i = 0; i < N; i++) { var y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996, lat = Math.asin(y), lon = a % (Math.PI * 2); P.push([Math.cos(a) * r, y, Math.sin(a) * r, (Math.sin(lon * 2.3 + .4) * Math.cos(lat * 2.6) + .45 * Math.sin(lon * 5 + lat * 3)) > .35]); }
     (function draw() {
       if (!document.body.contains(c)) return;
       x.clearRect(0, 0, W, W);
       var g = x.createRadialGradient(W / 2, W / 2, R * .2, W / 2, W / 2, R * 1.4); g.addColorStop(0, 'rgba(61,214,160,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, W);
       var s = Math.sin(t), k = Math.cos(t), f = W / 440;
-      for (var i = 0; i < P.length; i++) { var p = P[i], X = p[0] * k - p[2] * s, Z = p[0] * s + p[2] * k; if (Z < -.15) continue; var d = (Z + 1) / 2; x.fillStyle = p[3] ? 'rgba(140,255,215,' + (.45 + .55 * d) + ')' : 'rgba(90,190,175,' + (.1 + .22 * d) + ')'; var sz = (p[3] ? 3.2 : 1.8) * (.55 + .7 * d) * Math.max(f, .55); x.fillRect(W / 2 + X * R - sz / 2, W / 2 - p[1] * R - sz / 2, sz, sz); }
+      for (var i = 0; i < P.length; i++) { var p = P[i], X = p[0] * k - p[2] * s, Z = p[0] * s + p[2] * k; if (Z < -.15) continue; var d = (Z + 1) / 2; x.fillStyle = p[3] ? 'rgba(140,255,215,' + (.45 + .55 * d) + ')' : 'rgba(90,190,175,' + (.1 + .22 * d) + ')'; var sz = (p[3] ? 3.2 : 1.8) * (.55 + .7 * d) * Math.max(f, .55) * KZ; x.fillRect(W / 2 + X * R - sz / 2, W / 2 - p[1] * R - sz / 2, sz, sz); }
       if (!red) { t += .006; window.__kaaGlobeT = t; requestAnimationFrame(draw); }
     })();
   }
+
+  window.__kaaGlobe = globe;   // 떠 있는 창(float.js) 단추 구가 같은 그림을 씀
 
   /* 이벤트(카드가 다시 그려져도 동작) */
   document.addEventListener('click', function (e) {

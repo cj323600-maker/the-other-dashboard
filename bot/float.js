@@ -11,16 +11,21 @@
   var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'chat.css'; document.head.appendChild(css);
   var st = document.createElement('style');
   st.textContent =
-    '.kbl{position:absolute;z-index:40;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 14px 0 12px;border-radius:999px;border:1px solid #2A5250;background:linear-gradient(135deg,#0E3A3A,#06201F);color:#E3F1EE;font:700 14px "Pretendard Variable",sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap}' +
-    '.kbl i{width:11px;height:11px;border-radius:2px;background:linear-gradient(135deg,#7CC4FF,#2F7BF5);transform:rotate(45deg);flex:none}' +
-    '.kbl b{color:#3DD6A0;font-weight:800}' +
-    '.kbl:hover{border-color:#3DD6A0}' +
-    '.kbl.mob{position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));height:40px;padding:0 13px;z-index:55;font-size:13.5px}.kbl.mob b{display:none}' +
+    '.kbl{position:absolute;z-index:40;display:inline-flex;align-items:center;gap:0;height:36px;padding:0 16px 0 54px;border-radius:999px;border:1px solid #2A5250;background:linear-gradient(135deg,#0E3A3A,#06201F);color:#E3F1EE;font:800 14.5px "Pretendard Variable",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 0 rgba(61,214,160,.0);white-space:nowrap;transition:border-color .16s,box-shadow .16s}' +
+    '.kbo{position:absolute;left:-8px;top:50%;width:56px;height:56px;margin-top:-28px;border-radius:50%;background:radial-gradient(60% 60% at 50% 40%,#0F4A47 0%,#06201F 70%,#031212 100%);border:1px solid #3F8F84;box-shadow:0 0 0 3px rgba(61,214,160,.12),0 0 18px rgba(61,214,160,.35);overflow:hidden;animation:kbg 3s ease-in-out infinite}' +
+    '.kbo canvas{display:block;width:56px;height:56px}' +
+    '@keyframes kbg{0%,100%{box-shadow:0 0 0 3px rgba(61,214,160,.12),0 0 14px rgba(61,214,160,.28)}50%{box-shadow:0 0 0 5px rgba(61,214,160,.18),0 0 24px rgba(61,214,160,.5)}}' +
+    '.kbl b{color:#3DD6A0;font-weight:800;margin-left:6px}' +
+    '.kbl:hover{border-color:#3DD6A0;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 3px rgba(61,214,160,.18)}' +
+    '.kbl.mob{position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));width:62px;height:62px;padding:0;border-radius:50%;justify-content:center;z-index:55;border:0;background:none;box-shadow:none}' +
+    '.kbl.mob .kbo{left:0;top:0;margin:0;width:62px;height:62px}.kbl.mob .kbo canvas{width:62px;height:62px}.kbl.mob .kbt{display:none}' +
+    '.kbl.mob::after{content:"KAA Bot";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#3DD6A0;color:#03211A;font:800 10.5px/1 "Pretendard Variable",sans-serif;padding:3px 7px;border-radius:999px;white-space:nowrap}' +
+    '@media (prefers-reduced-motion:reduce){.kbo{animation:none}}' +
     '.kbp{position:fixed;z-index:1000;top:14px;right:14px;width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;border-radius:24px;display:none;box-shadow:0 18px 50px rgba(0,0,0,.55)}' +
     '.kbp.on{display:block}' +
     '.kbp .chb{margin:0}.kbp .chh{display:none}' +
     '.kbp .chc{border-radius:24px}' +
-    '.kbp .chc canvas{width:120px;height:120px}.kbp .chc canvas.sm{width:34px;height:34px}' +
+    '.kbp .chc canvas{width:150px;height:150px}.kbp .chc canvas.sm{width:48px;height:48px}' +
     '.kbp .chc h4{font-size:20px}.kbp .chq button{font-size:13.5px;padding:8px 12px}' +
     '.kbp .cbw{max-height:calc(100vh - 290px)}' +
     '.kbx{position:absolute;top:10px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid #3F6A66;background:#06201F;color:#E3F1EE;font:700 18px/1 "Pretendard Variable",sans-serif;cursor:pointer}' +
@@ -30,7 +35,7 @@
   document.head.appendChild(st);
 
   var L = document.createElement('button'); L.type = 'button'; L.className = 'kbl'; L.setAttribute('aria-label', 'KAA Bot 대화 열기');
-  L.innerHTML = '<i></i>KAA Bot <b>물어보기</b>';
+  L.innerHTML = '<span class="kbo"><canvas width="160" height="160" data-r="0.44" data-k="2.2" aria-hidden="true"></canvas></span><span class="kbt">KAA Bot<b>물어보기</b></span>';
   var P = document.createElement('div'); P.className = 'kbp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'KAA Bot');
   P.innerHTML = '<button type="button" class="kbx" aria-label="닫기">×</button><section class="chb"></section>';
 
@@ -59,7 +64,7 @@
 
   function start() {
     document.body.appendChild(L); document.body.appendChild(P);
-    var c = document.createElement('script'); c.src = B + 'chat.js'; c.defer = true; document.body.appendChild(c);
+    var c = document.createElement('script'); c.src = B + 'chat.js'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
     place(); addEventListener('resize', place); document.addEventListener('change', function () { setTimeout(place, 30); });
     setTimeout(place, 400); setTimeout(place, 1800);
   }
