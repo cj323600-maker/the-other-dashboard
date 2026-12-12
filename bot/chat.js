@@ -163,7 +163,7 @@
   function ansCountry(o) {
     var T = KB.tables['수출 국가별 회원사 · 낙찰'], rows = T.rows;
     var hit = rows.filter(function (r) { var nm = r[0].replace(/\(.*\)/, '').trim(); return nm.length >= 2 && !/미확정/.test(r[0]) && o.q.indexOf(nm) >= 0; });
-    var reg = rows.map(function (r) { return r[1]; }).filter(function (v, i, a) { return v && v !== '기타' && a.indexOf(v) === i && v.split('/').some(function (p) { return o.q.indexOf(p) >= 0 || (p === 'CIS' && /중앙\s*아시아|cis/i.test(o.q)); }); });
+    var reg = rows.map(function (r) { return r[1]; }).filter(function (v, i, a) { return v && v !== '기타' && a.indexOf(v) === i && v.split('/').some(function (p) { return (p === '아시아' ? /(^|[^앙])아시아/.test(o.q) : o.q.indexOf(p) >= 0) || (p === 'CIS' && /중앙\s*아시아|cis/i.test(o.q)); }); });
     if (hit.length) {
       return table(['국가', '권역', '수출 회원사(개소)', '낙찰 회원사(개소)', '누적 낙찰(대)', '최근 회차 낙찰(대)'], hit.map(function (r) { return [r[0], r[1], r[2], r[3], r[4], r[7]]; }), null, [1]) + src(T.desc);
     }
@@ -239,8 +239,8 @@
     [/월간|월보|마감/, '월간보고'], [/주간|주보|주차/, '주간보고'], [/일간|일보/, '일간보고'], [/환경\s*모니터|수출\s*시장|규제|인증|관세|재활용\s*수수료/, '수출시장 환경모니터'],
     [/국내\s*경매장|타\s*경매장|다른\s*경매장|협회|경매장\s*시장|점유율|글로비스|오토벨|케이카|k\s*car|롯데|aj|셀카|오토허브|현대|삼성/i, '국내 경매장 시장'], [/kai|라이브/i, 'KAI 라이브 옥션'],
     [/출품\s*구조|출품대행|매입대행|자사|유도|성약|서비스/, '출품 구조 분석'],
-    [/예측\s*통계|정기\s*점검|오차/, '예측통계'], [/회원사/, '회원사 분석'], [/매칭|공급\s*부족|오더/, '매칭테이블'], [/추이/, '추이'], [/공매/, '일간보고']];
-  function docHint(q) { var h = []; DOCMAP.forEach(function (m) { if (m[0].test(q)) m.slice(1).forEach(function (x) { if (h.indexOf(x) < 0) h.push(x); }); }); return h; }
+    [/예측\s*통계|정기\s*점검|오차/, '예측통계'], [/회원사|수출\s*비중/, '회원사 분석'], [/매칭|공급\s*부족|오더/, '매칭테이블'], [/추이/, '추이'], [/공매/, '일간보고']];
+  function docHint(q) { q = q.replace(/코오롱\s*인증\s*중고차|인증\s*중고차/g, ' '); var h = []; DOCMAP.forEach(function (m) { if (m[0].test(q)) m.slice(1).forEach(function (x) { if (h.indexOf(x) < 0) h.push(x); }); }); return h; }
   function arcWant(q, o) { return /보관|지난\s*(일보|주보|월보|보고)|과거|그때|당시/.test(q) || (!!o.md && /(일보|주보|월보|일간|주간|월간)/.test(q)) || /\d{1,2}\s*월\s*\d\s*주차|\d{1,2}\s*월\s*마감/.test(q); }
   function arcName(q, o) {  // 질문의 날짜 · 주차 · 마감월에 맞는 보관본 이름 조각
     var L = lastDate(), Y = o.year || +L.slice(0, 4), m;
@@ -251,22 +251,54 @@
   }
   var ARC = null, ARCP = null;
   function loadArc() { if (!ARCP) ARCP = fetch(BASE + 'kb_arc.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { ARC = j; return j; }); return ARCP; }
+  function cells(l) { return l.replace(/\s*·\s*$/, '').split(' · ').map(function (c) { return c.trim(); }).filter(function (c, i, a) { return c !== '' || i < a.length - 1; }); }
+  function hdrOf(x) {  // 표 줄 위의 머리글 줄(첫 칸에 숫자가 없는 · 줄) 한두 줄
+    var me = cells(x.l), hs = [];
+    for (var i = x.i - 1; i >= Math.max(0, x.i - 25); i--) {
+      var c = cells(x.LS[i].trim()); if (c.length < 2) { if (hs.length) break; continue; }
+      var hd = c.slice(1).every(function (v) { return !/^[▲▼+\-−]?\s*[\d,.]+$/.test(v); });
+      if (hd) { hs.unshift(x.LS[i].trim()); var p = x.LS[i - 1] ? cells(x.LS[i - 1].trim()) : []; if (p.length >= 2 && p.slice(1).every(function (v) { return !/^[▲▼+\-−]?\s*[\d,.]+$/.test(v); })) hs.unshift(x.LS[i - 1].trim()); return hs; }
+    }
+    return null;
+  }
   function ansDocs(q, docs, note, must) {
     var toks = q.replace(/[^\w가-힣/.%]/g, ' ').split(' ').map(strip).filter(function (t) { return t.length >= 2 && !STOP.test(t) && !/^(일보|주보|월보|일간보고|주간보고|월간보고|보관본|보관|지난|과거)$/.test(t) && !/^\d{1,2}\/\d{1,2}$/.test(t); });
     if (!toks.length) toks = ['결론', '총평'];
+    var SYN = { '환율': ['원/달러', '원/루블', '원/100엔'], '원달러': ['원/달러'], '달러': ['원/달러'], '루블': ['원/루블'], '엔화': ['원/100엔'], '유가': ['두바이유'], '금리': ['기준금리', '국고채'], '글로비스': ['현대글로비스'], '케이카': ['KG모빌리티플랫폼', 'K-car'], '오토벨': ['현대글로비스'] };
+    toks.slice().forEach(function (t) { if (SYN[t]) toks = toks.concat(SYN[t]); });
+    if (must) { var m2 = must.slice(); must.forEach(function (t) { if (SYN[t]) m2 = m2.concat(SYN[t]); }); must = m2; }
     var best = [];
     docs.forEach(function (d) {
-      d.text.split('\n').forEach(function (line) {
+      var LS = d.LS || (d.LS = d.text.split('\n'));
+      LS.forEach(function (line, li) {
         var L = line.trim(); if (L.length < 6 || L.length > 400) return;
-        if (must && must.length && !must.some(function (t) { return L.indexOf(t) >= 0; })) return;
-        var sc = 0; toks.forEach(function (t) { if (L.indexOf(t) >= 0) sc += t.length >= 3 ? 2 : 1; });
-        if (sc > 0) { if (/\d/.test(L)) sc += 0.5; best.push({ s: sc, l: L, d: d.name }); }
+        if (must && must.length && !must.some(function (t) { return t === '환율' ? /(^|[^전])환율/.test(L) : L.indexOf(t) >= 0; })) return;
+        var sc = 0; toks.forEach(function (t) { if (t === '환율' ? /(^|[^전])환율/.test(L) : L.indexOf(t) >= 0) sc += t.length >= 3 ? 2 : 1; });
+        if (sc > 0) { if (/\d/.test(L)) sc += 0.5; best.push({ s: sc, l: L, d: d.name, LS: LS, i: li }); }
       });
     });
     best.sort(function (a, b) { return b.s - a.s; });
     var seen = {}, out = [];
+    best = best.filter(function (b) { return /\d/.test(b.l) || b.l.length >= 30 || docs.every(function (d) { return d.name !== b.l; }) && b.l.length >= 20; });
     for (var i = 0; i < best.length && out.length < 5; i++) { if (seen[best[i].l]) continue; seen[best[i].l] = 1; if (best[i].s < Math.max(1, best[0].s * 0.6)) break; out.push(best[i]); }
     if (!out.length) return null;
+    if (out.length <= 2 && out[0].l.length < 60 && out[0].LS) {  // 제목 줄만 맞으면 그 아래 숫자 줄을 이어 보여 줌
+      var t0 = out[0]; for (var k = t0.i + 1; k < t0.LS.length && k <= t0.i + 12 && out.length < 6; k++) { var L2 = t0.LS[k].trim(); if (L2.length >= 6 && L2.length <= 220 && /\d/.test(L2) && !seen[L2]) { seen[L2] = 1; out.push({ s: 0, l: L2, d: t0.d, LS: t0.LS, i: k }); } }
+    }
+    var NUMC = /^[▲▼+\-−]?\s*[\d,.]+\s*(%|%p|대|억원|건|명|개소)?$/;
+    var rows = out.filter(function (x) { var c = cells(x.l); return c.length >= 3 && !NUMC.test(c[0]) && c.slice(1).filter(function (v) { return NUMC.test(v) || v === '-'; }).length >= (c.length - 1) / 2 && hdrOf(x); });
+    if (rows.length && rows.length >= out.length / 2) {  // 표 줄이면 머리글과 함께 표로
+      var h = '<p>' + esc(note || '게시된 화면에서 찾은 내용입니다.') + '</p>', gs = {};
+      rows.forEach(function (x) { var hd = hdrOf(x), k = x.d + '|' + hd.join('\n'); (gs[k] || (gs[k] = { hd: hd, r: [], d: x.d })).r.push(cells(x.l)); });
+      Object.keys(gs).slice(0, 3).forEach(function (k) {
+        var g = gs[k], n = Math.max.apply(null, g.r.map(function (r) { return r.length; }));
+        var hh = g.hd.map(cells), top = hh[hh.length - 1];
+        if (hh.length > 1 && top.length < n && hh[0].length > 1) { var a = hh[0], b = top, m = [a[0]], per = Math.round(b.length / Math.max(1, a.length - 1)); for (var j = 0; j < b.length; j++) m.push(a[1 + Math.floor(j / per)] + ' ' + b[j]); top = m; }
+        if (top.length < n) top = top.concat(new Array(n - top.length).fill(''));
+        h += '<div class="cbt"><table><thead><tr>' + top.slice(0, n).map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + g.r.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td class="' + (i && /^[▲▼+\-−]?\s*[\d,.]+%?$/.test(c) ? 'n' : '') + '">' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' + src(g.d);
+      });
+      return h;
+    }
     return '<p>' + esc(note || '게시된 화면에서 찾은 내용입니다.') + '</p>' + lst(out);
   }
   function lst(items) {  // items = [{l, d}] · 출처가 하나면 맨 아래에 한 번만
@@ -296,9 +328,50 @@
     return ansDocs(q, ds) || (hint.length && ds.length ? summ(ds[0], ds[0].name + '에서 맞는 줄이 없어 첫 화면 핵심 내용을 보여 드립니다.') : null) || (hint.length ? ansDocs(q, KB.docs) : null);
   }
 
+
+  /* 국제 동향(일보 국제 동향 탭 지표 줄): 2026-12-12 전체 점검 */
+  function ansIntl(q) {
+    var d = KB.docs.filter(function (x) { return x.name === '일간보고'; })[0]; if (!d) return null;
+    var N = ['원/달러', '원/루블', '원/100엔', '국고채 3년', '미국 기준금리', '기준금리', 'SCFI', '두바이유', '수출금액지수'];
+    var ls = d.text.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return /전년 대비/.test(l) && /· (일|주|월)별/.test(l) && N.some(function (n) { return l.indexOf(n) === 0; }); });
+    var want = [];
+    if (/환율|원\s*\/?\s*달러|달러/.test(q)) want.push('원/달러'); if (/루블|환율/.test(q)) want.push('원/루블'); if (/엔|환율/.test(q)) want.push('원/100엔');
+    if (/기준\s*금리|금리/.test(q)) { want.push('기준금리'); want.push('미국 기준금리'); } if (/국고채|금리/.test(q)) want.push('국고채 3년');
+    if (/유가|두바이/.test(q)) want.push('두바이유'); if (/scfi|운임/i.test(q)) want.push('SCFI'); if (/수출\s*금액/.test(q)) want.push('수출금액지수');
+    var pk = ls.filter(function (l) { return !want.length || want.some(function (w) { return l.indexOf(w) === 0 && !(w === '기준금리' && l.indexOf('미국') === 0); }); });
+    if (!pk.length) return null;
+    var rows = pk.map(function (l) { var m = l.match(/^(.+?)(\d{1,2}\/\d{1,2}) · (.별)(.+?)(전년 대비[^전]*)(전[주월] 대비.*)?$/); return m ? [m[1].trim(), m[4].trim(), m[2] + ' · ' + m[3], m[5].replace('전년 대비', '').trim(), (m[6] || '').replace(/전[주월] 대비/, '').trim()] : [l, '', '', '', '']; });
+    return '<p><b>국제 동향 지표</b>(일간보고 국제 동향 탭)</p>' + table(['지표', '값', '날짜 · 주기', '전년 대비', '전주 · 전월 대비'], rows, null, [2]) + src('일간보고 국제 동향');
+  }
+
+  /* 일보 첫 화면 묶음(이번 회차 예상 · 월 누적 · 재출품 차수): 2026-12-12 전체 점검 */
+  function blockOf(re, n, title) {
+    var d = KB.docs.filter(function (x) { return x.name === '일간보고'; })[0]; if (!d) return null;
+    var L = d.text.split('\n').map(function (l) { return l.trim(); }), i = -1;
+    for (var k = 0; k < L.length; k++) if (re.test(L[k])) { i = k; break; }
+    if (i < 0) return null;
+    var head = L[1] && /^기준일/.test(L[1]) ? L[1] : '';
+    var ls = L.slice(i + 1, i + 1 + n).filter(function (l) { return l && !/^(신규 출품 [\d,]+대 · 재출품|내수 [\d,]+대 · 수출)/.test(l); }).map(function (l) {
+      return l.replace(/([가-힣)])(\d)/g, '$1 $2').replace(/(대|억원)(\d+%)$/, '$1 · 달성률 $2').replace(/(%)(▼|▲)/, '$1 · $2').replace(/(\d)(신규|재출품|내수|수출)/g, '$1 · $2');
+    });
+    return '<p><b>' + esc(title || L[i]) + '</b>' + (head ? '<br><span class="cbm">' + esc(head) + '</span>' : '') + '</p><ul class="cbl">' + ls.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' + src('일간보고');
+  }
+  function ansMarket(q) {
+    var d = KB.docs.filter(function (x) { return x.name === '국내 경매장 시장'; })[0]; if (!d) return null;
+    var L = d.text.split('\n').map(function (l) { return l.trim(); }), i = -1;
+    for (var k = 0; k < L.length; k++) if (/^경매장 · 출품\(대\) · 출품 점유율/.test(L[k])) { i = k; break; }
+    if (i < 0) return null;
+    var hd = cells(L[i]), rs = [];
+    for (var j = i + 1; j < L.length && cells(L[j]).length >= hd.length - 1; j++) rs.push(cells(L[j]));
+    var nm = q.replace(/\s/g, ''), hit = rs.filter(function (r) { var a = r[0].replace(/\s/g, ''); return a.split(/[()]/).some(function (p) { return p.length >= 2 && nm.indexOf(p) >= 0; }) || (/글로비스|오토벨/.test(q) && /글로비스/.test(a)) || (/케이카|k\s*car/i.test(q) && /K-car|KG/.test(a)) || (/코오롱|당사|오토허브/.test(q) && /오토허브|코오롱/.test(a)); });
+    var sel = hit.length ? hit.concat(rs.filter(function (r) { return /시장 합계/.test(r[0]); })) : rs;
+    var t = L[i - 2] && /주간 속보/.test(L[i - 2]) ? L[i - 2] : '협회 주간 속보 경매장별';
+    return '<p><b>' + esc(t) + '</b></p>' + table(hd.map(function (h) { return h; }), sel.map(function (r) { return r.map(function (c, x) { return x && /^[\d,.]+$/.test(c) ? +c.replace(/,/g, '') : c; }); }), hd.map(function (h) { return /%/.test(h) ? 'p0' : 0; }), [5, 6]) + src('국내 경매장 시장(한국자동차경매협회 주간 속보)');
+  }
   var BASIC = /^(출품|낙찰|낙찰률|낙찰율|실적|성적|회차|경매|결과|대수|몇|대|누적|비교|올해|금년|작년|전년|지난|이번|최근|직전|마지막|주|달|월|년|팀|팀별|분류|분류별|조직|부서|구분|구분별|현황|합계|전체|총|얼마|비율|많은|상위|순위|순서|개|개국|국가|나라|수출|권역|기준|대비|전주|지난주|이번주|금주|이번달|지난달|당월|전월|같은|기간|증감|변화|경매일|요일|건|명|개소|알려|알려줘|정리|정리해줘|보여줘|해줘|줘|좀|어때|어땠어|궁금|말해줘|팀의|팀은|어떻게|되나|돼|됐어|인가|낙찰된|출품된|들어온|나온|기록|자료|정보|데이터)$/;
   function resid(q) {
     return q.replace(/\d{1,2}\s*[\/.]\s*\d{1,2}/g, ' ').replace(/[^\w가-힣]/g, ' ').split(/\s+/).map(strip).filter(function (t) {
+      if (/^(kai|라이브|옥션|월간보고|주간보고|일간보고|월보|주보|일보|환경모니터|매칭테이블|매칭|테이블|분석|화면|보고|보고서|내용|핵심|요약)$/i.test(t)) return false;
       if (t.length < 2 || STOP.test(t) || BASIC.test(t) || /^\d/.test(t) || /^(20\d\d년|\d+월|\d+주차|\d+회차)$/.test(t)) return false;
       if (TEAMS.some(function (x) { return x[1].test(t); }) || /^(팀|영업|플랫폼|코오롱|인증|중고차|인증중고차)/.test(t) && TEAMS.some(function (x) { return x[1].test(q); })) return false;
       return true;
@@ -312,6 +385,11 @@
     if (/공매/.test(q)) { if (!/경매\s*(전환|진행|출품|낙찰)|경로|서비스|법인/.test(q)) { da = ansPub(o); if (da) return da; } da = docAnswer(q, o); if (da) return da; }
     var isStock = /유찰\s*재고|판정|가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가/.test(q) || (/재고/.test(q) && !/재고\s*(자산|평가|기간|원가|금액|추이)|평가액|kai|라이브|매입/i.test(q));
     if (isStock && !/kai|라이브|매칭/i.test(q)) return ansStock(o);
+    if (/두바이유|유가|환율|원\s*\/?\s*달러|금리/.test(q)) { da = ansIntl(q); if (da) return da; }
+    if (/타\s*경매장|다른\s*경매장|경매장별|협회|점유율|글로비스|오토벨|케이카|k\s*car|롯데\s*오토|롯데옥션|오토핸즈|sk\s*렌터카\s*오토|카옥션|오토플러스|대구경매장/i.test(q) && !/월간|연간|년/.test(q)) { da = ansMarket(q); if (da) return da; }
+    if (/(초회|재출품|차수)/.test(q) && !/공매/.test(q)) { da = blockOf(/^팀별 재출품 차수 비중/, 11, '팀별 재출품 차수 비중(이번 회차 출품 기준)'); if (da) return da; }
+    if (/예상|다음\s*(경매|회차)|이번\s*(회차|경매)|화요일|이번\s*주|금주|주\s*목표/.test(q) && !/오차|정확|재고|공매|주보|주간/.test(q)) { da = blockOf(/^\d+월 \d주차 · 경매일/, 7); if (da) return da; }
+    if ((/누적|목표|달성/.test(q) || (/매출\s*이익/.test(q) && o.month)) && !/주보|주간|주차|월보|월간|마감|팀|영업\s*이익|매출액/.test(q) && !teamHit(q)) { da = blockOf(/^\d+월 누적 \(/, 8); if (da) return da; }
     var C = KB.tables['수출 국가별 회원사 · 낙찰'].rows, cHit = C.some(function (r) { var nm = r[0].replace(/\(.*\)/, '').trim(); return nm.length >= 2 && !/미확정/.test(r[0]) && q.indexOf(nm) >= 0; });
     if (cHit || (/국가|나라|권역|개국|중앙\s*아시아|중동|아프리카|유럽|미주/.test(q) && !/비중|규제|인증|관세/.test(q))) { o.country = true; return ansCountry(o); }
     var special = hh.filter(function (h) { return /월간|환경|국내|KAI|출품 구조|예측|매칭|회원사/.test(h); });
@@ -319,6 +397,7 @@
       var ds = pick(KB.docs, hh.length ? hh : []);
       da = ansDocs(q, ds, null, res.length ? res : null) || (hh.length ? null : null);
       if (!da && res.length && hh.length) da = ansDocs(q, KB.docs, null, res);
+      if (!da && special.length && (!res.length || (hh.indexOf('KAI 라이브 옥션') >= 0 && res.every(function (t) { return /^(재고|선별|차량|목록|현황)$/.test(t); })))) da = summ(ds[0], ds[0].name + ' 첫 화면 핵심 내용입니다.');
       if (!da && special.length) da = summ(ds[0], ds[0].name + '에서 맞는 줄이 없어 첫 화면 핵심 내용을 보여 드립니다.');
       if (da) return da;
     }
