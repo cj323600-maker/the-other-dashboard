@@ -4,7 +4,7 @@
    홈이 다시 그려져도 대화가 이어지도록 상태(ST)를 따로 두고 카드가 생길 때마다 다시 붙인다. */
 (function () {
   'use strict';
-  var U = 'https://claude.ai/artifact/XopEFwdjgPLFqecLXHGHQh';
+  var U = 'https://claude.ai/artifact/33g2hWRanCpw6jcuxwrdar';
   var QS = ['12/9 회차 출품 · 낙찰 알려줘', '12/9 회차 팀별 실적 정리해줘', '수출 국가별 낙찰 많은 순서 알려줘', '유찰 재고 판정별 대수 알려줘'];
   var ST = window.__kaaChat || (window.__kaaChat = { open: false, msgs: [], draft: '', busy: false });
   var KB = null, KBP = null;
