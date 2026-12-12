@@ -1230,7 +1230,7 @@
   function aiLoad(go) {
     if (window.__kaaAI) { if (go) window.__kaaAI.start(); return; }
     if (aiLoad.p) { if (go) aiLoad.p.then(function () { window.__kaaAI && window.__kaaAI.start(); }); return; }
-    aiLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'ai.js?v=1213e'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    aiLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'ai.js?v=1213f'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     aiLoad.p.then(function () { if (go && window.__kaaAI) window.__kaaAI.start(); });
   }
   function aiPill() {
@@ -1276,17 +1276,19 @@
     var ent = per.concat(tm).concat(ct).join(' ').replace(/\s+/g, ' ').trim(), mk = function (c) { return (ent && !/이번 달|올해|다음 경매|전년/.test(c) ? ent + ' ' : (tm.concat(ct).join(' ') ? tm.concat(ct).join(' ') + ' ' : '')) + c; };
     var chip = function (rs) { return rs.length ? '<div class="chq" style="margin:8px 0 2px">' + rs.map(function (r) { return '<button type="button" data-q="' + esc(mk(r.c)) + '" style="background:#EEF3FB;color:#12325F;border:1px solid #C9D7EE">' + esc(mk(r.c)) + '</button>'; }).join('') + '</div>' : ''; };
     return A.match(sk).then(function (r) {
-      if (!r || !r.length || r[0].s < 0.90) return h;
+      var TH = A.th; if (!r || !r.length || r[0].s < TH.min) return h;
       if (!fb) {   // 규칙이 답을 냈을 때: AI가 아주 확실하고 답이 다르면 AI 답, 꽤 확실하면 아래에 다른 뜻 단추
-        var mg = r[0].s - (r[1] ? r[1].s : 0), lv = r[0].s >= 0.94 && mg >= 0.025 ? 2 : 0;
+        var mg = r[0].s - (r[1] ? r[1].s : 0), lv = r[0].s >= TH.top && mg >= TH.tmg ? 2 : r[0].s >= TH.sure && mg >= TH.mg ? 1 : 0;
         if (!lv) return h;
         var qa = mk(r[0].c), ctx0 = ST.ctx;
         return Promise.resolve(one0(qa)).then(function (ha) {
           if (typeof ha !== 'string' || FALL.test(ha) || /게시 자료에 없습니다/.test(ha) || headOf(ha) === headOf(h)) { ST.ctx = ctx0; return h; }
-          ST.ctx = ctx0; return h + '<p class="cbm" style="margin-top:10px">다른 뜻이었다면 아래를 눌러 주세요.</p>' + chip([r[0]]);
+          ST.ctx = ctx0;
+          if (lv === 2) return '<p class="cbm">AI는 아래 뜻으로 읽었습니다. 찾는 답이 아니면 눌러 주세요.</p>' + chip([r[0]]) + '<div style="height:8px"></div>' + h;
+          return h + '<p class="cbm" style="margin-top:10px">다른 뜻이었다면 아래를 눌러 주세요.</p>' + chip([r[0]]);
         });
       }
-      var sure = r[0].s >= 0.925 && r[0].s - (r[1] ? r[1].s : 0) >= 0.012, near = r.filter(function (x) { return x.s >= r[0].s - 0.03 && x.s >= 0.90; }).slice(0, 3);
+      var sure = r[0].s >= TH.sure && r[0].s - (r[1] ? r[1].s : 0) >= TH.mg, near = r.filter(function (x) { return x.s >= r[0].s - 0.03 && x.s >= TH.min; }).slice(0, 3);
       if (sure) {
         var q2 = mk(r[0].c);
         return Promise.resolve(one0(q2)).then(function (h2) {
