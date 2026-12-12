@@ -8,6 +8,7 @@
   var QS = ['12/9 회차 출품 · 낙찰 알려줘', '12/9 회차 팀별 실적 정리해줘', '수출 국가별 낙찰 많은 순서 알려줘', '유찰 재고 판정별 대수 알려줘'];
   var ST = window.__kaaChat || (window.__kaaChat = { open: false, msgs: [], draft: '', busy: false });
   var KB = null, KBP = null;
+  var BASE = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, '') || 'bot/';
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -16,7 +17,7 @@
   function md(d) { var x = new Date(d + 'T00:00:00'); return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) + '(' + WD[x.getDay()] + ')'; }
   function load() {
     if (KB) return Promise.resolve(KB);
-    if (!KBP) KBP = fetch('bot/kb.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { KB = j; return j; });
+    if (!KBP) KBP = fetch(BASE + 'kb.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { KB = j; return j; });
     return KBP;
   }
 
