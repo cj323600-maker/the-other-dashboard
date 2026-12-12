@@ -260,7 +260,7 @@
         '<button type="button" class="chgo" data-act="open">대화 시작</button>' + chips + '</div>';
     } else {
       sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" data-r="0.44" data-k="2" aria-hidden="true"></canvas><b>KAA BOT</b>' +
-        '<span class="cbx"><a href="' + U + '" target="_blank" rel="noopener">자세한 질문은 Claude 봇</a><button type="button" data-act="reset">처음으로</button></span></div>' +
+        '<span class="cbx"><button type="button" data-act="reset">처음으로</button></span></div>' +
         '<div class="cbw" role="log" aria-live="polite">' + (ST.msgs.length ? ST.msgs.map(msgHtml).join('') : '<div class="cba"><span class="chd"></span><div><p>회차 · 월 · 연도 · 팀 · 수출 국가 · 유찰 재고, 월간보고 · 환경모니터 · 국내 경매장 시장 · KAI · 출품 구조 분석, 지난 보관본(예 12/3 일보 총평)까지 물어보세요.</p></div></div>') +
         (ST.busy ? '<div class="cba"><span class="chd"></span><div class="cbd"><i></i><i></i><i></i></div></div>' : '') + '</div>' +
         '<form class="cbf"><input type="text" maxlength="120" placeholder="예 11월 팀별 출품 · 낙찰 알려줘" aria-label="질문 입력" value="' + esc(ST.draft) + '"><button type="submit">보내기</button></form>' + chips + '</div>';
@@ -276,7 +276,7 @@
       Promise.resolve().then(function () { return answer(q); }).catch(function () { return ER; }).then(function (h) {
         setTimeout(function () { ST.busy = false; ST.msgs.push({ who: 'a', h: h || ER }); if (ST.msgs.length > 40) ST.msgs.splice(0, ST.msgs.length - 40); renderAll(true); }, 350);
       });
-    }, function () { ST.busy = false; ST.msgs.push({ who: 'a', h: '<p>자료를 불러오지 못했습니다. 잠시 뒤 다시 시도하거나 <a href="' + U + '" target="_blank" rel="noopener">Claude 봇</a>에서 물어 주세요.</p>' }); renderAll(true); });
+    }, function () { ST.busy = false; ST.msgs.push({ who: 'a', h: '<p>자료를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</p>' }); renderAll(true); });
   }
   function renderAll(focus) {
     document.querySelectorAll('section.chb').forEach(function (s) { render(s); if (focus) { var i = s.querySelector('.cbf input'); if (i && matchMedia('(hover:hover)').matches) i.focus(); } });
@@ -290,9 +290,9 @@
     (function draw() {
       if (!document.body.contains(c)) return;
       x.clearRect(0, 0, W, W);
-      var g = x.createRadialGradient(W / 2, W / 2, R * .2, W / 2, W / 2, R * 1.4); g.addColorStop(0, 'rgba(61,214,160,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, W);
+      var g = x.createRadialGradient(W / 2, W / 2, R * .2, W / 2, W / 2, R * 1.4); g.addColorStop(0, 'rgba(78,161,255,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, W);
       var s = Math.sin(t), k = Math.cos(t), f = W / 440;
-      for (var i = 0; i < P.length; i++) { var p = P[i], X = p[0] * k - p[2] * s, Z = p[0] * s + p[2] * k; if (Z < -.15) continue; var d = (Z + 1) / 2; x.fillStyle = p[3] ? 'rgba(140,255,215,' + (.45 + .55 * d) + ')' : 'rgba(90,190,175,' + (.1 + .22 * d) + ')'; var sz = (p[3] ? 3.2 : 1.8) * (.55 + .7 * d) * Math.max(f, .55) * KZ; x.fillRect(W / 2 + X * R - sz / 2, W / 2 - p[1] * R - sz / 2, sz, sz); }
+      for (var i = 0; i < P.length; i++) { var p = P[i], X = p[0] * k - p[2] * s, Z = p[0] * s + p[2] * k; if (Z < -.15) continue; var d = (Z + 1) / 2; x.fillStyle = p[3] ? 'rgba(150,205,255,' + (.45 + .55 * d) + ')' : 'rgba(90,150,230,' + (.1 + .22 * d) + ')'; var sz = (p[3] ? 3.2 : 1.8) * (.55 + .7 * d) * Math.max(f, .55) * KZ; x.fillRect(W / 2 + X * R - sz / 2, W / 2 - p[1] * R - sz / 2, sz, sz); }
       if (!red) { t += .006; window.__kaaGlobeT = t; requestAnimationFrame(draw); }
     })();
   }
