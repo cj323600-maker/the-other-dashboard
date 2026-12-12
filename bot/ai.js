@@ -10,7 +10,7 @@
   function fire() { try { window.dispatchEvent(new Event('kaa-ai')); } catch (e) {} }
   function start() {
     if (P) return P;
-    A.state = 'loading'; A.pct = 0; fire();
+    A.state = 'loading'; A.pct = 0;
     P = Promise.all([import(LIB), fetch(BASE + 'ai_idx.json?v=1213').then(function (r) { if (!r.ok) throw 0; return r.json(); })]).then(function (x) {
       IDX = x[1]; D = IDX.d; var bin = atob(IDX.v); N = bin.length / D; V = new Int8Array(bin.length);
       for (var i = 0; i < bin.length; i++) V[i] = (bin.charCodeAt(i) << 24) >> 24;
@@ -19,6 +19,7 @@
         if (p && p.file && /onnx/.test(p.file) && p.progress != null) { var v = Math.floor(p.progress); if (v !== last && v % 5 === 0) { last = v; A.pct = v; fire(); } }
       } });
     }).then(function (f) { fe = f; return fe(['query: 준비'], { pooling: 'mean', normalize: true }); }).then(function () { A.state = 'ready'; fire(); }, function () { A.state = 'fail'; fire(); });
+    fire();
     return P;
   }
   /* 의도별 가장 높은 유사도 순 [{c: 표준 질문, s: 유사도}] */
