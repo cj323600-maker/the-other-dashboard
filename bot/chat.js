@@ -1352,7 +1352,7 @@
     var sp0 = hh.some(function (h) { return /월간|환경|국내|KAI|출품 구조|예측|매칭|회원사/.test(h); });
     if (/(초회|재출품|차수)/.test(q) && !/공매/.test(q) && !sp0) { da = blockOf(/^팀별 재출품 차수 비중/, 11, '팀별 재출품 차수 비중(이번 회차 출품 기준)'); if (da) return da; }
     if ((/예상|확정\s*(출품|대수)|출품\s*확정|다음\s*(경매|회차)|화요일|주\s*목표/.test(q) || o.latest === 'up') && !/오차|정확|재고|공매|주보|주간/.test(q) && !sp0) { da = blockOf(/^\d+월 \d주차 · 경매일/, 7); if (da) return da; }
-    if ((/누적|목표|달성/.test(q) || (/매출\s*이익/.test(q) && o.month)) && !/주보|주간|주차|월보|월간|마감|팀|영업\s*이익|매출액/.test(q) && !teamHit(q) && !sp0) { da = blockOf(/^\d+월 누적 \(/, 8); if (da) return da; }
+    if ((/누적|목표|달성/.test(q) || (/매출\s*이익/.test(q) && o.month)) && !/주보|주간|주차|월보|월간|마감|팀|영업\s*이익|매출액/.test(q) && !teamHit(q) && !sp0 && !(o.month && o.month !== +lastDate().slice(5, 7)) && !(o.year && o.year !== +lastDate().slice(0, 4))) { da = blockOf(/^\d+월 누적 \(/, 8); if (da) return da; }
     var cars = (/수출|국가|나라|어디|많이\s*(나가|팔|사)/.test(q) && !isStock) ? carHit(q) : null;
     if (cars) return ansCarCountry(cars, o);
     var C = KB.tables['수출 국가별 회원사 · 낙찰'].rows, cHit = C.some(function (r) { var nm = r[0].replace(/\(.*\)/, '').trim(); return nm.length >= 2 && !/미확정/.test(r[0]) && q.indexOf(nm) >= 0; });
