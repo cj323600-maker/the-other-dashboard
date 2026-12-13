@@ -258,7 +258,7 @@ section.chb{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:760px){.cbh{gap:8px}.cbh canvas.chglobe.sm{width:36px!important;height:36px!important;flex:none}.cbh b{font-size:16px}.cbx button{padding:5px 10px;font-size:13px}.cbx i{font-size:11.5px!important;padding:2px 8px!important;margin-right:0!important}}
 @media (max-width:380px){.cbh canvas.chglobe.sm{display:none}}
 p.cbi{min-height:1.5em}.cbcur{display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:#1B64DA;animation:cbcur .8s steps(1) infinite}@keyframes cbcur{50%{opacity:0}}</style>
-</head>
+<style id="bc1214">.bar h1 .bc{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;min-width:0;white-space:nowrap}.bc a,.bc .bcg{color:inherit;opacity:.72;text-decoration:none;font:inherit;font-weight:600;background:none;border:0;padding:0;cursor:pointer}.bc a:hover,.bc .bcg:hover{opacity:1;text-decoration:underline}.bc i{font-style:normal;opacity:.5;font-weight:400}.bc b{overflow:hidden;text-overflow:ellipsis}@media (max-width:760px){.bc a,.bc a+i{display:none}}</style></head>
 <body>
 <!--INTRO--><style>
 #intro{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 16px;text-align:center;transition:opacity .35s ease,visibility .35s}
@@ -484,7 +484,7 @@ function renderHome(){
 function renderModule(m,sub){
   // 2026-11-20: 수요-공급 매칭테이블은 별도 ERP(자체 메뉴)로 운영. 메뉴를 누르면 그 화면으로 이동하고, 뒤로 가기는 홈으로 돌아옴
   if(m.key==="matching"&&!sub){try{history.replaceState(null,"","#home");}catch(e){}var w_=window.open(liveUrl(m),"_blank");if(!w_)location.href=liveUrl(m);else if(typeof route==="function")route();return;}   /* 2026-12-11 사용자 지시: 매칭테이블은 별도 저장소(Matching-dashboard), 새 창으로 열림, 매칭테이블에서 전략 ERP로 돌아가는 링크 없음 */   // 2026-11-26: 첫 화면 = 한눈에 보기(m.html), 상세는 그 안에서 이동
-  document.getElementById("ttl").textContent=m.name;
+  /* 2026-12-14 사용자 지시(화면 부품 시안 ⑤ 브레드크럼): 홈 › 묶음 › 화면 */document.getElementById("ttl").innerHTML='<span class="bc" role="navigation" aria-label="현재 위치"><a href="#home">홈</a><i>›</i><button type="button" class="bcg" onclick="if(window.innerWidth>=1025){rail(true)}else{menu(true)}">'+esc(m.grp||"")+'</button><i>›</i><b>'+esc(m.name)+'</b></span>';
   var v=LIVE[m.key],list=DATA?DATA[m.key]:null,isList=sub==="list",file=sub&&sub.indexOf("f=")===0?decodeURIComponent(sub.slice(2)):null;
   var src=file?href(file):liveUrl(m)+"?v="+((v&&v.lm)||Date.now())+(sub&&sub.indexOf("r=")===0?"#"+sub:""),it=file&&list?list.filter(function(x){return x.path===file;})[0]:null;
   var tabs='<div class="vt" style="--c:'+m.c+'"><a class="tab'+(!isList&&!file?" on":"")+'" href="#'+m.key+'">'+(m.noList?"점검 결과":"최신본")+'</a>'+(m.noList?'':'<a class="tab'+(isList||file?" on":"")+'" href="#'+m.key+'/list">지난 보고서'+(list?" "+list.length:"")+'</a>')+'<span class="sp"></span>'
@@ -554,5 +554,5 @@ loadTree().then(function(p){DATA=group(p);}).catch(function(e){ERR=e.message||"�
 })();
 </script>
 <script src="track/track.js"></script>
-<script src="bot/chat.js?v=1214b" defer></script></body>
+<script src="bot/chat.js?v=1214c" defer></script></body>
 </html>

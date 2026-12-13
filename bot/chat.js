@@ -1325,6 +1325,7 @@
   var SYN = [
     [/작년\s*(1[0-2]|[1-9])\s*월\s*(이랑|과|와|하고|대비|보다)?\s*비교\S*/, '올해 $1월 경매 출품 낙찰 전년 같은 달 대비'], [/^(지금\s*)?(우리\s*)?재고\s*(몇\s*대|얼마\S*|현황|규모)?\s*(있어|있나|돼|야|이야)?\S*\s*[?？]*$/, 'ERP 재고 자산'],
     [/(월보|월간\s*보고|마감\s*월보)\s*(요약|정리|핵심)\S*/, '$1 결론'],
+    [/(현재\s*)?유찰\s*재고\s*판정\s*별\S*(\s*대수)?/, '유찰 재고 몇 대'],
     [/^(우리\s*)?(회원|회원사)\s*(수|몇\s*(명|개소|곳|개)|현황|얼마\S*)\S*(\s*(이야|야|돼|임|있어))?\s*[?？]*$|^총\s*회원\S*(\s*\S+)?$/, '총 회원 몇 개소'],
     [/이자(율)?(?!\S*수익)/, '금리'], [/(업계|최근|요즘|새로운|자동차|중고차)\s*(소식|뉴스|기사|이슈)|뉴스\s*(뭐|있어|알려)/, '자동차 뉴스'],
     [/(수입|통관|수출)\s*(규정|규제|제한|정책)\S*\s*(바뀐|바뀌|생긴|강화|변화|변경)\S*(\s*(나라|국가|곳))?(\s*있\S*)?/, '수출 규제 바뀐 나라'],
@@ -1554,6 +1555,31 @@
     e.preventDefault(); var i = f.querySelector('input'); ask(i.value, f.closest('section.chb'));
   });
   document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('.cbf')) ST.draft = e.target.value; });
+  /* 2026-12-14 사용자 지시(화면 부품 시안 ③ 자동 완성): 질문을 치는 중에 답이 확인된 질문 후보 3개. 누르거나 ↑↓ · Enter로 보냄 */
+  var SUG = ["최근 회차 출품 낙찰", "지난주 경매 결과", "12월 누적 실적", "11월 팀별 실적", "11월 대비 12월 회차당 출품", "2026년 출품 낙찰 실적", "작년 대비 올해 실적", "팀별 낙찰률 순위", "출품영업 11월 실적", "FC 11월 실적", "법인영업 11월 실적", "플랫폼매입 11월 실적", "코오롱인증중고차 11월 실적", "팀별 11월 목표", "이번주 출품 예상", "이번주 매출이익", "지난주 매출이익", "12월 누적 매출이익", "11월 마감 월보 요약", "주간보고 결론", "수출 국가 순위", "러시아 수출 낙찰", "중앙아시아 수출", "수출 비중", "내수 낙찰 대수", "카니발 수출 국가", "현재 유찰 재고 판정별", "가격 조정 유찰 재고", "회원 부족 유찰 재고", "팀별 유찰 재고", "공매 11월 낙찰률", "공매 응찰 회원 입찰", "공매 뒤 경매에 나온 차", "ERP 재고 자산", "재고 평가액", "원달러 환율", "기준금리", "두바이유", "타 경매장 낙찰률", "국내 경매장 시장 점유율", "회원 현황", "신규 출품 재출품 비율", "예측 정확도", "KAI 라이브 옥션 재고", "낙찰률 제일 낮은 회차", "최근 3개 회차 출품 평균"];
+  (function () { if (document.getElementById('kaabotac')) return; var st = document.createElement('style'); st.id = 'kaabotac';
+    st.textContent = '.cbac{margin:6px 0 0;border:1px solid #47689C;border-radius:14px;background:#0B1E3D;overflow:hidden}.cbac button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);color:#DCE6F7;font:500 14px "Pretendard Variable",sans-serif;padding:9px 14px;cursor:pointer}.cbac button:last-child{border:0}.cbac button:hover,.cbac button.on{background:#1B3A6B;color:#fff}.cbac em{font-style:normal;color:#8FC2FF;font-weight:800}';
+    document.head.appendChild(st); })();
+  function sugHide(f) { var b = f && f.parentNode && f.parentNode.querySelector('.cbac'); if (b) b.remove(); }
+  function sugShow(inp) {
+    var f = inp.closest('.cbf'); sugHide(f); var v = inp.value.trim(); if (v.length < 1) return;
+    var tk = v.split(/\s+/).map(function (t) { return t.replace(/[?？.]/g, ''); }).filter(Boolean);
+    var hit = SUG.filter(function (q) { var z = q.replace(/\s/g, ''); return q !== v && tk.every(function (t) { return z.indexOf(t) >= 0; }); }).slice(0, 3);
+    if (!hit.length) return;
+    var box = document.createElement('div'); box.className = 'cbac'; box.setAttribute('role', 'listbox');
+    box.innerHTML = hit.map(function (q) { var h = esc(q); tk.forEach(function (t) { var i = h.indexOf(esc(t)); if (i >= 0) h = h.slice(0, i) + '<em>' + esc(t) + '</em>' + h.slice(i + esc(t).length); }); return '<button type="button" role="option" data-sug="' + esc(q) + '">' + h + '</button>'; }).join('');
+    f.parentNode.insertBefore(box, f.nextSibling);
+  }
+  document.addEventListener('input', function (e) { var f = e.target.closest && e.target.closest('.cbf'); if (f) sugShow(e.target); });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-sug]'); if (!b) return; e.preventDefault(); var sec = b.closest('section.chb'); ask(b.getAttribute('data-sug'), sec); });
+  document.addEventListener('keydown', function (e) {
+    var f = e.target.closest && e.target.closest('.cbf'); if (!f) return; var box = f.parentNode.querySelector('.cbac'); if (!box) return;
+    var bs = [].slice.call(box.querySelectorAll('button')), i = bs.findIndex(function (x) { return x.classList.contains('on'); });
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (i >= 0) bs[i].classList.remove('on'); i = e.key === 'ArrowDown' ? (i + 1) % bs.length : (i <= 0 ? bs.length - 1 : i - 1); bs[i].classList.add('on'); }
+    else if (e.key === 'Enter' && i >= 0) { e.preventDefault(); ask(bs[i].getAttribute('data-sug'), f.closest('section.chb')); }
+    else if (e.key === 'Escape') sugHide(f);
+  });
+
   function mount() { document.querySelectorAll('section.chb:not([data-on])').forEach(function (s) { s.setAttribute('data-on', '1'); render(s); }); }
   new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState !== 'loading') mount(); else document.addEventListener('DOMContentLoaded', mount);
