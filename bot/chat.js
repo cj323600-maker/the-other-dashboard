@@ -1495,17 +1495,18 @@
     if (ST.open && !ST.msgs.length) introType();
   }
   /* 2026-12-13 사용자 지시: 대화를 열면 첫 안내 문구가 타이핑하듯 한 글자씩 나온다(동작 줄이기 설정이면 바로 전체) */
-  var INTRO = '회차 · 팀 · 수출 · 유찰 재고 등 ERP 숫자를 물어보세요.', itT = null;
+  // 2026-12-14 사용자 지시: 들어올 때 인사(타이핑)
+  var INTRO = '안녕하세요. 코오롱오토옥션 AI 봇이에요.\n회차 · 팀 · 수출 · 유찰 재고 등 궁금한 것을 물어보시면 답변해 드릴게요.', itT = null;
   if (ST.ti == null) ST.ti = 0;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) ST.ti = INTRO.length;
-  function introTxt() { return ST.ti >= INTRO.length ? esc(INTRO) : esc(INTRO.slice(0, ST.ti)) + '<span class="cbcur"></span>'; }
+  function introTxt() { var br = function (x) { return esc(x).replace(/\n/g, '<br>'); }; return ST.ti >= INTRO.length ? br(INTRO) : br(INTRO.slice(0, ST.ti)) + '<span class="cbcur"></span>'; }
   function introType() {
     if (itT || ST.ti >= INTRO.length) return;
     itT = setInterval(function () {
       ST.ti++; var h = introTxt();
       document.querySelectorAll('p.cbi').forEach(function (e) { e.innerHTML = h; });
       if (ST.ti >= INTRO.length || ST.msgs.length) { clearInterval(itT); itT = null; ST.ti = INTRO.length; }
-    }, 38);
+    }, 28);
   }
   function ask(q, sec) {
     q = String(q || '').trim(); if (!q || ST.busy) return;

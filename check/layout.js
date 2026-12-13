@@ -21,7 +21,7 @@
     ["check", "보고서 점검 프로그램", "the-other-dashboard/check/"],
     ["access", "접속 기록", "the-other-dashboard/access/"]];
   var WIDTHS = [320, 390, 768, 1280, 1526, 1920], HEIGHT = 900;   // 2026-12-05: 노트북 폭 1,280 · 1,526 추가(1,500 대체)
-  var KIND = {hov: "쪽 가로 넘침", out: "화면 밖 요소", cell: "표 칸 밖 글자", clip: "잘린 글자", side: "칸 안에서 옆으로 밀리는 표", word: "쓰지 않기로 한 표현"};
+  var KIND = {hov: "쪽 가로 넘침", out: "화면 밖 요소", cell: "표 칸 밖 글자", clip: "잘린 글자", side: "칸 안에서 옆으로 밀리는 표", word: "쓰지 않기로 한 표현", brk: "낱말 중간 줄바꿈", esc: "카드 밖으로 나간 글자"};
   var BANNED = /우리 (경매|회원|시세|회사|데이터)|묵은 차|· 이 화면|지금 보는 화면|FC\(시너지\)|산식 v\d/g;   // 2026-12-05: 사용자 지시로 금지한 표현(규칙이 늘면 여기에 추가)
 
   function vis(el, w) {
@@ -51,7 +51,7 @@
   // 한 상태(폭 · 탭)를 검사
   function measure(w) {
     var d = w.document, de = d.documentElement, vw = de.clientWidth || w.innerWidth;
-    var res = {hov: Math.max(0, de.scrollWidth - vw - 1 > 0 ? de.scrollWidth - vw : 0), out: [], cell: [], clip: [], side: [], word: []};
+    var res = {hov: Math.max(0, de.scrollWidth - vw - 1 > 0 ? de.scrollWidth - vw : 0), out: [], cell: [], clip: [], side: [], word: [], brk: [], esc: []};
     var all = d.body ? d.body.getElementsByTagName("*") : [];
     var scrollBox = []; // 안에서 옆으로 미는 상자
     for (var i = 0; i < all.length; i++) {
@@ -76,6 +76,28 @@
       if ((tg === "TD" || tg === "TH") && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) res.cell.push(lab(el) + " " + (el.scrollWidth - el.clientWidth) + "px");
       // ④ 잘린 글자: 넘침을 숨기는 상자 안에서 자기 글자가 잘림
       else if ((ox === "hidden" || ox === "clip" || cs.textOverflow === "ellipsis") && ownText(el).length > 1 && el.scrollWidth > el.clientWidth + 1) res.clip.push(lab(el) + " " + (el.scrollWidth - el.clientWidth) + "px");
+    }
+    // ⑦ 낱말 중간 줄바꿈 · ⑧ 카드 밖 글자(2026-12-14 사용자 지적: 폰 일보 월 누적 표 "법인영 / 업", 팀 패널 그래프 "12/16 예상"이 카드 밖)
+    if (d.body && d.createTreeWalker) {
+      var tw = d.createTreeWalker(d.body, 4), tn, seenB = {}, seenE = {};
+      while ((tn = tw.nextNode())) {
+        var pe = tn.parentElement, tx = tn.nodeValue; if (!pe || !tx || !/[가-힣A-Za-z0-9]/.test(tx)) continue;
+        if (pe.closest("script,style,svg,[aria-hidden=true]")) continue; { var cd = pe.closest("details:not([open])"); if (cd && !pe.closest("summary")) continue; }
+        var pv = vis(pe, w); if (!pv || hidden(pe, w)) continue;
+        var blk = pe; while (blk && blk !== d.body && /^inline/.test(w.getComputedStyle(blk).display)) blk = blk.parentElement;
+        var short = blk && (blk.textContent || "").replace(/\s+/g, "").length <= 24;
+        if (short) { var re = /[가-힣]{2,10}/g, mt;
+          while ((mt = re.exec(tx))) { var rg = d.createRange(); rg.setStart(tn, mt.index); rg.setEnd(tn, mt.index + mt[0].length);
+            var tops = {}; Array.prototype.forEach.call(rg.getClientRects(), function (q) { if (q.width > 0) tops[Math.round(q.top / 4)] = 1; });
+            var ww = 0; Array.prototype.forEach.call(rg.getClientRects(), function (q) { ww += q.width; }); var bcs = w.getComputedStyle(blk), room = blk.clientWidth - parseFloat(bcs.paddingLeft) - parseFloat(bcs.paddingRight);
+            if (Object.keys(tops).length > 1 && (mt[0].length < 6 || ww <= room - 1) && !seenB[mt[0]]) { seenB[mt[0]] = 1; res.brk.push(lab(pe) + " '" + mt[0] + "'"); } } }
+        var rr = d.createRange(); rr.selectNodeContents(tn); var tb = rr.getBoundingClientRect(); if (!tb.width) continue;
+        for (var ca = pe; ca && ca !== d.body; ca = ca.parentElement) { var ccs = w.getComputedStyle(ca);
+          if (ccs.overflowX !== "visible" || ccs.position === "fixed") break;
+          if (parseFloat(ccs.borderTopLeftRadius) >= 6 && (ccs.backgroundColor !== "rgba(0, 0, 0, 0)" || parseFloat(ccs.borderTopWidth) > 0)) {
+            var cr = ca.getBoundingClientRect(), ex = Math.max(tb.right - cr.right, cr.left - tb.left);
+            if (ex > 2 && cr.width > tb.width && !seenE[tx.trim()]) { seenE[tx.trim()] = 1; res.esc.push(lab(pe) + " '" + tx.trim().slice(0, 14) + "' " + Math.round(ex) + "px"); }
+            break; } } }
     }
     // ⑥ 금지 표현(보이는 글자 기준, 폭마다 같으므로 가장 넓은 폭에서만)
     if (vw >= 1900 && d.body) { var mm = (d.body.innerText || "").match(BANNED); if (mm) mm.filter(function (x, i) { return mm.indexOf(x) === i; }).forEach(function (x) { res.word.push("'" + x + "' " + mm.filter(function (y) { return y === x; }).length + "곳"); }); }
@@ -120,7 +142,7 @@
       x.r.forEach(function (m) {
         var parts = [];
         if (m.hov) parts.push(KIND.hov + " " + m.hov + "px");
-        ["out", "cell", "clip", "side", "word"].forEach(function (k) { if (m[k].length) parts.push(KIND[k] + " " + m[k].length + "곳(" + m[k].slice(0, 2).join(" · ") + ")"); });
+        ["out", "cell", "clip", "side", "word", "brk", "esc"].forEach(function (k) { if (m[k].length) parts.push(KIND[k] + " " + m[k].length + "곳(" + m[k].slice(0, 2).join(" · ") + ")"); });
         if (parts.length) { bad++; items.push(x.w + "px" + (m.tab ? " " + m.tab + " 탭" : "") + ": " + parts.join(", ")); }
       });
     });
