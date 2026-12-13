@@ -1227,17 +1227,25 @@
   /* 소형 AI: 규칙으로 답을 못 찾은 질문만 뜻으로 의도를 맞춘다(ai.js) */
   var FALL = /게시된 화면에서 찾은 내용입니다|맞는 답을 찾지 못했습니다/;
   var MOB = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.connection && navigator.connection.saveData);
+  function llmLoad(go) {   // 문장 AI(EXAONE, llm.js): PC · 휴대폰 모두 대화를 열면 자동으로 켠다
+    if (window.__kaaLLM) { if (go) window.__kaaLLM.start(); return; }
+    if (llmLoad.p) return;
+    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1213g'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    llmLoad.p.then(function () { if (go && window.__kaaLLM) window.__kaaLLM.start(); });
+  }
   function aiLoad(go) {
+    llmLoad(go);
     if (window.__kaaAI) { if (go) window.__kaaAI.start(); return; }
     if (aiLoad.p) { if (go) aiLoad.p.then(function () { window.__kaaAI && window.__kaaAI.start(); }); return; }
-    aiLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'ai.js?v=1213f'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    aiLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'ai.js?v=1213g'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     aiLoad.p.then(function () { if (go && window.__kaaAI) window.__kaaAI.start(); });
   }
   function aiPill() {
-    var A = window.__kaaAI, st = A ? A.state : 'off', S = 'align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;font-style:normal;font-weight:700;font-size:12.5px;line-height:1.3;white-space:nowrap;';
+    var A = window.__kaaLLM, st = A ? A.state : 'off', S = 'align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;font-style:normal;font-weight:700;font-size:12.5px;line-height:1.3;white-space:nowrap;';
     if (st === 'ready') return '<i style="' + S + 'background:#3DD68C;color:#0B2A1A">AI 켜짐</i>';
     if (st === 'loading') return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff">AI 준비 중' + (A.pct ? ' ' + A.pct + '%' : '') + '</i>';
     if (st === 'fail') return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff">AI 꺼짐</i>';
+    if (st === 'nogpu') return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff" title="이 기기 브라우저는 문장 AI(그래픽 기능 필요)를 지원하지 않아 기본 답으로 답합니다">기본 답 모드</i>';
     if (!aiPill.t) aiPill.t = setTimeout(function () { aiLoad(true); }, 0);   // 어느 화면에서 열어도 자동으로 켠다
     return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff">AI 준비 중</i>';
   }
@@ -1368,10 +1376,24 @@
   }
 
 
+  /* 문장 AI에 넘길 조회 결과 글: 답 화면의 글자(표는 칸을 ' · '로, 줄을 줄바꿈으로). 도움말 · 못 찾음 · 안내 답은 넘기지 않는다 */
+  function llmCtx(h) {
+    if (typeof h !== 'string' || /찾지 못했습니다|게시 자료에 없습니다|더 필요한 숫자|불러오지 못했습니다|오류가 났습니다/.test(h) || h === HELP) return '';
+    var d = document.createElement('div'); d.innerHTML = h;
+    d.querySelectorAll('button,.chq,script,style').forEach(function (x) { x.remove(); });
+    d.querySelectorAll('tr').forEach(function (tr) { tr.textContent = '\n' + [].map.call(tr.children, function (c) { return c.textContent.trim(); }).join(' · '); });
+    d.querySelectorAll('span,b,small,i,em,strong,td,th').forEach(function (x) { x.insertAdjacentText('beforeend', ' '); });
+    d.querySelectorAll('p,li,div,h4,h5,br').forEach(function (x) { x.insertAdjacentText('beforeend', '\n'); });
+    var t = d.textContent.replace(/[ \t]+/g, ' ').replace(/\n\s*/g, '\n').replace(/\n{2,}/g, '\n').trim();
+    if (t.length < 12 || !/\d/.test(t)) return '';
+    return t.length > 1800 ? t.slice(0, 1800) : t;
+  }
   /* ---------- 화면 ---------- */
   function msgHtml(m) {
     if (m.who === 'u') return '<div class="cbu"><div>' + esc(m.t) + '</div></div>';
-    return '<div class="cba"><span class="chd"></span><div>' + m.h + '</div></div>';
+    var top = m.aiw ? '<p class="cbai w">AI가 답을 정리하는 중입니다<span class="cbd"><i></i><i></i><i></i></span></p>'
+      : m.ai ? '<p class="cbai">' + esc(m.ai) + '</p><p class="cbm cbsrc">근거 자료</p>' : '';
+    return '<div class="cba"><span class="chd"></span><div>' + top + m.h + '</div></div>';
   }
   function render(sec) {
     var head = '<div class="chh"><b><span class="chd"></span>KAA Bot</b><small>게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다 · 베타 버전이라 답이 틀릴 수 있어 숫자는 원본 화면과 함께 확인해 주세요</small></div>';
@@ -1396,7 +1418,15 @@
     load().then(function () {
       var ER = '<p>답을 만드는 중 오류가 났습니다. 다른 표현으로 다시 물어 주세요.</p>';
       Promise.resolve().then(function () { return answer(q); }).catch(function () { return ER; }).then(function (h) {
-        setTimeout(function () { ST.busy = false; ST.msgs.push({ who: 'a', h: h || ER }); if (ST.msgs.length > 40) ST.msgs.splice(0, ST.msgs.length - 40); renderAll(true); }, 350);
+        setTimeout(function () {
+          ST.busy = false; var m = { who: 'a', h: h || ER }; ST.msgs.push(m); if (ST.msgs.length > 40) ST.msgs.splice(0, ST.msgs.length - 40);
+          var ctx = llmCtx(m.h), L = window.__kaaLLM;
+          if (ctx && L && L.state === 'ready') {
+            m.aiw = 1;
+            L.write(q, ctx).then(function (t) { m.aiw = 0; m.ai = t || ''; renderAll(); }, function () { m.aiw = 0; renderAll(); });
+          }
+          renderAll(true);
+        }, 350);
       });
     }, function () { ST.busy = false; ST.msgs.push({ who: 'a', h: '<p>자료를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</p>' }); renderAll(true); });
   }
@@ -1441,5 +1471,6 @@
   if (document.readyState !== 'loading') mount(); else document.addEventListener('DOMContentLoaded', mount);
   window.__kaaBotNorm = norm; window.__kaaBotSplit = splitTwo;
   window.__kaaBotReset = function () { ST.ctx = null; };
+  window.__kaaBotCtx = llmCtx;   // 점검용: 문장 AI에 넘기는 조회 결과 글
   window.__kaaBotAnswer = function (q) { return load().then(function () { return answer(q); }); }; // 점검용(답이 Promise일 수 있음)
 })();
