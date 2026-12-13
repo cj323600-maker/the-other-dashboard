@@ -1396,7 +1396,7 @@
     return '<div class="cba"><span class="chd"></span><div>' + top + m.h + '</div></div>';
   }
   function render(sec) {
-    var head = '<div class="chh"><b><span class="chd"></span>KAA Bot</b><small>게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다 · 베타 버전이라 답이 틀릴 수 있어 숫자는 원본 화면과 함께 확인해 주세요</small></div>';
+    var head = '<div class="chh"><b><span class="chd"></span>KAA Bot</b><small><span class="chl">게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다 · 베타 버전이라 답이 틀릴 수 있어 숫자는 원본 화면과 함께 확인해 주세요</span><span class="chs">베타 버전 · 숫자는 원본 화면과 함께 확인해 주세요</span></small></div>';
     var chips = '<div class="chq">' + QS.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
     if (!ST.open) {
       sec.innerHTML = head + '<div class="chc"><i style="position:absolute;top:14px;right:16px;z-index:2;padding:3px 10px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">BETA</i><canvas class="chglobe" width="440" height="440" aria-hidden="true"></canvas>' +

@@ -65,3 +65,7 @@
 /* 2026-12-13 폰 정리(사용자 지시): 머리 줄 한 줄 · 예시 2개 */
 .cbx{gap:8px}
 @media (max-width:760px){.cbh{flex-wrap:nowrap!important}.cbx{width:auto!important;flex-wrap:nowrap!important;justify-content:flex-end!important;gap:6px!important}.cbx button{padding:5px 12px}.chq button:nth-child(n+3){display:none}}
+
+/* 2026-12-13 폰 홈 설명 한 줄 */
+.chh .chs{display:none}
+@media (max-width:760px){.chh .chl{display:none}.chh .chs{display:inline}}
