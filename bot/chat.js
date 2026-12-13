@@ -1407,12 +1407,26 @@
     } else {
       sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" data-r="0.44" data-k="2" aria-hidden="true"></canvas><b>KAA Bot</b>' +
         '<span class="cbx"><i style="align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">BETA</i>' + aiPill() + '<button type="button" data-act="reset">처음으로</button></span></div>' +
-        '<div class="cbw" role="log" aria-live="polite">' + (ST.msgs.length ? ST.msgs.map(msgHtml).join('') : '<div class="cba"><span class="chd"></span><div><p>회차 · 팀 · 수출 · 유찰 재고 등 ERP 숫자를 물어보세요.</p></div></div>') +
+        '<div class="cbw" role="log" aria-live="polite">' + (ST.msgs.length ? ST.msgs.map(msgHtml).join('') : '<div class="cba"><span class="chd"></span><div><p class="cbi">' + introTxt() + '</p></div></div>') +
         (ST.busy ? '<div class="cba"><span class="chd"></span><div class="cbd"><i></i><i></i><i></i></div></div>' : '') + '</div>' +
         '<form class="cbf"><input type="text" maxlength="120" placeholder="예 11월 팀별 실적" aria-label="질문 입력" value="' + esc(ST.draft) + '"><button type="submit">보내기</button></form>' + chips + '</div>';
       var w = sec.querySelector('.cbw'); if (w) { var la = w.querySelectorAll('.cba'), lu = w.querySelectorAll('.cbu'), last = la[la.length - 1], q = lu[lu.length - 1]; var tgt = (!ST.busy && q && last && last.offsetTop > q.offsetTop) ? q : null; w.scrollTop = tgt ? Math.max(0, tgt.offsetTop - w.offsetTop - 8) : w.scrollHeight; }
     }
     sec.querySelectorAll('canvas.chglobe').forEach(globe);
+    if (ST.open && !ST.msgs.length) introType();
+  }
+  /* 2026-12-13 사용자 지시: 대화를 열면 첫 안내 문구가 타이핑하듯 한 글자씩 나온다(동작 줄이기 설정이면 바로 전체) */
+  var INTRO = '회차 · 팀 · 수출 · 유찰 재고 등 ERP 숫자를 물어보세요.', itT = null;
+  if (ST.ti == null) ST.ti = 0;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) ST.ti = INTRO.length;
+  function introTxt() { return ST.ti >= INTRO.length ? esc(INTRO) : esc(INTRO.slice(0, ST.ti)) + '<span class="cbcur"></span>'; }
+  function introType() {
+    if (itT || ST.ti >= INTRO.length) return;
+    itT = setInterval(function () {
+      ST.ti++; var h = introTxt();
+      document.querySelectorAll('p.cbi').forEach(function (e) { e.innerHTML = h; });
+      if (ST.ti >= INTRO.length || ST.msgs.length) { clearInterval(itT); itT = null; ST.ti = INTRO.length; }
+    }, 38);
   }
   function ask(q, sec) {
     q = String(q || '').trim(); if (!q || ST.busy) return;
@@ -1461,7 +1475,7 @@
     if (b && b.dataset.q) { ask(b.dataset.q, sec); return; }
     if (b && b.dataset.act === 'ai') { aiLoad(true); return; }
     if (b && b.dataset.act === 'open') { ST.open = true; aiLoad(true); renderAll(true); load().catch(function () {}); return; }
-    if (b && b.dataset.act === 'reset') { ST.open = false; ST.ctx = null; ST.msgs = []; ST.draft = ''; renderAll(); return; }
+    if (b && b.dataset.act === 'reset') { ST.ti = 0; ST.open = false; ST.ctx = null; ST.msgs = []; ST.draft = ''; renderAll(); return; }
   });
   document.addEventListener('submit', function (e) {
     var f = e.target; if (!f.classList || !f.classList.contains('cbf')) return;

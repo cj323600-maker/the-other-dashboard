@@ -75,3 +75,6 @@ section.chb{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cbh b,.cbx>*{white-space:nowrap;flex:none}.cbh{min-width:0}
 @media (max-width:760px){.cbh{gap:8px}.cbh canvas.chglobe.sm{width:36px!important;height:36px!important;flex:none}.cbh b{font-size:16px}.cbx button{padding:5px 10px;font-size:13px}.cbx i{font-size:11.5px!important;padding:2px 8px!important;margin-right:0!important}}
 @media (max-width:380px){.cbh canvas.chglobe.sm{display:none}}
+
+/* 2026-12-13 첫 안내 문구 타이핑 커서 */
+p.cbi{min-height:1.5em}.cbcur{display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:#1B64DA;animation:cbcur .8s steps(1) infinite}@keyframes cbcur{50%{opacity:0}}
