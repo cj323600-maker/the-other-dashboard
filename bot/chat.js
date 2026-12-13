@@ -1206,6 +1206,7 @@
   var TEAMW = /출품\s*영업|법인\s*영업|플랫폼\s*매입|플랫폼|코오롱\s*인증\s*중고차(\(시너지\))?|인증\s*중고차|시너지|제휴|(^|[^a-zA-Z])fc(?![a-zA-Z])|법인/gi;
   function follow(q) {
     var c = ST.ctx; if (!c || !c.q) return q;
+    if ((q.match(/20\d\d\s*년/g) || []).length >= 2) return q;  // 연도 둘을 직접 비교하면 앞 질문 주제를 잇지 않는다(2026-12-13)
     var lead = /^(그럼|그러면|그렇다면|그건|그거|그리고|그중|거기서|그때|반대로|근데|그런데|또|then)[\s,]*/i.test(q), body = q.replace(/^(그럼|그러면|그렇다면|그건|그거|그리고|그중|거기서|그때|반대로|근데|그런데|또)[\s,]*/, '');
     var per = body.match(PERW), tm = teamsHit(body), C = KB.tables['수출 국가별 회원사 · 낙찰'].rows, ctry = C.filter(function (r) { var nm = r[0].replace(/\(.*\)/, '').trim(); return nm.length >= 2 && !/미확정/.test(r[0]) && body.indexOf(nm) >= 0; }).map(function (r) { return r[0].replace(/\(.*\)/, '').trim(); });
     var rest = body.replace(PERW, ' ').replace(TEAMW, ' '); ctry.forEach(function (n) { rest = rest.replace(n, ' '); });
