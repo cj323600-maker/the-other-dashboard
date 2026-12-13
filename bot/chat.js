@@ -34,6 +34,39 @@
       'section.chb .cbt th{font-weight:600;letter-spacing:-.01em}section.chb .chq button,section.chb .cbx button{font-weight:550;letter-spacing:-.01em}' +
       'section.chb .chgo,section.chb .cbf button{font-weight:700;letter-spacing:-.015em}section.chb .cbf input{font-weight:450;letter-spacing:-.01em}';
     document.head.appendChild(st);
+
+    var sk = document.createElement('style'); sk.id = 'kaabotskin';
+    sk.textContent = [
+      'section.chb .cba>div{background:linear-gradient(180deg,#14294A,#0F2140)!important;color:#E6EDF8!important;border:1px solid rgba(110,160,240,.38)!important;border-radius:6px 20px 20px 20px!important;padding:15px 17px!important;box-shadow:0 6px 20px rgba(0,0,0,.25)}',
+      'section.chb .cba p,section.chb .cba li{color:#C9D6EA!important}section.chb .cba b{color:#fff!important}',
+      'section.chb .cba>div>p:first-child{font-size:15.5px;color:#C9D6EA!important}',
+      'section.chb .cba .cbm{color:#A9BBD6!important}section.chb .cba a{color:#8CC0FF!important}',
+      'section.chb .cba .up{color:#5BE39F!important}section.chb .cba .dn{color:#FF8A80!important}section.chb .cba .nt{color:#A9BBD6!important}',
+      'section.chb .cbu>div{background:#1B64DA!important;color:#fff!important;border-radius:22px 22px 6px 22px!important;padding:10px 18px!important;font-size:15.5px!important;box-shadow:0 4px 14px rgba(27,100,218,.35)}',
+      'section.chb .cbkt{color:#fff!important;font-size:16px!important;margin:0 0 10px!important}',
+      'section.chb .cbkg{gap:10px!important}',
+      'section.chb .cbkg>div{background:rgba(255,255,255,.035)!important;border:1px solid rgba(120,165,240,.32)!important;border-radius:16px!important;padding:11px 14px!important}',
+      'section.chb .cbkg span{color:#8FB8F5!important;font-weight:700!important}section.chb .cbkg b{color:#fff!important;font-size:23px!important}section.chb .cbkg small{color:#A9BBD6!important}',
+      'section.chb .cbkc{background:rgba(255,255,255,.09)!important;color:#E3EAF5!important;border-radius:14px!important;padding:11px 14px!important;margin:10px 0 0!important;font-size:14px!important;line-height:1.6}',
+      'section.chb .cbs{color:#8FA4C2!important;margin-top:10px!important}',
+      'section.chb .cbrl{display:flex;flex-direction:column;gap:9px;margin:10px 0 4px}',
+      'section.chb .cbr{border:1px solid rgba(120,165,240,.32);border-radius:16px;padding:11px 14px;background:rgba(255,255,255,.03)}',
+      'section.chb .cbr.tot{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}section.chb .cbr.tot .cbrk{color:#fff!important}',
+      'section.chb .cbrh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}',
+      'section.chb .cbrk{color:#7FB2FF!important;font-size:15px;font-weight:700;min-width:0;overflow-wrap:anywhere}',
+      'section.chb .cbrv{color:#fff;font-size:19px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}',
+      'section.chb .cbrv em{font-style:normal;font-size:12.5px;font-weight:600;color:#A9BBD6;margin-right:6px}',
+      'section.chb .cbrc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
+      'section.chb .cbrc span{background:rgba(0,0,0,.28);border:1px solid rgba(120,165,240,.22);border-radius:10px;padding:4px 10px;font-size:13.5px;color:#E3EAF5;font-variant-numeric:tabular-nums}',
+      'section.chb .cbrc span em{font-style:normal;color:#9FB4D3;margin-right:5px}section.chb .cbrc span.up{color:#5BE39F}section.chb .cbrc span.dn{color:#FF8A80}',
+      'section.chb .cbtd{margin-top:8px}section.chb .cbtd summary{cursor:pointer;display:inline-block;list-style:none;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:13.5px;color:#E3EAF5;font-weight:600}',
+      'section.chb .cbtd summary::-webkit-details-marker{display:none}',
+      'section.chb .cbt th{background:#1B3A66!important;color:#fff!important}section.chb .cbt td{color:#E3EAF5!important;border-bottom:1px solid rgba(255,255,255,.08)!important}',
+      'section.chb .cbl li{color:#C9D6EA!important}section.chb .cbai{background:rgba(255,255,255,.09)!important;color:#fff!important;border:1px solid rgba(120,165,240,.3)!important;border-radius:14px;padding:11px 14px}',
+      '@media (min-width:1000px){section.chb .cbrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}section.chb .cbr.tot{grid-column:1/-1}}',
+      '@media (max-width:760px){section.chb .cba>div{padding:13px 13px!important}section.chb .cbrv{font-size:17px}section.chb .cbkg b{font-size:20px!important}}'
+    ].join('');
+    document.head.appendChild(sk);
   })();
 
   /* ---------- 질문 해석 ---------- */
@@ -90,7 +123,36 @@
   }
 
   /* ---------- 답 만들기 ---------- */
+  /* 2026-12-14 사용자 지시("Bot 답변 디자인을 카드형으로, 딴 표만 성의 없이 보내지 말고"): 표는 줄마다 카드(왼쪽 이름 · 오른쪽 큰 숫자 · 아래 항목 칩)로 보여 주고, 12줄이 넘으면 앞 6장 + 전체 표 접기 */
+  function cUnit(c) { var m = /\(([^)]+)\)\s*$/.exec(c || ''); return m ? m[1] : ''; }
+  function cLab(c) { return String(c || '').replace(/\s*\([^)]*\)\s*$/, ''); }
+  function cFmt(v, i, cols, num) {
+    if (typeof v !== 'number') return String(v == null ? '' : v);
+    var u = cUnit(cols[i]);
+    if (num && num[i] === 'p') return p1(v);
+    return n0(v) + (u === '%' ? '%' : /^(대|개소|만원|억원|회|위|명|건|개|종|개국|원|%p|bp)$/.test(u) ? u : '');
+  }
+  function cards(cols, rows, num) {
+    var ni = -1; for (var j = 1; j < cols.length; j++) { if (rows.some(function (r) { return typeof r[j] === 'number'; })) { ni = j; break; } }
+    return '<div class="cbrl">' + rows.map(function (r) {
+      var keyN = ni > 0 ? ni : 1, key = r.slice(0, keyN).filter(function (v) { return v !== '' && v != null; }).map(function (v, i) { return cFmt(v, i, cols, num); }).join(' · ');
+      var big = ni > 0 ? '<span class="cbrv"><em>' + esc(cLab(cols[ni])) + '</em>' + esc(cFmt(r[ni], ni, cols, num)) + '</span>' : '';
+      var ch = '';
+      for (var i = (ni > 0 ? ni + 1 : 1); i < cols.length; i++) {
+        var v = r[i]; if (v === '' || v == null) continue; var t = cFmt(v, i, cols, num), k = /^▼/.test(t) ? ' dn' : /^\+/.test(t) ? ' up' : '';
+        ch += '<span class="' + k + '"><em>' + esc(cLab(cols[i])) + '</em>' + esc(t) + '</span>';
+      }
+      return '<div class="cbr' + (/^(합계|전체|전사|계|총계)$/.test(String(r[0])) ? ' tot' : '') + '"><div class="cbrh"><b class="cbrk">' + esc(key) + '</b>' + big + '</div>' + (ch ? '<div class="cbrc">' + ch + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
   function table(cols, rows, num, opt) {
+    if (rows.length && cols.length >= 2 && cols.length <= 12) {
+      if (rows.length <= 12) return cards(cols, rows, num);
+      return cards(cols, rows.slice(0, 6), num) + '<details class="cbtd"><summary>전체 ' + n0(rows.length) + '줄 표로 보기</summary>' + table0(cols, rows, num, opt) + '</details>';
+    }
+    return table0(cols, rows, num, opt);
+  }
+  function table0(cols, rows, num, opt) {
     opt = opt || [];
     var h = '<div class="cbt"><table><thead><tr>' + cols.map(function (c, i) { return '<th' + (opt.indexOf(i) >= 0 ? ' class="op"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
     rows.forEach(function (r) {
@@ -1116,7 +1178,8 @@
     var me0 = memIntent(q); if (me0) return me0;
     var wy0 = whyIntent(q, Ts); if (wy0) return wy0;
     if (/오늘\s*(은|이)?\s*(날짜|며칠|몇\s*일|무슨\s*요일)|지금\s*몇\s*일/.test(q)) { var nd = new Date(Date.now() + 9 * 36e5), ds = nd.toISOString().slice(0, 10); return '<p><b>오늘은 ' + ds.slice(0, 4) + '년 ' + (+ds.slice(5, 7)) + '월 ' + (+ds.slice(8, 10)) + '일(' + '일월화수목금토'[nd.getUTCDay()] + ')입니다.</b> 가장 최근 경매 회차는 ' + md(lastDate()) + '입니다.</p>'; }
-    if (!Ts.length && (o.md || /지난\s*주|전\s*주/.test(q)) && !o.year && /보다|대비/.test(q) && /늘|줄|올랐|떨어|빠졌|많|적|어때|차이/.test(q) && !/국가|나라|수출|매출|이익|목표|환율|금리/.test(q)) { var Rr = rounds(), r0 = findRound(o), rl = Rr[Rr.length - 1]; if (r0 && r0[0] !== rl[0]) { var rc = ansPeriodCmp(null, { t: md(r0[0]), f: function (d) { return d === r0[0]; } }, { t: md(rl[0]), f: function (d) { return d === rl[0]; } }); if (rc) return rc; } }
+    if (!Ts.length && (o.md || /지난\s*주|전\s*주/.test(q)) && !o.year && /보다|대비/.test(q) && /늘|줄|올랐|떨어|빠졌|많|적|어때|차이/.test(q) && !/국가|나라|수출|매출|이익|목표|환율|금리/.test(q)) { var Rr = rounds(), r0 = findRound(o), rl = Rr[Rr.length - 1]; if (r0 && r0[0] === rl[0] && Rr.length > 1) { rl = r0; r0 = Rr[Rr.length - 2]; }   /* 2026-12-14: 이번 주 경매 전에는 '지난주보다' = 최근 회차와 그 앞 회차 비교 */
+      if (r0 && r0[0] !== rl[0]) { var rc = ansPeriodCmp(null, { t: md(r0[0]), f: function (d) { return d === r0[0]; } }, { t: md(rl[0]), f: function (d) { return d === rl[0]; } }); if (rc) return rc; } }
     var p0 = predIntent(q, o); if (p0) return p0;
     var iv0 = invIntent(q); if (iv0) return iv0;
     var rg0 = regIntent(q); if (rg0) return rg0;
