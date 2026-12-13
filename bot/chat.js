@@ -590,6 +590,9 @@
     s = s.replace(/(^|\s)(1[0-2]|0?[1-9])([0-3]\d)(?=\s*(회차|경매))/g, function (x, a, mo, d) { return a + (+mo) + '/' + (+d) + ' '; });
     s = s.replace(/전\s*달(?!하|받|드|해|됐|된|이\s*안)/g, '지난달').replace(/yoy/gi, '전년 대비').replace(/mom|전월\s*비(?!교)/gi, '지난달 이번달 비교');
     s = s.replace(/올\s*한\s*해|연초\s*부터|올해\s*들어(서)?|금년\s*들어(서)?|올\s*들어/g, '올해 ').replace(/(\d{1,2}\s*월|하반기|상반기|분기)\s*들어(서)?/g, '$1 ').replace(/누계/g, '누적').replace(/지금\s*까지|현재\s*까지|여태(까지)?/g, ' ');
+    /* 2026-12-14 03시 점검: 같은 분기 · 이번 분기, 분기 질문의 '비교'는 분기 답(전년 같은 기간 대비 포함)으로 */
+    try { var cq = Math.ceil(+lastDate().slice(5, 7) / 3); s = s.replace(/(작년|전년도?|지난해)\s*(같은|동)\s*분기/g, '올해 ' + cq + '분기 ').replace(/(이번|올|금|같은|현재|이)\s*분기/g, cq + '분기 '); } catch (e) {}
+    if (/[1-4]\s*분기|상반기|하반기/.test(s)) s = s.replace(/(이?랑|와|과|하고)?\s*비교(해\s*줘|해\s*봐|하면|해|좀)?/g, ' ');
     s = s.replace(/(최근|지난)\s*(한|1)\s*(달|개월)/g, '최근 4주 ');
     s = s.replace(/여름(철)?(에)?/g, '6~8월 ').replace(/연말(에)?/g, '12월 ').replace(/연초(에)?/g, '1월 ');
     if (LY === 2026) s = s.replace(/추석\s*(주간|주|연휴|때)?(\s*(경매|회차))?/g, '9/22 회차 ');
@@ -770,6 +773,13 @@
       table([byMonth ? '월' : '경매일', '출품(대)', '낙찰(대)', '낙찰률(%)'], S.slice(0, 10), [0, 0, 0, 'p']) + src('출품 및 낙찰 추이(낙찰취소 반영 공식 값)');
   }
   function ansSpan(sp, o, q) {
+    /* 2026-12-14 03시 점검: 두 기간 비교(1분기 · 2분기, 상반기 · 하반기) */
+    var qq = (q || '').match(/[1-4]\s*분기/g) || [], sps = null;
+    if (qq.length === 2) sps = qq.map(function (x) { var k = +x.match(/[1-4]/)[0]; return { y: sp.y, a: k * 3 - 2, b: k * 3, t: sp.y + '년 ' + k + '분기' }; });
+    else if (/상반기/.test(q || '') && /하반기/.test(q || '')) sps = [{ y: sp.y, a: 1, b: 6, t: sp.y + '년 상반기' }, { y: sp.y, a: 7, b: 12, t: sp.y + '년 하반기' }];
+    if (sps) { var A = sum(spanRows(sps[0])), B = sum(spanRows(sps[1]));
+      if (A.c && B.c) return kp(sps[1].t + ' · ' + sps[0].t + ' 대비', [['출품', n0(B.n) + '대', diffTxt(B.n, A.n, '대'), sps[0].t + ' ' + n0(A.n) + '대'], ['낙찰', n0(B.w) + '대', diffTxt(B.w, A.w, '대'), sps[0].t + ' ' + n0(A.w) + '대'], ['낙찰률', p1(B.p), dP(B.p, A.p), sps[0].t + ' ' + p1(A.p)]]) +
+        table(['기간', '회차(회)', '출품(대)', '낙찰(대)', '낙찰률(%)'], [[sps[0].t, A.c, A.n, A.w, A.p], [sps[1].t, B.c, B.n, B.w, B.p]], [0, 0, 0, 0, 'p']) + src('출품 및 낙찰 추이(낙찰취소 반영 공식 값)'); }
     var rs = spanRows(sp); if (!rs.length) return '<p>' + esc(sp.t) + ' 경매 회차 자료가 없습니다. 자료 범위는 ' + rounds()[0][0] + ' ~ ' + lastDate() + '입니다.</p>';
     var s = sum(rs), t = null;
     if (!sp.rs) { var py = rounds().filter(function (r) { return r[1] === sp.y - 1 && r[2] >= sp.a && r[2] <= sp.b && r[0].slice(5) <= rs[rs.length - 1][0].slice(5); }); if (py.length) t = sum(py); }
