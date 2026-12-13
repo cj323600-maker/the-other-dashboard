@@ -1249,7 +1249,7 @@
     if (ys.length === 1 && ys[0] === LY - 1 && /보다|대비|비교/.test(q)) ys.push(LY);
     if (ys.length === 2 && !o.md && !/국가|나라|수출|환율|금리|매출\s*이익|목표|점유율|경매장/.test(q)) {
       var ya = Math.min(ys[0], ys[1]), yb = Math.max(ys[0], ys[1]), lim = yb === LY ? lastDate().slice(5) : '12-31', mo = o.month;
-      var r2 = ansPeriodCmp(T, { t: ya + '년' + (mo ? ' ' + mo + '월' : yb === LY ? '(같은 기간)' : ''), f: function (d) { return +d.slice(0, 4) === ya && (mo ? +d.slice(5, 7) === mo : d.slice(5) <= lim); } }, { t: yb + '년' + (mo ? ' ' + mo + '월' : ''), f: function (d) { return +d.slice(0, 4) === yb && (mo ? +d.slice(5, 7) === mo : true); } });
+      PCQ = q; var r2 = ansPeriodCmp(T, { t: ya + '년' + (mo ? ' ' + mo + '월' : yb === LY ? '(같은 기간)' : ''), f: function (d) { return +d.slice(0, 4) === ya && (mo ? +d.slice(5, 7) === mo : d.slice(5) <= lim); } }, { t: yb + '년' + (mo ? ' ' + mo + '월' : ''), f: function (d) { return +d.slice(0, 4) === yb && (mo ? +d.slice(5, 7) === mo : true); } });
       if (r2) return r2;
     }
     if (T && cmpw && /지난\s*주|전\s*주|직전|지난\s*(회차|경매)|얼마나\s*(줄|늘)/.test(q)) {   // 최근 회차와 그 전 회차
@@ -1309,6 +1309,7 @@
   function follow(q) {
     var c = ST.ctx; if (!c || !c.q) return q;
     if ((q.match(/20\d\d\s*년/g) || []).length >= 2) return q;  // 연도 둘을 직접 비교하면 앞 질문 주제를 잇지 않는다(2026-12-13)
+    if (/(1[0-2]|[1-9])\s*월/.test(q) && /작년|전년|지난해/.test(q) && /비교|대비/.test(q)) return q;  // 2026-12-14 09시: 전년 같은 달 비교는 그 자체로 완결
     var lead = /^(그럼|그러면|그렇다면|그건|그거|그리고|그중|거기서|그때|반대로|근데|그런데|또|then)[\s,]*/i.test(q), body = q.replace(/^(그럼|그러면|그렇다면|그건|그거|그리고|그중|거기서|그때|반대로|근데|그런데|또)[\s,]*/, '');
     var per = body.match(PERW), tm = teamsHit(body), C = KB.tables['수출 국가별 회원사 · 낙찰'].rows, ctry = C.filter(function (r) { var nm = r[0].replace(/\(.*\)/, '').trim(); return nm.length >= 2 && !/미확정/.test(r[0]) && body.indexOf(nm) >= 0; }).map(function (r) { return r[0].replace(/\(.*\)/, '').trim(); });
     var rest = body.replace(PERW, ' ').replace(TEAMW, ' '); ctry.forEach(function (n) { rest = rest.replace(n, ' '); });
@@ -1356,6 +1357,7 @@
   /* 일상 말 → 봇이 아는 낱말(규칙이 엉뚱한 답을 내던 질문) */
   var SYN = [
     [/경매\s*(횟수|회수)/g, '경매 몇 회'],   // 2026-12-14 05시
+    [/(?:올해\s*)?(1[0-2]|[1-9])\s*월\s*(?:작년|전년)\s*\1\s*월\s*(?:이랑|과|와|하고)?\s*(?:대비|비교)\S*/, '올해 $1월 경매 출품 낙찰 전년 같은 달 대비'],   // 2026-12-14 09시
     [/작년\s*(1[0-2]|[1-9])\s*월\s*(이랑|과|와|하고|대비|보다)?\s*비교\S*/, '올해 $1월 경매 출품 낙찰 전년 같은 달 대비'], [/^(지금\s*)?(우리\s*)?재고\s*(몇\s*대|얼마\S*|현황|규모)?\s*(있어|있나|돼|야|이야)?\S*\s*[?？]*$/, 'ERP 재고 자산'],
     [/(월보|월간\s*보고|마감\s*월보)\s*(요약|정리|핵심)\S*/, '$1 결론'],
     [/(현재\s*)?유찰\s*재고\s*판정\s*별\S*(\s*대수)?/, '유찰 재고 몇 대'],
