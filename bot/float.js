@@ -34,6 +34,10 @@
     '.kbl.dock .kbt,.kbl.kin .kbt{font-size:14.5px;font-weight:800;letter-spacing:-.01em}.kbl.dock .kbt b,.kbl.kin .kbt b{color:#8FC0FF;font-weight:700;margin-left:5px}' +
     '.kbl.dock>i,.kbl.kin>i{position:static!important;margin-left:2px;font-size:11px!important;padding:2px 7px!important}' +
     'html.kbdock body{padding-bottom:58px}' +
+    /* 2026-12-13 사용자 확정 B안: 폰 아래 탭 위 둥근 지구 단추(56px), 오른쪽 위 작은 AI 딱지 */
+    '.kbl.dock{width:56px!important;height:56px!important;padding:0!important;border-radius:50%!important;right:14px;justify-content:center;background:radial-gradient(60% 60% at 50% 38%,#1B4C8F,#071733)!important;border:1px solid rgba(143,192,255,.55)!important;box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 4px rgba(27,100,218,.18)!important;backdrop-filter:none;-webkit-backdrop-filter:none}' +
+    '.kbl.dock .kbt{display:none}.kbl.dock .kbo{width:44px!important;height:44px!important;border:0!important;box-shadow:none!important;background:none!important}.kbl.dock .kbo canvas{width:44px!important;height:44px!important}' +
+    '.kbl.dock>i{position:absolute!important;top:-6px!important;right:-8px!important;margin:0!important;font-size:11px!important;padding:2px 7px!important}' +
     '@media (prefers-reduced-motion:reduce){.kbo{animation:none}}' +
     '.kbp{position:fixed;z-index:1000;top:14px;right:14px;width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;border-radius:24px;display:none;box-shadow:0 18px 50px rgba(0,0,0,.55)}' +
     '.kbp.on{display:block}' +
@@ -49,7 +53,7 @@
   document.head.appendChild(st);
 
   var L = document.createElement('button'); L.type = 'button'; L.className = 'kbl'; L.setAttribute('aria-label', 'KAA Bot 대화 열기');
-  L.innerHTML = '<span class="kbo"><canvas width="160" height="160" data-r="0.44" data-k="2.2" aria-hidden="true"></canvas></span><span class="kbt">KAA Bot<b>물어보기</b></span><i style="position:absolute;top:-9px;right:6px;padding:2px 8px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">BETA</i>';
+  L.innerHTML = '<span class="kbo"><canvas width="160" height="160" data-r="0.44" data-k="2.2" aria-hidden="true"></canvas></span><span class="kbt">KAA Bot<b>물어보기</b></span><i style="position:absolute;top:-9px;right:6px;padding:2px 8px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">AI</i>';
   var P = document.createElement('div'); P.className = 'kbp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'KAA Bot');
   P.innerHTML = '<button type="button" class="kbx" aria-label="닫기">×</button><section class="chb"></section>';
 
