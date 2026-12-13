@@ -8,7 +8,7 @@
   if (window.__kaaFloat) return; window.__kaaFloat = 1;
   var S = document.currentScript, B = (S && S.src || '').replace(/[^\/]*$/, '');
   if (!B) return;
-  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'chat.css?v=1213g'; document.head.appendChild(css);
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = B + 'chat.css?v=1213h'; document.head.appendChild(css);
   var st = document.createElement('style');
   st.textContent =
     '.kbl{position:absolute;z-index:40;display:inline-flex;align-items:center;gap:0;height:36px;padding:0 16px 0 54px;border-radius:999px;border:1px solid #2F4E80;background:linear-gradient(135deg,#12325F,#081A36);color:#EAF0F8;font:800 14.5px "Pretendard Variable",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 0 rgba(78,161,255,.0);white-space:nowrap;transition:border-color .16s,box-shadow .16s}' +
@@ -26,6 +26,14 @@
     '.kbl.mob{position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));width:62px;height:62px;padding:0;border-radius:50%;justify-content:center;z-index:55;border:0;background:none;box-shadow:none}' +
     '.kbl.mob .kbo{left:0;top:0;margin:0;width:62px;height:62px}.kbl.mob .kbo canvas{width:62px;height:62px}.kbl.mob .kbt{display:none}' +
     '.kbl.mob::after{content:"KAA Bot";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#1B64DA;color:#FFFFFF;font:800 10.5px/1 "Pretendard Variable",sans-serif;padding:3px 7px;border-radius:999px;white-space:nowrap}' +
+    /* 2026-12-13 폰 단추 다시 그림(사용자 지시 "촌스럽다, 홈처럼 세련되게"): 화면 폭 막대 대신 오른쪽 작은 알약, 구는 안쪽, BETA는 글자 옆 */
+    '.kbl.dock,.kbl.kin{left:auto!important;right:12px;width:auto!important;height:46px;padding:0 14px 0 7px;gap:9px;border:1px solid rgba(143,192,255,.35);background:rgba(8,22,46,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(0,0,0,.45)}' +
+    '.kbl.kin{margin:8px 0 2px auto;display:flex}' +
+    '.kbl.dock .kbo,.kbl.kin .kbo{position:relative;left:0;top:0;margin:0;width:32px;height:32px;flex:none;border-color:#4A78B8;box-shadow:0 0 10px rgba(78,161,255,.35);animation:none}' +
+    '.kbl.dock .kbo canvas,.kbl.kin .kbo canvas{width:32px;height:32px}' +
+    '.kbl.dock .kbt,.kbl.kin .kbt{font-size:14.5px;font-weight:800;letter-spacing:-.01em}.kbl.dock .kbt b,.kbl.kin .kbt b{color:#8FC0FF;font-weight:700;margin-left:5px}' +
+    '.kbl.dock>i,.kbl.kin>i{position:static!important;margin-left:2px;font-size:11px!important;padding:2px 7px!important}' +
+    'html.kbdock body{padding-bottom:58px}' +
     '@media (prefers-reduced-motion:reduce){.kbo{animation:none}}' +
     '.kbp{position:fixed;z-index:1000;top:14px;right:14px;width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;border-radius:24px;display:none;box-shadow:0 18px 50px rgba(0,0,0,.55)}' +
     '.kbp.on{display:block}' +
@@ -83,7 +91,7 @@
 
   function start() {
     document.body.appendChild(L); document.body.appendChild(P);
-    var c = document.createElement('script'); c.src = B + 'chat.js?v=1213g'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
+    var c = document.createElement('script'); c.src = B + 'chat.js?v=1213h'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
     place(); addEventListener('resize', place); addEventListener('orientationchange', function () { setTimeout(place, 200); }); document.addEventListener('change', function () { setTimeout(place, 30); });
     setTimeout(place, 400); setTimeout(place, 1800);
   }

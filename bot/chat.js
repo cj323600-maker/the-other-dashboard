@@ -1242,12 +1242,12 @@
   }
   function aiPill() {
     var A = window.__kaaLLM, st = A ? A.state : 'off', S = 'align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;font-style:normal;font-weight:700;font-size:12.5px;line-height:1.3;white-space:nowrap;';
-    if (st === 'ready') return '<i style="' + S + 'background:#3DD68C;color:#0B2A1A">AI 켜짐</i>';
+    if (st === 'ready') return '';
     if (st === 'loading') return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff">AI 준비 중' + (A.pct ? ' ' + A.pct + '%' : '') + '</i>';
-    if (st === 'fail') return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff">AI 꺼짐</i>';
-    if (st === 'nogpu') return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff" title="이 기기 브라우저는 문장 AI(그래픽 기능 필요)를 지원하지 않아 기본 답으로 답합니다">기본 답 모드</i>';
+    if (st === 'fail') return '';
+    if (st === 'nogpu') return '';
     if (!aiPill.t) aiPill.t = setTimeout(function () { aiLoad(true); }, 0);   // 어느 화면에서 열어도 자동으로 켠다
-    return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff">AI 준비 중</i>';
+    return '';
   }
   window.addEventListener('kaa-ai', function () { if (ST.open) { ST.draft = (document.querySelector('section.chb .cbf input') || {}).value || ST.draft; renderAll(); } });
   /* 일상 말 → 봇이 아는 낱말(규칙이 엉뚱한 답을 내던 질문) */
@@ -1405,9 +1405,9 @@
     } else {
       sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" data-r="0.44" data-k="2" aria-hidden="true"></canvas><b>KAA Bot</b>' +
         '<span class="cbx"><i style="align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;background:#FFD666;color:#1A1A1A;font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">BETA</i>' + aiPill() + '<button type="button" data-act="reset">처음으로</button></span></div>' +
-        '<div class="cbw" role="log" aria-live="polite">' + (ST.msgs.length ? ST.msgs.map(msgHtml).join('') : '<div class="cba"><span class="chd"></span><div><p>회차 · 월 · 연도 · 팀 · 수출 국가 · 유찰 재고, 월간보고 · 환경모니터 · 국내 경매장 시장 · KAI · 출품 구조 분석, 지난 보관본(예 12/3 일보 총평)까지 물어보세요.</p></div></div>') +
+        '<div class="cbw" role="log" aria-live="polite">' + (ST.msgs.length ? ST.msgs.map(msgHtml).join('') : '<div class="cba"><span class="chd"></span><div><p>회차 · 팀 · 수출 · 유찰 재고 등 ERP 숫자를 물어보세요.</p></div></div>') +
         (ST.busy ? '<div class="cba"><span class="chd"></span><div class="cbd"><i></i><i></i><i></i></div></div>' : '') + '</div>' +
-        '<form class="cbf"><input type="text" maxlength="120" placeholder="예 11월 팀별 출품 · 낙찰 알려줘" aria-label="질문 입력" value="' + esc(ST.draft) + '"><button type="submit">보내기</button></form>' + chips + '</div>';
+        '<form class="cbf"><input type="text" maxlength="120" placeholder="예 11월 팀별 실적" aria-label="질문 입력" value="' + esc(ST.draft) + '"><button type="submit">보내기</button></form>' + chips + '</div>';
       var w = sec.querySelector('.cbw'); if (w) { var la = w.querySelectorAll('.cba'), lu = w.querySelectorAll('.cbu'), last = la[la.length - 1], q = lu[lu.length - 1]; var tgt = (!ST.busy && q && last && last.offsetTop > q.offsetTop) ? q : null; w.scrollTop = tgt ? Math.max(0, tgt.offsetTop - w.offsetTop - 8) : w.scrollHeight; }
     }
     sec.querySelectorAll('canvas.chglobe').forEach(globe);
