@@ -318,6 +318,11 @@
     function sum(rs) { var a = { n: 0, w: 0, l: 0, rp: 0 }; rs.forEach(function (r) { a.n += r[3]; a.w += r[4]; a.l += r[5]; a.rp += r[6] + r[7]; }); return a; }
     if ((m = o.q.match(/(\d{1,3})\s*회(?:차)?(?![가-힣]*원)/))) { sel = R.filter(function (r) { return r[0] === +m[1]; }); ttl = m[1] + '회차 공매'; }
     else if (o.month) { sel = R.filter(function (r) { return +r[1].slice(0, 4) === (o.year || LY) && +r[1].slice(5, 7) === o.month; }); ttl = o.month + '월 공매(시작일 기준, 일보와 같음)'; }
+    else if ((m = o.q.match(/낙찰\s*률\S*\s*(제일|가장)\s*(높|낮)|(제일|가장)\s*(높|낮)\S*\s*낙찰\s*률/))) {   // 2026-12-14 05시: 공매 낙찰률 순위(종료분 10대 이상)
+      var lw = /낮/.test(m[2] || m[4]), rr = function (r) { return r[4] / (r[4] + r[5]) * 100; };
+      sel = R.filter(function (r) { return r[4] + r[5] >= 10; }).slice().sort(function (x, y) { return lw ? rr(x) - rr(y) : rr(y) - rr(x); }).slice(0, 5); ttl = '공매 낙찰률 ' + (lw ? '낮은' : '높은') + ' 회차 순';
+      var t1 = sel[0]; if (t1) return '<p><b>' + esc(ttl) + ' · 1위 ' + t1[0] + '회차 낙찰률 ' + p1(rr(t1)) + '</b>(낙찰 ÷ (낙찰 + 유찰), 종료 10대 이상 회차)</p>' +
+        table(['회차', '종료일', '출품(대)', '낙찰(대)', '유찰(대)', '낙찰률(%)'], sel.map(function (r) { return [r[0] + '회차', md(r[2]), r[3], r[4], r[5], rr(r)]; }), [0, 0, 0, 0, 0, 'p']) + src(T.desc); }
     else if ((m = o.q.match(/(유찰|낙찰|출품|응찰|입찰)\S*\s*(제일|가장)\s*(많|적)|(제일|가장)\s*(많|적)\S*\s*(유찰|낙찰|출품|응찰|입찰)/))) {   // 2026-12-14: 공매 회차 순위
       var kk = m[1] || m[6], few = /적/.test(m[3] || m[5]), ci = { '출품': 3, '낙찰': 4, '유찰': 5, '응찰': 8, '입찰': 9 }[kk];
       sel = R.filter(function (r) { return r[ci] != null; }).slice().sort(function (x, y) { return few ? x[ci] - y[ci] : y[ci] - x[ci]; }).slice(0, 5); ttl = '공매 ' + kk + ' ' + (few ? '적은' : '많은') + ' 회차 순';
@@ -1088,7 +1093,7 @@
   }
   function pubDetail(q) {   // 공매 응찰 · 입찰 · 최종 낙찰률 · 출품처
     if (!/공매/.test(q)) return null;
-    if (/\d{1,3}\s*회(?!원)/.test(q) || /(?:^|[^\d])(1[0-2]|[1-9])\s*월/.test(q) || /(제일|가장)\s*(많|적)/.test(q)) return null;   // 2026-12-14: 회차 · 월 · 순위는 공매 회차별 표(ansPub)로
+    if (/\d{1,3}\s*회(?!원)/.test(q) || /(?:^|[^\d])(1[0-2]|[1-9])\s*월/.test(q) || /(제일|가장)\s*(많|적|높|낮)/.test(q)) return null;   // 2026-12-14: 회차 · 월 · 순위는 공매 회차별 표(ansPub)로
     var L = linesOf('일간보고'), i0 = -1, k; for (k = 0; k < L.length; k++) if (/^전체 공매 출품/.test(L[k])) { i0 = k; break; }
     if (i0 < 0) return null;
     if (/응찰|입찰|최종|참여\s*회원/.test(q)) { var ls = L.slice(i0, i0 + 8).filter(function (l) { return /^(전체 공매 출품|최종 낙찰률|응찰|입찰)/.test(l); }).map(function (l) { return { l: l.replace(/^(전체 공매 출품|최종 낙찰률 \(공매 \+ 경매\)|응찰 회원|입찰 · [\d~]+회차)/, '$1 '), d: '일간보고 공매 현황' }; }); if (ls.length) return '<p><b>공매 현황(누적)</b></p>' + lst(ls); }
@@ -1339,6 +1344,7 @@
   window.addEventListener('kaa-ai', function () { if (ST.open) { ST.draft = (document.querySelector('section.chb .cbf input') || {}).value || ST.draft; renderAll(); } });
   /* 일상 말 → 봇이 아는 낱말(규칙이 엉뚱한 답을 내던 질문) */
   var SYN = [
+    [/경매\s*(횟수|회수)/g, '경매 몇 회'],   // 2026-12-14 05시
     [/작년\s*(1[0-2]|[1-9])\s*월\s*(이랑|과|와|하고|대비|보다)?\s*비교\S*/, '올해 $1월 경매 출품 낙찰 전년 같은 달 대비'], [/^(지금\s*)?(우리\s*)?재고\s*(몇\s*대|얼마\S*|현황|규모)?\s*(있어|있나|돼|야|이야)?\S*\s*[?？]*$/, 'ERP 재고 자산'],
     [/(월보|월간\s*보고|마감\s*월보)\s*(요약|정리|핵심)\S*/, '$1 결론'],
     [/(현재\s*)?유찰\s*재고\s*판정\s*별\S*(\s*대수)?/, '유찰 재고 몇 대'],
