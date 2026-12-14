@@ -58,7 +58,7 @@
     var bq = 0; window.__kaaBotQ = function (txt) { bq++; post({ t: "b", sid: sid, n: bq }); if (txt) sealQ(txt, bq); };
     // 2026-12-14 사용자 지시("그 질문을 데이터로 계속 축적하고 업그레이드"): 질문 글은 공개 통로에 원문으로 보내지 않고
     // 숫자 긴 줄 · 전자우편 · 전화번호 모양을 가린 뒤 공개 열쇠로 잠가(RSA-OAEP + AES-GCM) 암호문만 보냄. 푸는 열쇠는 비공개 저장소에만 있음.
-    var QPUB = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq5Mc4v9IwZBNOivXYiB8Wo+QDH1knNwHq4TGyih8lVyA9hTHQyvVGb+BXWBB4eHfbT+qGccuV8AOPCVkhQU0gXGZln4pvLVh0HSpvos5m4pM8dLs28EclRDfp9rgR+svsaXd4QF70HmdBUGrb5DbfffurrG32W3Th1pkOLEUgdt5G5xLiDWMgp9qZZlaiyQNo6PUmS6te3Rsu/wd3t2cuXnszSD+aq/aAcMD7kKySwX58CGkYzJvPvPnw/oP3pKEr+ZqzHtSBjtRNXmrgV7XkzU9UU5xcpxqVm0OUXvKc9YobNMO6K4dy7ATsSvOOKOt238bXj0yJafOPiW3KnQtBQIDAQAB";
+    var QPUB = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx+Gk5wgJD13GxAYliHOsrtkSDH4ijY9mCwyWrRW5FHKWXb47zyDPnpgj7IuCyVa4kzIWu7364JrnNfV4aUHsg4fEH2LabMl3totvZUOHPT8hVTP1w5TnRu1WsRPPGwDACaSK7ib9Hd00PwEtm2dIJYwBK+E3w0Lu/shwK2MBXacKI0MtGUlScC8AOA+jMu7iyd1tyWJ5bb46MdPGwIlO2Usq5GUGe/N4Rd1tgws2XxIWM8E9Ei2M7MGh2qBKb6c+KHfalt2ysP8GHqCtXT3r3uUMH1MBmRzf+qw+XKMKr7h/B7icrSibUHEFE/UR7PLI/IcKgaVIp7MgMcb9jLC0BwIDAQAB";
     var sealQ = function (txt, k) {
       try {
         var C = window.crypto && crypto.subtle; if (!C) return;
