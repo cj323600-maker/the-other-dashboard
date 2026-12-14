@@ -527,7 +527,7 @@
       if (m && cur && !rows.some(function (r) { return r[0] === cur; })) rows.push([cur, +m[1].replace(/,/g, ''), +m[2].replace(/,/g, ''), +m[3]]);
     });
     if (!rows.length) return null;
-    var tk = (q.match(/[가-힣A-Za-z]{2,}/g) || []).filter(function (w) { return !/^(타|경매장|다른|최근|평균|낙찰률|낙찰율|낙찰|출품|얼마|몇|대수|주간|알려줘|비교|어때|기준)$/.test(w) && !/^(경매장|낙찰|출품|평균|최근)/.test(w); }); var f = rows.filter(function (r) { var nm = r[0].replace(/\s/g, ''); return tk.some(function (w) { return nm.toLowerCase().indexOf(w.toLowerCase()) >= 0; }) || (/케이카|k\s*car/i.test(q) && /K-car/.test(r[0])) || (/오토벨/.test(q) && /글로비스/.test(r[0])); });
+    var tk = (q.match(/[가-힣A-Za-z]{2,}/g) || []).filter(function (w) { return !/^(타|경매장|다른|최근|평균|낙찰률|낙찰율|낙찰|출품|얼마|몇|대수|주간|알려줘|비교|어때|기준)$/.test(w) && !/^(경매장|낙찰|출품|평균|최근)/.test(w); }); var qz = q.replace(/\s/g, '').toLowerCase(), f0 = rows.filter(function (r) { var z = r[0].replace(/\(.*\)/, '').replace(/\s/g, '').toLowerCase(); return z !== '코오롱오토옥션' && qz.indexOf(z) >= 0; }); tk = tk.filter(function (w) { return !/^(오토옥션|옥션|경매)$/.test(w); }); var f = f0.length ? f0 : rows.filter(function (r) { var nm = r[0].replace(/\s/g, ''); return tk.some(function (w) { return nm.toLowerCase().indexOf(w.toLowerCase()) >= 0; }) || (/케이카|k\s*car/i.test(q) && /K-car/.test(r[0])) || (/오토벨/.test(q) && /글로비스/.test(r[0])); });
     if (f.length && f.length < rows.length) { var base = rows[0]; if (f.indexOf(base) < 0 && base[0] === '코오롱오토옥션') f = [base].concat(f); rows = f; }
     var wk = (L.filter(function (l) { return /일 주 [\d,]+ \/ /.test(l); })[0] || '').match(/(\d{1,2}\/\d{1,2})일 주/);
     return '<p><b>타 경매장 최근 4주 평균' + (wk ? ' · ' + wk[1] + '일 주까지' : '') + '</b><br><span class="cbm">협회 주간 속보, 출품 · 낙찰은 주 평균 대수, 낙찰률은 4주 합 기준</span></p>' + table(['경매장', '출품(대)', '낙찰(대)', '낙찰률(%)'], rows, [0, 0, 0, 'p']) + src('일간보고');
@@ -794,6 +794,17 @@
     var S = items.slice().sort(function (a, b) { return lo ? a[mi + 1] - b[mi + 1] : b[mi + 1] - a[mi + 1]; }), fmt = function (r) { return mi === 2 ? p1(r[3]) : n0(r[mi + 1]) + '대'; };
     return kp(ttl + ' ' + MN[mi] + (lo ? ' 낮은 ' : ' 높은 ') + (byMonth ? '달' : '회차') + ' 순', S.slice(0, 3).map(function (r, i) { return [(i + 1) + '위 ' + r[0], fmt(r), '', '출품 ' + n0(r[1]) + ' · 낙찰 ' + n0(r[2]) + '대 · ' + p1(r[3]), 'nt']; }), (byMonth ? items.length + '개 달' : items.length + '개 회차') + ' 가운데') +
       table([byMonth ? '월' : '경매일', '출품(대)', '낙찰(대)', '낙찰률(%)'], S.slice(0, 10), [0, 0, 0, 'p']) + src('출품 및 낙찰 추이(낙찰취소 반영 공식 값)');
+  }
+  /* 2026-12-14 17시 점검: 올해 N분기 · 작년 같은 분기(또는 작년 N분기) 비교 */
+  function ansQQ(q) {
+    if (!/비교|대비|차이/.test(q)) return null;
+    var m = q.match(/(?:(올해|금년|20\d\d\s*년)\s*)?([1-4])\s*분기.*?(작년|전년|지난\s*해|20\d\d\s*년)\s*(?:같은\s*분기|동\s*분기|([1-4])\s*분기)?/); if (!m) return null;
+    var ly = +lastDate().slice(0, 4), y1 = m[1] && /20/.test(m[1]) ? +m[1].replace(/\D/g, '') : ly, y2 = /20/.test(m[3]) ? +m[3].replace(/\D/g, '') : y1 - 1, k1 = +m[2], k2 = m[4] ? +m[4] : k1;
+    if (y1 === y2 && k1 === k2) return null;
+    var B0 = { y: y1, a: k1 * 3 - 2, b: k1 * 3, t: y1 + '년 ' + k1 + '분기' }, A0 = { y: y2, a: k2 * 3 - 2, b: k2 * 3, t: y2 + '년 ' + k2 + '분기' }, A = sum(spanRows(A0)), B = sum(spanRows(B0));
+    if (!A.c || !B.c) return null;
+    return kp(B0.t + ' · ' + A0.t + ' 대비', [['출품', n0(B.n) + '대', diffTxt(B.n, A.n, '대'), A0.t + ' ' + n0(A.n) + '대'], ['낙찰', n0(B.w) + '대', diffTxt(B.w, A.w, '대'), A0.t + ' ' + n0(A.w) + '대'], ['낙찰률', p1(B.p), (B.p - A.p >= 0 ? '+' : '▼') + Math.abs(B.p - A.p).toFixed(1) + '%p', A0.t + ' ' + p1(A.p)]], '회차 수 ' + A0.t + ' ' + A.c + '개 · ' + B0.t + ' ' + B.c + '개') +
+      table(['기간', '회차(회)', '출품(대)', '낙찰(대)', '낙찰률(%)'], [[A0.t, A.c, A.n, A.w, A.p], [B0.t, B.c, B.n, B.w, B.p]], [0, 0, 0, 0, 'p']) + src('출품 및 낙찰 추이(낙찰취소 반영 공식 값)');
   }
   function ansSpan(sp, o, q) {
     /* 2026-12-14 03시 점검: 두 기간 비교(1분기 · 2분기, 상반기 · 하반기) */
@@ -1458,6 +1469,8 @@
   function answer(q0) {
     q0 = String(q0 || '').replace(/(?:올해\s*)?(1[0-2]|[1-9])\s*월\s*(?:작년|전년|지난해)\s*같은\s*달\S*?\s*(?:이랑|과|와|하고)?\s*(?:대비|비교)\S*/, '올해 $1월 전년 같은 달 대비');   // 2026-12-14 11시: norm 전에 바꿈(월보로 가던 것)
     q0 = q0.replace(/낙찰률\s*(?:은|는)?\s*(올해|2026년|금년)\s*(?:몇\s*(?:프로|퍼센트|%)|얼마\S*|어때\S*)\S*/, '$1 낙찰률');   // 2026-12-14 13시: norm 전에 바꿈(목표 답으로 가던 것)
+    try { var qq0 = ansQQ(q0); if (qq0) return qq0; } catch (e) {}
+    if (/4\s*주/.test(q0) && /타\s*경매장|다른\s*경매장|경매장|글로비스|오토벨|케이카|k\s*car|롯데|오토핸즈|sk\s*렌터카|카옥션|오토플러스|대구경매장/i.test(q0)) { try { var w4 = ans4w(q0); if (w4) return w4; } catch (e) {} }   // 2026-12-14 17시: 경매장 이름 + 4주 평균은 먼저
     var qn = norm(q0), two = null;
     try { two = splitTwo(qn); } catch (e) { two = null; }
     if (!two) return one(qn);
