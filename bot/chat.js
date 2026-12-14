@@ -251,6 +251,9 @@
   function carHit(q) {
     var T = KB.tables['수출 차종 × 국가']; if (!T) return null;
     var names = T.names || (T.names = T.rows.map(function (r) { return r[0]; }).filter(function (v, i, a) { return a.indexOf(v) === i && v !== '미상'; }));
+    var qz9 = q.replace(/\s+/g, '').toLowerCase(), fh = names.filter(function (n) { var a = n.replace(/\s/g, '').toLowerCase(); return a.length >= 3 && /\s|[가-힣]{3,}/.test(n) && qz9.indexOf(a) >= 0; });
+    fh = fh.filter(function (n) { return !fh.some(function (m) { return m !== n && m.replace(/\s/g, '').indexOf(n.replace(/\s/g, '')) >= 0; }); });   // 2026-12-14 50만 개 점검: 여러 낱말 차종(디스커버리 스포츠)은 전체 이름 우선
+    if (fh.length) return fh.slice(0, 6);   // 2026-12-14: 체로키처럼 한 낱말 차종도 전체 이름 우선(로체 오인 방지)
     var toks = q.replace(/[^\w가-힣]/g, ' ').split(/\s+/).map(strip).filter(function (t) { return t.length >= 2 && !BASIC.test(t); });
     var nz = function (x) { return x.replace(/\s/g, '').toLowerCase(); };
     for (var pass = 0; pass < 3; pass++) {
@@ -575,7 +578,7 @@
     if (BIZW.test(x) || NEWSW.test(x)) return null;
     if (/고마|고맙|감사|땡큐|thank|수고|잘했|좋네|좋아|최고|굿|짱|대단/i.test(x)) return tk('감사합니다. 더 궁금한 실적이 있으면 언제든 물어봐 주세요.');
     if (/날씨|점심|저녁\s*(뭐|메뉴)|메뉴|맛집|주식|코인|비트코인|로또|운세|농담|노래|영화|연애|게임|축구|야구/.test(x)) return tk('KAA Bot은 업무 실적 조회 봇이라 그 질문에는 답하기 어렵습니다. 경매 · 실적 숫자는 바로 답해 드립니다.<br>' + EX);
-    if (/정확|믿어|믿을|신뢰|맞는\s*거|맞아\s*\?|틀렸|틀린|오류|엉터리|이상해/.test(x) && !/예측|예상|오차/.test(x)) return tk('ERP에 게시된 보고서 숫자로 답하고, 답 아래에 어느 화면 자료인지 적습니다. 시범 운영 중이라 질문을 다르게 알아들으면 엉뚱한 숫자가 나올 수 있으니, 이상하면 질문을 조금 바꿔 다시 물어봐 주세요. 틀린 답은 전략기획팀이 확인해 고칩니다.');
+    if (/정확(해|하니|하냐|한가|한\s*거|도|성)|믿어|믿을|신뢰|맞는\s*거|맞아\s*\?|틀렸|틀린|오류|엉터리|이상해/.test(x) && !/예측|예상|오차/.test(x)) return tk('ERP에 게시된 보고서 숫자로 답하고, 답 아래에 어느 화면 자료인지 적습니다. 시범 운영 중이라 질문을 다르게 알아들으면 엉뚱한 숫자가 나올 수 있으니, 이상하면 질문을 조금 바꿔 다시 물어봐 주세요. 틀린 답은 전략기획팀이 확인해 고칩니다.');
     if (/업데이트|갱신|최신|몇\s*시\s*기준|언제\s*(자료|기준)|기준\s*(시각|시간|날짜|일)/.test(x)) {
       var t = KB && KB.made ? new Date(Date.parse(KB.made) + 9 * 3600e3) : null;
       return tk('자료는 일간보고가 게시될 때마다(평일 저녁 18시 이후) 갱신됩니다.' + (t ? ' 지금 자료는 ' + t.getUTCFullYear() + '.' + String(t.getUTCMonth() + 1).padStart(2, '0') + '.' + String(t.getUTCDate()).padStart(2, '0') + ' ' + String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0') + '에 갱신된 것입니다.' : '') + ' 주간 · 월간보고 숫자는 각 보고서가 나온 날 기준입니다.');
@@ -940,6 +943,9 @@
   function carsHit(q) {   // 차종 이름: 원문 낱말 → 조사 뗀 낱말 → 브랜드 묶음
     var T = KB.tables['수출 차종 × 국가']; if (!T) return null;
     var names = T.names || (T.names = T.rows.map(function (r) { return r[0]; }).filter(function (v, i, a) { return a.indexOf(v) === i && v !== '미상'; }));
+    var qz9 = q.replace(/\s+/g, '').toLowerCase(), fh = names.filter(function (n) { var a = n.replace(/\s/g, '').toLowerCase(); return a.length >= 3 && /\s|[가-힣]{3,}/.test(n) && qz9.indexOf(a) >= 0; });
+    fh = fh.filter(function (n) { return !fh.some(function (m) { return m !== n && m.replace(/\s/g, '').indexOf(n.replace(/\s/g, '')) >= 0; }); });   // 2026-12-14 50만 개 점검: 여러 낱말 차종(디스커버리 스포츠)은 전체 이름 우선
+    if (fh.length) return { names: fh.slice(0, 8), label: fh.slice(0, 4).join(' · ') };
     for (var b = 0; b < BRAND.length; b++) if (BRAND[b][0].test(q)) { var bn = names.filter(function (n) { return BRAND[b][1].test(n); }); if (bn.length) return { names: bn, label: q.match(BRAND[b][0])[0] }; }
     var raw = q.replace(/[^\w가-힣\-]/g, ' ').split(/\s+/).filter(function (t) { return t.length >= 2 && !BASIC.test(t) && !STOP.test(t); }), nz = function (x) { return x.replace(/\s/g, '').toLowerCase(); };
     var sets = [raw, raw.map(strip).filter(function (t) { return t.length >= 2 && !BASIC.test(t); })];
@@ -1589,6 +1595,9 @@
   function answer(q0) {
     try { q0 = despace(String(q0 || '')); } catch (e) {}
     q0 = String(q0 || '').replace(/실적은/g, '실적 ').replace(/회차수/g, '회차 수');
+    // 2026-12-14 50만 개 점검: 질문 앞뒤 채움말(팀장님이 물어보시는데 · 실장님 보고용으로 · 참고로 · 오늘 기준으로 · 숫자만 · 간단히) 떼기
+    for (var fz = 0; fz < 3; fz++) q0 = q0.replace(/^\s*(?:(?:팀장|실장|대표|본부장|사업부장|부장|상무|전무)\s*님?\s*(?:이|께서)?\s*(?:물어\s*보시는데|물어\s*보셔서|궁금해\s*하시는데|궁금하시대|찾으시는데|보고\s*용으로|보고\s*하시려고)|(?:실장|팀장|대표)\s*님?\s*보고\s*용으로|참고로|오늘\s*기준(?:으로)?|지금\s*기준(?:으로)?)\s*/, '');
+    q0 = q0.replace(/\s*(?:숫자만|간단히|간단하게|짧게|요약해서)\s*[?？.!]*\s*$/, '') || q0;
     if (/바이브|클로드|claude|chat\s*gpt|챗\s*gpt|gpt|누가\s*만들|어떻게\s*만들|만든\s*(사람|곳|팀)|개발자|너\s*(는\s*)?(누구|뭐야|정체)|봇\s*(은|는)?\s*(뭐|무엇)|인공\s*지능|(너|네|봇)\s*(의\s*)?이름|ai\s*(야|니|냐|인가|맞)/i.test(String(q0 || '')) && !/출품|낙찰|매출|실적|회차|수출|재고|공매|목표|경매장/.test(String(q0 || ''))) return ABOUT;
     try { var tlk = talk(q0); if (tlk) return tlk; } catch (e) {}
     if (NEWSW.test(String(q0 || '')) && !/공매|유찰\s*재고|매칭|회원\s*현황/.test(String(q0 || ''))) { try { var nwa = ansNews(q0); if (nwa) return nwa; } catch (e) {} }
