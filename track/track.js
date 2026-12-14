@@ -20,7 +20,7 @@
   var page = "기타 화면"; for (var i = 0; i < NAMES.length; i++) if (NAMES[i][0].test(P)) { page = NAMES[i][1]; break; }
   if (page === "지난 보고서") page += " · " + decodeURIComponent(P.split("/").pop()).replace(/\.html?$/, "");
   var key = "kaa_tr_" + page + (top ? "" : "_in"), now = Date.now(), last = +LS.get(key) || 0;
-  if (now - last < 30 * 60 * 1000) return; LS.set(key, String(now));
+  var dup = now - last < 30 * 60 * 1000; if (!dup) LS.set(key, String(now));   // 2026-12-14 사용자 지시("일간보고에서 쓴 봇 질문도 카운트"): 30분 안 재방문도 봇 질문은 세도록 접속 줄은 봇을 쓸 때만 보냄
   var vid = LS.get("kaa_vid"); if (!vid) { vid = Math.random().toString(36).slice(2, 8).toUpperCase(); LS.set("kaa_vid", vid); }
   if (["INJ0G8", "9JDA8N", "D8TFW6", "H37BDA"].indexOf(vid) >= 0) return;   // 2026-12-05 사용자 지시: 이재준 매니저 본인 기기(데스크톱 · 휴대폰)는 기록하지 않음
   var ua = navigator.userAgent || "";
@@ -53,12 +53,13 @@
       dpr: Math.round((devicePixelRatio || 1) * 100) / 100, touch: ("ontouchstart" in window) ? 1 : 0, net: cn.effectiveType || "", dark: matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? 1 : 0,
       vid: vid, vn: n, vf: first, ref: refp };
     var post = function (o) { var b = JSON.stringify(o); try { fetch(u, { method: "POST", body: b, keepalive: true }).catch(function () {}); } catch (e) { try { navigator.sendBeacon(u, b); } catch (e2) {} } };
-    post(d);
+    var sent = false, visit = function () { if (!sent) { sent = true; post(d); } };
+    if (!dup) visit();
     // 2026-12-14 사용자 지시("접속 기록에서 봇 사용한 것도 같이 카운팅"): KAA Bot 질문 수만 보냄(질문 글은 보내지 않음)
     // 2026-12-14 해외 접속 로그인 이름: gate.js가 남긴 이름을 질문과 같은 열쇠로 잠가 t:"g"로 보냄(원문 전송 없음)
     var sendG = function () { try { var gp = JSON.parse(LS.get("kaa_gate_pending") || "null"); if (gp && gp.n) { localStorage.removeItem("kaa_gate_pending"); setTimeout(function () { sealQ(gp.n, 0, "g", gp.c); }, 300); } } catch (e) {} };
     sendG(); window.addEventListener("kaa-login", sendG);
-    var bq = 0; window.__kaaBotQ = function (txt) { bq++; post({ t: "b", sid: sid, n: bq }); if (txt) sealQ(txt, bq); };
+    var bq = 0; window.__kaaBotQ = function (txt) { bq++; visit(); post({ t: "b", sid: sid, n: bq }); if (txt) sealQ(txt, bq); };
     // 2026-12-14 사용자 지시("그 질문을 데이터로 계속 축적하고 업그레이드"): 질문 글은 공개 통로에 원문으로 보내지 않고
     // 숫자 긴 줄 · 전자우편 · 전화번호 모양을 가린 뒤 공개 열쇠로 잠가(RSA-OAEP + AES-GCM) 암호문만 보냄. 푸는 열쇠는 비공개 저장소에만 있음.
     var QPUB = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx+Gk5wgJD13GxAYliHOsrtkSDH4ijY9mCwyWrRW5FHKWXb47zyDPnpgj7IuCyVa4kzIWu7364JrnNfV4aUHsg4fEH2LabMl3totvZUOHPT8hVTP1w5TnRu1WsRPPGwDACaSK7ib9Hd00PwEtm2dIJYwBK+E3w0Lu/shwK2MBXacKI0MtGUlScC8AOA+jMu7iyd1tyWJ5bb46MdPGwIlO2Usq5GUGe/N4Rd1tgws2XxIWM8E9Ei2M7MGh2qBKb6c+KHfalt2ysP8GHqCtXT3r3uUMH1MBmRzf+qw+XKMKr7h/B7icrSibUHEFE/UR7PLI/IcKgaVIp7MgMcb9jLC0BwIDAQAB";
@@ -81,7 +82,7 @@
     addEventListener("hashchange", function () { var k = decodeURIComponent(location.hash.replace(/^#/, "")).split("/")[0], el = k && document.querySelector('a[href="#' + k.replace(/"/g, "") + '"]'); add(el && el.textContent.trim() ? el.textContent.replace(/\s*\d+\s*$/, "") : k); });
     document.addEventListener("click", function (e) { if (!(e.target && e.target.type === "radio")) clicks++; }, true);
     addEventListener("scroll", function () { var h = document.documentElement.scrollHeight - innerHeight; if (h > 0) deep = Math.max(deep, Math.round(scrollY / h * 100)); }, { passive: true });
-    var fin = function () { var now = Date.now(); if (vs) { vis += now - vs; vs = 0; } post({ t: "e", sid: sid, sec: Math.round(vis / 1000), tot: Math.round((now - t0) / 1000), tabs: seen, deep: deep, clicks: clicks }); };
+    var fin = function () { if (!sent) return; var now = Date.now(); if (vs) { vis += now - vs; vs = 0; } post({ t: "e", sid: sid, sec: Math.round(vis / 1000), tot: Math.round((now - t0) / 1000), tabs: seen, deep: deep, clicks: clicks }); };
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") fin(); else vs = Date.now(); });
     addEventListener("pagehide", function () { if (vs) fin(); });
   }

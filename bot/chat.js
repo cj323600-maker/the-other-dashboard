@@ -559,7 +559,42 @@
     });
   }
   /* 2026-12-14 실사용 질문("바이브코딩으로 삽입한 기능이지? 클로드로")을 못 받던 것: 봇 자신에 대한 질문 */
-  var ABOUT = '<p><b>KAA Bot은 전략기획팀이 AI(Claude)를 활용해 만든 ERP 실적 조회 봇입니다.</b></p><p>ERP에 게시된 일간 · 주간 · 월간보고와 분석 화면의 숫자로 답하고, 답마다 어느 화면 자료인지 함께 보여 드립니다.</p><p>시범 운영 중이라 중요한 숫자는 원본 화면과 함께 확인해 주세요. 예: 12/9 회차 실적, FC 11월 매출이익, 유찰 재고 판정별</p>';
+  var ABOUT = '<p class="cbtalk"><b>KAA Bot은 전략기획팀이 AI(Claude)를 활용해 만든 ERP 실적 조회 봇입니다.</b></p><p>ERP에 게시된 일간 · 주간 · 월간보고와 분석 화면의 숫자로 답하고, 답마다 어느 화면 자료인지 함께 보여 드립니다.</p><p>시범 운영 중이라 중요한 숫자는 원본 화면과 함께 확인해 주세요. 예: 12/9 회차 실적, FC 11월 매출이익, 유찰 재고 판정별</p>';
+  /* 2026-12-14 사용자 지시("저런 질문이 많이 들어올 거야, 여러 질문 가능하게"): 실적이 아닌 일상 · 안내 질문(감사 · 정확도 · 갱신 시각 · 경매일 · 위치 · 가입 · 보안 등) */
+  var BIZW = /출품|낙찰|매출|실적|회차|수출|재고|공매|목표|팀|국가|회원사|달성|이익|대수/;
+  function tk(t) { return '<p class="cbtalk">' + t + '</p>'; }
+  var EX = '예: 12/9 회차 실적 · FC 11월 매출이익 · 수출 많은 나라 순위';
+  function nextAuc() {
+    var d = KB && KB.docs.filter(function (x) { return x.name === '일간보고'; })[0], m = d && d.text.match(/경매일\s*(\d{1,2})\/(\d{1,2})\(([월화수목금토일])\)/);
+    return m ? { t: m[1] + '/' + m[2] + '(' + m[3] + ')', mo: +m[1], dd: +m[2] } : null;
+  }
+  function kst() { var n = new Date(Date.now() + 9 * 3600e3); return { mo: n.getUTCMonth() + 1, dd: n.getUTCDate(), wd: n.getUTCDay(), h: n.getUTCHours(), mi: n.getUTCMinutes(), y: n.getUTCFullYear() }; }
+  function talk(q) {
+    var x = String(q || '').trim(), na, k;
+    if (/^(ㅋ|ㅎ|ㅇ|ㄴ|\.|\?|!|~)+$|^(테스트|test|ㅌㅅㅌ|뭐해|뭐하니|뭐\s*하고\s*있어|심심해|있어\??|하이|안녕\S*)\s*[?!.~]*$/i.test(x)) return tk('네, 질문을 기다리고 있습니다. 출품 · 낙찰 · 팀 실적 · 수출 · 유찰 재고 · 공매를 물어봐 주세요.<br>' + EX);
+    if (BIZW.test(x)) return null;
+    if (/고마|감사|땡큐|thank|수고|잘했|좋네|좋아|최고|굿|짱|대단/i.test(x)) return tk('감사합니다. 더 궁금한 실적이 있으면 언제든 물어봐 주세요.');
+    if (/날씨|점심|저녁\s*(뭐|메뉴)|메뉴|맛집|주식|코인|비트코인|로또|운세|농담|노래|영화|연애|게임|축구|야구/.test(x)) return tk('KAA Bot은 업무 실적 조회 봇이라 그 질문에는 답하기 어렵습니다. 경매 · 실적 숫자는 바로 답해 드립니다.<br>' + EX);
+    if (/정확|믿어|믿을|신뢰|맞는\s*거|맞아\s*\?|틀렸|틀린|오류|엉터리|이상해/.test(x) && !/예측|예상|오차/.test(x)) return tk('ERP에 게시된 보고서 숫자로 답하고, 답 아래에 어느 화면 자료인지 적습니다. 시범 운영 중이라 질문을 다르게 알아들으면 엉뚱한 숫자가 나올 수 있으니, 이상하면 질문을 조금 바꿔 다시 물어봐 주세요. 틀린 답은 전략기획팀이 확인해 고칩니다.');
+    if (/업데이트|갱신|최신|몇\s*시\s*기준|언제\s*(자료|기준)|기준\s*(시각|시간|날짜|일)/.test(x)) {
+      var t = KB && KB.made ? new Date(Date.parse(KB.made) + 9 * 3600e3) : null;
+      return tk('자료는 일간보고가 게시될 때마다(평일 저녁 18시 이후) 갱신됩니다.' + (t ? ' 지금 자료는 ' + t.getUTCFullYear() + '.' + String(t.getUTCMonth() + 1).padStart(2, '0') + '.' + String(t.getUTCDate()).padStart(2, '0') + ' ' + String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0') + '에 갱신된 것입니다.' : '') + ' 주간 · 월간보고 숫자는 각 보고서가 나온 날 기준입니다.');
+    }
+    if (/경매\s*(는|은)?\s*(언제|몇\s*시|무슨\s*요일|날짜)|경매일\s*(언제|이|은)?|오늘\s*경매|경매\s*(있|하)(어|니|나|냐|지)|결과\s*(는|은)?\s*언제|언제\s*(나와|나오|올라)/.test(x)) {
+      na = nextAuc(); k = kst();
+      var today = na && na.mo === k.mo && na.dd === k.dd;
+      return tk('경매는 매주 수요일에 열립니다.' + (na ? (today ? ' 오늘(' + na.t + ') 경매가 있습니다.' : ' 다음 경매는 ' + na.t + '입니다.') : '') + ' 경매 결과는 경매 당일 저녁 일간보고에, 재무 확정 매출이익은 다음 날 주간보고에 반영됩니다.<br>예상 숫자는 "다음 경매 예상 낙찰"처럼 물어봐 주세요.');
+    }
+    if (/(경매장|경매)\s*(은|는)?\s*(위치|어디(야|에|서|있)|주소|오시는\s*길)/.test(x) && !/타\s*경매장|다른|순위|비교/.test(x)) return tk('경매는 경기도 안성 경매장에서 열립니다. 자세한 주소 · 오시는 길은 게시 자료에 없어 경매지원팀에 문의해 주세요.');
+    if (/가입\s*(방법|하려면|어떻게|절차|신청|하는\s*법)|어떻게\s*가입|출품\s*(하려면|방법|절차|신청)|수수료\s*(율|기준|얼마|몇)|이용\s*방법/.test(x)) return tk('게시된 보고서에는 회원 가입 · 출품 절차 · 수수료 기준 안내가 없습니다. 회원 가입은 회원운영팀, 출품은 출품영업팀, 수수료 기준은 경매지원팀에 문의해 주세요.<br>수수료 매출 실적은 "12월 수수료 매출"처럼 물어봐 주세요.');
+    if (/대표|사장|회장|ceo|임원|조직도|담당자|연락처|전화|이메일|메일/i.test(x)) return tk('임원 · 담당자 · 연락처 정보는 KAA Bot이 다루지 않습니다. 경매 · 실적 숫자를 물어봐 주세요.<br>' + EX);
+    if (/무료|유료|요금|비용|돈\s*(드|들|내)/.test(x)) return tk('KAA Bot은 ERP 화면 안에서 동작해 별도 이용 요금이 없습니다.');
+    if (/보안|개인\s*정보|기록\s*(돼|되|남)|저장\s*(돼|되)|누가\s*(봐|보)|감시/.test(x)) return tk('서비스 개선을 위해 질문 수와 질문 글을 기록합니다. 질문 글은 잠근(암호화) 상태로 보관해 전략기획팀만 볼 수 있고, 전화번호 · 메일 같은 개인정보는 보내기 전에 가립니다. 답에는 개인정보 · 원가 자료를 쓰지 않습니다.');
+    if (/^(erp|이알피|포털)\s*(가|이|는|은)?\s*(뭐|무엇|뭔)/i.test(x) || /erp\s*(뭐야|가\s*뭐|란)/i.test(x)) return tk('ERP(전략기획 ERP 포털)는 일간 · 주간 · 월간보고, 회원사 분석, 출품 및 낙찰 추이, 매칭테이블 등 전략기획팀 보고서를 한곳에 모은 화면입니다. 왼쪽 메뉴에서 각 보고서를 열 수 있습니다.');
+    if (/(일간|주간|월간)\s*보고\s*(는|은)?\s*(어디|어떻게\s*봐|보려면|링크|주소)/.test(x)) return tk('ERP 포털 왼쪽 메뉴 "보고"에서 일간보고 · 주간보고 · 월간보고를 열 수 있습니다. 숫자만 필요하면 여기서 "이번 주 주간보고 요약"처럼 물어봐 주세요.');
+    if (/코오롱\s*오토\s*옥션\s*(은|는|이)?\s*(어떤|뭐\s*하는|무슨|소개)|회사\s*(소개|어떤)/.test(x)) return tk('코오롱오토옥션 주식회사는 매주 수요일 경기도 안성에서 중고차 경매를 여는 회사입니다. 경매 실적은 "올해 누적 실적"처럼 물어봐 주세요.');
+    return null;
+  }
   var HELP = '<p>게시된 ERP 화면의 숫자로 바로 답합니다. 예를 들면</p><ul class="cbl"><li>회차 · 월 · 연도: 12/9 회차 실적, 11월 출품 낙찰, 올해 누적 낙찰률</li><li>팀: 출품영업팀 11월 실적, FC 이번 달 낙찰</li><li>수출 · 회원사: 러시아 낙찰, 수출 상위 5개국, 회원사 몇 개소</li><li>재고 · 공매: 유찰 재고 판정별, 가격 조정 차량, 11월 공매 실적</li><li>보고서: 12월 매출이익 달성률, 주보 결론, 11월 마감 월보, 12/3 일보 총평, 환율 · 두바이유</li></ul>';
   function focusDoc(q, o) {  // 주보 · 월보를 콕 집은 질문(이름 · 주차 · 마감월 · 그 보고서의 경매일)
     var W = KB.docs.filter(function (d) { return d.name === '주간보고'; })[0], M = KB.docs.filter(function (d) { return d.name === '월간보고'; })[0];
@@ -1389,7 +1424,7 @@
   function aiPill() {
     var A = window.__kaaLLM, st = A ? A.state : 'off', S = 'align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;font-style:normal;font-weight:700;font-size:12.5px;line-height:1.3;white-space:nowrap;';
     if (st === 'ready') return '';
-    if (st === 'loading') return '<i style="' + S + 'background:rgba(255,255,255,.16);color:#fff">AI 준비 중' + (A.pct ? ' ' + A.pct + '%' : '') + '</i>';
+    if (st === 'loading') return '';   // 2026-12-14 사용자 지시("AI 준비 중 너무 느리다"): 받는 동안에도 표시하지 않음. 답은 규칙 봇이 바로 내고 문장 AI는 준비되면 덧붙임
     if (st === 'fail') return '';
     if (st === 'nogpu') return '';
     if (!aiPill.t) aiPill.t = setTimeout(function () { aiLoad(true); }, 0);   // 어느 화면에서 열어도 자동으로 켠다
@@ -1483,7 +1518,8 @@
     return h;
   }
   function answer(q0) {
-    if (/바이브|클로드|claude|chat\s*gpt|챗\s*gpt|gpt|누가\s*만들|어떻게\s*만들|만든\s*(사람|곳|팀)|개발자|너\s*(는\s*)?(누구|뭐야|정체)|봇\s*(은|는)?\s*(뭐|무엇)|인공\s*지능|ai\s*(야|니|냐|인가|맞)/i.test(String(q0 || '')) && !/출품|낙찰|매출|실적|회차|수출|재고|공매|목표|경매장/.test(String(q0 || ''))) return ABOUT;
+    if (/바이브|클로드|claude|chat\s*gpt|챗\s*gpt|gpt|누가\s*만들|어떻게\s*만들|만든\s*(사람|곳|팀)|개발자|너\s*(는\s*)?(누구|뭐야|정체)|봇\s*(은|는)?\s*(뭐|무엇)|인공\s*지능|(너|네|봇)\s*(의\s*)?이름|ai\s*(야|니|냐|인가|맞)/i.test(String(q0 || '')) && !/출품|낙찰|매출|실적|회차|수출|재고|공매|목표|경매장/.test(String(q0 || ''))) return ABOUT;
+    try { var tlk = talk(q0); if (tlk) return tlk; } catch (e) {}
     q0 = String(q0 || '').replace(/(?:올해\s*)?(1[0-2]|[1-9])\s*월\s*(?:작년|전년|지난해)\s*같은\s*달\S*?\s*(?:이랑|과|와|하고)?\s*(?:대비|비교)\S*/, '올해 $1월 전년 같은 달 대비');   // 2026-12-14 11시: norm 전에 바꿈(월보로 가던 것)
     q0 = q0.replace(/낙찰률\s*(?:은|는)?\s*(올해|2026년|금년)\s*(?:몇\s*(?:프로|퍼센트|%)|얼마\S*|어때\S*)\S*/, '$1 낙찰률');   // 2026-12-14 13시: norm 전에 바꿈(목표 답으로 가던 것)
     try { var qq0 = ansQQ(q0); if (qq0) return qq0; } catch (e) {}
@@ -1540,7 +1576,7 @@
 
   /* 문장 AI에 넘길 조회 결과 글: 답 화면의 글자(표는 칸을 ' · '로, 줄을 줄바꿈으로). 도움말 · 못 찾음 · 안내 답은 넘기지 않는다 */
   function llmCtx(h) {
-    if (typeof h !== 'string' || /찾지 못했습니다|게시 자료에 없습니다|더 필요한 숫자|불러오지 못했습니다|오류가 났습니다/.test(h) || h === HELP) return '';
+    if (typeof h !== 'string' || /찾지 못했습니다|게시 자료에 없습니다|더 필요한 숫자|불러오지 못했습니다|오류가 났습니다/.test(h) || h === HELP || /cbtalk/.test(h)) return '';
     var d = document.createElement('div'); d.innerHTML = h;
     d.querySelectorAll('button,.chq,script,style').forEach(function (x) { x.remove(); });
     d.querySelectorAll('tr').forEach(function (tr) { tr.textContent = '\n' + [].map.call(tr.children, function (c) { return c.textContent.trim(); }).join(' · '); });
@@ -1672,6 +1708,12 @@
   function mount() { document.querySelectorAll('section.chb:not([data-on])').forEach(function (s) { s.setAttribute('data-on', '1'); render(s); }); }
   new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState !== 'loading') mount(); else document.addEventListener('DOMContentLoaded', mount);
+  /* 2026-12-14: PC는 화면을 연 뒤 한가할 때 자료(kb.json)와 AI 모델을 미리 받아 둠(봇을 열 때 이미 준비). 휴대폰 · 데이터 절약 · 자동 점검 브라우저는 제외 */
+  (function () {
+    var nav = navigator, mob = /Mobi|Android|iPhone|iPad/i.test(nav.userAgent) || (nav.connection && nav.connection.saveData) || nav.webdriver;
+    var go = function () { try { load(); } catch (e) {} if (!mob) { try { aiLoad(true); } catch (e) {} } };
+    setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(go); }, 2500);
+  })();
   window.__kaaBotNorm = norm; window.__kaaBotSplit = splitTwo;
   window.__kaaBotReset = function () { ST.ctx = null; };
   window.__kaaBotCtx = llmCtx;   // 점검용: 문장 AI에 넘기는 조회 결과 글
