@@ -806,6 +806,20 @@
     return kp(B0.t + ' · ' + A0.t + ' 대비', [['출품', n0(B.n) + '대', diffTxt(B.n, A.n, '대'), A0.t + ' ' + n0(A.n) + '대'], ['낙찰', n0(B.w) + '대', diffTxt(B.w, A.w, '대'), A0.t + ' ' + n0(A.w) + '대'], ['낙찰률', p1(B.p), (B.p - A.p >= 0 ? '+' : '▼') + Math.abs(B.p - A.p).toFixed(1) + '%p', A0.t + ' ' + p1(A.p)]], '회차 수 ' + A0.t + ' ' + A.c + '개 · ' + B0.t + ' ' + B.c + '개') +
       table(['기간', '회차(회)', '출품(대)', '낙찰(대)', '낙찰률(%)'], [[A0.t, A.c, A.n, A.w, A.p], [B0.t, B.c, B.n, B.w, B.p]], [0, 0, 0, 0, 'p']) + src('출품 및 낙찰 추이(낙찰취소 반영 공식 값)');
   }
+  /* 2026-12-14 19시 점검: 월평균(달 단위 평균) · 회차당 기준 달 순위 */
+  function ansMonthAvg(q) {
+    var R = rounds(), ly = +lastDate().slice(0, 4), m = q.match(/(20\d\d)\s*년/), y = m ? +m[1] : /작년|전년|지난\s*해/.test(q) ? ly - 1 : ly;
+    var rs = R.filter(function (r) { return r[1] === y; }); if (!rs.length) return null;
+    var by = {}; rs.forEach(function (r) { (by[r[2]] || (by[r[2]] = [])).push(r); }); var ks = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
+    if (/회차당/.test(q) && /(많|높|적|낮)/.test(q)) {
+      var lo = /적|낮/.test(q), mw = /출품/.test(q) && !/낙찰/.test(q) ? 0 : 1;
+      var items = ks.map(function (k) { var u = sum(by[k]); return [k + '월(' + u.c + '개 회차)', Math.round((mw ? u.w : u.n) / u.c), u.c, u.n, u.w]; }).sort(function (a, b) { return lo ? a[1] - b[1] : b[1] - a[1]; });
+      return kp(y + '년 회차당 ' + (mw ? '낙찰' : '출품') + (lo ? ' 적은' : ' 많은') + ' 달 순', items.slice(0, 3).map(function (r, i) { return [(i + 1) + '위 ' + r[0], n0(r[1]) + '대', '', '출품 ' + n0(r[3]) + ' · 낙찰 ' + n0(r[4]) + '대']; })) +
+        table(['월', '회차당 ' + (mw ? '낙찰' : '출품') + '(대)', '회차(회)', '출품(대)', '낙찰(대)'], items, [0, 0, 0, 0, 0]) + src('출품 및 낙찰 추이(낙찰취소 반영 공식 값)');
+    }
+    var s = sum(rs), mo = ks.length;
+    return kp(y + '년 월평균 · ' + mo + '개월(' + s.c + '개 회차)', [['월평균 출품', n0(Math.round(s.n / mo)) + '대', '', '합계 ' + n0(s.n) + '대 ÷ ' + mo + '개월'], ['월평균 낙찰', n0(Math.round(s.w / mo)) + '대', '', '합계 ' + n0(s.w) + '대 ÷ ' + mo + '개월'], ['낙찰률', p1(s.p), '', '회차당 출품 ' + n0(Math.round(s.n / s.c)) + '대']], '월평균 = 연 합계 ÷ 경매가 있었던 달 수') + src('출품 및 낙찰 추이(낙찰취소 반영 공식 값)');
+  }
   function ansSpan(sp, o, q) {
     /* 2026-12-14 03시 점검: 두 기간 비교(1분기 · 2분기, 상반기 · 하반기) */
     var qq = (q || '').match(/[1-4]\s*분기/g) || [], sps = null;
@@ -1470,6 +1484,7 @@
     q0 = String(q0 || '').replace(/(?:올해\s*)?(1[0-2]|[1-9])\s*월\s*(?:작년|전년|지난해)\s*같은\s*달\S*?\s*(?:이랑|과|와|하고)?\s*(?:대비|비교)\S*/, '올해 $1월 전년 같은 달 대비');   // 2026-12-14 11시: norm 전에 바꿈(월보로 가던 것)
     q0 = q0.replace(/낙찰률\s*(?:은|는)?\s*(올해|2026년|금년)\s*(?:몇\s*(?:프로|퍼센트|%)|얼마\S*|어때\S*)\S*/, '$1 낙찰률');   // 2026-12-14 13시: norm 전에 바꿈(목표 답으로 가던 것)
     try { var qq0 = ansQQ(q0); if (qq0) return qq0; } catch (e) {}
+    if (!/팀|출영|플매|법인|FC|fc|시너지|코인중|공매|수출|국가|경매장|이번\s*달|지난\s*달/.test(q0) && !(function () { try { return countriesHit(q0).length || regionsHit(q0).length; } catch (e) { return 0; } })() && (/월\s*평균|한\s*달\s*평균|달\s*평균/.test(q0) || (/회차당/.test(q0) && /달/.test(q0) && /많|높|적|낮/.test(q0)))) { try { var ma = ansMonthAvg(q0); if (ma) return ma; } catch (e) {} }   // 2026-12-14 19시
     if (/4\s*주/.test(q0) && /타\s*경매장|다른\s*경매장|경매장|글로비스|오토벨|케이카|k\s*car|롯데|오토핸즈|sk\s*렌터카|카옥션|오토플러스|대구경매장/i.test(q0)) { try { var w4 = ans4w(q0); if (w4) return w4; } catch (e) {} }   // 2026-12-14 17시: 경매장 이름 + 4주 평균은 먼저
     var qn = norm(q0), two = null;
     try { two = splitTwo(qn); } catch (e) { two = null; }
