@@ -78,3 +78,4 @@ section.chb{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 /* 2026-12-13 첫 안내 문구 타이핑 커서 */
 p.cbi{min-height:1.5em}.cbcur{display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:#1B64DA;animation:cbcur .8s steps(1) infinite}@keyframes cbcur{50%{opacity:0}}
+section.chb .cbl a,section.chb .cbm a{color:#8CC4FF;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
