@@ -617,6 +617,39 @@
     }).join('') + '</ul>';
     return h + src('일간보고 국제 동향 탭 중고차 뉴스(일보를 만들 때 원문을 확인한 기사, 제목을 누르면 원문)');
   }
+  /* 2026-12-14 사용자 지적("12월 팀별 실적에 매출이익이 없고, 매출이익을 물으면 12/9만 나온다"): 일보 "N월 누적 팀별 성적표"(이번 달 지난 회차 합)로 팀별 출품 · 낙찰 · 매출이익 */
+  var TMN = ['법인영업', '출품영업', 'FC', '플랫폼매입', '코오롱인증중고차(시너지)'];
+  function monTeam() {
+    var d = KB && KB.docs.filter(function (x) { return x.name === '일간보고'; })[0]; if (!d) return null;
+    var t = d.text, h = t.match(/(\d{1,2})월 누적 팀별 성적표([^\n]*)/); if (!h) return null;
+    var i = t.lastIndexOf('순위 · 팀 · 확정 출품대수 · 낙찰대수 · 매출이익'); if (i < 0) return null;
+    var b = t.slice(i, i + 4000), rows = [], m, re = /\d · ([^\n·]+?) · ([\d,]+) · ([\d,]+) · (\d+)% · ([\d.]+)%\s*\n기준 [\d.]+ · ([\d,]+) · ([\d,]+) · ([\d.]+)% · ([\d.]+) · ([\d.]+) · [▲▼]?\s*[\d.]+ ·\s*\n(\d+)%/g;
+    var num = function (s) { return +String(s).replace(/,/g, ''); };
+    while ((m = re.exec(b))) { var nm = TMN.filter(function (x) { return m[1].indexOf(x) === 0; })[0] || m[1]; rows.push({ t: nm, n: [num(m[3]), num(m[2])], nr: num(m[4]), w: [num(m[7]), num(m[6])], r: +m[8], g: [+m[10], +m[9]], gr: +m[11] }); }
+    var s = b.match(/· 합계 · ([\d,]+) · ([\d,]+) · (\d+)% · [\d.]+% · ([\d,]+) · ([\d,]+) · ([\d.]+)% · ([\d.]+) · ([\d.]+) · [▲▼]?\s*[\d.]+ ·\s*\n(\d+)%/);
+    var c = b.match(/전사 매출이익재무 확정[^\n]*? · ([\d.]+) · ([\d.]+) · [▲▼]?\s*[\d.]+ ·\s*\n(\d+)%/);
+    if (rows.length < 3 || !s) return null;
+    return { mo: +h[1], per: (h[2] || '').trim(), rows: rows, sum: { n: [num(s[2]), num(s[1])], w: [num(s[5]), num(s[4])], r: +s[6], g: [+s[8], +s[7]], gr: +s[9] }, co: c ? { g: [+c[2], +c[1]], gr: +c[3] } : null };
+  }
+  function ansMonTeam(q, one) {
+    var M = monTeam(); if (!M) return null;
+    var mm = String(q).match(/(1[0-2]|[1-9])\s*월/); if (mm && +mm[1] !== M.mo) return null;
+    var S = M.sum, ttl = M.mo + '월 누적 팀별 실적 · ' + M.per;
+    if (one) {
+      var R = M.rows.filter(function (r) { return r.t === one; })[0]; if (!R) return null;
+      return kp(R.t + ' · ' + M.mo + '월 누적 · ' + M.per, [['출품', n0(R.n[0]) + '대', '달성률 ' + R.nr + '%', '월 누적 목표 ' + n0(R.n[1]) + '대', R.nr >= 100 ? 'up' : 'dn'],
+        ['낙찰', n0(R.w[0]) + '대', '', '목표 ' + n0(R.w[1]) + '대 · 낙찰률 ' + p1(R.r), 'nt'],
+        ['매출이익', R.g[0].toFixed(2) + '억원', '달성률 ' + R.gr + '%', '목표 ' + R.g[1].toFixed(2) + '억원', R.gr >= 100 ? 'up' : 'dn'],
+        ['낙찰 1대당 매출이익', (R.w[0] ? (R.g[0] * 1e4 / R.w[0]).toFixed(1) : '-') + '만원', '', '', 'nt']], '목표 = 지난 회차까지의 목표 합 · 팀 매출이익 = 팀 KPI 기준(VAT 별도)' + (function () { try { var tk = TEAMS.filter(function (x) { return x[0] === one; })[0], yy = +lastDate().slice(0, 4), a = [0, 0]; teams().forEach(function (x) { if (+x[0].slice(0, 4) === yy && +x[1] === M.mo && tk && tk[2].indexOf(x[2]) >= 0) { a[0] += x[3]; a[1] += x[4]; } }); return a[0] && a[0] !== R.n[0] ? ' · 출품 분류 기준(일반 · 클레임 제외) 출품 ' + n0(a[0]) + ' · 낙찰 ' + n0(a[1]) + '대' : ''; } catch (e) { return ''; } })()) + src('일간보고 ' + M.mo + '월 누적 팀별 성적표');
+    }
+    var cards = [['출품', n0(S.n[0]) + '대', '', '목표 ' + n0(S.n[1]) + '대', 'nt'], ['낙찰', n0(S.w[0]) + '대', '', '목표 ' + n0(S.w[1]) + '대 · 낙찰률 ' + p1(S.r), 'nt'],
+      ['팀 합계 매출이익', S.g[0].toFixed(2) + '억원', '달성률 ' + S.gr + '%', '목표 ' + S.g[1].toFixed(2) + '억원', S.gr >= 100 ? 'up' : 'dn']];
+    if (M.co) cards.push(['전사 매출이익(재무 확정)', M.co.g[0].toFixed(2) + '억원', '달성률 ' + M.co.gr + '%', '목표 ' + M.co.g[1].toFixed(2) + '억원', M.co.gr >= 100 ? 'up' : 'dn']);
+    var rs = M.rows.slice().sort(function (a, b) { return b.g[0] - a.g[0]; });
+    return kp(ttl, cards, '목표 = 지난 회차까지의 목표 합 · 팀 매출이익 = 팀 KPI 기준(VAT 별도) · 전사 = 팀 합계 − 에누리 · 성능점검 원가 등') +
+      table(['팀', '출품(대)', '출품 목표(대)', '낙찰(대)', '낙찰률(%)', '매출이익(억원)', '매출이익 목표(억원)', '달성률(%)'], rs.map(function (r) { return [r.t, r.n[0], r.n[1], r.w[0], r.r, r.g[0].toFixed(2), r.g[1].toFixed(2), r.gr]; }), [0, 0, 0, 0, 'p', 0, 0, 0]) +
+      src('일간보고 ' + M.mo + '월 누적 팀별 성적표(경매 다음 날 집계 · 재무 확정)');
+  }
   var HELP = '<p>게시된 ERP 화면의 숫자로 바로 답합니다. 예를 들면</p><ul class="cbl"><li>회차 · 월 · 연도: 12/9 회차 실적, 11월 출품 낙찰, 올해 누적 낙찰률</li><li>팀: 출품영업팀 11월 실적, FC 이번 달 낙찰</li><li>수출 · 회원사: 러시아 낙찰, 수출 상위 5개국, 회원사 몇 개소</li><li>재고 · 공매: 유찰 재고 판정별, 가격 조정 차량, 11월 공매 실적</li><li>보고서: 12월 매출이익 달성률, 주보 결론, 11월 마감 월보, 12/3 일보 총평, 환율 · 두바이유</li></ul>';
   function focusDoc(q, o) {  // 주보 · 월보를 콕 집은 질문(이름 · 주차 · 마감월 · 그 보고서의 경매일)
     var W = KB.docs.filter(function (d) { return d.name === '주간보고'; })[0], M = KB.docs.filter(function (d) { return d.name === '월간보고'; })[0];
@@ -1559,6 +1592,17 @@
     if (/바이브|클로드|claude|chat\s*gpt|챗\s*gpt|gpt|누가\s*만들|어떻게\s*만들|만든\s*(사람|곳|팀)|개발자|너\s*(는\s*)?(누구|뭐야|정체)|봇\s*(은|는)?\s*(뭐|무엇)|인공\s*지능|(너|네|봇)\s*(의\s*)?이름|ai\s*(야|니|냐|인가|맞)/i.test(String(q0 || '')) && !/출품|낙찰|매출|실적|회차|수출|재고|공매|목표|경매장/.test(String(q0 || ''))) return ABOUT;
     try { var tlk = talk(q0); if (tlk) return tlk; } catch (e) {}
     if (NEWSW.test(String(q0 || '')) && !/공매|유찰\s*재고|매칭|회원\s*현황/.test(String(q0 || ''))) { try { var nwa = ansNews(q0); if (nwa) return nwa; } catch (e) {} }
+    try {   // 2026-12-14: 이번 달 누적 팀별 실적 · 매출이익
+      var qm = String(q0 || ''), qn0 = qm; try { qn0 = norm(qm); } catch (e) {}
+      var MT = monTeam(), mo = MT && MT.mo, mExp = qm.match(/(1[0-2]|[1-9])\s*월/), yr = qm.match(/(20\d\d)\s*년/);
+      var okM = MT && ((mExp && +mExp[1] === mo) || /이번\s*달|이달|당월|월\s*누적|누적/.test(qm)) && !(yr && +yr[1] !== +lastDate().slice(0, 4));
+      var bad = /\d{1,2}\s*\/\s*\d{1,2}|\d{1,2}\s*일|회차|주차|이번\s*주|지난\s*주|직전|예상|공매|유찰|수출|국가|전년|작년|비교|대비|순위|목표\s*대수|올해|연간/.test(qm);
+      if (okM && !bad) {
+        var tms = teamsHit(qn0), multi = /팀별|팀\s*실적|각\s*팀|팀들|모든\s*팀|팀\s*매출/.test(qm);
+        if (multi && /매출\s*이익|이익|실적|성적|달성/.test(qm)) { var mt0 = ansMonTeam(qm); if (mt0) return mt0; }
+        else if (tms.length === 1 && /매출\s*이익|이익|달성|성적|실적/.test(qm)) { var mt1 = ansMonTeam(qm, tms[0][0]); if (mt1) return mt1; }
+      }
+    } catch (e) {}
     q0 = String(q0 || '').replace(/(?:올해\s*)?(1[0-2]|[1-9])\s*월\s*(?:작년|전년|지난해)\s*같은\s*달\S*?\s*(?:이랑|과|와|하고)?\s*(?:대비|비교)\S*/, '올해 $1월 전년 같은 달 대비');   // 2026-12-14 11시: norm 전에 바꿈(월보로 가던 것)
     q0 = q0.replace(/낙찰률\s*(?:은|는)?\s*(올해|2026년|금년)\s*(?:몇\s*(?:프로|퍼센트|%)|얼마\S*|어때\S*)\S*/, '$1 낙찰률');   // 2026-12-14 13시: norm 전에 바꿈(목표 답으로 가던 것)
     try { var qq0 = ansQQ(q0); if (qq0) return qq0; } catch (e) {}
