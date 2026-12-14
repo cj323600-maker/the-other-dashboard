@@ -54,5 +54,9 @@ function apply(rows, idx, m) {
   log.rows = log.rows.slice(0, 20000);
   log.updated = kst(Date.now() / 1000);
   fs.writeFileSync(F, JSON.stringify(log));
+  // 2026-12-14 사용자 지시("봇 사용 기록이랑 어떤 질문을 했는지 보고서 점검 프로그램에 별도로 보관"): 질문 기록만 따로 track/botq.json에 둠(질문 글은 암호문 그대로).
+  const vix = {}; log.rows.forEach(r => { if (r.sid && !vix[r.sid]) vix[r.sid] = r; });
+  const bqf = path.join(__dirname, '..', 'track', 'botq.json');
+  fs.writeFileSync(bqf, JSON.stringify({ v: 1, updated: log.updated || '', rows: log.bq.map(q => { const r = vix[q.sid] || {}; return { time: q.time, sid: q.sid, n: q.n, page: q.page || r.page || '', vid: r.vid || '', dev: r.dev || '', k: q.k, iv: q.iv, x: q.x }; }) }));
   console.log('접속 기록 추가', log.rows.length - before, '건 · 전체', log.rows.length, '건');
 })();
