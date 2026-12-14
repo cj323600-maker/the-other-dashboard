@@ -517,6 +517,21 @@
     });
     return '<p><b>' + esc(title || L[i]) + '</b>' + (head ? '<br><span class="cbm">' + esc(head) + '</span>' : '') + '</p><ul class="cbl">' + ls.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' + src('일간보고');
   }
+  /* 타 경매장 최근 4주 평균(일보 타 경매장 탭): 2026-12-14 15시 점검 */
+  function ans4w(q) {
+    var d = KB.docs.filter(function (x) { return x.name === '일간보고'; })[0]; if (!d) return null;
+    var L = d.text.split('\n').map(function (l) { return l.trim(); }), rows = [], cur = null;
+    L.forEach(function (l) {
+      var h = l.match(/^(.+?)(\d{1,2}\/\d{1,2})일 주 [\d,]+ \/ [\d,]+대/); if (h) { cur = h[1]; return; }
+      var m = l.match(/^최근 4주 평균 · ([\d,]+) · ([\d,]+) · ([\d.]+)%/);
+      if (m && cur && !rows.some(function (r) { return r[0] === cur; })) rows.push([cur, +m[1].replace(/,/g, ''), +m[2].replace(/,/g, ''), +m[3]]);
+    });
+    if (!rows.length) return null;
+    var tk = (q.match(/[가-힣A-Za-z]{2,}/g) || []).filter(function (w) { return !/^(타|경매장|다른|최근|평균|낙찰률|낙찰율|낙찰|출품|얼마|몇|대수|주간|알려줘|비교|어때|기준)$/.test(w) && !/^(경매장|낙찰|출품|평균|최근)/.test(w); }); var f = rows.filter(function (r) { var nm = r[0].replace(/\s/g, ''); return tk.some(function (w) { return nm.toLowerCase().indexOf(w.toLowerCase()) >= 0; }) || (/케이카|k\s*car/i.test(q) && /K-car/.test(r[0])) || (/오토벨/.test(q) && /글로비스/.test(r[0])); });
+    if (f.length && f.length < rows.length) { var base = rows[0]; if (f.indexOf(base) < 0 && base[0] === '코오롱오토옥션') f = [base].concat(f); rows = f; }
+    var wk = (L.filter(function (l) { return /일 주 [\d,]+ \/ /.test(l); })[0] || '').match(/(\d{1,2}\/\d{1,2})일 주/);
+    return '<p><b>타 경매장 최근 4주 평균' + (wk ? ' · ' + wk[1] + '일 주까지' : '') + '</b><br><span class="cbm">협회 주간 속보, 출품 · 낙찰은 주 평균 대수, 낙찰률은 4주 합 기준</span></p>' + table(['경매장', '출품(대)', '낙찰(대)', '낙찰률(%)'], rows, [0, 0, 0, 'p']) + src('일간보고');
+  }
   function ansMarket(q) {
     var d = KB.docs.filter(function (x) { return x.name === '국내 경매장 시장'; })[0]; if (!d) return null;
     var L = d.text.split('\n').map(function (l) { return l.trim(); }), i = -1;
@@ -1459,6 +1474,7 @@
     var isStock = /유찰\s*재고|판정|가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가/.test(q) || (/재고/.test(q) && !/재고\s*(자산|평가|기간|원가|금액|추이)|평가액|kai|라이브|매입/i.test(q));
     if (isStock && !/kai|라이브|매칭/i.test(q)) return ansStock(o);
     if (/두바이유|유가|환율|달러|루블|엔화|운임|scfi|국고채|금리|국제\s*동향|수출\s*금액/i.test(q)) { da = ansIntl(q); if (da) return da; }
+    if (/4\s*주/.test(q) && /타\s*경매장|다른\s*경매장|경매장|글로비스|오토벨|케이카|k\s*car|롯데|오토핸즈|sk\s*렌터카|카옥션|오토플러스|대구경매장/i.test(q)) { da = ans4w(q); if (da) return da; }
     if (/타\s*경매장|다른\s*경매장|경매장별|협회|점유율|글로비스|오토벨|케이카|k\s*car|롯데\s*오토|롯데옥션|오토핸즈|sk\s*렌터카\s*오토|카옥션|오토플러스|대구경매장/i.test(q) && !/월간|연간|년/.test(q)) { da = ansMarket(q); if (da) return da; }
     if (/목표/.test(q) && !/매출\s*이익|영업\s*이익|매출액|수수료|달성률\s*(어때|얼마)?$/.test(q) && (teamHit(q) || /연간|올해|년|대수|전사|몇\s*대/.test(q)) && !/주\s*목표|이번\s*주|주보|누적/.test(q)) { da = ansTarget(teamHit(q), o); if (da) return da; }
     var sp0 = hh.some(function (h) { return /월간|환경|국내|KAI|출품 구조|예측|매칭|회원사/.test(h); });
