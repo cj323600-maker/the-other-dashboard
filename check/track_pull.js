@@ -11,6 +11,7 @@ const KEYS = ['kind', 'page', 'path', 'country', 'region', 'dev', 'os', 'osv', '
 function apply(rows, idx, m) {
   let d; try { d = JSON.parse(m.message); } catch (e) { return; }
   if (!d || typeof d !== 'object') return;
+  if (d.t === 'b') { const r = idx[S(d.sid)]; if (!r) return false; r.bot = Math.max(N(r.bot), N(d.n)); return true; }   // 2026-12-14 KAA Bot 질문 수
   if (d.t === 'e') {
     const r = idx[S(d.sid)]; if (!r) return false;
     if (N(d.sec) >= N(r.sec)) { r.sec = N(d.sec); r.tot = N(d.tot); r.deep = Math.max(N(r.deep), N(d.deep)); r.clicks = N(d.clicks); r.tabs = (Array.isArray(d.tabs) ? d.tabs : []).slice(0, 30).map(S); }
@@ -32,8 +33,8 @@ function apply(rows, idx, m) {
   try { const r = await fetch(`https://ntfy.sh/${NT}/json?poll=1&since=all`); txt = await r.text(); } catch (e) { console.log('ntfy 읽기 실패', e.message); return; }
   const msgs = txt.split('\n').map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(m => m && m.event === 'message').sort((a, b) => a.time - b.time);
   const before = log.rows.length;
-  msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t !== 'e') apply(log.rows, idx, m); });
-  msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t === 'e') apply(log.rows, idx, m); });
+  msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t !== 'e' && d.t !== 'b') apply(log.rows, idx, m); });
+  msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && (d.t === 'e' || d.t === 'b')) apply(log.rows, idx, m); });
   const SKIP = ['INJ0G8', '9JDA8N', 'D8TFW6', 'H37BDA'];   // 본인 기기 제외(2026-12-05)
   log.rows = log.rows.filter(r => SKIP.indexOf(r.vid) < 0);
   log.rows.forEach(r => { if (r.page === '수요공급 분석 테이블' || r.page === '매칭 테이블') r.page = '수요-공급 매칭테이블'; });

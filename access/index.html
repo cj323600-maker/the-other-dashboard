@@ -9,7 +9,7 @@
 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 h1{margin:0;font-size:22px;font-weight:800}.sub{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.6}
 .conf{border:1.5px solid #b42318;color:#ff847a;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap}
-.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 .k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.k .l{font-size:12.5px;color:var(--mut);font-weight:700}
 .k .v{font-size:28px;font-weight:800;margin-top:6px}.k .v small{font-size:13px;color:var(--mut);margin-left:3px}.k .d{font-size:12.5px;color:var(--mut);margin-top:4px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px}
@@ -25,7 +25,7 @@ td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}td.n,t
 @media (max-width:760px){.wrap{padding:16px 14px 40px}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}
  .log thead{display:none}.log,.log tbody,.log tr,.log td{display:block}.log tr{padding:8px 2px;border-bottom:1px solid var(--line)}.log td{border:0;padding:1px 0}
  .log td[data-l]:before{content:attr(data-l) " ";color:var(--mut);font-size:12.5px}.log td.t{font-weight:700}}
-@media(max-width:760px){.kp>.k:nth-child(3){grid-column:1/-1}}
+@media(max-width:760px){.kp>.k:nth-child(5){grid-column:1/-1}}
 </style><style id="acc2">/* 2026-12-05 세부 항목 */
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.g2>.card,.g5>.card{margin-top:14px}
 .g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.g5 .card{padding:14px}.g5 h2{font-size:14.5px}
@@ -54,7 +54,7 @@ tr.gh td{background:#30313c;font-weight:700;font-size:12.5px;color:#cfd0d7;paddi
 .rl{display:grid;gap:8px}.rc{display:grid;grid-template-columns:92px minmax(0,1fr) 96px minmax(0,220px);gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#2c2e37}
 .rt{font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}.rm b{font-size:14.5px;margin-right:6px}.rb{margin-top:4px}.rs{text-align:right}.rs b{display:block;font-size:15px}.rs small,.rd small{display:block;font-size:12.5px;color:var(--mut)}.rd{font-size:12.5px;overflow-wrap:anywhere}
 .mr{display:block;margin:12px auto 0;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:#2a2b34;border-radius:99px;padding:8px 18px;cursor:pointer;color:var(--mut)}
-@media(max-width:1100px){.g4,.mg,.dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.g4,.mg,.dg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:1100px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.rc{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.rt{grid-column:1/3}.rd{grid-column:1/3}.lp{height:96px}.lc{padding:22px 10px 0}.lp b{font-size:12.5px}.lx span{font-size:12.5px}}
 @media(max-width:420px){.g4,.dg{grid-template-columns:minmax(0,1fr)}.mg{grid-template-columns:minmax(0,1fr)}}
 
@@ -103,6 +103,7 @@ var KN={"직접 링크":"단독 링크로 직접","포털 안에서 열람":"포
 function draw(){
   var today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),d7=new Date(Date.now()+9*3600e3-6*864e5).toISOString().slice(0,10);
   var T=R.filter(function(r){return day(r.time)===today;}),W=R.filter(function(r){return day(r.time)>=d7;});
+  var BQ=function(a){return a.reduce(function(x,r){return x+N(r.bot);},0);};   // 2026-12-14 KAA Bot 질문 수
   var uniq=function(a){var s={};a.forEach(function(r){s[r.vid]=1;});return Object.keys(s).length;};
   var ws=W.filter(function(r){return r.sec!=null;}),avg=ws.length?Math.round(ws.reduce(function(a,r){return a+N(r.sec);},0)/ws.length):null;
   var mob=W.filter(function(r){return r.dev==="휴대폰"||r.dev==="태블릿";}).length,direct=W.filter(function(r){return r.kind==="직접 링크";}).length;
@@ -112,6 +113,7 @@ function draw(){
   var h='<div class="kp">'+
    '<div class="k"><div class="l">오늘 접속</div><div class="v">'+T.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(T)+'대</div></div>'+
    '<div class="k"><div class="l">최근 7일 접속</div><div class="v">'+W.length.toLocaleString()+'<small>건</small></div><div class="d">기기 '+uniq(W)+'대 · 단독 링크로 직접 '+direct+'건</div></div>'+
+   '<div class="k"><div class="l">최근 7일 KAA Bot 질문</div><div class="v">'+BQ(W).toLocaleString()+'<small>건</small></div><div class="d">오늘 '+BQ(T)+'건 · 사용 기기 '+uniq(W.filter(function(r){return N(r.bot)>0;}))+'대</div></div>'+
    '<div class="k"><div class="l">최근 7일 평균 머문 시간</div><div class="v">'+(avg==null?'-':dur(avg))+'</div><div class="d">휴대폰 · 태블릿 접속 '+mob+'건 ('+(W.length?Math.round(mob/W.length*100):0)+'%)</div></div></div>';
   if(!R.length){box.innerHTML=h+'<div class="wait">아직 들어온 기록이 없습니다. 포털이나 보고서 링크로 누가 들어오면 20초 안에 여기에 나타납니다.</div>';return;}
   var by=function(a,f){var m={};a.forEach(function(r){var k=f(r);if(k)m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return[k,m[k]];}).sort(function(x,y){return y[1]-x[1];});};
@@ -131,7 +133,7 @@ function draw(){
   var MX=1;groups.forEach(function(g){g[1].forEach(function(n){MX=Math.max(MX,W.filter(function(r){return pgOf(r)===n;}).length);});});
   var KC=[["포털 안에서 열람","c1"],["직접 링크","c2"],["포털에서 새 창","c3"]];
   var mrow=function(n){var a=W.filter(function(r){return pgOf(r)===n;}),s=a.filter(function(r){return r.sec!=null;});
-    return'<div class="mw"><div class="mn"><b>'+esc(n)+'</b><small>기기 '+uniq(a)+'대 · 평균 머문 시간 '+(s.length?dur(Math.round(s.reduce(function(x,r){return x+N(r.sec);},0)/s.length)):'-')+'</small></div>'+
+    return'<div class="mw"><div class="mn"><b>'+esc(n)+'</b><small>기기 '+uniq(a)+'대 · 평균 머문 시간 '+(s.length?dur(Math.round(s.reduce(function(x,r){return x+N(r.sec);},0)/s.length)):'-')+(BQ(a)?' · KAA Bot 질문 '+BQ(a)+'건':'')+'</small></div>'+
      '<div class="mb"><div style="width:'+Math.max(a.length/MX*100,8)+'%">'+KC.map(function(k){var v=cnt(a,k[0]);return v?'<i class="'+k[1]+'" style="flex:'+v+' 1 0">'+v+'</i>':'';}).join('')+'</div></div><div class="mt2">'+a.length+'<small>건</small></div></div>';};
   var zero=[];
   h+='<div class="card"><h2>ERP 메뉴별 접속 · 들어온 방식<small>최근 7일 · 합계 '+W.length+'건 · 막대 안 숫자 단위 건</small></h2><div class="lgd"><span><i class="c1"></i>포털 안에서 열람 '+cnt(W,"포털 안에서 열람")+'건</span><span><i class="c2"></i>단독 링크로 직접 '+cnt(W,"직접 링크")+'건</span><span><i class="c3"></i>포털에서 새 창으로 '+cnt(W,"포털에서 새 창")+'건</span></div>'+
@@ -144,18 +146,19 @@ function draw(){
   // 최근 기록 카드
   var kinds=["all","직접 링크","포털 안에서 열람","포털에서 새 창"],rows=F==="all"?R:R.filter(function(r){return r.kind===F;});
   h+='<div class="card"><h2>최근 접속 기록<small>'+rows.length+'건 중 최근 '+Math.min(rows.length,MORE?100:15)+'건 · 머문 시간은 화면을 보고 있던 시간</small></h2><div class="flt">'+kinds.map(function(k){return'<button type="button" data-k="'+k+'" aria-pressed="'+(F===k)+'">'+(k==="all"?"전체":KN[k])+'</button>';}).join('')+'</div><div class="rl">'+
-   rows.slice(0,MORE?100:15).map(function(r){return'<div class="rc"><div class="rt">'+esc(r.time.slice(5,16))+'</div><div class="rm"><b>'+esc(r.page)+'</b><span class="tag">'+esc(KN[r.kind]||r.kind)+'</span>'+(isNew(r.vid)?'<em class="nb">처음 들어온 기기</em>':'')+((r.tabs&&r.tabs.length)?'<div class="rb">'+r.tabs.slice(0,8).map(function(t){return'<span class="tb">'+esc(t)+'</span>';}).join('')+'</div>':'')+'</div><div class="rs"><b>'+(r.sec!=null?dur(r.sec):'-')+'</b><small>머문 시간</small></div><div class="rd">'+esc(devs(r))+'<small>'+esc(loc(r))+' · 기기 번호 '+esc(r.vid)+'</small></div></div>';}).join('')+'</div>'+(rows.length>15?'<button type="button" class="mr" id="mr">'+(MORE?'최근 15건만 보기':'최근 '+Math.min(rows.length,100)+'건까지 더 보기')+'</button>':'')+'</div>';
+   rows.slice(0,MORE?100:15).map(function(r){return'<div class="rc"><div class="rt">'+esc(r.time.slice(5,16))+'</div><div class="rm"><b>'+esc(r.page)+'</b><span class="tag">'+esc(KN[r.kind]||r.kind)+'</span>'+(isNew(r.vid)?'<em class="nb">처음 들어온 기기</em>':'')+(N(r.bot)?'<span class="tag">KAA Bot 질문 '+N(r.bot)+'건</span>':'')+((r.tabs&&r.tabs.length)?'<div class="rb">'+r.tabs.slice(0,8).map(function(t){return'<span class="tb">'+esc(t)+'</span>';}).join('')+'</div>':'')+'</div><div class="rs"><b>'+(r.sec!=null?dur(r.sec):'-')+'</b><small>머문 시간</small></div><div class="rd">'+esc(devs(r))+'<small>'+esc(loc(r))+' · 기기 번호 '+esc(r.vid)+'</small></div></div>';}).join('')+'</div>'+(rows.length>15?'<button type="button" class="mr" id="mr">'+(MORE?'최근 15건만 보기':'최근 '+Math.min(rows.length,100)+'건까지 더 보기')+'</button>':'')+'</div>';
   box.innerHTML=h;var mb=document.getElementById('mr');if(mb)mb.onclick=function(){MORE=!MORE;draw();};
   [].forEach.call(box.querySelectorAll('.flt button'),function(b){b.onclick=function(){F=b.getAttribute('data-k');draw();};});
 }
 function apply(idx,rows,m){var d;try{d=JSON.parse(m.message);}catch(e){return;}if(!d||typeof d!=="object")return;
+  if(d.t==="b"){var rb=idx[S(d.sid)];if(rb)rb.bot=Math.max(N(rb.bot),N(d.n));return;}
   if(d.t==="e"){var r=idx[S(d.sid)];if(r&&N(d.sec)>=N(r.sec)){r.sec=N(d.sec);r.tot=N(d.tot);r.deep=Math.max(N(r.deep),N(d.deep));r.clicks=N(d.clicks);r.tabs=(Array.isArray(d.tabs)?d.tabs:[]).slice(0,30).map(S);}return;}
   if(!d.page)return;var sid=S(d.sid||m.id);if(idx[sid])return;var o={id:S(m.id),sid:sid,time:kst(m.time)};
   KEYS.forEach(function(k){if(d[k]!=null&&d[k]!=="")o[k]=S(d[k]);});["vn","dpr","touch","dark"].forEach(function(k){if(d[k]!=null)o[k]=N(d[k]);});rows.push(o);idx[sid]=o;}
 function load(){fetch("https://ntfy.sh/"+NT+"/json?poll=1&since=12h").then(function(r){return r.text();}).catch(function(){return"";}).then(function(t){
   var rows=SAVED.map(function(r){var o={};for(var k in r)o[k]=r[k];return o;}),idx={};rows.forEach(function(r){idx[r.sid]=r;});
   var ms=t.split("\n").map(function(l){try{return JSON.parse(l);}catch(e){return null;}}).filter(function(m){return m&&m.event==="message";}).sort(function(a,b){return a.time-b.time;});
-  var isE=function(m){try{return JSON.parse(m.message).t==="e";}catch(e){return false;}};
+  var isE=function(m){try{var t=JSON.parse(m.message).t;return t==="e"||t==="b";}catch(e){return false;}};
   ms.filter(function(m){return!isE(m);}).forEach(function(m){apply(idx,rows,m);});ms.filter(isE).forEach(function(m){apply(idx,rows,m);});
   rows=rows.filter(function(r){return SKIP.indexOf(r.vid)<0;});rows.forEach(function(r){if(r.page==='수요공급 분석 테이블'||r.page==='매칭 테이블')r.page='수요-공급 매칭테이블';});
   R=rows.sort(function(a,b){return a.time<b.time?1:-1;});

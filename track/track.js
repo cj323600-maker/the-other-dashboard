@@ -54,6 +54,8 @@
       vid: vid, vn: n, vf: first, ref: refp };
     var post = function (o) { var b = JSON.stringify(o); try { fetch(u, { method: "POST", body: b, keepalive: true }).catch(function () {}); } catch (e) { try { navigator.sendBeacon(u, b); } catch (e2) {} } };
     post(d);
+    // 2026-12-14 사용자 지시("접속 기록에서 봇 사용한 것도 같이 카운팅"): KAA Bot 질문 수만 보냄(질문 글은 보내지 않음)
+    var bq = 0; window.__kaaBotQ = function () { bq++; post({ t: "b", sid: sid, n: bq }); };
     // 머문 시간 · 본 탭(메뉴) · 내려 본 깊이: 화면을 떠나거나 가릴 때 보냄(같은 sid로 덮어씀)
     var seen = [], add = function (x) { x = (x || "").replace(/\s+/g, " ").trim().slice(0, 30); if (x && seen.indexOf(x) < 0 && seen.length < 30) seen.push(x); }, deep = 0, clicks = 0;
     document.addEventListener("change", function (e) { var el = e.target; if (el && el.type === "radio" && el.checked) { var l = document.querySelector('label[for="' + el.id + '"]'); add(l ? l.textContent : el.id); } }, true);
