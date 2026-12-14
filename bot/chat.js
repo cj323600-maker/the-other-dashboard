@@ -1539,7 +1539,7 @@
   }
   function ask(q, sec) {
     q = String(q || '').trim(); if (!q || ST.busy) return;
-    try { if (window.__kaaBotQ) window.__kaaBotQ(); } catch (e) {}   // 2026-12-14: 접속 기록 봇 질문 수(글은 보내지 않음)
+    try { if (window.__kaaBotQ) window.__kaaBotQ(q); } catch (e) {}   // 2026-12-14: 봇 질문 수 + 질문 글(암호문만, 실사용 질문 축적용)
     ST.open = true; aiLoad(true); ST.draft = ''; ST.msgs.push({ who: 'u', t: q }); ST.busy = true; renderAll(true);
     load().then(function () {
       var ER = '<p>답을 만드는 중 오류가 났습니다. 다른 표현으로 다시 물어 주세요.</p>';

@@ -29,7 +29,9 @@ const kst = ms => new Date(ms + 9 * 3600e3).toISOString().replace('T', ' ').slic
     if (s.indexOf(NT) < 0) bad.push('받는 곳 이름 없음');
     SKIP.forEach(v => { if (s.indexOf(v) < 0) bad.push('본인 기기 ' + v + ' 제외 빠짐'); });
     const m = s.match(/function ntfy\(g\)[\s\S]*?\n  \}/); if (m && /\b(ip|city|org|name):/.test(m[0])) bad.push('개인 특정 항목(IP · 도시 · 통신사 · 이름)을 보내는 코드 있음');
-    add('기록 프로그램(track.js)', bad.length ? 'bad' : 'ok', bad.length ? bad.join(' · ') : '문법 · 받는 곳 · 본인 기기 제외 · 개인 특정 항목 미전송 확인');
+    // 2026-12-14: KAA Bot 질문 글은 암호문으로만 보내야 함(원문 전송 금지)
+    if (s.indexOf('window.__kaaBotQ') >= 0) { if (!/RSA-OAEP/.test(s) || !/AES-GCM/.test(s)) bad.push('봇 질문 암호화 코드 없음'); if (/t: "q"[^}]*\b(q|text|txt|t): (q|txt|t)\b/.test(s)) bad.push('봇 질문 원문을 보내는 코드 있음'); }
+    add('기록 프로그램(track.js)', bad.length ? 'bad' : 'ok', bad.length ? bad.join(' · ') : '문법 · 받는 곳 · 본인 기기 제외 · 개인 특정 항목 미전송 · 봇 질문 암호화 확인');
   } catch (e) { add('기록 프로그램(track.js)', 'bad', '읽지 못함: ' + e.message); }
   // ③ 받는 곳
   let msgs = null;
@@ -43,6 +45,7 @@ const kst = ms => new Date(ms + 9 * 3600e3).toISOString().replace('T', ' ').slic
     if (j.v !== 2) bad.push('형식 판 번호가 2가 아님');
     const me = R.filter(r => SKIP.indexOf(r.vid) >= 0).length; if (me) bad.push('본인 기기 기록 ' + me + '건 남음');
     const pii = R.filter(r => ['ip', 'city', 'org', 'name'].some(k => r[k] != null && r[k] !== '')).length; if (pii) bad.push('개인 특정 항목이 든 기록 ' + pii + '건');
+    if (j.bq) { const okk = ['time', 'sid', 'n', 'page', 'k', 'iv', 'x']; const badq = j.bq.filter(q => Object.keys(q).some(k => okk.indexOf(k) < 0) || !q.x || !q.k).length; if (badq) bad.push('봇 질문 보관분에 암호문 외 항목 ' + badq + '건'); }
     const nop = R.filter(r => !r.page || !r.time || !r.kind).length; if (nop) bad.push('화면 · 시각 · 들어온 방식이 빈 기록 ' + nop + '건');
     if (msgs) { const ids = new Set(R.map(r => r.sid)); const lost = msgs.filter(m => { try { const d = JSON.parse(m.message); return d && d.t !== 'e' && d.page && SKIP.indexOf(d.vid) < 0 && !ids.has(String(d.sid || m.id)) && Date.now() / 1000 - m.time > 3600; } catch (e) { return false; } }).length;
       if (lost) bad.push('받는 곳에 1시간 넘게 있는데 보관되지 않은 기록 ' + lost + '건'); }

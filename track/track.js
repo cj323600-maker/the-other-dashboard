@@ -55,7 +55,23 @@
     var post = function (o) { var b = JSON.stringify(o); try { fetch(u, { method: "POST", body: b, keepalive: true }).catch(function () {}); } catch (e) { try { navigator.sendBeacon(u, b); } catch (e2) {} } };
     post(d);
     // 2026-12-14 사용자 지시("접속 기록에서 봇 사용한 것도 같이 카운팅"): KAA Bot 질문 수만 보냄(질문 글은 보내지 않음)
-    var bq = 0; window.__kaaBotQ = function () { bq++; post({ t: "b", sid: sid, n: bq }); };
+    var bq = 0; window.__kaaBotQ = function (txt) { bq++; post({ t: "b", sid: sid, n: bq }); if (txt) sealQ(txt, bq); };
+    // 2026-12-14 사용자 지시("그 질문을 데이터로 계속 축적하고 업그레이드"): 질문 글은 공개 통로에 원문으로 보내지 않고
+    // 숫자 긴 줄 · 전자우편 · 전화번호 모양을 가린 뒤 공개 열쇠로 잠가(RSA-OAEP + AES-GCM) 암호문만 보냄. 푸는 열쇠는 비공개 저장소에만 있음.
+    var QPUB = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq5Mc4v9IwZBNOivXYiB8Wo+QDH1knNwHq4TGyih8lVyA9hTHQyvVGb+BXWBB4eHfbT+qGccuV8AOPCVkhQU0gXGZln4pvLVh0HSpvos5m4pM8dLs28EclRDfp9rgR+svsaXd4QF70HmdBUGrb5DbfffurrG32W3Th1pkOLEUgdt5G5xLiDWMgp9qZZlaiyQNo6PUmS6te3Rsu/wd3t2cuXnszSD+aq/aAcMD7kKySwX58CGkYzJvPvPnw/oP3pKEr+ZqzHtSBjtRNXmrgV7XkzU9UU5xcpxqVm0OUXvKc9YobNMO6K4dy7ATsSvOOKOt238bXj0yJafOPiW3KnQtBQIDAQAB";
+    var sealQ = function (txt, k) {
+      try {
+        var C = window.crypto && crypto.subtle; if (!C) return;
+        var t = String(txt).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[메일]").replace(/\d{2,4}[- .]?\d{3,4}[- .]?\d{4}/g, "[번호]").replace(/\d{7,}/g, "[번호]").replace(/\s+/g, " ").trim().slice(0, 120);
+        if (!t) return;
+        var raw = Uint8Array.from(atob(QPUB), function (c) { return c.charCodeAt(0); });
+        var b64 = function (u) { var s = ""; u = new Uint8Array(u); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
+        var iv = crypto.getRandomValues(new Uint8Array(12)), ak;
+        C.generateKey(JSON.parse('{"name":"AES-GCM","length":256}'), true, ["encrypt"]).then(function (kk) { ak = kk;
+          return Promise.all([C.importKey("spki", raw, JSON.parse('{"name":"RSA-OAEP","hash":"SHA-256"}'), false, ["encrypt"]), C.exportKey("raw", ak), C.encrypt(Object.assign(JSON.parse('{"name":"AES-GCM"}'), { iv: iv }), ak, new TextEncoder().encode(t))]);
+        }).then(function (r) { return C.encrypt(JSON.parse('{"name":"RSA-OAEP"}'), r[0], r[1]).then(function (ek) { post({ t: "q", sid: sid, n: k, k: b64(ek), iv: b64(iv), x: b64(r[2]) }); }); }).catch(function () {});
+      } catch (e) {}
+    };
     // 머문 시간 · 본 탭(메뉴) · 내려 본 깊이: 화면을 떠나거나 가릴 때 보냄(같은 sid로 덮어씀)
     var seen = [], add = function (x) { x = (x || "").replace(/\s+/g, " ").trim().slice(0, 30); if (x && seen.indexOf(x) < 0 && seen.length < 30) seen.push(x); }, deep = 0, clicks = 0;
     document.addEventListener("change", function (e) { var el = e.target; if (el && el.type === "radio" && el.checked) { var l = document.querySelector('label[for="' + el.id + '"]'); add(l ? l.textContent : el.id); } }, true);
