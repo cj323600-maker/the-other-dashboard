@@ -45,6 +45,7 @@ const kst = ms => new Date(ms + 9 * 3600e3).toISOString().replace('T', ' ').slic
     if (j.v !== 2) bad.push('형식 판 번호가 2가 아님');
     const me = R.filter(r => SKIP.indexOf(r.vid) >= 0).length; if (me) bad.push('본인 기기 기록 ' + me + '건 남음');
     const pii = R.filter(r => ['ip', 'city', 'org', 'name'].some(k => r[k] != null && r[k] !== '')).length; if (pii) bad.push('개인 특정 항목이 든 기록 ' + pii + '건');
+    if (j.gn) { const okg = ['time', 'sid', 'cc', 'page', 'k', 'iv', 'x']; const badg = j.gn.filter(q => Object.keys(q).some(k => okg.indexOf(k) < 0) || !q.x).length; if (badg) bad.push('해외 로그인 이름 보관분에 암호문 외 항목 ' + badg + '건'); }
     if (j.bq) { const okk = ['time', 'sid', 'n', 'page', 'k', 'iv', 'x']; const badq = j.bq.filter(q => Object.keys(q).some(k => okk.indexOf(k) < 0) || !q.x || !q.k).length; if (badq) bad.push('봇 질문 보관분에 암호문 외 항목 ' + badq + '건'); }
     const nop = R.filter(r => !r.page || !r.time || !r.kind).length; if (nop) bad.push('화면 · 시각 · 들어온 방식이 빈 기록 ' + nop + '건');
     if (msgs) { const ids = new Set(R.map(r => r.sid)); const lost = msgs.filter(m => { try { const d = JSON.parse(m.message); return d && d.t !== 'e' && d.page && SKIP.indexOf(d.vid) < 0 && !ids.has(String(d.sid || m.id)) && Date.now() / 1000 - m.time > 3600; } catch (e) { return false; } }).length;
