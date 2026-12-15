@@ -1274,12 +1274,18 @@
   }
   /* 예측 정확도 */
   function predIntent(q, o) {
+    if (/(예측|예상).{0,8}(잘\s*맞|맞고\s*있|틀려|틀리|틀린|빗나가|안\s*맞)/.test(q) && !/오차|정확도/.test(q)) q = q + ' 정확도';   // 2026-12-16 04시 점검
     if (!/적중|맞았|맞췄|빗나|틀렸|정확도|오차|화요일\s*일보|예상\s*(대비|이랑|과|하고)\s*실제|예측\s*(이|은)?\s*(어때|어떤|얼마나|성적|결과)|3\s*%\s*(안|이내|미만)/.test(q)) return null;
     var L = linesOf('일간보고 예측통계 정기점검'); if (!L.length) return null;
     var cs = L.filter(function (l) { return /평균 오차\(최근/.test(l); }).map(function (l) { var m = l.match(/^(.+?평균 오차)\((.+?)\)([\d.]+%)(.*)$/); return m ? [m[1], m[3], '', m[2] + ' · ' + m[4], /달성/.test(m[4]) && !/미달/.test(m[4]) ? 'up' : 'dn'] : null; }).filter(Boolean);
     var rows = L.filter(function (l) { return /^20\d\d-\d\d-\d\d\(/.test(l); }).map(function (l) { return cells(l); }), rr = findRound(o);
     if (rr) { var hit = rows.filter(function (c) { return c[0].indexOf(rr[0]) === 0; }); if (hit.length) rows = hit; }
     var h = kp('화요일 일보 예상 대비 실제 · ' + (L[1] || '').split(' · ')[0], cs);
+    try {   // 2026-12-16 04시 점검: 누적 성적(최근 4 · 8 · 12개 회차 평균 오차 · 3% 안 회차 수)
+      var cu = L.filter(function (l) { return /^(낙찰대수|매출이익|출품대수) · [\d.]+% · 3% 이내/.test(l); }).map(function (l) {
+        var p = l.split(' · ').filter(Boolean); return [p[0], p[1], p[2].replace('3% 이내 ', ''), p[4], p[5].replace('3% 이내 ', ''), p[7], p[8].replace('3% 이내 ', '')]; });
+      if (cu.length) h += table(['항목', '최근 4개 회차 평균 오차', '3% 안(최근 4개)', '최근 8개 회차 평균 오차', '3% 안(최근 8개)', '최근 12개 회차 평균 오차', '3% 안(최근 12개)'], cu, null, [2, 4, 6]);
+    } catch (e) {}
     h += table(['경매일(예상 기준일)', '출품 예상 / 실제(대)', '오차', '낙찰 예상 / 실제(대)', '오차', '매출이익 예상 / 확정(억원)', '오차'], rows.slice(-6).map(function (c) { return [c[0], c[1], c[2], c[3], c[4], c[6], c[7]]; }), null, [1, 2]);
     return h + src('일간보고 예측통계 정기점검(+ = 높게 예상, − = 낮게 예상)');
   }
@@ -1779,6 +1785,7 @@
     return r;
   }
   function answerX(q0) {
+    if (/(예측|예상).{0,10}(틀려|틀리|틀린|틀렸|빗나|안\s*맞)/.test(String(q0 || '')) && !/팀|회차별|\d{1,2}\s*\/\s*\d{1,2}/.test(String(q0 || ''))) q0 = String(q0).replace(/^.*?(매출\s*이익|낙찰)?.*$/, function (m, a) { return (a || '') + ' 예측 정확도 오차'; });   // 2026-12-16 04시 점검
     q0 = String(q0 || '').replace(/^\s*(?:출장|외근|회의)\s*중(?:이라|인데)\s*(?:확인이\s*어려운데|화면을\s*못\s*봐서|잘\s*못\s*보는데)?\s*/, '');   // 2026-12-16 02시 점검: 앞말 떼기
     q0 = String(q0 || '').replace(/^.*(?:연락할|연락\s*대상|재접촉)\s*비활성\s*회원사?\S*.*$/, '기존 회원 활성화 리스트 몇 개소');   // 2026-12-16 02시
     if (/공매\s*(?:회원\s*)?매칭/.test(q0)) { try { var pd = docOf('매칭테이블 공매 회원 매칭'); if (pd) { var pl = pd.text.split('\n').filter(function (l) { return /유찰|리스트|겹침|전체/.test(l) && l.length < 120; }).slice(0, 8); return kp('매칭테이블 공매 회원 매칭', []) .replace(/^/, '') + '<ul class="cbl">' + pl.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' + src('매칭테이블 공매 회원 매칭 화면'); } } catch (e) {} }
@@ -1796,6 +1803,10 @@
     q0 = String(q0 || '').replace(/\s*(?:그리고|,)?\s*(?:근거|출처)\s*(?:도|랑|와|까지)?\s*(?:같이|함께)?\s*(?:알려|보여|말해)\s*(?:줘|주세요|줄래|주시면)?\S*\s*$/, '').trim() || q0;
     if (/(1[0-2]|[1-9])\s*월\s*(출품|낙찰)\s*목표/.test(q0) && !/매출|영업|수수료|달성률|팀별|각\s*팀|20(2[45])\s*년|작년|전년/.test(q0)) { try { var T0 = teamsHit(norm(q0)), mt = q0.match(/(1[0-2]|[1-9])\s*월/); if (T0.length <= 1) { var tg0 = ansTarget(T0[0] || null, { month: +mt[1], q: q0 }); if (tg0) return tg0; } } catch (e) {} }
     // 2026-12-15 19시 점검: 경매 전날 '내일 경매 몇 대' = 이번 회차 예상(지난 회차로 답하던 것), '작년 · YYYY년 N월 M주차' = 그 해 그 달 M번째 회차(보관본으로 가던 것)
+    try {   // 2026-12-16 04시 점검: 경매일(수) 결과 전 '오늘 경매' · 새벽(6시 전) '내일 경매' = 이번 회차 예상
+      var kn = new Date(Date.now() + 9 * 3600e3), ktd = kn.toISOString().slice(0, 10);
+      if (kn.getUTCDay() === 3 && lastDate() < ktd && (/오늘/.test(q0) || (/내일/.test(q0) && kn.getUTCHours() < 6)) && /경매|출품|낙찰|몇\s*대/.test(q0) && !/예상|예측|일정|몇\s*시|휴무|날씨|뉴스/.test(q0)) q0 = q0.replace(/오늘|내일/, '이번 주') + ' 예상';
+    } catch (e) {}
     try { var kd = new Date(Date.now() + 9 * 3600e3 + 864e5); if (kd.getUTCDay() === 3 && /내일/.test(q0) && /경매|출품|낙찰|몇\s*대/.test(q0) && !/예상|예측|일정|몇\s*시|휴무/.test(q0)) q0 = q0.replace(/내일/, '이번 주') + ' 예상'; } catch (e) {}
     q0 = q0.replace(/(작년|전년|지난해|재작년|20\d\d\s*년)\s*(1[0-2]|[1-9])\s*월\s*([1-5])\s*주\s*차/, '$1 $2월 $3회차');
     // 2026-12-15 KAA Bot 점검: '12/9 유찰 몇 대' = 그 회차 유찰(출품 − 낙찰), 유찰 재고(지금 남은 차)와 구분
