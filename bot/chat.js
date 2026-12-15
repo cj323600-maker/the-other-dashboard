@@ -54,8 +54,8 @@
       'section.chb .cbrb{height:7px;border-radius:4px;background:rgba(255,255,255,.08);margin:7px 0 2px;overflow:hidden}section.chb .cbrb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#2F6FE0,#7FB2FF)}',
       'section.chb .cbr{border:1px solid rgba(120,165,240,.32);border-radius:16px;padding:11px 14px;background:rgba(255,255,255,.03)}',
       'section.chb .cbr.tot{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}section.chb .cbr.tot .cbrk{color:#fff!important}',
-      'section.chb .cbrh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}',
-      'section.chb .cbrk{color:#7FB2FF!important;font-size:15px;font-weight:700;min-width:0;overflow-wrap:anywhere}',
+      'section.chb .cbrh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}',
+      'section.chb .cbrk{color:#7FB2FF!important;font-size:15px;font-weight:700;min-width:0;flex:1 1 auto;word-break:keep-all;overflow-wrap:normal;white-space:normal}.cbrv{margin-left:auto}.cbrk{min-width:5.5em}',
       'section.chb .cbrv{color:#fff;font-size:19px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}',
       'section.chb .cbrv em{font-style:normal;font-size:12.5px;font-weight:600;color:#A9BBD6;margin-right:6px}',
       'section.chb .cbrc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
@@ -65,7 +65,7 @@
       'section.chb .cbtd summary::-webkit-details-marker{display:none}',
       'section.chb .cbt th{background:#1B3A66!important;color:#fff!important}section.chb .cbt td{color:#E3EAF5!important;border-bottom:1px solid rgba(255,255,255,.08)!important}',
       'section.chb .cbl li{color:#C9D6EA!important}section.chb .cbai{background:rgba(255,255,255,.09)!important;color:#fff!important;border:1px solid rgba(120,165,240,.3)!important;border-radius:14px;padding:11px 14px}',
-      '@media (min-width:1000px){section.chb .cbrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}section.chb .cbr.tot{grid-column:1/-1}}',
+      '@media (min-width:1000px){section.chb .cbrl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}section.chb .cbr.tot{grid-column:1/-1}}',
       '@media (max-width:760px){section.chb .cba>div{padding:13px 13px!important}section.chb .cbrv{font-size:17px}section.chb .cbkg b{font-size:20px!important}}'
     ].join('');
     document.head.appendChild(sk);
@@ -1518,7 +1518,7 @@
     if (/(1[0-2]|[1-9])\s*월/.test(q) && /작년|전년|지난해/.test(q) && /비교|대비/.test(q)) return q;  // 2026-12-14 09시: 전년 같은 달 비교는 그 자체로 완결
     var lead = /^(그럼|그러면|그렇다면|그건|그거|그리고|그중|거기서|그때|반대로|근데|그런데|또|then)[\s,]*/i.test(q), body = q.replace(/^(그럼|그러면|그렇다면|그건|그거|그리고|그중|거기서|그때|반대로|근데|그런데|또)[\s,]*/, '');
     var per = body.match(PERW), tm = teamsHit(body), C = KB.tables['수출 국가별 회원사 · 낙찰'].rows, ctry = C.filter(function (r) { var nm = r[0].replace(/\(.*\)/, '').trim(); return nm.length >= 2 && !/미확정/.test(r[0]) && body.indexOf(nm) >= 0; }).map(function (r) { return r[0].replace(/\(.*\)/, '').trim(); });
-    if (lead && (per || tm.length || ctry.length) && /출품|낙찰|유찰|매출|실적|결과|경매|수출|재고|공매|목표|어땠|몇\s*대|회원사/.test(body)) return body;   // 2026-12-14 6만 개 점검: 그럼 · 근데로 시작해도 기간 · 지표가 다 있으면 앞 질문을 잇지 않음
+    if (lead && (per || tm.length || ctry.length) && /출품|낙찰|유찰|매출|실적|결과|경매|수출|재고|공매|목표|어땠|몇\s*대|회원사|팔린|팔렸|팔리|사\s*간|가져간/.test(body)) return body;   // 2026-12-14 6만 개 점검: 그럼 · 근데로 시작해도 기간 · 지표가 다 있으면 앞 질문을 잇지 않음
     var rest = body.replace(PERW, ' ').replace(TEAMW, ' '); ctry.forEach(function (n) { rest = rest.replace(n, ' '); });
     var extra = rest.replace(/[^\w가-힣]/g, ' ').split(/\s+/).map(strip).filter(function (t) { return t.length >= 1 && !/^(은|는|요|도|만|쪽|팀|팀은|팀도|팀별|팀별로|국가별|국가별로|월별|월별로|회차별|회차별로|어때|어땠어|어떤데|얼마|얼마야|몇|몇대|대|알려줘|알려|보여줘|정리해줘|해줘|줘|좀|그럼|으로|로|에는|엔|때|때는|쪽은|건|거|것|것도|기준|기준으로|으로는|로는|비교|비교해줘|대비|보다|랑|이랑|하고|다시|한번|더|자세히)$/.test(t); });
     var view = /팀별|국가별|월별|회차별/.test(body) ? body.match(/팀별|국가별|월별|회차별/)[0] : '';
@@ -1680,6 +1680,24 @@
         var tms = teamsHit(qn0), multi = /팀별|팀\s*실적|각\s*팀|팀들|모든\s*팀|팀\s*매출/.test(qm);
         if (multi && /매출\s*이익|이익|실적|성적|달성/.test(qm)) { var mt0 = ansMonTeam(qm); if (mt0) return mt0; }
         else if (tms.length === 1 && /매출\s*이익|이익|달성|성적|실적/.test(qm)) { var mt1 = ansMonTeam(qm, tms[0][0]); if (mt1) return mt1; }
+      }
+    } catch (e) {}
+    try {   // 2026-12-15 11시 점검: 팀 하나 + 지난달 · 회차 + 매출이익 = 월보 · 주보 팀별 표(이번 달 누적은 위에서 처리)
+      var qg = String(q0 || '');
+      if (/매출\s*이익/.test(qg) && !/팀별|각\s*팀|팀들|비교|대비|순위|예상|전년|작년|지난해|목표\s*대수|1\s*대당|대당/.test(qg.replace(/목표\s*(?:대비|비교)/g, ''))) {
+        var tg = teamsHit(norm(qg));
+        if (tg.length === 1) {
+          var LYg = +lastDate().slice(0, 4), mg = qg.match(/(1[0-2]|[1-9])\s*월/), dg = qg.match(/(1[0-2]|[1-9])\s*\/\s*([0-3]?\d)/), gg = null, tl = '', P2 = function (x) { x = +x; return (x < 10 ? '0' : '') + x; };
+          if (dg) { gg = teamGP('r', LYg, LYg + '-' + P2(dg[1]) + '-' + P2(dg[2])); tl = (+dg[1]) + '/' + (+dg[2]) + ' 회차'; }
+          else if (mg) { gg = teamGP('m', LYg, +mg[1]); tl = (+mg[1]) + '월'; }
+          var ms2 = (qg.match(/(1[0-2]|[1-9])\s*월/g) || []).map(function (x) { return +x.replace(/\D/g, ''); });
+          if (!dg && ms2.length > 1) {   // 두 달 이상: 달마다 한 줄
+            var rws = []; ms2.forEach(function (m2) { var g2 = teamGP('m', LYg, m2), v2 = g2 && g2.m && g2.m[tg[0][0]]; if (v2) rws.push([m2 + '월', (+v2[0]).toFixed(2), (+v2[1]).toFixed(2), v2[2] + '%']); });
+            if (rws.length > 1) return table(['월', '매출이익(억원)', '목표(억원)', '달성률(%)'], rws, [0, 0, 0, 0]) + src('월간보고 · 일간보고 팀별 표 · ' + tg[0][0]);
+          }
+          var vg = gg && gg.m && gg.m[tg[0][0]];
+          if (vg) return kp(tg[0][0] + ' · ' + tl + ' 매출이익', [['매출이익', (+vg[0]).toFixed(2) + '억원'], ['목표', (+vg[1]).toFixed(2) + '억원'], ['달성률', vg[2] + '%']]) + src(gg.s);
+        }
       }
     } catch (e) {}
     q0 = String(q0 || '').replace(/(?:올해\s*)?(1[0-2]|[1-9])\s*월\s*(?:작년|전년|지난해)\s*같은\s*달\S*?\s*(?:이랑|과|와|하고)?\s*(?:대비|비교)\S*/, '올해 $1월 전년 같은 달 대비');   // 2026-12-14 11시: norm 전에 바꿈(월보로 가던 것)
