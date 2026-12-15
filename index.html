@@ -311,7 +311,7 @@ p.cbi{min-height:1.5em}.cbcur{display:inline-block;width:2px;height:1.05em;margi
 <p class="ng2">이름을 입력하면 홈 화면이 열립니다</p>
 <form id="ngF" autocomplete="off" novalidate><input id="ngI" type="text" name="kaa-name" maxlength="12" placeholder="이름" aria-label="이름" enterkeyhint="go"><button type="submit">입장하기</button></form>
 <div class="ngm" id="ngM" role="alert"></div>
-<p class="ng3">처음 한 번만 입력하면 이 기기에 저장되어 다음부터는 묻지 않습니다<br>입력한 이름은 접속 기록 관리에 사용됩니다</p>
+<p class="ng3">처음 한 번만 입력하면 다음부터는 묻지 않습니다</p>
 </div></div>
 <script>(function(){var el=document.getElementById("ng");if(!el)return;
   // 2026-12-15 사용자 지시("포털 홈 최초 한 번 이름 입력, 이름만 넣으면 홈 화면, 이름으로 접속 기록 관리"). 이름은 이 기기(kaa_name)에 저장하고 track.js가 암호문으로만 보냄.
@@ -511,7 +511,7 @@ function renderHome(){
   var bd=(lv&&lv.sub.match(/기준일\s*(\d{4})\.(\d{2})\.(\d{2})/))||null,stale="";
   if(bd){var exp=new Date(now.getFullYear(),now.getMonth(),now.getDate());do{exp.setDate(exp.getDate()-1);}while(exp.getDay()===0||exp.getDay()===6);// 2026-11-14: 직전 영업일보다 오래된 일보면 경고
     if(new Date(+bd[1],+bd[2]-1,+bd[3])<exp)stale='<span class="stale">최신 일보 아님 · 기준일 '+(+bd[2])+'/'+(+bd[3])+'</span>';}
-  var nmb='';try{if(window.KAA_TRACK_EP&&!localStorage.getItem('kaa_name')&&!localStorage.getItem('kaa_name_skip'))nmb='<div class="nmb"><b>접속 기록에 남길 이름</b><span>공유한 링크를 누가 열었는지 확인하려고 이름을 한 번만 받습니다(이 기기에 기억).</span><input id="nmi" maxlength="20" placeholder="예: 이재준"><button type="button" id="nms">저장</button><button type="button" id="nmk" class="sk">건너뛰기</button></div>';}catch(e){}
+  var nmb='';try{if(window.KAA_TRACK_EP&&!localStorage.getItem('kaa_name')&&!localStorage.getItem('kaa_name_skip'))nmb='<div class="nmb"><b>이름</b><span>이름을 한 번만 입력해 주세요.</span><input id="nmi" maxlength="20" placeholder="예: 이재준"><button type="button" id="nms">저장</button><button type="button" id="nmk" class="sk">건너뛰기</button></div>';}catch(e){}
   var html='<div class="page">'+nmb+chkBanner()+'<section class="chb"></section><section class="hero"><div><div class="k">일간보고 최신본'+stale+'</div><h2>'+esc(lv?lv.title:"전략기획 ERP")+'</h2><div class="s">'+esc(dl)+'</div></div><a href="#daily">일간보고 보기 →</a></section><div class="kpis">';
   if(KPI){KPI.forEach(function(k){html+='<a class="kpi" href="#daily"><div class="kt"><span>'+esc(k.lab)+'</span>'+(k.pill?'<span class="pill '+(k.ok?"ok":"bad")+'">'+esc(k.pill.replace("주 목표 대비 달성률","달성률"))+'</span>':'')+'</div><div class="kv"><span class="'+(k.inv?"":(k.ok?"ok":"bad"))+'">'+esc(k.v)+'</span><small>'+esc(k.unit)+'</small></div><div class="kd">'+esc(k.d)+'</div>'+(k.rg?'<div class="kr">예상 범위 '+esc(k.rg)+'</div>':'')+(k.fin?'<div class="kr">'+esc(k.fin)+'</div>':'')+'</a>';});}
   else if(LIVE.daily){for(var i=0;i<3;i++)html+='<div class="kpi"><div class="kv" style="font-size:16px;color:var(--mut)">표시할 항목 없음</div></div>';}
