@@ -64,8 +64,8 @@
   }
   L.near = near;
   function check(t, ctx, q) {
-    if (q != null && !near(t, ctx, q)) return false;
-    t = String(t || '').trim(); if (t.length < 8 || t.length > 420) return false;
+    /* 2026-12-15: K-EXAONE API로 바꾸며 줄 위치 검사(near)는 뺌(작은 모델용 검사라 맞는 문장까지 버림). 숫자가 모두 근거에 있는지 · 평가어 · 판정 모순 검사는 그대로 */
+    t = String(t || '').trim(); if (t.length < 8 || t.length > 600) return false;
     if (BAD.test(t) || /^(네|예|아니요|아니오)\b|^(네|예|아니요|아니오)[,.\s]/.test(t)) return false;
     if (/게시 자료에서 찾지 못했습니다/.test(t)) return false;
     var cn = {}; nums(ctx).forEach(function (n) { cn[n] = 1; cn[String(+n)] = 1; });
