@@ -1710,8 +1710,24 @@
       return h + '<p class="cbm" style="margin-top:10px">찾는 내용이 아니면 AI가 고른 가까운 질문을 눌러 주세요.</p>' + chip(near);
     }).catch(function () { return h; });
   }
+  // 2026-12-15 밤 사용자 지시("'근거는' 같은 것도 답하게"): 앞 답의 근거 · 출처 · 계산 방법을 이어 물으면 앞 질문 기준으로 답함
+  var BASQ = /^(그럼|그러면|그건|그거|근데|이건|이거|저건|위)?\s*(그\s*|이\s*)?(숫자|수치|답|예상|예측|값)?\s*(의|은|는)?\s*(근거|출처|기준|산식|계산\s*(방법|식|방식)?|산출\s*(근거|방법)?|어떻게\s*(계산|나온|나왔|구한|구했|산출|뽑|만든|만들|예측|예상)\S*(\s*(거|건|것)\S*)?|어디서\s*(나온|나왔|가져)\S*(\s*(거|건|것|숫자)\S*)?)\s*(는|은|가|이|도|요|야|뭐야|뭔데|뭐지|뭐에요|뭐예요|뭔가요|알려\s*줘|설명해\s*줘|가\s*뭐야|는\s*뭐야)?\s*[?？!.]*$/;
+  function basis(pq) {
+    var src = (ST.src || '').replace(/^출처\s*·\s*/, ''), h = '<p><b>앞 답(' + esc(pq) + ')의 근거입니다.</b></p>';
+    if (/예상|예측|전망|내일/.test(pq) || (/이번\s*주/.test(pq) && /일간보고/.test(src))) {
+      h += '<p class="cbkc">예상 낙찰대수 = 공급과 수요를 7 : 3으로 곱해 합친 일간보고 산식 값입니다. 공급 = 이번 출품 명단을 분류 · 업체 · 재출품 차수별로 나눠 최근 4개 회차 낙찰률을 곱한 합, 수요 = 직전 4개 회차 낙찰대수 평균입니다. 여기에 외부 환경 · 특이 회차 보정을 곱합니다.</p>'
+        + '<p class="cbkc">경매 전날(화요일) 일간보고는 이 값과 2024년부터의 차량 단위 학습 모형 값을 섞어 냅니다. 범위는 예상값 ±2.9%입니다.</p>'
+        + '<p class="cbkc">매출이익 예상 = 항목별 산식 합계(수수료 · 상품이익 등)와 팀별 바텀업 회귀식 값의 평균입니다. 목표는 2026년 조정계획의 주 목표입니다.</p>'
+        + '<p class="cbkc">자료 = 그날 18시 조금 지나 받은 ERP 출품관리 · 매입관리 · 매출관리 원천과 지난 회차 경매 결과입니다. 예상이 얼마나 맞았는지는 "예측 정확도"로 물어보시면 회차별 오차를 보여 드립니다.</p>';
+    } else {
+      h += '<p class="cbkc">' + (src ? '출처 = ' + esc(src) + '. ' : '') + 'ERP에 게시된 화면의 값을 그대로 읽은 숫자입니다. 증감 · 비율 · 회차당 평균은 그 값끼리 빼거나 나눈 것이고, 봇이 새로 추정한 값은 없습니다.</p>'
+        + '<p class="cbkc">경매 실적은 출품 및 낙찰 추이(낙찰취소 반영), 팀 실적 · 매출이익은 일간 · 주간 · 월간보고, 수출은 회원사 분석, 유찰 재고는 수요-공급 매칭테이블 값을 씁니다. 원본 화면에서 같은 숫자를 확인하실 수 있습니다.</p>';
+    }
+    return h;
+  }
   function one0(q1) {
     ST.note = ''; ST.near = '';
+    if (BASQ.test(String(q1).trim()) && ST.ctx && ST.ctx.q && String(q1).trim().length <= 24) return basis(ST.ctx.q);
     var q = follow(q1).replace(/(제일|가장)\s*많이\s*(팔린|낙찰된)\s*(날|회차|주|경매)/, '낙찰 제일 많았던 회차').replace(/(제일|가장)\s*(적게|안)\s*(팔린|낙찰된)\s*(날|회차|주|경매)/, '낙찰 제일 적었던 회차'), o = parse(q), h = null;
     if (/^(고마워|고맙|감사|수고|ㄱㅅ|땡큐|thanks|thank you|thx|굿|좋아|알겠|넵|네$|ㅇㅋ$|오케이$)/i.test(q) && q.length <= 14) return '<p>네. 더 필요한 숫자가 있으면 이어서 물어 주세요.</p>';
     if (/^(최근 회차\s*)?(회사|전사|경매|경매장|실적|매출)?\s*(은|는|이|가)?\s*(상황|분위기|근황|어때|어떤가요?|어떻게\s*돼\S*|잘\s*(되|돼)\S*|괜찮\S*)(\s*(어때|어떤가요?|알려줘|좀))*\s*[?？]*$/.test(q) && !teamsHit(q).length) {
@@ -1724,6 +1740,8 @@
     var note = ST.note; ST.note = '';
     if (ST.near && typeof h === 'string') { h = '<p class="cbm">' + esc(ST.near) + '</p>' + h; } ST.near = '';
     if (!/^(안녕|하이|hi|hello)/i.test(q) && q.length >= 2) ST.ctx = { q: q };
+    var _ss = function (x) { if (typeof x === 'string') { var m = x.replace(/<[^>]+>/g, ' ').match(/출처\s*·\s*[^|]{2,70}/); ST.src = m ? m[0].trim() : ''; } return x; };
+    if (typeof h === 'string') _ss(h); else if (h && h.then) h = h.then(_ss);
     if (note && typeof h === 'string') h = '<p class="cbm">이어서 이해한 질문: ' + esc(note) + '</p>' + h;
     else if (note && h && h.then) h = h.then(function (x) { return '<p class="cbm">이어서 이해한 질문: ' + esc(note) + '</p>' + x; });
     return h;
