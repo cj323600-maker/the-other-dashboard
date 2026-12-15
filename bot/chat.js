@@ -648,13 +648,12 @@
   ];
   function casual(q, early) {
     var x = String(q || '').trim(); if (early && /바이브|클로드|claude|gpt|누가\s*만들|누가\s*관리|만든\s*(사람|곳|팀)|개발자|이름이?\s*(뭐|머)|정체|누구야|너\s*누구/i.test(x)) return null; x = x.replace(/^\s*(점심|저녁|커피|밥)\s*(먹고|마시고)\s*(보려는데|보려고|볼\s*건데|확인하려는데)\s*/, ''); var xt = x.replace(/어제|엊그제|그저께|그제|이따가|아까|방금|오늘|내일|지금/g, ' '); if (early && syn(xt) !== xt) return null; var xg = xt.replace(/(새해|신년|인생|개인|다이어트|운동|공부|올해의?)\s*(목표|계획|다짐)/g, ' '); if (!x || BIZX.test(xg)) return null;
+    try { if (teamHit(xg) || (countriesHit(xg) || []).length || docHint(xg).length || carHit(xg)) return null; } catch (e) {}
     try { var tk1 = talk(x); if (tk1) return tk1; } catch (e) {}   // 업무 낱말이 없을 때는 기존 안내 답(talk)을 먼저
-    try { if (teamHit(xg) || (countriesHit(xg) || []).length || docHint(xg).length) return null; } catch (e) {}
     for (var i = 0; i < CAS.length; i++) if (CAS[i][0].test(x)) {
       if (!CAS[i][1]) { var d = new Date(Date.now() + 9 * 36e5), wd = '일월화수목금토'[d.getUTCDay()]; return tk('오늘은 ' + d.getUTCFullYear() + '년 ' + (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일(' + wd + '), 지금은 ' + d.getUTCHours() + '시 ' + d.getUTCMinutes() + '분입니다(한국 시각). 다음 경매는 ' + (function () { var n = new Date(d.getTime() + ((3 - d.getUTCDay() + 7) % 7) * 864e5); return (n.getUTCMonth() + 1) + '/' + n.getUTCDate(); })() + '(수)입니다.'); }
       return tk(pickv(CAS[i][1], x));
     }
-    try { if (carHit(xg)) return null; } catch (e) {}
     if (early) return null;
     return tk(pickv(['그 질문은 ERP 자료 밖이라 제가 답하기 어려워요. 경매 · 실적 · 수출 · 유찰 재고처럼 ERP에 있는 내용을 물어봐 주세요.', '죄송하지만 그건 제가 아는 범위가 아니에요. 저는 ERP에 게시된 숫자로만 답합니다. 예를 들어 "12/9 회차 결과"처럼 물어봐 주세요.', '제가 답할 수 있는 자료가 없네요. 출품 · 낙찰 · 팀 실적 · 매출이익 같은 업무 질문이라면 바로 찾아 드릴게요.'], x));
   }
