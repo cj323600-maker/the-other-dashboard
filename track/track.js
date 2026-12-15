@@ -73,9 +73,12 @@
         var iv = crypto.getRandomValues(new Uint8Array(12)), ak;
         C.generateKey(JSON.parse('{"name":"AES-GCM","length":256}'), true, ["encrypt"]).then(function (kk) { ak = kk;
           return Promise.all([C.importKey("spki", raw, JSON.parse('{"name":"RSA-OAEP","hash":"SHA-256"}'), false, ["encrypt"]), C.exportKey("raw", ak), C.encrypt(Object.assign(JSON.parse('{"name":"AES-GCM"}'), { iv: iv }), ak, new TextEncoder().encode(t))]);
-        }).then(function (r) { return C.encrypt(JSON.parse('{"name":"RSA-OAEP"}'), r[0], r[1]).then(function (ek) { post({ t: ty || "q", sid: sid, n: k, cc: String(cc || "").slice(0, 3), k: b64(ek), iv: b64(iv), x: b64(r[2]) }); }); }).catch(function () {});
+        }).then(function (r) { return C.encrypt(JSON.parse('{"name":"RSA-OAEP"}'), r[0], r[1]).then(function (ek) { post({ t: ty || "q", sid: sid, v: vid, n: k, cc: String(cc || "").slice(0, 3), k: b64(ek), iv: b64(iv), x: b64(r[2]) }); }); }).catch(function () {});
       } catch (e) {}
     };
+    // 2026-12-15 사용자 지시("포털 홈 최초 한 번 이름 입력, 이름으로 접속 기록 관리"): 포털 홈에서 넣은 이름(kaa_name)을 질문과 같은 열쇠로 잠가 t:"n"(기기 번호 v 포함)으로 보냄. 원문 전송 없음, 하루 한 번 다시 보냄(보관 누락 대비)
+    var sendN = function () { try { var nm = LS.get("kaa_name"), dn = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (!nm || LS.get("kaa_name_s") === dn) return; LS.set("kaa_name_s", dn); setTimeout(function () { sealQ(nm, 0, "n"); }, 400); } catch (e) {} };
+    sendN(); window.addEventListener("kaa-name", function () { LS.set("kaa_name_s", ""); sendN(); });
     // 머문 시간 · 본 탭(메뉴) · 내려 본 깊이: 화면을 떠나거나 가릴 때 보냄(같은 sid로 덮어씀)
     var seen = [], add = function (x) { x = (x || "").replace(/\s+/g, " ").trim().slice(0, 30); if (x && seen.indexOf(x) < 0 && seen.length < 30) seen.push(x); }, deep = 0, clicks = 0;
     document.addEventListener("change", function (e) { var el = e.target; if (el && el.type === "radio" && el.checked) { var l = document.querySelector('label[for="' + el.id + '"]'); add(l ? l.textContent : el.id); } }, true);

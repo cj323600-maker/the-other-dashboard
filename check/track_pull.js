@@ -33,7 +33,7 @@ function apply(rows, idx, m) {
   try { const r = await fetch(`https://ntfy.sh/${NT}/json?poll=1&since=all`); txt = await r.text(); } catch (e) { console.log('ntfy 읽기 실패', e.message); return; }
   const msgs = txt.split('\n').map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(m => m && m.event === 'message').sort((a, b) => a.time - b.time);
   const before = log.rows.length;
-  msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t !== 'e' && d.t !== 'b' && d.t !== 'q' && d.t !== 'g') apply(log.rows, idx, m); });
+  msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t !== 'e' && d.t !== 'b' && d.t !== 'q' && d.t !== 'g' && d.t !== 'n') apply(log.rows, idx, m); });
   msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && (d.t === 'e' || d.t === 'b')) apply(log.rows, idx, m); });
   const SKIP = ['INJ0G8', '9JDA8N', 'D8TFW6', 'H37BDA'];   // 본인 기기 제외(2026-12-05)
   // 2026-12-14 사용자 지시("그 질문을 데이터로 계속 축적"): KAA Bot 질문 암호문(t:"q")을 log.bq에 보관. 원문은 없고 푸는 열쇠는 비공개 저장소에만 있음.
@@ -48,6 +48,11 @@ function apply(rows, idx, m) {
   msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (!d || d.t !== 'g' || !d.x || !d.k || !d.iv || gk[S(d.sid)]) return; gk[S(d.sid)] = 1;
     const r = idx[S(d.sid)]; log.gn.push({ time: kst(m.time), sid: S(d.sid), cc: S(d.cc).slice(0, 3), page: r ? r.page : '', k: String(d.k).slice(0, 400), iv: String(d.iv).slice(0, 40), x: String(d.x).slice(0, 800) }); });
   log.gn.sort((a, b) => (a.time < b.time ? 1 : -1)); log.gn = log.gn.slice(0, 5000);
+  // 2026-12-15 포털 홈 이름 등록(암호문, t:"n"): 기기 번호 → 가장 늦은 이름 암호문. 원문 없음
+  log.names = (log.names && typeof log.names === 'object' && !Array.isArray(log.names)) ? log.names : {};
+  msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (!d || d.t !== 'n' || !d.x || !d.k || !d.iv) return;
+    const v = S(d.v || (idx[S(d.sid)] || {}).vid).slice(0, 8); if (!/^[A-Z0-9]{4,8}$/.test(v) || SKIP.indexOf(v) >= 0) return; const t = kst(m.time); if (log.names[v] && log.names[v].time >= t) return;
+    log.names[v] = { time: t, k: String(d.k).slice(0, 400), iv: String(d.iv).slice(0, 40), x: String(d.x).slice(0, 800) }; });
   log.rows = log.rows.filter(r => SKIP.indexOf(r.vid) < 0);
   log.rows.forEach(r => { if (r.page === '수요공급 분석 테이블' || r.page === '매칭 테이블') r.page = '수요-공급 매칭테이블'; });
   log.rows.sort((a, b) => (a.time < b.time ? 1 : -1));
