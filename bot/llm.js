@@ -1,51 +1,19 @@
-/* KAA Bot 문장 AI(브라우저 안에서만 동작, 서버 · 요금 없음) · 2026-12-13
-   LG EXAONE 3.5 2.4B(한국어 모델)를 이 기기 브라우저에서 돌려, 규칙 봇이 찾은 [조회 결과]를 자연스러운 답 문장으로 바꾼다.
-   숫자는 조회 결과에 있는 것만 쓰게 하고, 화면에 올리기 전에 검사한다(check). 검사를 통과하지 못하면 문장 없이 조회 결과만 보인다.
-   질문 글은 바깥으로 보내지 않는다. 내려받는 것은 모델 파일(q4f16 약 1.7GB, 한 번 받으면 브라우저에 저장)뿐이다. 2.4GB인 q4 파일은 브라우저 한도(2GB)를 넘어 쓰지 않는다.
-   그래픽 기능(WebGPU + fp16)이 있는 기기에서만 켠다. 없는 기기는 받지 않고 기존 답(규칙 + 뜻 맞추기 AI)만 쓴다.
-   CPU(wasm)로는 2.4B 모델이 브라우저 메모리 한도(약 4GB)를 넘어 돌지 않는다(2026-12-13 시험). */
+/* KAA Bot 문장 AI · 2026-12-15 사용자 지시("최신 EXAONE으로 업그레이드, 무료 API")
+   LG K-EXAONE(EXAONE API Platform)을 중계 서버(Cloudflare Workers, 포털_대화창/exaone/worker.js)를 거쳐 부른다.
+   규칙 봇이 찾은 [조회 결과]를 1~3문장으로 바꾸고, 화면에 올리기 전에 검사한다(check). 통과하지 못하면 문장 없이 조회 결과만 보인다.
+   API 키는 이 파일 · 저장소에 없다(중계 서버의 비밀 변수). 바깥으로 나가는 것 = 질문 글(메일 · 전화 · 긴 숫자는 가림, 200자)과 게시 화면에서 찾은 근거 글뿐.
+   이전 방식(브라우저에 EXAONE 3.5 2.4B 약 1.7GB를 내려받아 실행)은 뺐다. 백업 포털_백업/llm_백업_20261215_API전.js */
 (function () {
   'use strict';
   if (window.__kaaLLM) return;
-  var MODEL = 'onnx-community/EXAONE-3.5-2.4B-Instruct';
-  var LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
-  var L = window.__kaaLLM = { state: 'off', pct: 0, device: '', start: start, write: write, check: check, SYS: '' }, W = null, P = null, SEQ = 0, CB = {};
+  var EP = 'https://red-smoke-b900.cj323600.workers.dev/';
+  var L = window.__kaaLLM = { state: 'off', pct: 100, device: 'api k-exaone', start: start, write: write, check: check, SYS: '' }, P = null, OFF = 0;
   function fire() { try { window.dispatchEvent(new Event('kaa-ai')); } catch (e) {} }
-  var WORKER = [
-    "let gen=null, TS=null;",
-    "async function pickDevice(o){ if(o&&o.device) return {device:o.device, dtype:o.dtype||'q4f16'}; try{ if(self.navigator&&navigator.gpu){ const a=await navigator.gpu.requestAdapter(); if(a&&a.features&&a.features.has('shader-f16')) return {device:'webgpu', dtype:'q4f16'}; } }catch(e){} return null; }",
-    "self.onmessage=async(e)=>{ const m=e.data;",
-    " if(m.type==='load'){ try{ const d=await pickDevice(m.opt); if(!d){ self.postMessage({type:'nogpu'}); return; } const T=await import(m.lib); TS=T.TextStreamer; T.env.allowLocalModels=false; let last=-1, tot={}, got={};",
-    "   const prog=(p)=>{ if(p&&p.file&&p.total){ tot[p.file]=p.total; got[p.file]=p.loaded||0; let a=0,b=0; for(const k in tot){a+=got[k];b+=tot[k];} const v=Math.floor(a*100/Math.max(b,1)); if(v!==last){last=v; self.postMessage({type:'prog',pct:v});} } };",
-    "   gen=await T.pipeline('text-generation', m.model, {device:d.device, dtype:d.dtype, progress_callback:prog});",
-    "   self.postMessage({type:'ready', device:d.device+' '+d.dtype}); }catch(err){ self.postMessage({type:'fail', msg:String(err&&err.message||err)}); } return; }",
-    " if(m.type==='gen'){ try{ let acc=''; const st=new TS(gen.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:(t)=>{acc+=t; self.postMessage({type:'tok',id:m.id,text:acc});}});",
-    "   const o=await gen([{role:'system',content:m.sys},{role:'user',content:m.user}],{max_new_tokens:m.max||160,do_sample:false,repetition_penalty:1.05,streamer:st});",
-    "   self.postMessage({type:'done',id:m.id,text:o[0].generated_text.at(-1).content}); }catch(err){ self.postMessage({type:'done',id:m.id,text:'',err:String(err)}); } }",
-    "};"
-  ].join('\n');
   function start() {
     if (P) return P;
-    L.state = 'loading'; L.pct = 0;
-    P = new Promise(function (ok) {
-      try { W = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })), { type: 'module' }); }
-      catch (e) { L.state = 'fail'; fire(); ok(); return; }
-      W.onmessage = function (e) {
-        var m = e.data;
-        if (m.type === 'prog') { if (m.pct !== L.pct) { L.pct = m.pct; if (m.pct % 2 === 0) fire(); } return; }
-        if (m.type === 'ready') { L.state = 'ready'; L.device = m.device; fire(); ok(); return; }
-        if (m.type === 'fail') { L.state = 'fail'; L.err = m.msg; fire(); ok(); return; }
-        if (m.type === 'nogpu') { L.state = 'nogpu'; fire(); ok(); return; }
-        var c = CB[m.id]; if (!c) return;
-        if (m.type === 'tok' && c.tok) c.tok(m.text);
-        if (m.type === 'done') { delete CB[m.id]; c.done(m.text || ''); }
-      };
-      W.onerror = function () { L.state = 'fail'; fire(); ok(); };
-      var O = window.__kaaLLMOpt || null;   // 점검용: 작은 모델 · 장치 지정
-      W.postMessage({ type: 'load', lib: LIB, model: (O && O.model) || MODEL, opt: O });
-    });
-    fire();   // P를 먼저 정한 뒤 알린다(알림 → 다시 그리기 → start 되풀이 방지)
-    return P;
+    var O = window.__kaaLLMOpt || null;   // 점검용: {force:1}이면 자동 점검 브라우저에서도 켠다
+    L.state = (navigator.webdriver && !(O && O.force)) ? 'fail' : 'ready';   // 자동 점검은 API를 부르지 않는다(하루 사용 한도 보호)
+    P = Promise.resolve(); fire(); return P;
   }
   /* 답 문장 쓰기: 조회 결과(ctx) 안의 숫자 · 판정만 쓰게 지시. 반환 = 검사를 통과한 문장 또는 null */
   var SYS = L.SYS = '당신은 코오롱오토옥션 사내 정보 AI다. 사용자 질문에 [조회 결과]만 근거로 한국어 1~3문장으로 답한다.\n' +
@@ -53,16 +21,17 @@
     '③ 칭찬 · 평가 · 추측 · 전망 · 원인 설명을 지어내지 않는다. ④ "네" · "아니요"로 시작하지 않는다. ⑤ 정중한 업무체(~습니다)로 쓰고 인사말은 쓰지 않는다. ⑥ [조회 결과]에 답이 없으면 "게시 자료에서 찾지 못했습니다."라고만 쓴다.';
   var CHAIN = Promise.resolve();
   function write(q, ctx, onTok) {
-    if (L.state !== 'ready' || !W) return Promise.resolve(null);
+    if (L.state !== 'ready') return Promise.resolve(null);
     var r = CHAIN.then(function () { return write1(q, ctx, onTok); }); CHAIN = r.catch(function () {}); return r;
   }
+  function mask(q) { return String(q || '').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[메일]').replace(/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/g, '[번호]').replace(/\d{7,}/g, '[번호]').slice(0, 200); }
   function write1(q, ctx, onTok) {
-    var id = ++SEQ;
-    return new Promise(function (ok) {
-      var to = setTimeout(function () { delete CB[id]; ok(null); }, 90000);
-      CB[id] = { tok: onTok, done: function (t) { clearTimeout(to); var c = clean(t), g = check(c, ctx, q); L.last = { raw: t, text: c, ok: g }; ok(g ? c : null); } };
-      W.postMessage({ type: 'gen', id: id, sys: SYS, user: '[조회 결과]\n' + ctx + '\n\n[질문] ' + q, max: 160 });
-    });
+    if (OFF > Date.now()) return Promise.resolve(null);   // 한도 초과 · 연결 실패 뒤 10분은 부르지 않는다
+    var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { ac && ac.abort(); }, 40000);
+    return fetch(EP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: mask(q), ctx: String(ctx).slice(0, 4000) }), signal: ac ? ac.signal : undefined })
+      .then(function (r) { if (!r.ok) { if (r.status === 502 || r.status === 500 || r.status === 429) OFF = Date.now() + 600000; return null; } return r.json(); })
+      .then(function (j) { clearTimeout(to); if (!j || !j.text) return null; var c = clean(j.text), g = check(c, ctx, q); L.last = { raw: j.text, text: c, ok: g }; return g ? c : null; })
+      .catch(function () { clearTimeout(to); return null; });
   }
   /* 검사: 조회 결과에 없는 숫자 · 평가어 · 판정 모순 · 지나친 길이가 있으면 버린다 */
   var BAD = /상당히|활발|뛰어|훌륭|좋은 성과|우수|아쉽|안타깝|긍정적|부정적|호조|부진|기대됩니다|예상됩니다|것으로 보입니다|노력하겠|감사합니다|안녕하세요|추정됩니다|것 같습니다|추세|경향|의미합니다|나타나고|점진적|특히|따라서|이는 |다소|약 \d|\*\*|다음과 같습니다|명시되어 있지|제공하기 어렵|작품/;
