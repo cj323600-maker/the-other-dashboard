@@ -100,6 +100,9 @@
             break; } } }
     }
     // ⑥ 금지 표현(보이는 글자 기준, 폭마다 같으므로 가장 넓은 폭에서만)
+    // 2026-12-16 사용자 지시("트림이 아예 없는 것 같은 것도 보고서 점검 프로그램이 점검"): 빈 값 · 깨진 값(NaN · undefined · null · 이름 칸이 '-'뿐인 줄) · 정리 안 된 원천 표기(세대(…년~ · 숫자cc)
+    if (vw >= 1900 && d.body) { var bt = d.body.innerText || "", bm = bt.match(/\bNaN\b|\bundefined\b|\bnull\b|(^|[\s(])nan(?=[\s)]|$)|\d세대\(\d{2}년~/g); if (bm) res.word.push("빈 값 · 깨진 값 '" + bm[0].trim() + "' 등 " + bm.length + "곳");
+      var bl = 0; Array.prototype.forEach.call(d.querySelectorAll("table tbody tr"), function (r) { if (!r.offsetParent || r.cells.length < 4) return; var h = r.querySelector("th"); var t = h ? (h.innerText || "").trim() : "x"; if (t === "-") bl++; }); if (bl) res.word.push("이름 칸이 빈 줄 " + bl + "곳"); }
     if (vw >= 1900 && d.body) { var mm = (d.body.innerText || "").match(BANNED); if (mm) mm.filter(function (x, i) { return mm.indexOf(x) === i; }).forEach(function (x) { res.word.push("'" + x + "' " + mm.filter(function (y) { return y === x; }).length + "곳"); }); }
     // ⑤ PC · 노트북 폭(1,200px 이상)에서 표가 감싼 칸 안에서 옆으로 밀림(2026-12-05 주보 · 월보에서 발견된 유형)
     if (vw >= 1200) scrollBox.forEach(function (b) {
