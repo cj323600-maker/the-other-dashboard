@@ -43,7 +43,7 @@
 
     var sk = document.createElement('style'); sk.id = 'kaabotskin';
     sk.textContent = [
-      'section.chb .cba>div{background:linear-gradient(180deg,#14294A,#0F2140)!important;color:#E6EDF8!important;border:1px solid rgba(110,160,240,.38)!important;border-radius:6px 20px 20px 20px!important;padding:15px 17px!important;box-shadow:0 6px 20px rgba(0,0,0,.25)}',
+      '.cbnx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed rgba(160,190,235,.35)}.cbnx span{flex:0 0 100%;font-size:13px;font-weight:700;color:#A8C8F5}.cbnx button{cursor:pointer;padding:8px 14px;border-radius:999px;border:1px solid #5B8FE0;background:rgba(49,130,246,.16);color:#EAF2FF;font:600 14px Pretendard Variable,Pretendard,sans-serif;text-align:left;word-break:keep-all}.cbnx button:hover{background:rgba(49,130,246,.34)}section.chb .cba>div{background:linear-gradient(180deg,#14294A,#0F2140)!important;color:#E6EDF8!important;border:1px solid rgba(110,160,240,.38)!important;border-radius:6px 20px 20px 20px!important;padding:15px 17px!important;box-shadow:0 6px 20px rgba(0,0,0,.25)}',
       'section.chb .cba p,section.chb .cba li{color:#C9D6EA!important}section.chb .cba b{color:#fff!important}',
       'section.chb .cba ul.cbl{list-style:none;padding:0!important;margin:8px 0 0!important;display:grid;gap:7px}section.chb .cba ul.cbl li{background:rgba(255,255,255,.05);border:1px solid rgba(140,180,240,.22);border-radius:12px;padding:9px 12px;margin:0!important;line-height:1.55}section.chb .cba b.cbn{color:#fff!important;font-size:1.06em;font-weight:800}',
       'section.chb .cba>div>p:first-child{font-size:15.5px;color:#C9D6EA!important}',
@@ -1446,6 +1446,16 @@
     if (dm) cards.push(['내수 회원사', dm[1] + '개소', '', '올해 낙찰 기준(회원사 분석)', 'nt']);
     return kp('회원 현황 · ' + wk, cards, '총회원 · 참여 · 낙찰 = 주간보고 회원 현황' + (ex ? ', ' + (dm ? '수출 · 내수' : '수출') + ' 회원사 = 회원사 분석' : '')) + src('주간보고 회원 현황 · 회원사 분석');
   }
+  function teamWhyMon(q, Ts) {   // 2026-12-15: 팀 + 마감월 + 원인 = 월간보고 팀 패널의 원인 · 액션(이번 달은 일보 답 그대로)
+    if (Ts.length !== 1 || !/왜|원인|이유|부진|미달\s*(한|했|인|난)/.test(q)) return null;
+    var m = q.match(/(1[0-2]|[1-9])\s*월/); if (!m || /주차|회차|\d\s*\/\s*\d/.test(q)) return null;
+    var L = linesOf('월간보고'), t = Ts[0][0], nm = /FC/i.test(t) ? 'FC' : /시너지|인증/.test(t) ? '코오롱인증중고차' : t, i, hit = -1, any = 0;
+    for (i = 0; i < L.length; i++) if (L[i].indexOf(nm) === 0 && L[i].indexOf('매출이익 달성률') > 0) { any = 1; if (L[i].indexOf(m[1] + '월 누적 실적') > 0) { hit = i; break; } }
+    if (hit < 0) { if (!any || +m[1] === +lastDate().slice(5, 7)) return null; var mm = (L.join(' ').match(/(\d+)월 누적 실적/) || [])[1]; return tk(m[1] + '월 팀별 원인은 지금 게시된 월간보고(' + (mm || '') + '월 마감)에 없습니다. "' + m[1] + '월 마감 월보 ' + nm + '"처럼 물으면 지난 보관본에서 찾습니다.'); }
+    var out = [{ l: L[hit].replace(/\d+월 누적 실적.*$/, '').replace(nm, nm + ' · '), d: '월간보고' }], j, lab = '';
+    for (j = hit + 1; j < Math.min(hit + 14, L.length); j++) { if (/매출이익 달성률/.test(L[j])) break; if (/^(원인|액션)$/.test(L[j])) { lab = L[j]; continue; } if (lab) { out.push({ l: lab + ' — ' + L[j], d: '월간보고' }); lab = ''; } }
+    return out.length > 1 ? '<p><b>' + esc(nm) + ' · ' + m[1] + '월 실적 원인 · 액션</b></p>' + lst(out) : null;
+  }
   function whyIntent(q, Ts) {   // 전사 총평 · 원인 · 시사점(주간보고 결론)
     if (Ts.length || !/왜|원인|이유|총평|결론|시사점|분석해|진단/.test(q) || /월보|월간|일보|일간|보관|\d+\s*월|국가|수출\s*규제|환율|금리|재고|유찰|공매|경매장|시장/.test(q)) return null;
     var L = linesOf('주간보고'), a = L.filter(function (l) { return /^결론[^ ·]/.test(l); })[0], b = L.filter(function (l) { return /^시사점[^ ]/.test(l); })[0], out = [];
@@ -1469,6 +1479,7 @@
     var mx0 = mixIntent(q); if (mx0) return mx0;
     var mk0 = mktIntent(q, o); if (mk0) return mk0;
     var me0 = memIntent(q); if (me0) return me0;
+    try { var twm = teamWhyMon(q, Ts); if (twm) return twm; } catch (e) {}
     var wy0 = whyIntent(q, Ts); if (wy0) return wy0;
     if (/오늘\s*(은|이)?\s*(날짜|며칠|몇\s*일|무슨\s*요일)|지금\s*몇\s*일/.test(q)) { var nd = new Date(Date.now() + 9 * 36e5), ds = nd.toISOString().slice(0, 10); return '<p><b>오늘은 ' + ds.slice(0, 4) + '년 ' + (+ds.slice(5, 7)) + '월 ' + (+ds.slice(8, 10)) + '일(' + '일월화수목금토'[nd.getUTCDay()] + ')입니다.</b> 가장 최근 경매 회차는 ' + md(lastDate()) + '입니다.</p>'; }
     if (!Ts.length && (o.md || /지난\s*주|전\s*주/.test(q)) && !o.year && /보다|대비/.test(q) && /늘|줄|올랐|떨어|빠졌|많|적|어때|차이/.test(q) && !/국가|나라|수출|매출|이익|목표|환율|금리/.test(q)) { var Rr = rounds(), r0 = findRound(o), rl = Rr[Rr.length - 1]; if (r0 && r0[0] === rl[0] && Rr.length > 1) { rl = r0; r0 = Rr[Rr.length - 2]; }   /* 2026-12-14: 이번 주 경매 전에는 '지난주보다' = 최근 회차와 그 앞 회차 비교 */
@@ -1577,6 +1588,8 @@
   var TEAMW = /출품\s*영업|법인\s*영업|플랫폼\s*매입|플랫폼|코오롱\s*인증\s*중고차(\(시너지\))?|인증\s*중고차|시너지|제휴|(^|[^a-zA-Z])fc(?![a-zA-Z])|법인/gi;
   function follow(q) {
     var c = ST.ctx; if (!c || !c.q) return q;
+    // 2026-12-15 사용자 지적("11월 플랫폼매입팀 실적 뒤에 '이유는'을 물었는데 12월 내용"): 이유만 물으면 앞 질문의 팀 · 기간을 그대로 이어 원인을 답함
+    if (/^(그럼|그러면|그건|그거|근데|그런데)?\s*(그\s*)?(이유|원인|왜)\s*(는|은|가|도|요|야|죠|지|뭐야|뭔데|뭐지|뭐에요|뭐예요|뭔가요|그래|그런데|그런거야|그런\s*거야|인지|알려\s*줘|설명해\s*줘|가\s*뭐야|는\s*뭐야|가\s*뭔데)?\s*[?？!.]*$/.test(q.trim()) && !/원인|이유|왜/.test(c.q)) { var wq = c.q.replace(/\s*(알려\s*줘|보여\s*줘|정리해\s*줘|어때|어땠어)\s*[?？]*$/, '') + ' 원인'; ST.note = wq; return wq; }
     if ((q.match(/20\d\d\s*년/g) || []).length >= 2) return q;
     if ((q.match(/(1[0-2]|[1-9])\s*월/g) || []).length >= 2 && (/20\d\d\s*년/.test(q) || /비교|대비|보다/.test(q))) return q;  // 2026-12-15: 연도 + 두 달을 직접 말하면 그 자체로 완결  // 연도 둘을 직접 비교하면 앞 질문 주제를 잇지 않는다(2026-12-13)
     if (/(1[0-2]|[1-9])\s*월/.test(q) && /작년|전년|지난해/.test(q) && /비교|대비/.test(q)) return q;  // 2026-12-14 09시: 전년 같은 달 비교는 그 자체로 완결
@@ -1848,11 +1861,38 @@
     return t.length > 1800 ? t.slice(0, 1800) : t;
   }
   /* ---------- 화면 ---------- */
+  // 2026-12-15 사용자 지시("답 아래에 다음 이어질 질문을 표시"): 앞 질문의 팀 · 기간 · 주제에 맞춘 질문 3개(마지막 답 아래에만)
+  function nextQs(q) {
+    var x = /^(안녕|하이|hi|hello)/i.test(String(q)) ? '' : String((ST.ctx && ST.ctx.q) || q || ''), out = [], T = [], per = (x.match(PERW) || [])[0] || '', mon = (x.match(/(1[0-2]|[1-9])\s*월/) || [])[0], day = (x.match(/(1[0-2]|[1-9])\s*\/\s*([12]?\d|3[01])/) || [])[0], C = [];
+    try { T = teamsHit(x); } catch (e) {} try { C = countriesHit(x) || []; } catch (e) {}
+    var tn = T.length === 1 ? T[0][0] : '', pp = (day ? day.replace(/\s/g, '') + ' 회차' : mon ? mon.replace(/\s/g, '') : per || '').trim();
+    if (/공매/.test(x)) out = ['공매 누적 낙찰률', '공매 응찰 회원 · 입찰', '공매 유찰 제일 많은 회차'];
+    else if (/유찰\s*재고|가격\s*조정|회원\s*부족|장기\s*재고/.test(x)) out = ['유찰 재고 팀별', '가격 조정 필요 재고', '장기 재고 팀별'];
+    else if (C.length) { var cn = cname(C[0]); out = [cn + ' 많이 팔린 차종', cn + ' 수출 규제', '수출 국가 순위']; }
+    else if (/수출|국가|권역/.test(x)) out = ['수출 국가 순위', '수출 비중', '수출 규제 바뀐 나라'];
+    else if (/환율|달러|루블|금리|유가|운임|국제/.test(x)) out = [/달러/.test(x) ? '두바이유' : '원/달러 환율', /금리/.test(x) ? 'SCFI 운임' : '기준금리', '최근 중고차 뉴스'];
+    else if (/뉴스|기사/.test(x)) out = ['러시아 수출 관련 기사', '수출 규제 바뀐 나라', '원/달러 환율'];
+    else if (/경매장|오토허브|글로비스|롯데|시장/.test(x)) out = ['타 경매장 4주 평균', '국내 경매장 낙찰률 순위', '최근 회차 출품 낙찰'];
+    else if (/예측|예상|오차|정확/.test(x)) out = ['다음 경매 예상 낙찰', '예측 오차', '이번 달 팀별 실적'];
+    else if (/회원/.test(x)) out = ['회원 현황', '비활성 회원 몇 개소', '수출 국가 순위'];
+    else if (tn && pp) out = [(/원인|이유|왜/.test(x) ? pp + ' ' + tn + ' 매출이익' : pp + ' ' + tn + ' 실적 원인'), pp + ' 팀별 실적', tn + ' 올해 누적 실적'];
+    else if (tn) out = ['이번 달 ' + tn + ' 실적', tn + ' 올해 누적 실적', tn + ' 유찰 재고'];
+    else if (day) { var d2 = day.replace(/\s/g, ''); out = [d2 + ' 회차 팀별 실적', d2 + ' 수출 낙찰', '직전 회차와 비교']; }
+    else if (mon) { var m2 = mon.replace(/\s/g, ''); out = [m2 + ' 팀별 실적', m2 + ' 작년 같은 달 비교', m2 + ' 낙찰 제일 많은 회차']; }
+    else if (/올해|작년|20\d\d\s*년|누적/.test(x)) out = ['올해 팀별 실적', '작년이랑 올해 비교', '올해 낙찰 제일 많은 달'];
+    else out = ['최근 회차 출품 낙찰', '이번 달 팀별 실적', '수출 국가 순위'];
+    var nz = function (t) { return String(t).replace(/\s+/g, ''); }, seen = {}; seen[nz(q)] = 1; seen[nz(x)] = 1;
+    return out.filter(function (t) { var k = nz(t); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 3);
+  }
+  function nxHtml(m) {
+    if (!m.nx || !m.nx.length || ST.msgs[ST.msgs.length - 1] !== m || ST.busy) return '';
+    return '<div class="cbnx"><span>이어서 물어보기</span>' + m.nx.map(function (t) { return '<button type="button" data-q="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+  }
   function msgHtml(m) {
     if (m.who === 'u') return '<div class="cbu"><div>' + esc(m.t) + '</div></div>';
     var top = m.aiw ? '<p class="cbai w">AI가 답을 정리하는 중입니다<span class="cbd"><i></i><i></i><i></i></span></p>'
       : m.ai ? '<p class="cbai">' + esc(m.ai) + '</p><p class="cbm cbsrc">근거 자료</p>' : '';
-    return '<div class="cba"><span class="chd"></span><div>' + top + m.h + '</div></div>';
+    return '<div class="cba"><span class="chd"></span><div>' + top + m.h + nxHtml(m) + '</div></div>';
   }
   function render(sec) {
     var head = '<div class="chh"><b><span class="chd"></span>KAA Bot</b><small><span class="chl">게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다 · 베타 버전이라 답이 틀릴 수 있어 숫자는 원본 화면과 함께 확인해 주세요</span><span class="chs">베타 버전 · 숫자는 원본 화면과 함께 확인해 주세요</span></small></div>';
@@ -1894,7 +1934,7 @@
       var ER = '<p>답을 만드는 중 오류가 났습니다. 다른 표현으로 다시 물어 주세요.</p>';
       Promise.resolve().then(function () { return answer(q); }).catch(function () { return ER; }).then(function (h) {
         setTimeout(function () {
-          ST.busy = false; var m = { who: 'a', h: h || ER }; ST.msgs.push(m); if (ST.msgs.length > 40) ST.msgs.splice(0, ST.msgs.length - 40);
+          ST.busy = false; var m = { who: 'a', h: h || ER }; try { m.nx = nextQs(q); } catch (e) { m.nx = []; } ST.msgs.push(m); if (ST.msgs.length > 40) ST.msgs.splice(0, ST.msgs.length - 40);
           var ctx = llmCtx(m.h), L = window.__kaaLLM;
           if (ctx && L && L.state === 'ready') {
             m.aiw = 1;
