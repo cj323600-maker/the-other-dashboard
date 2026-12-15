@@ -319,6 +319,7 @@
     if (hw) c.push(['2026년 낙찰 목표', n0(Math.round(sum(wn, 12))) + '대', '', '낙찰 실적 ' + n0(yw) + '대(' + p1(yw / sum(wn, 12) * 100) + ')']);
     var mm = mo || LM, ma = act[mm] || [0, 0];
     c.push([mm + '월 출품 목표', n0(Math.round(ex[mm - 1])) + '대', ma[0] ? '실적 ' + n0(ma[0]) + '대' + (ex[mm - 1] ? ' · ' + p1(ma[0] / ex[mm - 1] * 100) : '') : '', G.days ? '경매 ' + G.days[mm - 1] + '회 · 주 목표 ' + n0(Math.round(ex[mm - 1] / G.days[mm - 1])) + '대' : '', ma[0] >= ex[mm - 1] ? 'up' : 'dn']);
+    if (hw && /낙찰/.test(o.q || '') && !/낙찰률/.test(o.q || '')) c.push([mm + '월 낙찰 목표', n0(Math.round(wn[mm - 1])) + '대', ma[1] ? '실적 ' + n0(ma[1]) + '대' + (wn[mm - 1] ? ' · ' + p1(ma[1] / wn[mm - 1] * 100) : '') : '', G.days ? '경매 ' + G.days[mm - 1] + '회 · 주 목표 ' + n0(Math.round(wn[mm - 1] / G.days[mm - 1])) + '대' : '', ma[1] >= wn[mm - 1] ? 'up' : 'dn']);  // 2026-12-16 점검: 낙찰 목표를 물으면 그 달 낙찰 목표를 앞에
     if (o.month || /이번\s*달|당월/.test(o.q || '')) { var mc = c.pop(); c.unshift(mc); }  // 2026-12-15: 달을 물으면 그 달 목표를 맨 앞에
     var h = kp(nm + ' ' + ((o.month || /이번\s*달|당월/.test(o.q || '')) ? mm + '월 목표 대수' : '2026년 목표 대수'), c, mm === LM ? mm + '월 실적은 경매가 지난 회차까지 · 목표는 월 전체' : '');
     h += table(['월', '출품 목표(대)', '출품 실적(대)', '달성률(%)'].concat(hw ? ['낙찰 목표(대)', '낙찰 실적(대)'] : []), ex.map(function (v, i) { var a = act[i + 1]; return [(i + 1) + '월', Math.round(v), a ? a[0] : '-', a && v ? a[0] / v * 100 : '-'].concat(hw ? [Math.round(wn[i]), a ? a[1] : '-'] : []); }), [0, 0, 0, 'p', 0, 0], hw ? [4, 5] : []);
@@ -1769,7 +1770,13 @@
     }
     return null;
   }
-  function answer(q0) {
+  function answer(q0) {   // 2026-12-16: 앞쪽 규칙에서 바로 답한 질문도 이어 묻기('근거는' 등) 기준으로 남김
+    var c0 = ST.ctx, r = answerX(q0), qs = String(q0 || '').trim();
+    try { if (ST.ctx === c0 && qs.length >= 2 && !BASQ.test(qs) && !/^(안녕|하이|hi|hello)/i.test(qs)) ST.ctx = { q: qs }; } catch (e) {}
+    return r;
+  }
+  function answerX(q0) {
+    try { var bq0 = String(q0 || '').trim(); if (BASQ.test(bq0) && ST.ctx && ST.ctx.q && bq0.length <= 24) return basis(ST.ctx.q); } catch (e) {}   // 2026-12-16: '근거는'이 일상 대화 답보다 먼저
     try { var cs0 = casual(String(q0 || ''), true); if (cs0) return cs0; } catch (e) {}   // 2026-12-15: 분류가 분명한 일상 대화(원문 기준)
     var LA = KB && ansLong(String(q0 || '')); if (LA) return LA;
     try { q0 = despace(String(q0 || '')); } catch (e) {}
@@ -1779,6 +1786,9 @@
     q0 = q0.replace(/\s*(?:숫자로\s*(?:알려|보여|말해)\s*(?:줘|주세요|줄래)?|숫자만|간단히|간단하게|짧게|요약해서|한\s*눈에\s*보여\s*(?:줘|주세요|줄래)?|(?:알려|보여|정리해)\s*주시면\s*감사하겠습니다)\s*[?？.!]*\s*$/, '') || q0;
     if (/바이브|클로드|claude|chat\s*gpt|챗\s*gpt|gpt|누가\s*만들|누가\s*관리|관리\s*(는|하는|자)|어떻게\s*만들|만든\s*(사람|곳|팀)|개발자|너\s*(는\s*)?(누구|뭐야|정체)|봇\s*(은|는)?\s*(뭐|무엇)|인공\s*지능|(너|네|봇)\s*(의\s*)?이름|ai\s*(야|니|냐|인가|맞)/i.test(String(q0 || '')) && !/출품|낙찰|매출|실적|회차|수출|재고|공매|목표|경매장/.test(String(q0 || ''))) return ABOUT;
     try { var tlk = talk(q0); if (tlk) return tlk; } catch (e) {}
+    // 2026-12-16 01시 점검: 끝말 '근거도 같이 알려줘'는 본 질문에 답(답마다 출처 줄이 붙음), 'N월 출품 · 낙찰 목표 몇 대'는 목표 표로
+    q0 = String(q0 || '').replace(/\s*(?:그리고|,)?\s*(?:근거|출처)\s*(?:도|랑|와|까지)?\s*(?:같이|함께)?\s*(?:알려|보여|말해)\s*(?:줘|주세요|줄래|주시면)?\S*\s*$/, '').trim() || q0;
+    if (/(1[0-2]|[1-9])\s*월\s*(출품|낙찰)\s*목표/.test(q0) && !/매출|영업|수수료|달성률|팀별|각\s*팀|20(2[45])\s*년|작년|전년/.test(q0)) { try { var T0 = teamsHit(norm(q0)), mt = q0.match(/(1[0-2]|[1-9])\s*월/); if (T0.length <= 1) { var tg0 = ansTarget(T0[0] || null, { month: +mt[1], q: q0 }); if (tg0) return tg0; } } catch (e) {} }
     // 2026-12-15 19시 점검: 경매 전날 '내일 경매 몇 대' = 이번 회차 예상(지난 회차로 답하던 것), '작년 · YYYY년 N월 M주차' = 그 해 그 달 M번째 회차(보관본으로 가던 것)
     try { var kd = new Date(Date.now() + 9 * 3600e3 + 864e5); if (kd.getUTCDay() === 3 && /내일/.test(q0) && /경매|출품|낙찰|몇\s*대/.test(q0) && !/예상|예측|일정|몇\s*시|휴무/.test(q0)) q0 = q0.replace(/내일/, '이번 주') + ' 예상'; } catch (e) {}
     q0 = q0.replace(/(작년|전년|지난해|재작년|20\d\d\s*년)\s*(1[0-2]|[1-9])\s*월\s*([1-5])\s*주\s*차/, '$1 $2월 $3회차');
