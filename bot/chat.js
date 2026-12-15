@@ -614,7 +614,7 @@
   /* 2026-12-14 실사용 질문("바이브코딩으로 삽입한 기능이지? 클로드로")을 못 받던 것: 봇 자신에 대한 질문 */
   var ABOUT = '<p class="cbtalk"><b>KAA Bot은 전략기획팀이 AI(Claude)를 활용해 만든 ERP 실적 조회 봇입니다.</b></p><p>ERP에 게시된 일간 · 주간 · 월간보고와 분석 화면의 숫자로 답하고, 답마다 어느 화면 자료인지 함께 보여 드립니다.</p><p>시범 운영 중이라 중요한 숫자는 원본 화면과 함께 확인해 주세요. 예: 12/9 회차 실적, FC 11월 매출이익, 유찰 재고 판정별</p>';
   /* 2026-12-14 사용자 지시("저런 질문이 많이 들어올 거야, 여러 질문 가능하게"): 실적이 아닌 일상 · 안내 질문(감사 · 정확도 · 갱신 시각 · 경매일 · 위치 · 가입 · 보안 등) */
-  var BIZW = /출품|낙찰|매출|실적|회차|수출|재고|공매|목표|팀|국가|회원사|달성|이익|대수/;
+  var BIZW = /성약|면제|코인중|출품|낙찰|매출|실적|회차|수출|재고|공매|목표|팀|국가|회원사|달성|이익|대수/;
   function tk(t) { return '<p class="cbtalk">' + t + '</p>'; }
   var EX = '예: 12/9 회차 실적 · FC 11월 매출이익 · 수출 많은 나라 순위';
   function nextAuc() {
@@ -623,7 +623,7 @@
   }
   function kst() { var n = new Date(Date.now() + 9 * 3600e3); return { mo: n.getUTCMonth() + 1, dd: n.getUTCDate(), wd: n.getUTCDay(), h: n.getUTCHours(), mi: n.getUTCMinutes(), y: n.getUTCFullYear() }; }
   /* 업무 밖 대화(분류 → 자연스러운 한두 문장, 같은 질문에는 같은 답) */
-  var BIZX = /출품|낙찰|매출|실적|회차|수출|내수|재고|공매|(?:월|주|연간|팀|사업|매출|출품|낙찰)\s*목표|목표\s*(?:대수|달성|대비|몇)|팀|국가|나라|회원|달성|이익|대수|몇\s*대|팔(?:렸|린|려|리)|사\s*(?:갔|간)|경매|환율|금리|유가|두바이|루블|달러|뉴스|기사|매칭|유찰|판정|kai|라이브|예측|오차|보도|보고서|일간\s*보고|주간\s*보고|월간\s*보고|일보|주보|월보|차종|연식|트림|희망가|시세|수수료|매입|판매|입찰|응찰|점검|접속|오더|상사|딜러|인증|규제|관세|협회|타\s*경매장|글로비스|오토벨|케이카|롯데|오토허브|코오롱|erp|대시보드|그리드|추이|분석|비중|순위|증감|전년|작년|올해|월\s*누적|분기|반기|주차|[0-9]/i;
+  var BIZX = /성약|면제|코인중|출품|낙찰|매출|실적|회차|수출|내수|재고|공매|(?:월|주|연간|팀|사업|매출|출품|낙찰)\s*목표|목표\s*(?:대수|달성|대비|몇)|팀|국가|나라|회원|달성|이익|대수|몇\s*대|팔(?:렸|린|려|리)|사\s*(?:갔|간)|경매|환율|금리|유가|두바이|루블|달러|뉴스|기사|매칭|유찰|판정|kai|라이브|예측|오차|보도|보고서|일간\s*보고|주간\s*보고|월간\s*보고|일보|주보|월보|차종|연식|트림|희망가|시세|수수료|매입|판매|입찰|응찰|점검|접속|오더|상사|딜러|인증|규제|관세|협회|타\s*경매장|글로비스|오토벨|케이카|롯데|오토허브|코오롱|erp|대시보드|그리드|추이|분석|비중|순위|증감|전년|작년|올해|월\s*누적|분기|반기|주차|[0-9]/i;
   function hsh(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; }
   function pickv(a, q) { return a[hsh(q) % a.length]; }
   var CAS = [
@@ -1367,8 +1367,22 @@
     return out.length ? '<p><b>출품 구성(신규 출품 · 재출품)</b></p>' + lst(out) : null;
   }
   function structIntent(q) {   // 출품 구조 분석 낱말
-    if (!/출품대행|(^|\s)유도|헤이딜러|엔카|오토인사이드|성약\s*수수료|매입\s*경로|자사\s*(비중|출품|낙찰)|출품\s*구분/.test(q)) return null;
+    if (!/출품대행|(^|\s)유도|헤이딜러|엔카|오토인사이드|성약\s*수수료|매입\s*경로|자사\s*(비중|출품|낙찰)|출품\s*구분|법인\s*공매\s*비중|면제\s*추정|면제/.test(q) && !/(출품전문점|FC|출품전문인)\S*\s*자사/.test(q)) return null;
     var d = docOf('출품 구조 분석'); if (!d) return null;
+    // 2026-12-16 06시 점검: 업체 구분별 출품대행 비중 · 법인 공매 비중 · 성약수수료 면제 추정 금액은 그 줄을 바로 답함
+    var L0 = d.text.split('\n').map(function (l) { return l.trim(); });
+    var seg = (q.match(/출품\s*전문점|출품\s*전문인|FC/i) || [''])[0].replace(/\s/g, '');
+    var segK = /자사/.test(q) && !/출품대행/.test(q) ? '자사' : '출품대행';
+    if (seg && /출품대행|자사/.test(q) && /비중|비율|몇\s*%|퍼센트|달성률|얼마/.test(q)) {
+      var i0 = L0.indexOf('업체 구분별 출품대행 비중'), hit = null;
+      if (i0 >= 0) for (var j = i0 + 1; j < Math.min(L0.length, i0 + 6); j++) { var mm = L0[j].match(/^(출품전문점|FC|출품전문인\(개인\))([\d,]+)대([\d.]+)%([\d.]+)%$/); if (mm && mm[1].indexOf(seg.toUpperCase() === 'FC' ? 'FC' : seg) === 0) { hit = mm; break; } }
+      if (hit && segK === '자사') return '<p><b>' + esc(hit[1]) + ' 자사 비중 ' + hit[4] + '%</b></p>' + lst([{ l: hit[1] + ' 출품 ' + hit[2] + '대 중 자사 ' + hit[4] + '% · 출품대행 ' + hit[3] + '%', d: '출품 구조 분석' }]);
+      if (hit) return '<p><b>' + esc(hit[1]) + ' 출품대행 비중 ' + hit[3] + '%</b></p>' + lst([{ l: hit[1] + ' 출품 ' + hit[2] + '대 중 출품대행 ' + hit[3] + '% · 자사 ' + hit[4] + '%', d: '출품 구조 분석' }]);
+    }
+    if (/법인\s*공매\s*비중/.test(q)) { var lp = L0.filter(function (l) { return /^법인 공매 비중[\d.]+%/.test(l); })[0]; if (lp) { var mp = lp.match(/^법인 공매 비중([\d.]+%)([\d,]+대)/); return '<p><b>법인 공매 비중 ' + mp[1] + '</b></p>' + lst([{ l: '법인영업 거래처 차량 중 공매 ' + mp[2] + ' · ' + mp[1], d: '출품 구조 분석' }]); } }
+    var org = (q.replace(/코오롱\s*인증\s*중고차(\(시너지\))?/g, '코인중').match(/코인중|법인\s*협력점|경공매|출품\s*전문점|출품\s*전문인|(^|\s)FC/i) || [''])[0].replace(/\s/g, '');
+    if (org && /면제/.test(q)) { var io = L0.indexOf('성약수수료 면제 현황 · 출품처 × 출품구분'), oi = -1; for (var k2 = io + 1; io >= 0 && k2 < L0.length; k2++) { if (L0[k2].indexOf(org.toUpperCase() === 'FC' ? 'FC' : org) === 0) { oi = k2; break; } } var mo = oi >= 0 && (L0[oi + 1] || '').match(/^([\d.]+억원)/); if (mo) return '<p><b>' + esc(L0[oi]) + ' 성약수수료 면제 추정 ' + mo[1] + '</b></p>' + lst([{ l: L0[oi] + ' 청구 검토 대상 면제 추정 ' + mo[1] + '(VAT 별도)', d: '출품 구조 분석' }]); }
+    if (/면제\s*추정/.test(q)) { var lm = L0.filter(function (l) { return /^면제 추정 금액[\d.]+억원/.test(l); })[0]; if (lm) { var m2 = lm.match(/^면제 추정 금액([\d.]+억원)(.*)$/); return '<p><b>성약수수료 면제 추정 금액 ' + m2[1] + '</b></p>' + lst([{ l: '면제 추정 금액 ' + m2[1] + (m2[2] ? ' · ' + m2[2] : '') + '(VAT 별도)', d: '출품 구조 분석' }]); } }
     var kw = (q.match(/출품대행|유도|자사|헤이딜러|엔카|오토인사이드|성약\s*수수료/) || [''])[0].replace(/\s/g, ''), tm = teamsHit(q)[0], seen = {};
     var ls = kw ? d.text.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { if (l.length > 220 || l.length < 6 || !/\d/.test(l) || l.replace(/\s/g, '').indexOf(kw) < 0 || seen[l]) return false; seen[l] = 1; return true; }) : [];
     if (tm) { var t1 = ls.filter(function (l) { return l.indexOf(tm[0].replace(/\(.*$/, '')) >= 0; }); if (t1.length) ls = t1; }
@@ -1786,7 +1800,7 @@
   }
   function answerX(q0) {
     if (/(예측|예상).{0,10}(틀려|틀리|틀린|틀렸|빗나|안\s*맞)/.test(String(q0 || '')) && !/팀|회차별|\d{1,2}\s*\/\s*\d{1,2}/.test(String(q0 || ''))) q0 = String(q0).replace(/^.*?(매출\s*이익|낙찰)?.*$/, function (m, a) { return (a || '') + ' 예측 정확도 오차'; });   // 2026-12-16 04시 점검
-    q0 = String(q0 || '').replace(/^\s*(?:출장|외근|회의)\s*중(?:이라|인데)\s*(?:확인이\s*어려운데|화면을\s*못\s*봐서|잘\s*못\s*보는데)?\s*/, '');   // 2026-12-16 02시 점검: 앞말 떼기
+    q0 = String(q0 || '').replace(/(FC|출품\s*전문점|출품\s*전문인)\s*(?:은|는|의)?\s*(출품\s*대행|자사)\s*(?:이|가)?\s*(비중|비율)/gi, '$1 $2 $3').replace(/^\s*보고\s*준비\s*중인데\s*/, '').replace(/^\s*(?:출장|외근|회의)\s*중(?:이라|인데)\s*(?:확인이\s*어려운데|화면을\s*못\s*봐서|잘\s*못\s*보는데)?\s*/, '');   // 2026-12-16 02시 점검: 앞말 떼기
     q0 = String(q0 || '').replace(/^.*(?:연락할|연락\s*대상|재접촉)\s*비활성\s*회원사?\S*.*$/, '기존 회원 활성화 리스트 몇 개소');   // 2026-12-16 02시
     if (/공매\s*(?:회원\s*)?매칭/.test(q0)) { try { var pd = docOf('매칭테이블 공매 회원 매칭'); if (pd) { var pl = pd.text.split('\n').filter(function (l) { return /유찰|리스트|겹침|전체/.test(l) && l.length < 120; }).slice(0, 8); return kp('매칭테이블 공매 회원 매칭', []) .replace(/^/, '') + '<ul class="cbl">' + pl.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' + src('매칭테이블 공매 회원 매칭 화면'); } } catch (e) {} }
     try { var bq0 = String(q0 || '').trim(); if (BASQ.test(bq0) && ST.ctx && ST.ctx.q && bq0.length <= 24) return basis(ST.ctx.q); } catch (e) {}   // 2026-12-16: '근거는'이 일상 대화 답보다 먼저
