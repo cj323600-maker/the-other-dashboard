@@ -24,6 +24,17 @@
     if (L.state !== 'ready') return Promise.resolve(null);
     var r = CHAIN.then(function () { return write1(q, ctx, onTok); }); CHAIN = r.catch(function () {}); return r;
   }
+  /* 2026-12-15 사용자 지시("자유롭게 답하게 넓혀줘, AI 일반 답변 표시 붙여서"): 게시 자료에서 답을 못 찾았거나 업무 외 질문일 때 근거 자료 없이 K-EXAONE 일반 지식으로 답한다.
+     화면에는 'AI 일반 답변 · ERP 자료 아님' 표시를 붙인다(chat.js). 숫자 검사는 없고 길이 · 기호만 정리한다. */
+  function free(q) {
+    if (L.state !== 'ready' || OFF > Date.now()) return Promise.resolve(null);
+    var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { ac && ac.abort(); }, 45000);
+    return fetch(EP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: mask(q).slice(0, 300), mode: 'free' }), signal: ac ? ac.signal : undefined })
+      .then(function (r) { if (!r.ok) { if (r.status === 502 || r.status === 500 || r.status === 429) OFF = Date.now() + 600000; return null; } return r.json(); })
+      .then(function (j) { clearTimeout(to); var t = j && j.text ? String(j.text).replace(/\*\*|^#+\s*/gm, '').replace(/\n{3,}/g, '\n\n').trim() : ''; return t.length >= 2 && t.length <= 1200 ? t : null; })
+      .catch(function () { clearTimeout(to); return null; });
+  }
+  L.free = free;
   function mask(q) { return String(q || '').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[메일]').replace(/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/g, '[번호]').replace(/\d{7,}/g, '[번호]').slice(0, 200); }
   function write1(q, ctx, onTok) {
     if (OFF > Date.now()) return Promise.resolve(null);   // 한도 초과 · 연결 실패 뒤 10분은 부르지 않는다

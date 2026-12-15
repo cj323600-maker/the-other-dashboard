@@ -70,7 +70,7 @@
       'section.chb .cbtd{margin-top:8px}section.chb .cbtd summary{cursor:pointer;display:inline-block;list-style:none;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:13.5px;color:#E3EAF5;font-weight:600}',
       'section.chb .cbtd summary::-webkit-details-marker{display:none}',
       'section.chb .cbt th{background:#1B3A66!important;color:#fff!important}section.chb .cbt td{color:#E3EAF5!important;border-bottom:1px solid rgba(255,255,255,.08)!important}',
-      'section.chb .cbl li{color:#C9D6EA!important}section.chb .cbai{background:rgba(255,255,255,.09)!important;color:#fff!important;border:1px solid rgba(120,165,240,.3)!important;border-radius:14px;padding:11px 14px}',
+      'section.chb .cbl li{color:#C9D6EA!important}section.chb .cbai{background:rgba(255,255,255,.09)!important;color:#fff!important;border:1px solid rgba(120,165,240,.3)!important;border-radius:14px;padding:11px 14px}.cbaf{font-weight:500!important;line-height:1.65}.cbfl{display:block;width:max-content;max-width:100%;margin:0 0 7px;padding:3px 10px;border-radius:999px;background:linear-gradient(90deg,#A8D4FF,#CDBBFF);color:#0A1F44;font-size:12.5px;font-weight:800;line-height:1.4;white-space:normal}',
       '@media (min-width:1000px){section.chb .cbrl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}section.chb .cbr.tot{grid-column:1/-1}}',
       '@media (max-width:760px){section.chb .cba>div{padding:13px 13px!important}section.chb .cbrv{font-size:17px}section.chb .cbkg b{font-size:20px!important}}'
     ].join('');
@@ -1614,11 +1614,12 @@
   }
   /* 소형 AI: 규칙으로 답을 못 찾은 질문만 뜻으로 의도를 맞춘다(ai.js) */
   var FALL = /게시된 화면에서 찾은 내용입니다|맞는 답을 찾지 못했습니다/;
+  var FREEQ = /찾지 못했습니다|게시된 화면에서 찾은 내용입니다|게시 자료에 없습니다|뜻이 가까운 항목을 AI가 골랐습니다|cbtalk/;
   var MOB = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.connection && navigator.connection.saveData);
   function llmLoad(go) {   // 문장 AI(EXAONE, llm.js): PC · 휴대폰 모두 대화를 열면 자동으로 켠다
     if (window.__kaaLLM) { if (go) window.__kaaLLM.start(); return; }
     if (llmLoad.p) return;
-    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1215m'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1215n'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     llmLoad.p.then(function () { if (go && window.__kaaLLM) window.__kaaLLM.start(); });
   }
   function aiLoad(go) {
@@ -1891,8 +1892,10 @@
   function msgHtml(m) {
     if (m.who === 'u') return '<div class="cbu"><div>' + esc(m.t) + '</div></div>';
     var top = m.aiw ? '<p class="cbai w">AI가 답을 정리하는 중입니다<span class="cbd"><i></i><i></i><i></i></span></p>'
-      : m.ai ? '<p class="cbai">' + esc(m.ai) + '</p><p class="cbm cbsrc">근거 자료</p>' : '';
-    return '<div class="cba"><span class="chd"></span><div>' + top + m.h + nxHtml(m) + '</div></div>';
+      : m.ai ? '<p class="cbai">' + esc(m.ai) + '</p><p class="cbm cbsrc">근거 자료</p>'
+      : m.aif ? '<div class="cbai cbaf"><span class="cbfl">AI 일반 답변 · ERP 자료 아님</span>' + esc(m.aif).replace(/\n/g, '<br>') + '</div>' + (/<button/.test(m.h) ? '<p class="cbm cbsrc">KAA Bot 기본 답</p>' : '') : '';
+    var base = (m.aif && !/<button/.test(m.h)) ? '' : m.h;   // 일반 답변이 붙으면 '자료가 없네요' 같은 기본 답은 감춘다(고를 단추가 있는 답은 남김)
+    return '<div class="cba"><span class="chd"></span><div>' + top + base + nxHtml(m) + '</div></div>';
   }
   function render(sec) {
     var head = '<div class="chh"><b><span class="chd"></span>KAA Bot</b><small><span class="chl">게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다 · 베타 버전이라 답이 틀릴 수 있어 숫자는 원본 화면과 함께 확인해 주세요</span><span class="chs">베타 버전 · 숫자는 원본 화면과 함께 확인해 주세요</span></small></div>';
@@ -1939,6 +1942,10 @@
           if (ctx && L && L.state === 'ready') {
             m.aiw = 1;
             L.write(q, ctx).then(function (t) { m.aiw = 0; m.ai = t || ''; renderAll(); }, function () { m.aiw = 0; renderAll(); });
+          } else if (!ctx && L && L.state === 'ready' && L.free && typeof m.h === 'string' && FREEQ.test(m.h) && q.length >= 4) {
+            /* 2026-12-15: 게시 자료에서 답을 못 찾았거나 업무 외 대화면 K-EXAONE 일반 답변을 위에 붙인다('AI 일반 답변' 표시) */
+            m.aiw = 1;
+            L.free(q).then(function (t) { m.aiw = 0; m.aif = t || ''; renderAll(); }, function () { m.aiw = 0; renderAll(); });
           }
           renderAll(true);
         }, 350);
