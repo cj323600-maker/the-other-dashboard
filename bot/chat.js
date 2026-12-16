@@ -1798,9 +1798,26 @@
     try { if (ST.ctx === c0 && qs.length >= 2 && !BASQ.test(qs) && !/^(안녕|하이|hi|hello)/i.test(qs)) ST.ctx = { q: qs }; } catch (e) {}
     return r;
   }
+  // 2026-12-16 08시 점검: KAI 라이브 옥션 수출업체별 조건 일치 · 확인 필요 · 일부 불일치 대수
+  function kaiCo(q) {
+    var d = docOf('KAI 라이브 옥션'); if (!d) return null;
+    var L0 = d.text.split('\n').map(function (l) { return l.trim(); });
+    if (/kai|라이브\s*옥션|오토셀카|카모두/i.test(q)) {
+      if (/선택\s*(한\s*)?차/.test(q)) { var ls = L0.filter(function (l) { return /^선택 차량\d+$/.test(l); })[0]; if (ls) return kp('KAI 라이브 옥션 · 선택 차량', [['선택 차량', n0(+ls.replace(/\D/g, '')) + '대']], '수출팀이 체크한 차(링크를 연 모든 사람이 함께 봄)') + src('KAI 라이브 옥션 재고 선별'); }
+      if (/오토셀카|카모두/.test(q) && /몇|대수|재고|얼마/.test(q)) { var lo = L0.filter(function (l) { return /^코오롱오토셀카 재고 \(사고 이력 제외\)[\d,]+대 \/ [\d,]+대$/.test(l); })[0]; if (lo) { var mo = lo.match(/([\d,]+)대 \/ ([\d,]+)대/); return kp('KAI 라이브 옥션 · 코오롱오토셀카 재고', [['사고 이력 제외', mo[1] + '대'], ['전체 목록', mo[2] + '대']], '카모두 오토허브 매물 · 골격판금 차는 뺌') + src('KAI 라이브 옥션 재고 선별'); } }
+      if (/통합\s*선별|순위/.test(q) && /1\s*위|일\s*위|1등|맨\s*위/.test(q)) { var l1 = L0.filter(function (l) { return /^1위\S/.test(l); })[0]; if (l1) return '<p><b>KAI 통합 선별 순위 1위</b></p>' + lst([{ l: l1.replace(/^1위/, '1위 · ').replace(/스타팅 프라이스/, ' · 스타팅 프라이스 '), d: 'KAI 라이브 옥션 재고 선별' }]); }
+    }
+    var R = []; L0.forEach(function (l) { var m = l.match(/^(.+?)(\d+)조건 일치(\d+)확인 필요(\d+)일부 불일치$/); if (m) R.push([m[1], +m[2], +m[3], +m[4]]); });
+    if (!R.length) return null;
+    var qn = q.replace(/\s/g, ''), hit = R.filter(function (r) { return qn.indexOf(r[0].replace(/\s/g, '')) >= 0; })[0];
+    if (hit) return kp('KAI 라이브 옥션 · ' + hit[0], [['조건 일치', n0(hit[1]) + '대'], ['확인 필요', n0(hit[2]) + '대'], ['일부 불일치', n0(hit[3]) + '대']], '조건 일치 = 업체가 말한 조건을 모두 맞춘 유찰 재고 차') + src('KAI 라이브 옥션 재고 선별 · 수출업체별 맞는 차');
+    if (/kai|라이브\s*옥션/i.test(q) && /업체별|수출\s*업체|바이어별/.test(q) && /조건|일치|맞는/.test(q)) return '<p><b>KAI 라이브 옥션 · 수출업체별 맞는 차</b></p>' + table(['수출업체', '조건 일치 (대)', '확인 필요 (대)', '일부 불일치 (대)'], R.slice().sort(function (a, b) { return b[1] - a[1]; }), null) + src('KAI 라이브 옥션 재고 선별');
+    return null;
+  }
   function answerX(q0) {
+    var kc0 = /조건|일치|맞는\s*차|확인\s*필요|불일치|업체별|kai|라이브\s*옥션|오토셀카|카모두/i.test(String(q0 || '')) ? kaiCo(String(q0 || '')) : null; if (kc0) return kc0;
     if (/(예측|예상).{0,10}(틀려|틀리|틀린|틀렸|빗나|안\s*맞)/.test(String(q0 || '')) && !/팀|회차별|\d{1,2}\s*\/\s*\d{1,2}/.test(String(q0 || ''))) q0 = String(q0).replace(/^.*?(매출\s*이익|낙찰)?.*$/, function (m, a) { return (a || '') + ' 예측 정확도 오차'; });   // 2026-12-16 04시 점검
-    q0 = String(q0 || '').replace(/(FC|출품\s*전문점|출품\s*전문인)\s*(?:은|는|의)?\s*(출품\s*대행|자사)\s*(?:이|가)?\s*(비중|비율)/gi, '$1 $2 $3').replace(/^\s*보고\s*준비\s*중인데\s*/, '').replace(/^\s*(?:출장|외근|회의)\s*중(?:이라|인데)\s*(?:확인이\s*어려운데|화면을\s*못\s*봐서|잘\s*못\s*보는데)?\s*/, '');   // 2026-12-16 02시 점검: 앞말 떼기
+    q0 = String(q0 || '').replace(/(FC|출품\s*전문점|출품\s*전문인)\s*(?:은|는|의)?\s*(출품\s*대행|자사)\s*(?:이|가)?\s*(비중|비율)/gi, '$1 $2 $3').replace(/^\s*보고\s*준비\s*중인데\s*/, '').replace(/^\s*(?:휴가|연차|퇴근)\s*(?:가기|하기|내기)?\s*전에\s*/, '').replace(/\s*정확한\s*숫자로\s*(?:알려\s*줘|알려\s*주세요)?\s*$/, '').replace(/^\s*(?:출장|외근|회의)\s*중(?:이라|인데)\s*(?:확인이\s*어려운데|화면을\s*못\s*봐서|잘\s*못\s*보는데)?\s*/, '');   // 2026-12-16 02시 점검: 앞말 떼기
     q0 = String(q0 || '').replace(/^.*(?:연락할|연락\s*대상|재접촉)\s*비활성\s*회원사?\S*.*$/, '기존 회원 활성화 리스트 몇 개소');   // 2026-12-16 02시
     if (/공매\s*(?:회원\s*)?매칭/.test(q0)) { try { var pd = docOf('매칭테이블 공매 회원 매칭'); if (pd) { var pl = pd.text.split('\n').filter(function (l) { return /유찰|리스트|겹침|전체/.test(l) && l.length < 120; }).slice(0, 8); return kp('매칭테이블 공매 회원 매칭', []) .replace(/^/, '') + '<ul class="cbl">' + pl.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' + src('매칭테이블 공매 회원 매칭 화면'); } } catch (e) {} }
     try { var bq0 = String(q0 || '').trim(); if (BASQ.test(bq0) && ST.ctx && ST.ctx.q && bq0.length <= 24) return basis(ST.ctx.q); } catch (e) {}   // 2026-12-16: '근거는'이 일상 대화 답보다 먼저
