@@ -7,6 +7,11 @@ const F = path.join(__dirname, '..', 'track', 'kai_sel.json');
 const S = (v, n) => String(v == null ? '' : v).slice(0, n);
 const CK = { s: 30, m: 40, nm: 80, a: 20, o: 60, bl: 12 }, CN = ['y', 'km', 'f', 'b', 'st', 'p', 'md', 'lo', 'hi', 'n'];
 function clean(e, ts) {
+  // 2026-12-16 저장한 목록 {n, t:'snap', d, ps:[[차량번호, 체크한 날짜]]}
+  if (e && e.t === 'snap' && e.n && Array.isArray(e.ps) && /^\d{4}-\d\d-\d\d$/.test(String(e.d || ''))) {
+    const ps = e.ps.slice(0, 500).filter(x => Array.isArray(x) && x[0] && /^\d{4}-\d\d-\d\d$/.test(String(x[1] || ''))).map(x => [S(x[0], 16), x[1]]);
+    return ps.length ? { n: S(e.n, 24), t: 'snap', d: e.d, ts: +ts || 0, ps } : null;
+  }
   if (!e || typeof e !== 'object' || e.t !== 'sel' || !e.n || !e.p || !/^\d{4}-\d\d-\d\d$/.test(String(e.d || ''))) return null;
   const r = { n: S(e.n, 24), t: 'sel', p: S(e.p, 16), on: e.on ? 1 : 0, d: e.d, ts: +ts || 0 };
   if (r.on && e.c && typeof e.c === 'object') {
