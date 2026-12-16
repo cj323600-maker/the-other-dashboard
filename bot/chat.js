@@ -1813,7 +1813,14 @@
     return null;
   }
   function answer(q0) {   // 2026-12-16: 앞쪽 규칙에서 바로 답한 질문도 이어 묻기('근거는' 등) 기준으로 남김
-    var c0 = ST.ctx, r = answerX(q0), qs = String(q0 || '').trim();
+    var qs = String(q0 || '').trim();
+    // 2026-12-16 KAA Bot 점검: 코인중 재고 대수(김포점 제외) · 원본 대수
+    if (/코인중/.test(qs) && /재고|김포/.test(qs) && /몇|대수|얼마|빼고|제외|전체/.test(qs) && !/유찰/.test(qs)) { var d0 = docOf('KAI 라이브 옥션'), L0 = d0 ? d0.text.split('\n').map(function (l) { return l.trim(); }) : [], lc = L0.filter(function (l) { return /^코인중 재고 \(김포점 제외\)[\d,]+대$/.test(l); })[0]; if (lc) { var nc = +lc.replace(/\D/g, ''); { var rr = kp('KAI 라이브 옥션 · 코인중 재고', [['김포점 제외', n0(nc) + '대']], '코인중 홈페이지 재고 엑셀에서 판매지점 김포점을 뺀 대수') + src('KAI 라이브 옥션 코인중 재고 탭'); ST.ctx = { q: qs }; return rr; } } }
+    var c0 = ST.ctx, r = answerX(q0);
+    // 2026-12-16 KAA Bot 점검: 경매가 끝난 날(일보가 경매일 판)에 '다음 경매 예상'을 물으면 끝난 회차 결과임을 먼저 알림
+    try { if (/다음\s*(경매|회차)|다음\s*주/.test(qs) && /예상|예측|전망/.test(qs)) { var DL = linesOf('일간보고'), hd = DL.filter(function (l) { return /경매일 \d+\/\d+/.test(l); })[0] || '';
+      if (DL.some(function (l) { return /확정\(경매일\)|낙찰대수 \(경매일\)/.test(l); }) && hd) { var m = hd.match(/경매일 (\d+)\/(\d+)/), dt = new Date(Date.UTC(2026, +m[1] - 1, +m[2] + 7));
+        r = tk(m[1] + '/' + m[2] + ' 경매는 이미 끝났습니다. 아래는 그 회차 결과이고, 다음 경매(' + (dt.getUTCMonth() + 1) + '/' + dt.getUTCDate() + ') 예상은 다음 날 일간보고부터 나옵니다.') + r; } } } catch (e) {}
     try { if (ST.ctx === c0 && qs.length >= 2 && !BASQ.test(qs) && !/^(안녕|하이|hi|hello)/i.test(qs)) ST.ctx = { q: qs }; } catch (e) {}
     return r;
   }
