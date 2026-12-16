@@ -685,7 +685,7 @@
       var t = KB && KB.made ? new Date(Date.parse(KB.made) + 9 * 3600e3) : null;
       return tk('자료는 일간보고가 게시될 때마다(평일 저녁 18시 이후) 갱신됩니다.' + (t ? ' 지금 자료는 ' + t.getUTCFullYear() + '.' + String(t.getUTCMonth() + 1).padStart(2, '0') + '.' + String(t.getUTCDate()).padStart(2, '0') + ' ' + String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0') + '에 갱신된 것입니다.' : '') + ' 주간 · 월간보고 숫자는 각 보고서가 나온 날 기준입니다.');
     }
-    if (/경매\s*(는|은)?\s*(언제|몇\s*시|무슨\s*요일|날짜)|경매일\s*(언제|이|은)?|오늘\s*경매|경매\s*(있|하)(어|니|나|냐|지)|결과\s*(는|은)?\s*언제|언제\s*(나와|나오|올라)|경매\s*일정|남은\s*경매/.test(x) && !/몇\s*대|대수|출품|낙찰|예상|매출|실적/.test(x)) {
+    if (/경매\s*(는|은)?\s*(언제|몇\s*시|무슨\s*요일|날짜)|경매일\s*(언제|이|은)?|오늘\s*경매|경매\s*(있|하)(어|니|나|냐|지)|결과\s*(는|은)?\s*언제|언제\s*(나와|나오|올라)|경매\s*일정|남은\s*경매/.test(x) && !/몇\s*대|대수|출품|낙찰|예상|매출|실적|결과(?!\s*(는|은)?\s*언제)/.test(x)) {
       na = nextAuc(); k = kst();
       var today = na && na.mo === k.mo && na.dd === k.dd;
       var rest = ''; if (na && /남은|일정/.test(x)) { var dd = [], y0 = k.y, d0 = new Date(Date.UTC(y0, na.mo - 1, na.dd)); for (var w = 0; w < 6; w++) { var dw = new Date(d0.getTime() + w * 7 * 864e5); if (dw.getUTCMonth() + 1 !== na.mo) break; dd.push((dw.getUTCMonth() + 1) + '/' + dw.getUTCDate() + '(수)'); } rest = ' ' + na.mo + '월 남은 경매는 수요일 기준 ' + dd.length + '회(' + dd.join(' · ') + ')이며, 휴무 일정은 경매지원팀 공지를 확인해 주세요.'; }
@@ -1124,7 +1124,7 @@
   var WORLD = /일본|미국|독일|인도(?!네)|인도네시아|영국|프랑스|호주|멕시코|필리핀|태국|말레이시아|나이지리아|가나|케냐|페루|파라과이|볼리비아|아르헨티나|폴란드|루마니아|벨라루스|아르메니아|투르크메니스탄|오만|카타르|쿠웨이트|레바논|이스라엘|리투아니아|에티오피아|라오스|미얀마|방글라데시|스리랑카|네팔|대만|홍콩|싱가포르/;
   function exportIntent(q, o) {
     if (/내수/.test(q) && /수출/.test(q)) return null;
-    if (/규제|인증|관세|재활용|수수료|법|환경\s*모니터|환율|금리|유가|두바이유|운임|시세|기사|뉴스|단속|밀반출|매칭|오더|kai|라이브|카이|주보|월보|일보|보관|예상|다음\s*(경매|회차)|출품\s*구조|공매/i.test(q)) return null;
+    if (/규제|인증|관세|재활용|수수료|법|환경\s*모니터|환율|금리|유가|두바이유|운임|시세|기사|뉴스|단속|밀반출|매칭|오더|kai|라이브|카이(?!엔)|주보|월보|일보|보관|예상|다음\s*(경매|회차)|출품\s*구조|공매/i.test(q)) return null;
     var hits = countriesHit(q), regs = regionsHit(q), stockish = /재고|유찰|판정|가격\s*조정|회원\s*부족/.test(q), ex = /수출|국가|나라|바이어|해외|사가|사감|가져가|권역|개국/.test(q), LY = +lastDate().slice(0, 4), LR = rounds()[rounds().length - 1];
     if (stockish) return null;
     var cars = (ex || hits.length || regs.length || /어디/.test(q)) ? carsHit(q.replace(/수출|국가|나라|어디|회원사|낙찰|출품/g, ' ')) : null;
@@ -1171,7 +1171,7 @@
   var STW = /^(남았어|남았나|남았냐|남았니|남아|대야|있냐|있니|재고|유찰|유찰된|판정|차량|차|차들|차는|알려|알려줘|정리|목록|리스트|현황|얼마|얼마나|있는|있어|있나|있나요|대수|가격|조정|회원|부족|출품|몇|몇대|현재|지금|남은|전체|모든|총|상태|확인|판단|불가|대|중|중에|중에서|것|거|많은|많이|제일|가장|순위|순|차종|차종별|팀별|별|희망가|낙찰가|중앙값|비싼|높은|큰|차이|대비|오래된|장기|이상|넘게|번|회|돼|되나|어때|보여줘|해줘|줘|좀|뭐야|뭐|어떤|무슨|어디|어느|팀|유종|출품처|출품번호|번호|만|및|그리고|우리|회사|이번|최근)$/;
   function stockIntent(q, o) {
     if (!/유찰|재고|판정|가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가|출품\s*번호|\d{3,4}\s*번\s*차/.test(q)) return null;
-    if (/재고\s*(자산|평가|기간|원가|금액|추이)|평가액|kai|라이브|카이|매칭|공매|오더|시뮬|낙찰률|낙찰\s*률|한\s*번도|재출품|유찰\s*(률|율)|주보|일보|월보|보관(?!\s*일)|수출\s*업체|조건|모집|활성|erp|매입\s*원가/i.test(q)) return null;
+    if (/재고\s*(자산|평가|기간|원가|금액|추이)|평가액|kai|라이브|카이(?!엔)|매칭|공매|오더|시뮬|낙찰률|낙찰\s*률|한\s*번도|재출품|유찰\s*(률|율)|주보|일보|월보|보관(?!\s*일)|수출\s*업체|조건|모집|활성|erp|매입\s*원가/i.test(q)) return null;
     if ((o.md || o.month || (o.year && o.year !== +lastDate().slice(0, 4))) && !/재고/.test(q)) return null;   // 지난 회차의 유찰 대수는 이 표로 답할 수 없음
     var J = KB.tables['유찰 재고 판정별'], V = KB.tables['현재 유찰 재고 차량'], tot = J.total || J.rows.reduce(function (s, r) { return s + r[1]; }, 0);
     if (/차대\s*번호|차대|vin/i.test(q)) return '<p><b>차대번호는 게시하지 않는 정보라 답하지 않습니다.</b></p><p>유찰 재고는 출품번호 · 차종 · 연식 · 트림 · 유찰 횟수 · 희망가 · 낙찰가 중앙값 · 판정 · 출품 팀으로 찾을 수 있습니다.</p>';
@@ -1503,7 +1503,7 @@
     return out.length ? '<p><b>' + esc((L[3] || '').replace(/\s*\(.*$/, '')) + ' 결론 · 시사점</b></p>' + lst(out) : null;
   }
   function pre(q, o) {
-    if (/kai|라이브|카이/i.test(q) && /몇|대수|재고|차량|얼마나/.test(q) && !/업체|조건|순위|기준/.test(q)) {
+    if (/kai|라이브|카이(?!엔)/i.test(q) && /몇|대수|재고|차량|얼마나/.test(q) && !/업체|조건|순위|기준/.test(q)) {
       try { var KL = linesOf('KAI 라이브 옥션'), kc = []; KL.forEach(function (l) { var m = l.match(/^(유찰 재고 \(FC · 코인중\)|업체 조건 차종에 해당하는 차|조건 일치 업체가 1개소 이상인 차|확인 필요만 있는 차)\s*([\d,]+)대$/); if (m) kc.push([m[1], m[2] + '대']); });
         if (kc.length) return kp('KAI 라이브 옥션 재고 선별', kc, (KL[1] || '').split(' · ')[0]) + src('KAI 라이브 옥션'); } catch (e) {}
     }
@@ -1864,6 +1864,7 @@
     try {   // 2026-12-16 04시 점검: 경매일(수) 결과 전 '오늘 경매' · 새벽(6시 전) '내일 경매' = 이번 회차 예상
       var kn = new Date(Date.now() + 9 * 3600e3), ktd = kn.toISOString().slice(0, 10);
       if (kn.getUTCDay() === 3 && lastDate() < ktd && (/오늘/.test(q0) || (/내일/.test(q0) && kn.getUTCHours() < 6)) && /경매|출품|낙찰|몇\s*대/.test(q0) && !/예상|예측|일정|몇\s*시|휴무|날씨|뉴스/.test(q0)) q0 = q0.replace(/오늘|내일/, '이번 주') + ' 예상';
+      else if (lastDate() === ktd && /오늘/.test(q0) && /경매|출품|낙찰|유찰|몇\s*대|결과|실적/.test(q0) && !/예상|예측|일정|몇\s*시|휴무|날씨|뉴스|질문/.test(q0)) q0 = q0.replace(/오늘/, '최근 회차');   // 2026-12-16 19시 점검: 경매가 끝난 날 '오늘 경매' = 그 회차 결과
     } catch (e) {}
     try { var kd = new Date(Date.now() + 9 * 3600e3 + 864e5); if (kd.getUTCDay() === 3 && /내일/.test(q0) && /경매|출품|낙찰|몇\s*대/.test(q0) && !/예상|예측|일정|몇\s*시|휴무/.test(q0)) q0 = q0.replace(/내일/, '이번 주') + ' 예상'; } catch (e) {}
     q0 = q0.replace(/(작년|전년|지난해|재작년|20\d\d\s*년)\s*(1[0-2]|[1-9])\s*월\s*([1-5])\s*주\s*차/, '$1 $2월 $3회차');
