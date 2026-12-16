@@ -1170,6 +1170,7 @@
   var FUEL = [[/전기\s*차|전기|ev(?![a-z0-9])/i, '전기'], [/디젤|경유/, '디젤'], [/가솔린|휘발유/, '가솔린'], [/lpg|엘피지|가스\s*차/i, 'LPG'], [/하이브리드|하브/, '하이브리드']];
   var STW = /^(남았어|남았나|남았냐|남았니|남아|대야|있냐|있니|재고|유찰|유찰된|판정|차량|차|차들|차는|알려|알려줘|정리|목록|리스트|현황|얼마|얼마나|있는|있어|있나|있나요|대수|가격|조정|회원|부족|출품|몇|몇대|현재|지금|남은|전체|모든|총|상태|확인|판단|불가|대|중|중에|중에서|것|거|많은|많이|제일|가장|순위|순|차종|차종별|팀별|별|희망가|낙찰가|중앙값|비싼|높은|큰|차이|대비|오래된|장기|이상|넘게|번|회|돼|되나|어때|보여줘|해줘|줘|좀|뭐야|뭐|어떤|무슨|어디|어느|팀|유종|출품처|출품번호|번호|만|및|그리고|우리|회사|이번|최근)$/;
   function stockIntent(q, o) {
+    if (/회원\s*부족|가격\s*조정|유찰\s*재고/.test(q)) q = q.replace(/(수요\s*-?\s*공급\s*)?매칭\s*테이블/g, ' ');   // 2026-12-16 20:41 점검: '매칭테이블 회원 부족 차종 1위'
     if (!/유찰|재고|판정|가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가|출품\s*번호|\d{3,4}\s*번\s*차/.test(q)) return null;
     if (/재고\s*(자산|평가|기간|원가|금액|추이)|평가액|kai|라이브|카이(?!엔)|매칭|공매|오더|시뮬|낙찰률|낙찰\s*률|한\s*번도|재출품|유찰\s*(률|율)|주보|일보|월보|보관(?!\s*일)|수출\s*업체|조건|모집|활성|erp|매입\s*원가/i.test(q)) return null;
     if ((o.md || o.month || (o.year && o.year !== +lastDate().slice(0, 4))) && !/재고/.test(q)) return null;   // 지난 회차의 유찰 대수는 이 표로 답할 수 없음
@@ -1218,6 +1219,8 @@
     if (!listy) {
       if (o.team || /팀별|어느\s*팀|팀\s*(중|순위)/.test(q)) { var ag = {}; V.rows.forEach(function (r) { var a = ag[r[10]] || (ag[r[10]] = { p: 0, m: 0 }); a[r[13] === '가격 조정' ? 'p' : 'm']++; }); var ks = Object.keys(ag).sort(function (a, b) { return (ag[b].p + ag[b].m) - (ag[a].p + ag[a].m); });
         return kp('출품 팀별 유찰 재고 · ' + J.last + ' 경매 기준', ks.slice(0, 3).map(function (k, i) { return [(i + 1) + '위 ' + k, n0(ag[k].p + ag[k].m) + '대', p1((ag[k].p + ag[k].m) / V.rows.length * 100), '가격 조정 ' + ag[k].p + ' · 회원 부족 ' + ag[k].m + '대', 'nt']; }), '가격 조정 · 회원 부족 판정 ' + n0(V.rows.length) + '대 기준') + table(['출품 팀', '가격 조정(대)', '회원 부족(대)', '합계(대)'], ks.map(function (k) { return [k, ag[k].p, ag[k].m, ag[k].p + ag[k].m]; })) + src(V.desc); }
+      if (/차종\s*(별|순위|1\s*위|top)|1\s*위\s*차종|많은\s*차종|어떤\s*차종|무슨\s*차/i.test(q)) { var cg0 = {}; V.rows.forEach(function (r) { cg0[r[1]] = (cg0[r[1]] || 0) + 1; }); var ck0 = Object.keys(cg0).sort(function (a, b) { return cg0[b] - cg0[a]; }).slice(0, 10);   // 2026-12-16 20:41 점검: 유찰 재고 많은 차종
+        return kp('유찰 재고 많은 차종 · ' + J.last + ' 경매 기준', ck0.slice(0, 3).map(function (k, i) { return [(i + 1) + '위 ' + k, n0(cg0[k]) + '대', '', '', 'nt']; }), '가격 조정 · 회원 부족 판정 ' + n0(V.rows.length) + '대 기준') + table(['순위(위)', '차종 · 연식', '유찰 재고(대)'], ck0.map(function (k, i) { return [i + 1, k, cg0[k]]; })) + src(V.desc); }
       return kp('현재 유찰 재고 ' + n0(tot) + '대 · ' + J.last + ' 경매 기준', J.rows.map(function (r) { return [r[0], n0(r[1]) + '대', p1(r[1] / tot * 100)]; })) + src(J.desc);
     }
     var ttl = (conds.length ? conds.join(' · ') + ' ' : '') + '유찰 재고';
@@ -1225,7 +1228,7 @@
     var np = rows.filter(function (r) { return r[13] === '가격 조정'; }).length, tg = {}; rows.forEach(function (r) { tg[r[10]] = (tg[r[10]] || 0) + 1; });
     var tk2 = Object.keys(tg).sort(function (a, b) { return tg[b] - tg[a]; });
     var h = kp(ttl + ' ' + n0(rows.length) + '대 · ' + J.last + ' 경매 기준', [['대수', n0(rows.length) + '대', '', '가격 조정 · 회원 부족 판정 ' + n0(V.rows.length) + '대 중', 'nt']].concat(jd ? [] : [['가격 조정', n0(np) + '대', p1(np / rows.length * 100)], ['회원 부족', n0(rows.length - np) + '대', p1((rows.length - np) / rows.length * 100)]]).concat(Ts.length === 1 ? [] : tk2.slice(0, jd ? 5 : 1).map(function (k) { return [k, n0(tg[k]) + '대', p1(tg[k] / rows.length * 100), '', 'nt']; })));
-    if (/차종\s*(별|순위)|많은\s*차종|어떤\s*차종|무슨\s*차/.test(q)) { var cg = {}; rows.forEach(function (r) { cg[r[1]] = (cg[r[1]] || 0) + 1; }); var ck = Object.keys(cg).sort(function (a, b) { return cg[b] - cg[a]; }).slice(0, 10);
+    if (/차종\s*(별|순위|1\s*위|top)|1\s*위\s*차종|많은\s*차종|어떤\s*차종|무슨\s*차/i.test(q)) { var cg = {}; rows.forEach(function (r) { cg[r[1]] = (cg[r[1]] || 0) + 1; }); var ck = Object.keys(cg).sort(function (a, b) { return cg[b] - cg[a]; }).slice(0, 10);
       return h + table(['순위(위)', '차종 · 연식', '유찰 재고(대)'], ck.map(function (k, i) { return [i + 1, k, cg[k]]; })) + src(V.desc); }
     var by = /차이|대비|중앙값/.test(q) ? 8 : /희망가|비싼|고가/.test(q) ? 6 : 5, S = rows.slice().sort(function (a, b) { return b[by] - a[by] || b[5] - a[5]; });
     h += '<p class="cbm">' + (by === 8 ? '낙찰가 중앙값 대비 희망가가 높은' : by === 6 ? '희망가가 높은' : '유찰이 많은') + ' 순 ' + Math.min(10, S.length) + '대</p>' + table(['출품번호', '차종 · 연식', '유찰(회)', '희망가(만원)', '낙찰가 중앙값(만원)', '중앙값 대비(%)', '판정', '출품 팀'], S.slice(0, 10).map(function (r) { return [r[0], r[1], r[5], r[6], r[7], (r[8] >= 0 ? '+' : '▼') + Math.abs(r[8]), r[13], r[10]]; }), null, [0, 5, 7]);
@@ -1385,7 +1388,7 @@
     return out.length ? '<p><b>출품 구성(신규 출품 · 재출품)</b></p>' + lst(out) : null;
   }
   function structIntent(q) {   // 출품 구조 분석 낱말
-    if (!/출품대행|(^|\s)유도|헤이딜러|엔카|오토인사이드|성약\s*수수료|매입\s*경로|자사\s*(비중|출품|낙찰)|출품\s*구분|법인\s*공매\s*비중|면제\s*추정|면제/.test(q) && !/(출품전문점|FC|출품전문인)\S*\s*자사/.test(q)) return null;
+    if (!/출품대행|(^|\s)유도|헤이딜러|엔카|오토인사이드|성약\s*수수료|매입\s*경로|자사\s*(비중|출품|낙찰)|출품\s*구분|법인(?:\s*영업)?\s*공매\s*비중|면제\s*추정|면제/.test(q) && !/(출품전문점|FC|출품전문인)\S*\s*자사/.test(q)) return null;
     var d = docOf('출품 구조 분석'); if (!d) return null;
     // 2026-12-16 06시 점검: 업체 구분별 출품대행 비중 · 법인 공매 비중 · 성약수수료 면제 추정 금액은 그 줄을 바로 답함
     var L0 = d.text.split('\n').map(function (l) { return l.trim(); });
@@ -1397,7 +1400,7 @@
       if (hit && segK === '자사') return '<p><b>' + esc(hit[1]) + ' 자사 비중 ' + hit[4] + '%</b></p>' + lst([{ l: hit[1] + ' 출품 ' + hit[2] + '대 중 자사 ' + hit[4] + '% · 출품대행 ' + hit[3] + '%', d: '출품 구조 분석' }]);
       if (hit) return '<p><b>' + esc(hit[1]) + ' 출품대행 비중 ' + hit[3] + '%</b></p>' + lst([{ l: hit[1] + ' 출품 ' + hit[2] + '대 중 출품대행 ' + hit[3] + '% · 자사 ' + hit[4] + '%', d: '출품 구조 분석' }]);
     }
-    if (/법인\s*공매\s*비중/.test(q)) { var lp = L0.filter(function (l) { return /^법인 공매 비중[\d.]+%/.test(l); })[0]; if (lp) { var mp = lp.match(/^법인 공매 비중([\d.]+%)([\d,]+대)/); return '<p><b>법인 공매 비중 ' + mp[1] + '</b></p>' + lst([{ l: '법인영업 거래처 차량 중 공매 ' + mp[2] + ' · ' + mp[1], d: '출품 구조 분석' }]); } }
+    if (/법인(?:\s*영업)?\s*공매\s*비중/.test(q)) { var lp = L0.filter(function (l) { return /^법인 공매 비중[\d.]+%/.test(l); })[0]; if (lp) { var mp = lp.match(/^법인 공매 비중([\d.]+%)([\d,]+대)/); return '<p><b>법인 공매 비중 ' + mp[1] + '</b></p>' + lst([{ l: '법인영업 거래처 차량 중 공매 ' + mp[2] + ' · ' + mp[1], d: '출품 구조 분석' }]); } }
     var org = (q.replace(/코오롱\s*인증\s*중고차(\(시너지\))?/g, '코인중').match(/코인중|법인\s*협력점|경공매|출품\s*전문점|출품\s*전문인|(^|\s)FC/i) || [''])[0].replace(/\s/g, '');
     if (org && /면제/.test(q)) { var io = L0.indexOf('성약수수료 면제 현황 · 출품처 × 출품구분'), oi = -1; for (var k2 = io + 1; io >= 0 && k2 < L0.length; k2++) { if (L0[k2].indexOf(org.toUpperCase() === 'FC' ? 'FC' : org) === 0) { oi = k2; break; } } var mo = oi >= 0 && (L0[oi + 1] || '').match(/^([\d.]+억원)/); if (mo) return '<p><b>' + esc(L0[oi]) + ' 성약수수료 면제 추정 ' + mo[1] + '</b></p>' + lst([{ l: L0[oi] + ' 청구 검토 대상 면제 추정 ' + mo[1] + '(VAT 별도)', d: '출품 구조 분석' }]); }
     if (/면제\s*추정/.test(q)) { var lm = L0.filter(function (l) { return /^면제 추정 금액[\d.]+억원/.test(l); })[0]; if (lm) { var m2 = lm.match(/^면제 추정 금액([\d.]+억원)(.*)$/); return '<p><b>성약수수료 면제 추정 금액 ' + m2[1] + '</b></p>' + lst([{ l: '면제 추정 금액 ' + m2[1] + (m2[2] ? ' · ' + m2[2] : '') + '(VAT 별도)', d: '출품 구조 분석' }]); } }
