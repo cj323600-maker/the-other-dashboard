@@ -45,6 +45,12 @@ function run(get, now) {
     var wkd = T.weekly && T.weekly.match(/경매 (\d{1,2})\/(\d{1,2})\(수\)/), wd = wkd ? "2026-" + pad(+wkd[1]) + "-" + pad(+wkd[2]) : null;
     var thu = new Date(new Date(LA).getTime() + 864e5), wneed = (today > thu || (+today === +thu && now.getHours() >= 17)) ? LA : wk1;
     addFresh("주간보고", wd ? md(wd) + " 경매 주" : "찾지 못함", md(wneed) + " 경매 주", !wd ? "bad" : (wd >= wneed ? "ok" : "bad"), "재무 확정(경매 다음 날 16시) 반영 후 기대 주차");
+    // 2026-12-17 사용자 지적(12월 3주차 주보 제목 줄이 "12월 2주차 · 경매 12/16"): "M월 N주차 · 경매 m/d" 표기의 주차가 경매일(그 달 몇 번째 수요일)과 맞는지
+    if (T.weekly) { var wre = /(\d{1,2})월 (\d)주차 · 경매 (\d{1,2})\/(\d{1,2})/g, wm, wbad = [];
+      while ((wm = wre.exec(T.weekly))) { var wn = Math.ceil(+wm[4] / 7); if (+wm[1] !== +wm[3] || +wm[2] !== wn) wbad.push(wm[0] + " → " + wm[3] + "월 " + wn + "주차"); }
+      var wt = S.weekly && S.weekly.match(/<title>[^<]*?(\d{1,2})월 (\d)주차/);
+      if (wt && wkd && (+wt[1] !== +wkd[1] || +wt[2] !== Math.ceil(+wkd[2] / 7))) wbad.push("제목 " + wt[1] + "월 " + wt[2] + "주차 → " + (+wkd[1]) + "월 " + Math.ceil(+wkd[2] / 7) + "주차");
+      addFresh("주간보고 주차 표기", wbad.length ? wbad.slice(0, 2).join(" · ") : "경매일과 일치", "경매일 기준 주차", wbad.length ? "bad" : "ok", "제목 · 머리 줄 · 카드의 M월 N주차 = 경매일이 그 달 몇 번째 수요일인지"); }
     var mo = T.monthly && T.monthly.match(/(\d{1,2})월 마감/), pm = new Date(today.getFullYear(), today.getMonth() - (today.getDate() >= 6 ? 1 : 2), 1);
     addFresh("월간보고", mo ? mo[1] + "월 마감" : "찾지 못함", (pm.getMonth() + 1) + "월 마감", mo && +mo[1] >= pm.getMonth() + 1 ? "ok" : "bad", "매월 6일부터 전월 마감본");
     var km = T.kmarket && T.kmarket.match(/~ (\d{4})년 (\d{1,2})월 · 주간 속보 (\d{4})년 (\d{1,2})월 (\d{1,2})일 주/);
