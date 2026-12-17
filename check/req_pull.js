@@ -18,7 +18,9 @@ function clean(e, ts) {
   try { log = JSON.parse(fs.readFileSync(F, 'utf8')); } catch (e) {}
   const seen = {}; log.ev.forEach(e => { seen[e.n] = 1; });
   let txt = '';
-  try { const r = await fetch(`https://ntfy.sh/${NT}/json?poll=1&since=all`); txt = await r.text(); } catch (e) { console.log('ntfy 읽기 실패', e.message); return; }
+  try { const r = await fetch(`https://ntfy.sh/${NT}/json?poll=1&since=all`); txt = await r.text(); } catch (e) { console.log('ntfy 읽기 실패', e.message); }
+  // 2026-12-17: 중계 서버 저장소(Cloudflare KV) 기록도 합침(ntfy 하루 한도로 못 올라간 기록이 여기 있음)
+  try { const r2 = await fetch('https://red-smoke-b900.cj323600.workers.dev/?ch=req&since=0'); if (r2.ok) { const j2 = await r2.json(); txt += '\n' + (j2.ev || []).map(e => JSON.stringify({ event: 'message', time: e.ts, message: JSON.stringify(e) })).join('\n'); } } catch (e) { console.log('저장소 읽기 실패', e.message); }
   let add = 0;
   txt.split('\n').forEach(l => { let m; try { m = JSON.parse(l); } catch (e) { return; } if (!m || m.event !== 'message') return;
     let d; try { d = JSON.parse(m.message); } catch (e) { return; } const r = clean(d, m.time); if (!r || seen[r.n]) return; seen[r.n] = 1; log.ev.push(r); add++; });
