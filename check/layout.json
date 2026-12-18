@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-18T13:25:17.518Z",
+  "at": "2026-12-18T13:34:56.885Z",
   "trigger": "workflow_dispatch",
   "widths": [
    320,
@@ -133,19 +133,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-13T17:55:34.371Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 18,
-    "bad": 2
-   },
-   "bad": [
-    "출품 및 낙찰 추이",
-    "ERP 포털 홈"
-   ]
-  },
   {
    "at": "2026-12-13T18:07:56.430Z",
    "trigger": "push",
@@ -2169,6 +2156,16 @@
   },
   {
    "at": "2026-12-18T13:25:17.518Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 19,
+    "ok": 19,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-18T13:34:56.885Z",
    "trigger": "workflow_dispatch",
    "c": {
     "pages": 19,
