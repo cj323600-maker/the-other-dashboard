@@ -84,7 +84,7 @@
   }
   function open() {
     var C = window.__kaaChat || (window.__kaaChat = { open: false, msgs: [], draft: '', busy: false });
-    if (!C.open) C.open = true;
+    C.open = false;   // 2026-12-18 사용자 지시: 단추를 누르면 소개 화면(대화 시작하기)부터, '대화 시작'을 눌러야 대화창
     P.classList.add('on'); L.style.visibility = 'hidden';
     var s = P.querySelector('section.chb'), n = document.createElement('section'); n.className = 'chb'; s.parentNode.replaceChild(n, s);   // 새 칸을 넣어 chat.js가 지금 상태로 다시 그리게
     setTimeout(function () { var i = P.querySelector('.cbf input'); if (i && matchMedia('(hover:hover)').matches) i.focus(); }, 60);
@@ -96,7 +96,7 @@
 
   function start() {
     document.body.appendChild(L); document.body.appendChild(P);
-    var c = document.createElement('script'); c.src = B + 'chat.js?v=1218g'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
+    var c = document.createElement('script'); c.src = B + 'chat.js?v=1218h'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
     place(); addEventListener('resize', place); addEventListener('orientationchange', function () { setTimeout(place, 200); }); document.addEventListener('change', function () { setTimeout(place, 30); });
     setTimeout(place, 400); setTimeout(place, 1800);
   }
