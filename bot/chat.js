@@ -104,7 +104,7 @@
     if (/지난\s*주|전주|저번\s*주/.test(Q) && !o.md && !/이번\s*주|금주/.test(Q)) o.latest = thisWeekDone() ? 2 : 1;
     o.team = /팀|분류|조직|구분별|출품처별|부서/.test(Q);
     o.country = /국가|나라|수출|권역/.test(Q);
-    o.stock = /재고|유찰|판정|가격\s*조정|회원\s*부족|차량 상태|판단 불가/.test(Q);
+    o.stock = /재고|유찰|판정|가격\s*조정|회원\s*부족|차량 상태|판단 불가|표본\s*부족|관찰\s*(?:판정|차|대상)/.test(Q);
     o.rank = /많은|상위|순위|순서|top|큰|높은/i.test(Q);
     if ((m = Q.match(/(\d+)\s*(개국|개|곳|위|대 ?만)/))) o.topN = Math.min(+m[1], 30);
     o.year2 = Q.match(/20\d\d/g);
@@ -1193,7 +1193,7 @@
   var STW = /^(남았어|남았나|남았냐|남았니|남아|대야|있냐|있니|재고|유찰|유찰된|판정|차량|차|차들|차는|알려|알려줘|정리|목록|리스트|현황|얼마|얼마나|있는|있어|있나|있나요|대수|가격|조정|회원|부족|출품|몇|몇대|현재|지금|남은|전체|모든|총|상태|확인|판단|불가|대|중|중에|중에서|것|거|많은|많이|제일|가장|순위|순|차종|차종별|팀별|별|희망가|낙찰가|중앙값|비싼|높은|큰|차이|대비|오래된|장기|이상|넘게|번|회|돼|되나|어때|보여줘|해줘|줘|좀|뭐야|뭐|어떤|무슨|어디|어느|팀|유종|출품처|출품번호|번호|만|및|그리고|우리|회사|이번|최근)$/;
   function stockIntent(q, o) {
     if (/회원\s*부족|가격\s*조정|유찰\s*재고/.test(q)) q = q.replace(/(수요\s*-?\s*공급\s*)?매칭\s*테이블/g, ' ');   // 2026-12-16 20:41 점검: '매칭테이블 회원 부족 차종 1위'
-    if (!/유찰|재고|판정|가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가|출품\s*번호|\d{3,4}\s*번\s*차/.test(q)) return null;
+    if (!/유찰|재고|판정|가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가|표본\s*부족|관찰\s*(?:판정|차|대상)|출품\s*번호|\d{3,4}\s*번\s*차/.test(q)) return null;
     if (/재고\s*(자산|평가|기간|원가|금액|추이)|평가액|kai|라이브|카이(?!엔)|매칭|공매|오더|시뮬|낙찰률|낙찰\s*률|한\s*번도|재출품|유찰\s*(률|율)|주보|일보|월보|보관(?!\s*일)|수출\s*업체|조건|모집|활성|erp|매입\s*원가/i.test(q)) return null;
     if ((o.md || o.month || (o.year && o.year !== +lastDate().slice(0, 4))) && !/재고/.test(q)) return null;   // 지난 회차의 유찰 대수는 이 표로 답할 수 없음
     var J = KB.tables['유찰 재고 판정별'], V = KB.tables['현재 유찰 재고 차량'], tot = J.total || J.rows.reduce(function (s, r) { return s + r[1]; }, 0);
@@ -1209,10 +1209,10 @@
     if ((m = q.match(/출품\s*번호\s*(\d{3,4})|(\d{3,4})\s*번(?:\s*차)?/))) { var no = m[1] || m[2], one = rows.filter(function (r) { return String(r[0]) === no; })[0];
       if (!one) return '<p><b>출품번호 ' + no + '은(는) 유찰 재고 목록(가격 조정 · 회원 부족 판정 ' + n0(V.rows.length) + '대)에 없습니다.</b></p>';
       return kp('출품번호 ' + no + ' · ' + one[1], [['희망가', n0(one[6]) + '만원', (one[8] >= 0 ? '+' : '▼') + Math.abs(one[8]) + '%', '낙찰가 중앙값 ' + n0(one[7]) + '만원 대비', one[8] > 0 ? 'dn' : 'up'], ['최근 기간 유찰', one[5] + '회'], ['판정', one[13]], ['출품 팀', one[10], '', one[9], 'nt']], one[2] + ' · ' + one[3] + ' · 주행 ' + one[4] + '만 km · ' + one[11] + ' · 평가 ' + one[12]) + src(V.desc); }
-    var jd = /가격\s*조정/.test(q) ? '가격 조정' : /회원\s*부족/.test(q) ? '회원 부족' : /차량\s*상태\s*확인|상태\s*확인/.test(q) ? '차량 상태 확인' : /판단\s*불가/.test(q) ? '판단 불가' : '';
-    var Ts = teamsHit(q).filter(function (t) { return !/제휴/.test(t[0]); }), fu = FUEL.filter(function (f) { return f[0].test(q); })[0], cars = carsHit(q.replace(/가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가|평가\s*등급\s*[a-f]{1,2}(?![a-z])|(?:^|[^a-z])[a-f]{1,2}\s*등급/gi, ' '));
+    var jd = /가격\s*조정/.test(q) ? '가격 조정' : /회원\s*부족/.test(q) ? '회원 부족' : /차량\s*상태\s*확인|상태\s*확인/.test(q) ? '차량 상태 확인' : /판단\s*불가/.test(q) ? '판단 불가' : /표본\s*부족/.test(q) ? '표본 부족' : /관찰/.test(q) ? '관찰' : '';
+    var Ts = teamsHit(q).filter(function (t) { return !/제휴/.test(t[0]); }), fu = FUEL.filter(function (f) { return f[0].test(q); })[0], cars = carsHit(q.replace(/가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가|표본\s*부족|관찰|평가\s*등급\s*[a-f]{1,2}(?![a-z])|(?:^|[^a-z])[a-f]{1,2}\s*등급/gi, ' '));
     var nmin = (m = q.match(/(\d)\s*(?:회|번|차례)\s*(?:이상|넘게|넘는|넘은|넘어간|초과)/)) ? +m[1] + (/넘|초과/.test(m[0]) ? 1 : 0) : /오래된|장기|묵은|묵힌|오래\s*(안|못)/.test(q) ? 5 : 0;
-    if ((jd === '차량 상태 확인' || jd === '판단 불가')) { var jr = J.rows.filter(function (r) { return r[0] === jd; })[0];
+    if ((jd === '차량 상태 확인' || jd === '판단 불가' || jd === '표본 부족' || jd === '관찰')) { var jr = J.rows.filter(function (r) { return r[0] === jd; })[0]; if (!jr) return null;
       return kp(jd + ' 판정 ' + n0(jr[1]) + '대 · ' + J.last + ' 경매 기준', [[jd, n0(jr[1]) + '대', p1(jr[1] / tot * 100), '현재 유찰 재고 ' + n0(tot) + '대 중', 'nt']], '차량 목록은 가격 조정 · 회원 부족 판정만 게시돼 있습니다. ' + jd + ' 차량 목록은 매칭테이블 화면에서 확인합니다.') + src(J.desc); }
     if (jd) { rows = rows.filter(function (r) { return r[13] === jd; }); conds.push(jd); }
     if (Ts.length) { rows = rows.filter(function (r) { return Ts.some(function (t) { return r[10] === t[0]; }); }); conds.push(Ts.map(function (t) { return t[0]; }).join(' · ')); }
@@ -1971,7 +1971,7 @@
     if (fd && !/공매|보관|지난\s*(주보|월보)/.test(q)) { da = ansDocs(q, fd) || summ(fd[0], fd[0].name + ' 첫 화면 핵심 내용입니다.'); if (da) return da; }
     if (arcWant(q, o)) { da = docAnswer(q, o); if (da) return da; }
     if (/공매/.test(q)) { if (!/경매\s*(전환|진행|출품|낙찰)|경로|서비스|법인/.test(q)) { da = ansPub(o); if (da) return da; } da = docAnswer(q, o); if (da) return da; }
-    var isStock = /유찰\s*재고|판정|가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가/.test(q) || (/재고/.test(q) && !/재고\s*(자산|평가|기간|원가|금액|추이)|평가액|kai|라이브|매입/i.test(q));
+    var isStock = /유찰\s*재고|판정|가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가|표본\s*부족|관찰\s*(?:판정|차|대상)/.test(q) || (/재고/.test(q) && !/재고\s*(자산|평가|기간|원가|금액|추이)|평가액|kai|라이브|매입/i.test(q));
     if (isStock && !/kai|라이브|매칭/i.test(q)) return ansStock(o);
     if (/두바이유|유가|환율|달러|루블|엔화|운임|scfi|국고채|금리|국제\s*동향|수출\s*금액/i.test(q)) { da = ansIntl(q); if (da) return da; }
     if (/4\s*주/.test(q) && /타\s*경매장|다른\s*경매장|경매장|글로비스|오토벨|케이카|k\s*car|롯데|오토핸즈|sk\s*렌터카|카옥션|오토플러스|대구경매장/i.test(q)) { da = ans4w(q); if (da) return da; }
