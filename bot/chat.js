@@ -2058,7 +2058,7 @@
     return '<div class="cba"><span class="chd"></span><div>' + top + base + nxHtml(m) + '</div></div>';
   }
   function render(sec) {
-    var head = '<div class="chh"><b><span class="chd"></span>카봇(KAA BOT)</b><small><span class="chl">게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다 · 베타 버전이라 답이 틀릴 수 있어 숫자는 원본 화면과 함께 확인해 주세요</span><span class="chs">베타 버전 · 숫자는 원본 화면과 함께 확인해 주세요</span></small></div>';
+    var head = '<div class="chh"><b><span class="chd"></span>카봇(KAA BOT)</b><small><span class="chl">게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다</span><span class="chs">게시된 ERP 화면으로 바로 답합니다</span></small></div>';
     var chips = '<div class="chq">' + QS.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
     if (!ST.open) {   // 2026-12-18 사용자 지시: 일보 · 주보 · 월보 떠 있는 창도 안내 카드(대화 시작하기)부터, '대화 시작'을 누르면 대화 화면
       sec.innerHTML = head + '<div class="chc"><i style="position:absolute;top:14px;right:16px;z-index:2;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#A8D4FF,#CDBBFF);color:#0A1F44;box-shadow:0 0 0 1px rgba(255,255,255,.4);font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">AI</i><i style="position:absolute;top:14px;left:16px;right:auto;width:auto;display:inline-block;z-index:2;padding:3px 10px;border-radius:999px;background:rgba(118,185,0,.14);color:#9BE15D;box-shadow:0 0 0 1px rgba(118,185,0,.55);font-style:normal;font-weight:800;font-size:12.5px;letter-spacing:.06em;line-height:1.3;white-space:nowrap" title="문장 답변 AI = NVIDIA API">NVIDIA</i><canvas class="chglobe" width="440" height="440" aria-hidden="true"></canvas>' +
