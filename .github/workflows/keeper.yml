@@ -1,0 +1,42 @@
+name: 보고서 점검 10분 유지
+# 2026-12-18 사용자 지시("자동 점검 왜 안 도는지 원인 찾아 고쳐"): GitHub 예약 실행(cron)은 보장되지 않아
+# check.yml의 10분 예약이 실제로는 3~6시간에 한 번만 돌았다. 이 작업이 계속 떠 있으면서 10분마다
+# 마지막 점검 시각을 보고, 9분 넘게 지났고 대기 · 실행 중인 점검이 없으면 check.yml을 직접 실행한다.
+# 약 5시간 50분 뒤에는 자신을 다시 실행해 이어 가고, 끊겨도 아래 매시 예약이 다시 살린다.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: check-keeper
+  cancel-in-progress: false
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - name: 10분마다 점검 실행
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          end=$(( $(date +%s) + 350*60 ))
+          while [ $(date +%s) -lt $end ]; do
+            busy=$(gh api "repos/$R/actions/workflows/check.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length' || echo 1)
+            last=$(gh api "repos/$R/actions/workflows/check.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at' || echo "")
+            age=999999; [ -n "$last" ] && age=$(( $(date +%s) - $(date -d "$last" +%s) ))
+            if [ "$busy" = "0" ] && [ $age -ge 540 ]; then
+              gh api -X POST "repos/$R/actions/workflows/check.yml/dispatches" -f ref=main && echo "$(date -u +%FT%TZ) 점검 실행(마지막 점검 $((age/60))분 전)"
+            else
+              echo "$(date -u +%FT%TZ) 건너뜀(실행 중 $busy · 마지막 $((age/60))분 전)"
+            fi
+            sleep 600
+          done
+      - name: 이어 가기(자신을 다시 실행)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/keeper.yml/dispatches" -f ref=main
