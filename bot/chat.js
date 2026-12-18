@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var U = 'https://claude.ai/artifact/33g2hWRanCpw6jcuxwrdar';
-  var QS = ['12/9 회차 출품 · 낙찰 알려줘', '12/9 회차 팀별 실적 정리해줘', '수출 국가별 낙찰 많은 순서 알려줘', '유찰 재고 판정별 대수 알려줘'];
+  var QS = ['최근 회차 출품 · 낙찰 알려줘', '최근 회차 팀별 실적 정리해줘', '원/달러 환율 알려줘', '오늘 안성 날씨 어때'];
   var ST = window.__kaaChat || (window.__kaaChat = { open: false, msgs: [], draft: '', busy: false });
   var KB = null, KBP = null;
   var BQ = null, BQP = null;   // KAA Bot 사용 기록 개수(질문 글 없음)
@@ -1914,6 +1914,8 @@
     try { var kd = new Date(Date.now() + 9 * 3600e3 + 864e5); if (kd.getUTCDay() === 3 && /내일/.test(q0) && /경매|출품|낙찰|몇\s*대/.test(q0) && !/예상|예측|일정|몇\s*시|휴무/.test(q0)) q0 = q0.replace(/내일/, '이번 주') + ' 예상'; } catch (e) {}
     q0 = q0.replace(/(작년|전년|지난해|재작년|20\d\d\s*년)\s*(1[0-2]|[1-9])\s*월\s*([1-5])\s*주\s*차/, '$1 $2월 $3회차');
     // 2026-12-15 KAA Bot 점검: '12/9 유찰 몇 대' = 그 회차 유찰(출품 − 낙찰), 유찰 재고(지금 남은 차)와 구분
+    /* 2026-12-18 10:41 점검: '팀 + N월 · 이번 달 · 지난달 + 유찰' = 그 팀 그 달 회차 합(출품 분류 기준) */
+    if (/유찰/.test(q0) && /(이번\s*달|지난\s*달|당월|전월|\d{1,2}\s*월)/.test(q0) && !/재고|판정|차종|공매|매칭|회원\s*부족|가격\s*조정|희망가|장기|\d{1,2}\s*\/\s*\d{1,2}|회차/.test(q0)) { try { var tmU = null; for (var ti = 0; ti < TEAMS.length - 1; ti++) if (TEAMS[ti][1].test(q0)) { tmU = TEAMS[ti]; break; } if (tmU) { var ldT = lastDate(), yT = +ldT.slice(0, 4), mT = +ldT.slice(5, 7), mmT = q0.match(/(\d{1,2})\s*월/); if (/지난\s*달|전월/.test(q0)) { mT -= 1; if (!mT) { mT = 12; yT -= 1; } } else if (mmT) { mT = +mmT[1]; var ymT = q0.match(/(20\d\d)\s*년/); if (ymT) yT = +ymT[1]; else if (/작년|전년/.test(q0)) yT -= 1; else if (mT > +ldT.slice(5, 7)) yT -= 1; } var rT = teams().filter(function (x) { return +String(x[0]).slice(0, 4) === yT && +x[1] === mT && tmU[2].indexOf(x[2]) >= 0; }); if (rT.length) { var byD = {}; rT.forEach(function (x) { var a = byD[x[0]] || (byD[x[0]] = [0, 0]); a[0] += x[3]; a[1] += x[4]; }); var dsT = Object.keys(byD).sort(), eT = 0, wT = 0; dsT.forEach(function (d) { eT += byD[d][0]; wT += byD[d][1]; }); var uT = eT - wT; return kp(tmU[0] + ' ' + yT + '년 ' + mT + '월 유찰 · ' + dsT.length + '개 회차', [['유찰', n0(uT) + '대', '', '유찰률 ' + (eT ? uT / eT * 100 : 0).toFixed(1) + '%', 'nt'], ['출품', n0(eT) + '대', '', '', 'nt'], ['낙찰', n0(wT) + '대', '', '낙찰률 ' + (eT ? wT / eT * 100 : 0).toFixed(1) + '%', 'nt']], '유찰 = 출품 − 낙찰') + table(['경매일', '출품(대)', '낙찰(대)', '유찰(대)'], dsT.map(function (d) { return [md(d), n0(byD[d][0]), n0(byD[d][1]), n0(byD[d][0] - byD[d][1])]; })) + src('일보 누적 실적(출품 분류 기준, 경매 다음 날 집계)'); } } } catch (e) {} }
     /* 2026-12-18 08:41 점검: '이번 달 · 지난달 · N월 유찰 몇 대' = 그 달 회차 합 출품 − 낙찰 */
     if (/유찰/.test(q0) && /(이번\s*달|지난\s*달|당월|전월|\d{1,2}\s*월)/.test(q0) && !/재고|판정|차종|공매|매칭|회원\s*부족|가격\s*조정|팀|희망가|장기|\d{1,2}\s*\/\s*\d{1,2}|회차/.test(q0)) { try { var rsU = rounds(), ldU = lastDate(), yU = +ldU.slice(0, 4), mU = +ldU.slice(5, 7), mm = q0.match(/(\d{1,2})\s*월/); if (/지난\s*달|전월/.test(q0)) { mU -= 1; if (!mU) { mU = 12; yU -= 1; } } else if (mm) { mU = +mm[1]; var ym = q0.match(/(20\d\d)\s*년/); if (ym) yU = +ym[1]; else if (/작년|전년/.test(q0)) yU -= 1; else if (mU > +ldU.slice(5, 7)) yU -= 1; } var rU = rsU.filter(function (r) { return +r[1] === yU && +r[2] === mU; }); if (rU.length) { var eU = 0, wU = 0; rU.forEach(function (r) { eU += +r[3]; wU += +r[4]; }); var uU = eU - wU; return kp(yU + '년 ' + mU + '월 유찰 · ' + rU.length + '개 회차', [['유찰', n0(uU) + '대', '', '유찰률 ' + (uU / eU * 100).toFixed(1) + '%', 'nt'], ['출품', n0(eU) + '대', '', '', 'nt'], ['낙찰', n0(wU) + '대', '', '낙찰률 ' + (wU / eU * 100).toFixed(1) + '%', 'nt']], '유찰 = 출품 − 낙찰') + table(['경매일', '출품(대)', '낙찰(대)', '유찰(대)'], rU.map(function (r) { return [md(r[0]), n0(r[3]), n0(r[4]), n0(r[3] - r[4])]; })) + src('출품 및 낙찰 추이(낙찰취소 반영 공식 값)'); } } catch (e) {} }
     /* 2026-12-18 06:41 점검: '지난주 · 이번 주 · 최근 · 직전 경매 유찰 몇 대' = 그 회차 결과(유찰 = 출품 − 낙찰) */
@@ -2058,9 +2060,9 @@
   function render(sec) {
     var head = '<div class="chh"><b><span class="chd"></span>KAA Bot</b><small><span class="chl">게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다 · 베타 버전이라 답이 틀릴 수 있어 숫자는 원본 화면과 함께 확인해 주세요</span><span class="chs">베타 버전 · 숫자는 원본 화면과 함께 확인해 주세요</span></small></div>';
     var chips = '<div class="chq">' + QS.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
-    if (!ST.open) {
+    if (!ST.open && !(sec.closest && sec.closest('.kbp'))) {   // 일보 · 주보 · 월보 떠 있는 창은 안내 카드 없이 바로 대화 화면
       sec.innerHTML = head + '<div class="chc"><i style="position:absolute;top:14px;right:16px;z-index:2;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#A8D4FF,#CDBBFF);color:#0A1F44;box-shadow:0 0 0 1px rgba(255,255,255,.4);font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">AI</i><canvas class="chglobe" width="440" height="440" aria-hidden="true"></canvas>' +
-        '<h4><span class="chd"></span>KAA Bot과 대화 시작하기</h4><p>출품 · 낙찰 · 팀 실적 · 수출 국가 · 유찰 재고를 물어보세요</p>' +
+        '<h4><span class="chd"></span>KAA Bot과 대화 시작하기</h4><p>출품 · 낙찰 · 팀 실적 · 수출 국가 · 유찰 재고에 환율 · 국제 동향 · 날씨까지 물어보세요</p>' +
         '<button type="button" class="chgo" data-act="open">대화 시작</button>' + chips + '</div>';
     } else {
       sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" data-r="0.44" data-k="2" aria-hidden="true"></canvas><b>KAA Bot</b>' +
@@ -2075,7 +2077,7 @@
   }
   /* 2026-12-13 사용자 지시: 대화를 열면 첫 안내 문구가 타이핑하듯 한 글자씩 나온다(동작 줄이기 설정이면 바로 전체) */
   // 2026-12-14 사용자 지시: 들어올 때 인사(타이핑)
-  var INTRO = '안녕하세요. 코오롱오토옥션 AI 봇이에요.\n회차 · 팀 · 수출 · 유찰 재고 등 궁금한 것을 물어보시면 답변해 드릴게요.', itT = null;
+  var INTRO = '안녕하세요. 코오롱오토옥션 AI 봇이에요.\n회차 · 팀 · 수출 · 유찰 재고 등 실적은 물론 환율 · 국제 동향 · 날씨도 물어보시면 답변해 드릴게요.', itT = null;
   if (ST.ti == null) ST.ti = 0;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) ST.ti = INTRO.length;
   function introTxt() { var br = function (x) { return esc(x).replace(/\n/g, '<br>'); }; return ST.ti >= INTRO.length ? br(INTRO) : br(INTRO.slice(0, ST.ti)) + '<span class="cbcur"></span>'; }
