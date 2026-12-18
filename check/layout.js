@@ -11,7 +11,7 @@
   var PAGES = [
     ["daily", "일간보고", "Daily-dashboard/"], ["weekly", "주간보고", "week-dashboard/"], ["monthly", "월간보고", "Month-dashboard/"],
     ["member", "회원사 분석", "Country-dashboard/"], ["trend", "출품 및 낙찰 추이", "Auction-dashboard/"],
-    ["matching", "수요-공급 매칭테이블", "Matching-dashboard/detail.html"], ["matching_m", "수요-공급 매칭테이블(폰 화면)", "Matching-dashboard/"],
+    ["matching_m", "수요-공급 매칭테이블(폰 화면)", "Matching-dashboard/"],
     ["matching_g", "수요-공급 매칭테이블(사용 안내)", "Matching-dashboard/guide.html"],
     ["matching_r", "수요-공급 매칭테이블(요청 리스트 탭)", "Matching-dashboard/request.html"],
     ["matching_s", "수요-공급 매칭테이블(현재 유찰 재고 탭)", "Matching-dashboard/stock.html"],
