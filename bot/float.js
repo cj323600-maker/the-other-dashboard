@@ -46,6 +46,7 @@
     '.kbp .chc canvas{width:150px;height:150px}.kbp .chc canvas.sm{width:48px;height:48px}' +
     '.kbp .chc h4{font-size:20px}.kbp .chq button{font-size:13.5px;padding:8px 12px}' +
     '.kbp .cbw{max-height:calc(100vh - 290px)}' +
+    '.kbp .cbh{padding-right:48px}.kbp .chc>i:first-child{right:58px!important}' +
     '.kbx{position:absolute;top:10px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid #47689C;background:#081A36;color:#EAF0F8;font:700 18px/1 "Pretendard Variable",sans-serif;cursor:pointer}' +
     '.kbp .cbh{padding-right:40px}' +
     '@media (max-width:760px){.kbp{inset:0;width:auto;max-height:none;height:100%;border-radius:0;background:#050F21}.kbp .chc{border-radius:0;min-height:100%;box-sizing:border-box}.kbp .cbw{max-height:calc(100vh - 260px)}}' +
