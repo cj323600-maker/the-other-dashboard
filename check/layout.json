@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-18T13:34:56.885Z",
+  "at": "2026-12-18T13:44:48.282Z",
   "trigger": "workflow_dispatch",
   "widths": [
    320,
@@ -133,18 +133,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-13T18:07:56.430Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 19,
-    "bad": 1
-   },
-   "bad": [
-    "ERP 포털 홈"
-   ]
-  },
   {
    "at": "2026-12-13T18:48:45.090Z",
    "trigger": "push",
@@ -2166,6 +2154,16 @@
   },
   {
    "at": "2026-12-18T13:34:56.885Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 19,
+    "ok": 19,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-18T13:44:48.282Z",
    "trigger": "workflow_dispatch",
    "c": {
     "pages": 19,
