@@ -1690,7 +1690,7 @@
   function llmLoad(go) {   // 문장 AI(EXAONE, llm.js): PC · 휴대폰 모두 대화를 열면 자동으로 켠다
     if (window.__kaaLLM) { if (go) window.__kaaLLM.start(); return; }
     if (llmLoad.p) return;
-    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1215n'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1218e'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     llmLoad.p.then(function () { if (go && window.__kaaLLM) window.__kaaLLM.start(); });
   }
   function aiLoad(go) {
@@ -2087,13 +2087,40 @@
       if (ST.ti >= INTRO.length || ST.msgs.length) { clearInterval(itT); itT = null; ST.ti = INTRO.length; }
     }, 28);
   }
+
+  /* 2026-12-18 사용자 질문("날씨도 물어볼 수 있나"): 날씨 질문은 Open-Meteo 무료 예보(가입 · 키 없음)로 답한다. 기본 지역 = 안성(경매장) */
+  var WXQ = /날씨|비\s*(와|오|올|내|소식)|눈\s*(와|오|올|내|소식)|기온|우산|미세\s*먼지|초미세|덥|춥|영하|강수|일기\s*예보|예보/;
+  var WXB = /낙찰|출품|유찰|실적|매출|목표|재고|회차|회원|공매|수출|예측|예상\s*낙찰|금리|환율/;
+  var WXC = [['안성', 37.008, 127.280], ['서울', 37.566, 126.978], ['수원', 37.263, 127.029], ['평택', 36.992, 127.113], ['용인', 37.241, 127.178], ['천안', 36.815, 127.114], ['인천', 37.456, 126.705], ['성남', 37.420, 127.127], ['화성', 37.199, 126.831], ['부산', 35.180, 129.076], ['대구', 35.871, 128.602], ['대전', 36.351, 127.385], ['광주', 35.160, 126.852], ['울산', 35.539, 129.311], ['세종', 36.480, 127.289], ['제주', 33.500, 126.531], ['청주', 36.642, 127.489], ['춘천', 37.881, 127.730], ['강릉', 37.752, 128.876], ['전주', 35.825, 127.148]];
+  function wxName(c) { return c === 0 ? '맑음' : c <= 2 ? '구름 조금' : c === 3 ? '흐림' : c <= 48 ? '안개' : c <= 57 ? '이슬비' : c <= 67 ? '비' : c <= 77 ? '눈' : c <= 82 ? '소나기' : c <= 86 ? '눈 소나기' : '뇌우'; }
+  function wxAsk(q) {
+    if (!WXQ.test(q) || WXB.test(q) || !window.fetch) return null;
+    var c = WXC.filter(function (x) { return q.indexOf(x[0]) >= 0; })[0] || WXC[0], dd = /모레/.test(q) ? 2 : /내일/.test(q) ? 1 : 0, wk = /이번\s*주|주말|일주일|며칠/.test(q), air = /미세\s*먼지|초미세|공기/.test(q);
+    var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + c[1] + '&longitude=' + c[2] + '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=Asia%2FSeoul&forecast_days=7';
+    var ua = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + c[1] + '&longitude=' + c[2] + '&current=pm10,pm2_5&timezone=Asia%2FSeoul';
+    function gj(x) { return fetch(x).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+    return Promise.all([gj(u), air ? gj(ua).catch(function () { return null; }) : null]).then(function (R) {
+      var j = R[0], d = j.daily, a = R[1], f1 = function (v) { return (Math.round(v * 10) / 10).toFixed(1) + '℃'; };
+      var day = function (i) { var t = d.time[i]; return md(t); };
+      var cards = [];
+      if (dd === 0 && j.current) cards.push(['지금 기온', f1(j.current.temperature_2m), '', '체감 ' + f1(j.current.apparent_temperature) + ' · ' + wxName(j.current.weather_code), 'nt']);
+      cards.push(['최고 / 최저 기온', Math.round(d.temperature_2m_max[dd]) + ' / ' + Math.round(d.temperature_2m_min[dd]) + '℃', '', wxName(d.weather_code[dd]), 'nt']);
+      cards.push(['비 · 눈 올 확률', (d.precipitation_probability_max[dd] == null ? '-' : d.precipitation_probability_max[dd] + '%'), '', '예상 강수량 ' + (d.precipitation_sum[dd] || 0) + 'mm', 'nt']);
+      if (a && a.current) { var p10 = a.current.pm10, p25 = a.current.pm2_5, g10 = p10 <= 30 ? '좋음' : p10 <= 80 ? '보통' : p10 <= 150 ? '나쁨' : '매우 나쁨', g25 = p25 <= 15 ? '좋음' : p25 <= 35 ? '보통' : p25 <= 75 ? '나쁨' : '매우 나쁨';
+        cards.push(['미세먼지(PM10)', Math.round(p10) + '㎍/㎥', '', g10, 'nt']); cards.push(['초미세먼지(PM2.5)', Math.round(p25) + '㎍/㎥', '', g25, 'nt']); }
+      var pr = d.precipitation_probability_max[dd], tip = pr >= 60 ? '우산을 챙기세요.' : pr >= 30 ? '비 · 눈 소식이 있을 수 있어 작은 우산을 권합니다.' : '';
+      var h = kp(c[0] + (c[0] === '안성' ? '(경매장)' : '') + ' 날씨 · ' + (dd === 0 ? '오늘' : dd === 1 ? '내일' : '모레') + ' ' + day(dd), cards, tip || null);
+      if (wk) h += table(['날짜', '날씨', '최고 / 최저', '비 · 눈 확률'], d.time.map(function (t, i) { return [md(t), wxName(d.weather_code[i]), Math.round(d.temperature_2m_max[i]) + ' / ' + Math.round(d.temperature_2m_min[i]) + '℃', d.precipitation_probability_max[i] == null ? '-' : d.precipitation_probability_max[i] + '%']; }));
+      return h + src('Open-Meteo 무료 날씨 예보(' + c[0] + ' 기준, 다른 지역은 지역 이름을 넣어 물어보세요)' + (air ? ' · 미세먼지는 같은 곳 대기질 예보, 등급은 환경부 기준' : ''));
+    });
+  }
   function ask(q, sec) {
     q = String(q || '').trim(); if (!q || ST.busy) return;
     try { if (window.__kaaBotQ) window.__kaaBotQ(q); } catch (e) {}   // 2026-12-14: 봇 질문 수 + 질문 글(암호문만, 실사용 질문 축적용)
     ST.open = true; aiLoad(true); ST.draft = ''; ST.msgs.push({ who: 'u', t: q }); ST.busy = true; renderAll(true);
     load().then(function () {
       var ER = '<p>답을 만드는 중 오류가 났습니다. 다른 표현으로 다시 물어 주세요.</p>';
-      Promise.resolve().then(function () { return answer(q); }).catch(function () { return ER; }).then(function (h) {
+      Promise.resolve().then(function () { var w = null; try { w = wxAsk(q); } catch (e) {} return w ? w.catch(function () { return answer(q); }) : answer(q); }).catch(function () { return ER; }).then(function (h) {
         setTimeout(function () {
           ST.busy = false; var m = { who: 'a', h: h || ER }; try { m.nx = nextQs(q); } catch (e) { m.nx = []; } ST.msgs.push(m); if (ST.msgs.length > 40) ST.msgs.splice(0, ST.msgs.length - 40);
           var ctx = llmCtx(m.h), L = window.__kaaLLM;

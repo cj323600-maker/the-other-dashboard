@@ -31,7 +31,7 @@
     var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { ac && ac.abort(); }, 45000);
     return fetch(EP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: mask(q).slice(0, 300), mode: 'free' }), signal: ac ? ac.signal : undefined })
       .then(function (r) { if (!r.ok) { if (r.status === 502 || r.status === 500 || r.status === 429) OFF = Date.now() + 600000; return null; } return r.json(); })
-      .then(function (j) { clearTimeout(to); var t = j && j.text ? String(j.text).replace(/\*\*|^#+\s*/gm, '').replace(/\n{3,}/g, '\n\n').trim() : ''; return t.length >= 2 && t.length <= 1200 ? t : null; })
+      .then(function (j) { clearTimeout(to); var t = j && j.text ? String(j.text).replace(/\*\*|^#+\s*/gm, '').replace(/\n{3,}/g, '\n\n').trim() : ''; return t.length >= 2 && t.length <= 1200 && !HAN.test(t) ? t : null; })
       .catch(function () { clearTimeout(to); return null; });
   }
   L.free = free;
@@ -41,12 +41,13 @@
     var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { ac && ac.abort(); }, 40000);
     return fetch(EP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: mask(q), ctx: String(ctx).slice(0, 4000) }), signal: ac ? ac.signal : undefined })
       .then(function (r) { if (!r.ok) { if (r.status === 502 || r.status === 500 || r.status === 429) OFF = Date.now() + 600000; return null; } return r.json(); })
-      .then(function (j) { clearTimeout(to); if (!j || !j.text) return null; var c = clean(j.text), g = check(c, ctx, q); L.last = { raw: j.text, text: c, ok: g }; return g ? c : null; })
+      .then(function (j) { clearTimeout(to); if (!j || !j.text) return null; var c = clean(j.text), g = !HAN.test(c) && check(c, ctx, q); L.last = { raw: j.text, text: c, ok: g }; return g ? c : null; })
       .catch(function () { clearTimeout(to); return null; });
   }
   /* 검사: 조회 결과에 없는 숫자 · 평가어 · 판정 모순 · 지나친 길이가 있으면 버린다 */
   var BAD = /상당히|활발|뛰어|훌륭|좋은 성과|우수|아쉽|안타깝|긍정적|부정적|호조|부진|기대됩니다|예상됩니다|것으로 보입니다|노력하겠|감사합니다|안녕하세요|추정됩니다|것 같습니다|추세|경향|의미합니다|나타나고|점진적|특히|따라서|이는 |다소|약 \d|\*\*|다음과 같습니다|명시되어 있지|제공하기 어렵|작품/;
   /* 평가어가 든 문장 · 앞머리 "네," 같은 대답 말은 그 부분만 뺀다 */
+  var HAN = /[\u3400-\u9fff\uf900-\ufaff]/;   // 2026-12-18: NVIDIA Qwen이 한자 · 중국어를 섞는 경우가 있어 한자가 든 답은 버림
   function clean(t) {
     t = String(t || '').replace(/\s+/g, ' ').trim().replace(/^(네|예|아니요|아니오)[,.\s]+/, '').replace(/(\d)\.(\d)/g, '$1\u00a7$2');   // 소수점은 문장 끝이 아님
     var ss = t.match(/[^.!?]+[.!?]?/g) || []; ss = ss.map(function (x) { return x.trim(); }).filter(function (x) { return x && !BAD.test(x); });
