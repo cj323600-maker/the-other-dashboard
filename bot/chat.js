@@ -616,7 +616,7 @@
     });
   }
   /* 2026-12-14 실사용 질문("바이브코딩으로 삽입한 기능이지? 클로드로")을 못 받던 것: 봇 자신에 대한 질문 */
-  var ABOUT = '<p class="cbtalk"><b>KAA Bot은 전략기획팀이 AI(Claude)를 활용해 만든 ERP 실적 조회 봇입니다.</b></p><p>ERP에 게시된 일간 · 주간 · 월간보고와 분석 화면의 숫자로 답하고, 답마다 어느 화면 자료인지 함께 보여 드립니다.</p><p>시범 운영 중이라 중요한 숫자는 원본 화면과 함께 확인해 주세요. 예: 12/9 회차 실적, FC 11월 매출이익, 유찰 재고 판정별</p>';
+  var ABOUT = '<p class="cbtalk"><b>카봇(KAA BOT)은 전략기획팀이 AI(Claude)를 활용해 만든 ERP 실적 조회 봇입니다.</b></p><p>ERP에 게시된 일간 · 주간 · 월간보고와 분석 화면의 숫자로 답하고, 답마다 어느 화면 자료인지 함께 보여 드립니다.</p><p>시범 운영 중이라 중요한 숫자는 원본 화면과 함께 확인해 주세요. 예: 12/9 회차 실적, FC 11월 매출이익, 유찰 재고 판정별</p>';
   /* 2026-12-14 사용자 지시("저런 질문이 많이 들어올 거야, 여러 질문 가능하게"): 실적이 아닌 일상 · 안내 질문(감사 · 정확도 · 갱신 시각 · 경매일 · 위치 · 가입 · 보안 등) */
   var BIZW = /성약|면제|코인중|출품|낙찰|매출|실적|회차|수출|재고|공매|목표|팀|국가|회원사|달성|이익|대수/;
   function tk(t) { return '<p class="cbtalk">' + t + '</p>'; }
@@ -680,23 +680,23 @@
     if (/반출/.test(q) && /공매/.test(q)) return tk('반출증이 나간 공매 유찰 차는 경매장을 나간 차라 공매 회원 매칭 대상에서 뺍니다. 공매 뒤 경매에 다시 나와 유찰된 차는 경매장 재고라 그대로 둡니다. 남은 대수는 "공매 유찰 차량 몇 대 남았어"로 물어보세요.');
     var x = String(q || '').trim(), na, k;
     if (/^(ㅋ|ㅎ|ㅇ|ㄴ|\.|\?|!|~)+$|^(테스트|test|ㅌㅅㅌ|뭐해|뭐하니|뭐\s*하고\s*있어|심심해|있어\??|하이|안녕\S*)\s*[?!.~]*$/i.test(x)) return tk('네, 질문을 기다리고 있습니다. 출품 · 낙찰 · 팀 실적 · 수출 · 유찰 재고 · 공매를 물어봐 주세요.<br>' + EX);
-    if (/접속\s*(기록|몇|건|수|자|현황)|방문자?\s*(수|몇|기록)|몇\s*명\s*(들어|접속|봤)/.test(x) && !/공매|입찰|응찰|경매\s*참여/.test(x)) return tk('ERP 접속 기록은 KAA Bot이 다루지 않습니다. 왼쪽 메뉴 관리 > 접속 기록 화면에서 일자 · 화면별 접속 수를 확인해 주세요. KAA Bot이 받은 질문 수는 "KAA Bot 질문 몇 건"으로 물어보시면 됩니다.');
-    var SCOPE = /(자료|데이터|숫자|실적|erp)\s*(관련|관련된|에\s*대한)?\s*(것|거|질문)?\s*만\s*(질문|물어|답|대답|가능)|(무엇|뭐|어디)\s*까지\s*(물어|질문|답|대답)|(다른|일반|아무|업무\s*외|일상)\s*(것|거|질문|얘기|이야기)\s*(도|은|는)?\s*(돼|되나|가능|할\s*수|답|대답)|질문\s*(범위|가능\s*범위)/i, WHYQ = /(왜|무슨\s*이유로?|어째서|어떻게)\s*(이런|저런|그런|이|저|그)?\s*(답|대답)|(답|대답)\s*(을|를)?\s*(준|한|낸)\s*(이유|근거)|(엉뚱|이상|틀린|잘못된)\s*(한\s*)?(답|대답)|질문\s*(이랑|과|하고)\s*(답|대답)\s*(이|가)?\s*(다르|안\s*맞|안맞)|동문서답/, MSC = '네, KAA Bot은 ERP에 게시된 자료로만 답합니다. 일간 · 주간 · 월간보고, 회원사 분석, 출품 및 낙찰 추이, 출품 구조 분석, 매칭테이블, KAI 라이브 옥션, 수출시장 환경모니터, 국내 경매장 시장, 예측통계 정기점검의 숫자와 문구를 찾아 보여 드립니다. 일반 상식 · 시사 · 개인 상담처럼 ERP 자료에 없는 질문에는 답하지 못합니다. 예: "12/9 회차 출품 · 낙찰", "11월 팀별 매출이익", "수출 국가별 낙찰 순위", "다음 경매 낙찰 예상"', MWHY = 'KAA Bot은 질문의 낱말(회차 날짜 · 팀 · 지표 · 화면 이름)로 게시된 화면에서 가장 가까운 줄을 찾아 보여 줍니다. 맞는 낱말을 찾지 못하면 비슷한 낱말이 들어간 다른 화면의 줄이 나올 수 있습니다. 정확한 답을 받으려면 날짜(12/9) · 팀(출품영업) · 지표(낙찰 · 매출이익) · 화면 이름(주간보고)을 함께 넣어 물어 주세요. 엉뚱한 답이 나온 질문은 정기 점검 때 모아 고칩니다.', xb = x.replace(/자료|데이터|숫자|실적|erp/gi, '');
+    if (/접속\s*(기록|몇|건|수|자|현황)|방문자?\s*(수|몇|기록)|몇\s*명\s*(들어|접속|봤)/.test(x) && !/공매|입찰|응찰|경매\s*참여/.test(x)) return tk('ERP 접속 기록은 카봇(KAA BOT)이 다루지 않습니다. 왼쪽 메뉴 관리 > 접속 기록 화면에서 일자 · 화면별 접속 수를 확인해 주세요. 카봇(KAA BOT)이 받은 질문 수는 "카봇(KAA BOT) 질문 몇 건"으로 물어보시면 됩니다.');
+    var SCOPE = /(자료|데이터|숫자|실적|erp)\s*(관련|관련된|에\s*대한)?\s*(것|거|질문)?\s*만\s*(질문|물어|답|대답|가능)|(무엇|뭐|어디)\s*까지\s*(물어|질문|답|대답)|(다른|일반|아무|업무\s*외|일상)\s*(것|거|질문|얘기|이야기)\s*(도|은|는)?\s*(돼|되나|가능|할\s*수|답|대답)|질문\s*(범위|가능\s*범위)/i, WHYQ = /(왜|무슨\s*이유로?|어째서|어떻게)\s*(이런|저런|그런|이|저|그)?\s*(답|대답)|(답|대답)\s*(을|를)?\s*(준|한|낸)\s*(이유|근거)|(엉뚱|이상|틀린|잘못된)\s*(한\s*)?(답|대답)|질문\s*(이랑|과|하고)\s*(답|대답)\s*(이|가)?\s*(다르|안\s*맞|안맞)|동문서답/, MSC = '네, 카봇(KAA BOT)은 ERP에 게시된 자료로만 답합니다. 일간 · 주간 · 월간보고, 회원사 분석, 출품 및 낙찰 추이, 출품 구조 분석, 매칭테이블, KAI 라이브 옥션, 수출시장 환경모니터, 국내 경매장 시장, 예측통계 정기점검의 숫자와 문구를 찾아 보여 드립니다. 일반 상식 · 시사 · 개인 상담처럼 ERP 자료에 없는 질문에는 답하지 못합니다. 예: "12/9 회차 출품 · 낙찰", "11월 팀별 매출이익", "수출 국가별 낙찰 순위", "다음 경매 낙찰 예상"', MWHY = '카봇(KAA BOT)은 질문의 낱말(회차 날짜 · 팀 · 지표 · 화면 이름)로 게시된 화면에서 가장 가까운 줄을 찾아 보여 줍니다. 맞는 낱말을 찾지 못하면 비슷한 낱말이 들어간 다른 화면의 줄이 나올 수 있습니다. 정확한 답을 받으려면 날짜(12/9) · 팀(출품영업) · 지표(낙찰 · 매출이익) · 화면 이름(주간보고)을 함께 넣어 물어 주세요. 엉뚱한 답이 나온 질문은 정기 점검 때 모아 고칩니다.', xb = x.replace(/자료|데이터|숫자|실적|erp/gi, '');
     if ((SCOPE.test(x) || WHYQ.test(x)) && !BIZW.test(xb)) return tk((WHYQ.test(x) ? MWHY + (SCOPE.test(x) ? ' ' : '') : '') + (SCOPE.test(x) ? MSC : ''));
     if (/(질문|물어\s*본|사용|이용|대화)\s*(을|를|은|는)?\s*(얼마나|몇\s*(번|개|건|명)|횟수|건수|수)|(몇|얼마나)\s*(번|개|건|명)?\s*(물어|질문|사용|이용)|몇\s*명이?\s*(써|쓰|사용|물어)/.test(x) && /(너|kaa|봇|bot|여기|지금까지|오늘|이번\s*주)/i.test(x) && !/(공매|입찰|응찰|경매|회원사|출품|낙찰)/.test(x)) {
-      if (!BQ) return tk('KAA Bot 사용 기록을 불러오는 중입니다. 잠시 뒤 다시 물어봐 주세요.');
+      if (!BQ) return tk('카봇(KAA BOT) 사용 기록을 불러오는 중입니다. 잠시 뒤 다시 물어봐 주세요.');
       var pgs = Object.keys(BQ.pg).sort(function (a, b) { return BQ.pg[b] - BQ.pg[a]; }).map(function (k) { return k + ' ' + n0(BQ.pg[k]) + '건'; }).join(' · ');
-      return kp('KAA Bot 질문 ' + n0(BQ.tot) + '건' + (BQ.first ? ' · ' + BQ.first + '부터' : ''), [['오늘', n0(BQ.td) + '건', ''], ['최근 7일', n0(BQ.w7) + '건', ''], ['물어본 기기', n0(BQ.dev) + '대', '']], '화면별 ' + pgs + ' · 질문 글은 잠긴 채 보관(내용은 표시하지 않음) · 전략기획팀 기기 제외' + (BQ.up ? ' · ' + BQ.up + ' 기준' : '')) + src('보고서 점검 프로그램 KAA Bot 사용 기록');
+      return kp('카봇(KAA BOT) 질문 ' + n0(BQ.tot) + '건' + (BQ.first ? ' · ' + BQ.first + '부터' : ''), [['오늘', n0(BQ.td) + '건', ''], ['최근 7일', n0(BQ.w7) + '건', ''], ['물어본 기기', n0(BQ.dev) + '대', '']], '화면별 ' + pgs + ' · 질문 글은 잠긴 채 보관(내용은 표시하지 않음) · 전략기획팀 기기 제외' + (BQ.up ? ' · ' + BQ.up + ' 기준' : '')) + src('보고서 점검 프로그램 KAA Bot 사용 기록');
     }
     if (/매칭\s*테이블/.test(x) && /뭐|무엇|란|이야|인가|어떤|설명|소개/.test(x) && !/몇|대수|판정별|회원\s*부족|가격\s*조정|순위|차종|재고/.test(x)) return tk('수요-공급 매칭테이블은 ERP 분석 메뉴 화면입니다. 경매에서 팔리지 않은 차(유찰 재고)를 회원 수요와 맞춰 가격 조정 · 회원 부족 · 차량 상태 확인으로 판정하고, 공급 부족 차량 리스트 · 현재 유찰 재고 · 오더 차량 KPI · 공매 회원 매칭을 보여 줍니다. 판정별 대수는 "유찰 재고 판정별"로 물어보세요.');
-    if (/엑셀|xlsx|csv|다운\s*로드|내려\s*받|파일로\s*(받|줘|보내)/i.test(x) && !/엑셀(에|로)\s*(옮길게|옮겨\s*둘게|정리할게|붙일게|적을게)/.test(x) && !/수출사업팀|업체 조건|출품|낙찰|매출|이익|재고|수출|공매/.test(x)) return tk('KAA Bot에서는 파일로 내려받을 수 없습니다. 숫자는 이 대화창이나 각 보고서 화면에서 확인해 주세요. 원본 자료가 필요하면 전략기획팀에 요청해 주세요.');
+    if (/엑셀|xlsx|csv|다운\s*로드|내려\s*받|파일로\s*(받|줘|보내)/i.test(x) && !/엑셀(에|로)\s*(옮길게|옮겨\s*둘게|정리할게|붙일게|적을게)/.test(x) && !/수출사업팀|업체 조건|출품|낙찰|매출|이익|재고|수출|공매/.test(x)) return tk('카봇(KAA BOT)에서는 파일로 내려받을 수 없습니다. 숫자는 이 대화창이나 각 보고서 화면에서 확인해 주세요. 원본 자료가 필요하면 전략기획팀에 요청해 주세요.');
     if (/(오류|버그|틀린\s*답|잘못된\s*답|이상한\s*답).{0,8}(신고|제보|알려|어디|말해)|건의\s*(사항|하고|할)|개선\s*요청/.test(x) && !BIZW.test(x)) return tk('답이 틀리거나 이상하면 전략기획팀에 알려 주세요. 들어온 질문은 정기 점검 때 확인해 고칩니다.');
     if (/누구(한테|에게)\s*(물어|문의|연락)|담당자\s*(누구|어디)|어디에?\s*문의/.test(x) && !/출품|낙찰|매출|이익|재고|수출|공매/.test(x)) return tk('숫자 · 화면 문의는 전략기획팀으로 해 주세요. 수수료 · 회원 가입은 회원운영팀, 출품 등록은 출품영업팀이 담당합니다.');
     if (/^\s*(잘\s*(자|가|있어)|좋은\s*(하루|밤|아침)|수고\s*(해|하세요)|내일\s*봐|안녕히)\S*\s*[!.~]*\s*$/.test(x)) return tk('네, 좋은 하루 보내세요. 궁금한 실적이 있으면 언제든 물어봐 주세요.');
     if (/오토\s*허브/.test(x) && /뭐|무엇|란|이야|인가|어디|누구|의미|뜻/.test(x) && !/출품|낙찰|실적|점유율|낙찰률/.test(x)) return tk('오토허브옥션은 한국자동차경매협회 자료에서 코오롱오토옥션을 부르는 이름입니다. 협회 월간 · 주간 자료의 오토허브옥션 숫자가 코오롱오토옥션 실적입니다(일간보고 타 경매장 탭 · 국내 경매장 시장 화면).');
     if (BIZW.test(x) || NEWSW.test(x)) return null;
     if (/고마|고맙|감사|땡큐|thank|수고|잘했|좋네|좋아|최고|굿|짱|대단/i.test(x)) return tk('감사합니다. 더 궁금한 실적이 있으면 언제든 물어봐 주세요.');
-    if (/날씨|점심|저녁\s*(뭐|메뉴)|메뉴|맛집|주식(?!\s*회사)|코인|비트코인|로또|운세|농담|노래|영화|연애|게임|축구|야구/.test(x)) return tk('KAA Bot은 업무 실적 조회 봇이라 그 질문에는 답하기 어렵습니다. 경매 · 실적 숫자는 바로 답해 드립니다.<br>' + EX);
+    if (/날씨|점심|저녁\s*(뭐|메뉴)|메뉴|맛집|주식(?!\s*회사)|코인|비트코인|로또|운세|농담|노래|영화|연애|게임|축구|야구/.test(x)) return tk('카봇(KAA BOT)은 업무 실적 조회 봇이라 그 질문에는 답하기 어렵습니다. 경매 · 실적 숫자는 바로 답해 드립니다.<br>' + EX);
     if (/정확(해|하니|하냐|한가|한\s*거|도|성)|믿어|믿을|신뢰|맞는\s*거|맞아\s*\?|틀렸|틀린|오류|엉터리|이상해/.test(x) && !/예측|예상|오차/.test(x)) return tk('ERP에 게시된 보고서 숫자로 답하고, 답 아래에 어느 화면 자료인지 적습니다. 시범 운영 중이라 질문을 다르게 알아들으면 엉뚱한 숫자가 나올 수 있으니, 이상하면 질문을 조금 바꿔 다시 물어봐 주세요. 틀린 답은 전략기획팀이 확인해 고칩니다.');
     if (/업데이트|갱신|최신|몇\s*시\s*기준|언제\s*(자료|기준)|기준\s*(시각|시간|날짜|일)/.test(x)) {
       var t = KB && KB.made ? new Date(Date.parse(KB.made) + 9 * 3600e3) : null;
@@ -711,8 +711,8 @@
     }
     if (/(경매장|경매)\s*(은|는)?\s*(위치|어디(야|에|서|있)|주소|오시는\s*길)/.test(x) && !/타\s*경매장|다른|순위|비교/.test(x)) return tk('경매는 경기도 안성 경매장에서 열립니다. 자세한 주소 · 오시는 길은 게시 자료에 없어 경매지원팀에 문의해 주세요.');
     if (!/가입\s*신청\s*중|신청\s*중인?\s*회원|(몇|수)\s*(개소|곳|명)?\s*$|몇\s*개소/.test(x) && /가입\s*(방법|하려면|어떻게|절차|신청|하는\s*법)|어떻게\s*가입|출품\s*(하려면|방법|절차|신청)|수수료\s*(율|기준|얼마|몇)|이용\s*방법/.test(x)) return tk('게시된 보고서에는 회원 가입 · 출품 절차 · 수수료 기준 안내가 없습니다. 회원 가입은 회원운영팀, 출품은 출품영업팀, 수수료 기준은 경매지원팀에 문의해 주세요.<br>수수료 매출 실적은 "12월 수수료 매출"처럼 물어봐 주세요.');
-    if (/대표|사장|회장|ceo|임원|조직도|담당자|연락처|전화|이메일|메일/i.test(x)) return tk('임원 · 담당자 · 연락처 정보는 KAA Bot이 다루지 않습니다. 경매 · 실적 숫자를 물어봐 주세요.<br>' + EX);
-    if (/무료|유료|요금|비용|돈\s*(드|들|내)/.test(x)) return tk('KAA Bot은 ERP 화면 안에서 동작해 별도 이용 요금이 없습니다.');
+    if (/대표|사장|회장|ceo|임원|조직도|담당자|연락처|전화|이메일|메일/i.test(x)) return tk('임원 · 담당자 · 연락처 정보는 카봇(KAA BOT)이 다루지 않습니다. 경매 · 실적 숫자를 물어봐 주세요.<br>' + EX);
+    if (/무료|유료|요금|비용|돈\s*(드|들|내)/.test(x)) return tk('카봇(KAA BOT)은 ERP 화면 안에서 동작해 별도 이용 요금이 없습니다.');
     if (/보안|개인\s*정보|기록\s*(돼|되|남)|저장\s*(돼|되)|누가\s*(봐|보)|감시/.test(x)) return tk('서비스 개선을 위해 질문 수와 질문 글을 기록합니다. 질문 글은 잠근(암호화) 상태로 보관해 전략기획팀만 볼 수 있고, 전화번호 · 메일 같은 개인정보는 보내기 전에 가립니다. 답에는 개인정보 · 원가 자료를 쓰지 않습니다.');
     if (/^(erp|이알피|포털)\s*(가|이|는|은)?\s*(뭐|무엇|뭔)/i.test(x) || /erp\s*(뭐야|가\s*뭐|란)/i.test(x)) return tk('ERP(전략기획 ERP 포털)는 일간 · 주간 · 월간보고, 회원사 분석, 출품 및 낙찰 추이, 매칭테이블 등 전략기획팀 보고서를 한곳에 모은 화면입니다. 왼쪽 메뉴에서 각 보고서를 열 수 있습니다.');
     if (/(일간|주간|월간)\s*보고\s*(는|은)?\s*(어디|어떻게\s*봐|보려면|링크|주소)/.test(x)) return tk('ERP 포털 왼쪽 메뉴 "보고"에서 일간보고 · 주간보고 · 월간보고를 열 수 있습니다. 숫자만 필요하면 여기서 "이번 주 주간보고 요약"처럼 물어봐 주세요.');
@@ -1536,7 +1536,7 @@
     if (/내수/.test(q) && !/수출|회원사|회원|주보|월보|일보|보관|예상|재고|유찰|kai|매칭|공매/i.test(q) && /낙찰|몇\s*대|대수|비중|비율|얼마/.test(q) && !teamsHit(q).length) { try { return ansExportTotal(q, o); } catch (e) {} }
     var Ts = teamsHit(q), T = Ts[0], LY = +lastDate().slice(0, 4), i, sp = span(q, o);
     var docish = /주보|월보|일보|주간\s*보고|월간\s*보고|일간\s*보고|보관|공매|재고|유찰|kai|라이브|매칭|환경\s*모니터|출품\s*구조/i.test(q);
-    for (i = 0; i < NODATA.length; i++) if (NODATA[i][0].test(q) && !(NODATA[i][2] && NODATA[i][2].test(q))) return '<p><b>' + NODATA[i][1] + '는 게시 자료에 없습니다.</b></p><p>KAA Bot은 ERP에 게시된 화면의 숫자(출품 · 낙찰 · 낙찰률 · 팀 실적 · 매출이익 · 수출 국가 · 유찰 재고 · 공매 · 시장)로 답합니다.</p>';
+    for (i = 0; i < NODATA.length; i++) if (NODATA[i][0].test(q) && !(NODATA[i][2] && NODATA[i][2].test(q))) return '<p><b>' + NODATA[i][1] + '는 게시 자료에 없습니다.</b></p><p>카봇(KAA BOT)은 ERP에 게시된 화면의 숫자(출품 · 낙찰 · 낙찰률 · 팀 실적 · 매출이익 · 수출 국가 · 유찰 재고 · 공매 · 시장)로 답합니다.</p>';
     if (o.year && o.year > LY) return '<p><b>' + o.year + '년 자료는 아직 게시 자료에 없습니다.</b></p><p>실적 · 목표는 ' + LY + '년까지 있습니다(자료 범위 ' + rounds()[0][0] + ' ~ ' + lastDate() + '). ' + LY + '년 값이 필요하면 "' + (T ? T[0] + ' ' : '') + LY + '년 목표"처럼 물어 주세요.</p>';
     if (o.year && o.year < 2024 && !docish && !/경매장|시장|협회|점유율|환율|금리|유가/.test(q)) return '<p><b>' + o.year + '년 자료는 게시 자료에 없습니다.</b></p><p>회차별 출품 · 낙찰은 2024년 1월부터 있습니다.</p>';
     if (/달러|환율|루블|엔화|금리|국고채|유가|두바이유|운임|scfi|국제\s*동향/i.test(q) && !Ts.length && !REGW.test(q)) return null;
@@ -2053,19 +2053,19 @@
     if (m.who === 'u') return '<div class="cbu"><div>' + esc(m.t) + '</div></div>';
     var top = m.aiw ? '<p class="cbai w">AI가 답을 정리하는 중입니다<span class="cbd"><i></i><i></i><i></i></span></p>'
       : m.ai ? '<p class="cbai">' + esc(m.ai) + '</p><p class="cbm cbsrc">근거 자료</p>'
-      : m.aif ? '<div class="cbai cbaf"><span class="cbfl">AI 일반 답변 · ERP 자료 아님</span>' + esc(m.aif).replace(/\n/g, '<br>') + '</div>' + (/<button/.test(m.h) ? '<p class="cbm cbsrc">KAA Bot 기본 답</p>' : '') : '';
+      : m.aif ? '<div class="cbai cbaf"><span class="cbfl">AI 일반 답변 · ERP 자료 아님</span>' + esc(m.aif).replace(/\n/g, '<br>') + '</div>' + (/<button/.test(m.h) ? '<p class="cbm cbsrc">카봇(KAA BOT) 기본 답</p>' : '') : '';
     var base = (m.aif && !/<button/.test(m.h)) ? '' : m.h;   // 일반 답변이 붙으면 '자료가 없네요' 같은 기본 답은 감춘다(고를 단추가 있는 답은 남김)
     return '<div class="cba"><span class="chd"></span><div>' + top + base + nxHtml(m) + '</div></div>';
   }
   function render(sec) {
-    var head = '<div class="chh"><b><span class="chd"></span>KAA Bot</b><small><span class="chl">게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다 · 베타 버전이라 답이 틀릴 수 있어 숫자는 원본 화면과 함께 확인해 주세요</span><span class="chs">베타 버전 · 숫자는 원본 화면과 함께 확인해 주세요</span></small></div>';
+    var head = '<div class="chh"><b><span class="chd"></span>카봇(KAA BOT)</b><small><span class="chl">게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다 · 베타 버전이라 답이 틀릴 수 있어 숫자는 원본 화면과 함께 확인해 주세요</span><span class="chs">베타 버전 · 숫자는 원본 화면과 함께 확인해 주세요</span></small></div>';
     var chips = '<div class="chq">' + QS.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
     if (!ST.open) {   // 2026-12-18 사용자 지시: 일보 · 주보 · 월보 떠 있는 창도 안내 카드(대화 시작하기)부터, '대화 시작'을 누르면 대화 화면
       sec.innerHTML = head + '<div class="chc"><i style="position:absolute;top:14px;right:16px;z-index:2;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#A8D4FF,#CDBBFF);color:#0A1F44;box-shadow:0 0 0 1px rgba(255,255,255,.4);font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">AI</i><i style="position:absolute;top:14px;left:16px;right:auto;width:auto;display:inline-block;z-index:2;padding:3px 10px;border-radius:999px;background:rgba(118,185,0,.14);color:#9BE15D;box-shadow:0 0 0 1px rgba(118,185,0,.55);font-style:normal;font-weight:800;font-size:12.5px;letter-spacing:.06em;line-height:1.3;white-space:nowrap" title="문장 답변 AI = NVIDIA API">NVIDIA</i><canvas class="chglobe" width="440" height="440" aria-hidden="true"></canvas>' +
-        '<h4><span class="chd"></span>KAA Bot과 대화 시작하기</h4><p>출품 · 낙찰 · 팀 실적 · 수출 국가 · 유찰 재고에 환율 · 국제 동향 · 날씨까지 물어보세요</p>' +
+        '<h4><span class="chd"></span>카봇(KAA BOT)과 대화 시작하기</h4><p>출품 · 낙찰 · 팀 실적 · 수출 국가 · 유찰 재고에 환율 · 국제 동향 · 날씨까지 물어보세요</p>' +
         '<button type="button" class="chgo" data-act="open">대화 시작</button>' + chips + '</div>';
     } else {
-      sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" data-r="0.44" data-k="2" aria-hidden="true"></canvas><b>KAA Bot</b>' +
+      sec.innerHTML = head + '<div class="chc on"><div class="cbh"><canvas class="chglobe sm" width="120" height="120" data-r="0.44" data-k="2" aria-hidden="true"></canvas><b>카봇(KAA BOT)</b>' +
         '<span class="cbx"><i style="align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#A8D4FF,#CDBBFF);color:#0A1F44;box-shadow:0 0 0 1px rgba(255,255,255,.4);font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">AI</i>' + aiPill() + '<button type="button" data-act="reset">처음으로</button></span></div>' +
         '<div class="cbw" role="log" aria-live="polite">' + (ST.msgs.length ? ST.msgs.map(msgHtml).join('') : '<div class="cba"><span class="chd"></span><div><p class="cbi">' + introTxt() + '</p></div></div>') +
         (ST.busy ? '<div class="cba"><span class="chd"></span><div class="cbd"><i></i><i></i><i></i></div></div>' : '') + '</div>' +
