@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-18T09:27:16.113Z",
-  "trigger": "push",
+  "at": "2026-12-18T09:42:21.265Z",
+  "trigger": "workflow_dispatch",
   "widths": [
    320,
    390,
@@ -12,8 +12,8 @@
   ],
   "c": {
    "pages": 19,
-   "ok": 18,
-   "bad": 1
+   "ok": 19,
+   "bad": 0
   },
   "pages": [
    {
@@ -67,10 +67,8 @@
    {
     "k": "matching_s",
     "name": "수요-공급 매칭테이블(현재 유찰 재고 탭)",
-    "bad": 1,
-    "items": [
-     "390px: 쪽 가로 넘침 210px, 화면 밖 요소 5곳(img 10px · strong 'We're having a really ba' 30px)"
-    ]
+    "bad": 0,
+    "items": []
    },
    {
     "k": "matching_k",
@@ -135,16 +133,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-12T10:29:32.155Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 20,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-12T16:10:55.437Z",
    "trigger": "schedule",
@@ -2187,6 +2175,16 @@
   {
    "at": "2026-12-18T09:27:16.113Z",
    "trigger": "push",
+   "c": {
+    "pages": 19,
+    "ok": 19,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-18T09:42:21.265Z",
+   "trigger": "workflow_dispatch",
    "c": {
     "pages": 19,
     "ok": 19,
