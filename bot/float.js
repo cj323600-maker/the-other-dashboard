@@ -53,9 +53,9 @@
     '@media print{.kbl,.kbp{display:none!important}}';
   document.head.appendChild(st);
 
-  var L = document.createElement('button'); L.type = 'button'; L.className = 'kbl'; L.setAttribute('aria-label', 'KAA Bot 대화 열기');
-  L.innerHTML = '<span class="kbo"><canvas width="160" height="160" data-r="0.44" data-k="2.2" aria-hidden="true"></canvas></span><span class="kbt">KAA Bot<b>물어보기</b></span><i style="position:absolute;top:-13px;right:-10px;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#A8D4FF,#CDBBFF);color:#0A1F44;box-shadow:0 0 0 1px rgba(255,255,255,.4);font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">AI</i>';
-  var P = document.createElement('div'); P.className = 'kbp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'KAA Bot');
+  var L = document.createElement('button'); L.type = 'button'; L.className = 'kbl'; L.setAttribute('aria-label', '카봇(KAA BOT) 대화 열기');
+  L.innerHTML = '<span class="kbo"><canvas width="160" height="160" data-r="0.44" data-k="2.2" aria-hidden="true"></canvas></span><span class="kbt">카봇(KAA BOT)<b>물어보기</b></span><i style="position:absolute;top:-13px;right:-10px;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#A8D4FF,#CDBBFF);color:#0A1F44;box-shadow:0 0 0 1px rgba(255,255,255,.4);font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">AI</i>';
+  var P = document.createElement('div'); P.className = 'kbp'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', '카봇(KAA BOT)');
   P.innerHTML = '<button type="button" class="kbx" aria-label="닫기">×</button><section class="chb"></section>';
 
   function nav() { var n = document.querySelectorAll('nav.tbar'); for (var i = 0; i < n.length; i++) { var r = n[i].getBoundingClientRect(); if (r.width && getComputedStyle(n[i]).position !== 'fixed') return n[i]; } return null; }
@@ -84,7 +84,7 @@
   }
   function open() {
     var C = window.__kaaChat || (window.__kaaChat = { open: false, msgs: [], draft: '', busy: false });
-    if (!C.open) C.open = true;
+    C.open = false;   // 2026-12-18 사용자 지시: 단추를 누르면 소개 화면(대화 시작하기)부터, '대화 시작'을 눌러야 대화창
     P.classList.add('on'); L.style.visibility = 'hidden';
     var s = P.querySelector('section.chb'), n = document.createElement('section'); n.className = 'chb'; s.parentNode.replaceChild(n, s);   // 새 칸을 넣어 chat.js가 지금 상태로 다시 그리게
     setTimeout(function () { var i = P.querySelector('.cbf input'); if (i && matchMedia('(hover:hover)').matches) i.focus(); }, 60);
@@ -96,7 +96,7 @@
 
   function start() {
     document.body.appendChild(L); document.body.appendChild(P);
-    var c = document.createElement('script'); c.src = B + 'chat.js?v=1218g'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
+    var c = document.createElement('script'); c.src = B + 'chat.js?v=1219f'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
     place(); addEventListener('resize', place); addEventListener('orientationchange', function () { setTimeout(place, 200); }); document.addEventListener('change', function () { setTimeout(place, 30); });
     setTimeout(place, 400); setTimeout(place, 1800);
   }

@@ -368,12 +368,12 @@ var MODS=[
   {key:"member", grp:"분석",name:"회원사 분석",       dir:"member", src:"Country-dashboard", c:"var(--c-member)", ic:"member", subSel:"small"},
   {key:"trend",  grp:"분석",name:"출품 및 낙찰 추이", dir:"trend",  src:"Auction-dashboard", c:"var(--c-trend)",  ic:"trend"},
   {key:"supply", grp:"분석",name:"출품 구조 분석",     dir:"supply", self:true,              c:"var(--c-trend)",  ic:"pie",   subSel:".sub"},
-  {key:"matching",grp:"분석",name:"수요-공급 매칭테이블",dir:"matching",src:"Matching-dashboard",live:"detail.html",newwin:true,c:"var(--c-matching)",ic:"grid", subSel:".sub"},
+  {key:"matching",grp:"분석",name:"수요-공급 매칭테이블",dir:"matching",src:"Matching-dashboard",newwin:true,c:"var(--c-matching)",ic:"grid", subSel:".sub"},
   {key:"kai",    grp:"분석",name:"KAI 라이브 옥션 재고 선별",dir:"kai",src:"KAI-Live-auction-dashboard.",c:"var(--c-member)", ic:"market", noList:true},
   {key:"market", grp:"시장",name:"수출시장 환경모니터",dir:"market", self:true,              c:"var(--c-market)", ic:"globe", subSel:".hd p"},
   {key:"kmarket",grp:"시장",name:"국내 경매장 시장", dir:"kmarket",self:true,              c:"var(--c-kmarket)",ic:"market",subSel:".sub"},
-  {key:"check",  grp:"관리",name:"보고서 점검 프로그램",dir:"check",  self:true,              c:"var(--c-check)",  ic:"check", subSel:".sub", noList:true},
-  {key:"access", grp:"관리",name:"접속 기록",           dir:"access", self:true,              c:"var(--c-check)",  ic:"eye",   subSel:".sub", noList:true},
+  {key:"check",  grp:"관리",name:"보고서 점검 프로그램",dir:"check",  self:true, dp:"check/latest.json",              c:"var(--c-check)",  ic:"check", subSel:".sub", noList:true},
+  {key:"access", grp:"관리",name:"접속 기록",           dir:"access", self:true, dp:"track/log.json",              c:"var(--c-check)",  ic:"eye",   subSel:".sub", noList:true},
   {key:"predcheck",grp:"관리",name:"일간보고 예측통계 정기점검",dir:"predcheck",self:true,        c:"var(--c-check)",  ic:"trend", subSel:".sub", noList:true}
 ];
 var BY={};MODS.forEach(function(m){BY[m.key]=m;});
@@ -580,8 +580,8 @@ renderHome=function(){_rh0();if(noMo())return;
 };
 route(true);
 function selfTime(m){// 2026-11-14: 포털 저장소 안 메뉴는 배포 때마다 Last-Modified가 함께 바뀌므로 그 파일의 마지막 커밋 시각을 씀
-  var ck="erp_ct_"+m.key;try{var c=JSON.parse(sessionStorage.getItem(ck)||"null");if(c&&Date.now()-c.t<CACHE_MS)return Promise.resolve(c.v);}catch(e){}
-  return fetch("https://api.github.com/repos/"+CFG.owner+"/"+CFG.repo+"/commits?path="+encodeURIComponent(m.dir+"/index.html")+"&sha="+CFG.branch+"&per_page=1",{headers:{Accept:"application/vnd.github+json"}})
+  var ck="erp_ct2_"+m.key;try{var c=JSON.parse(sessionStorage.getItem(ck)||"null");if(c&&Date.now()-c.t<CACHE_MS)return Promise.resolve(c.v);}catch(e){}
+  return fetch("https://api.github.com/repos/"+CFG.owner+"/"+CFG.repo+"/commits?path="+encodeURIComponent(m.dp||m.dir+"/index.html")+"&sha="+CFG.branch+"&per_page=1",{headers:{Accept:"application/vnd.github+json"}})
    .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var v=j&&j[0]?Date.parse(j[0].commit.committer.date):0;try{sessionStorage.setItem(ck,JSON.stringify({t:Date.now(),v:v}));}catch(e){}return v;}).catch(function(){return 0;});
 }
 var CHK=null,CHKBUSY=false,LYJ=null,TRH=null;   // TRH = 접속 기록 자가 점검 결과(track/health.json, 2026-12-05)   // LYJ = 화면 규격 자동 점검 결과(check/layout.json, 2026-12-02)
@@ -599,5 +599,5 @@ loadTree().then(function(p){DATA=group(p);}).catch(function(e){ERR=e.message||"�
 })();
 </script>
 <script src="track/track.js"></script>
-<script src="bot/chat.js?v=1218g" defer></script></body>
+<script src="bot/chat.js?v=1219f" defer></script></body>
 </html>
