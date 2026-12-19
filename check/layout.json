@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-19T05:54:22.624Z",
+  "at": "2026-12-19T06:04:35.357Z",
   "trigger": "workflow_dispatch",
   "widths": [
    320,
@@ -133,18 +133,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-16T10:29:41.365Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 19,
-    "bad": 1
-   },
-   "bad": [
-    "출품 및 낙찰 추이"
-   ]
-  },
   {
    "at": "2026-12-16T10:55:22.865Z",
    "trigger": "push",
@@ -2153,6 +2141,16 @@
   },
   {
    "at": "2026-12-19T05:54:22.624Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 19,
+    "ok": 19,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-19T06:04:35.357Z",
    "trigger": "workflow_dispatch",
    "c": {
     "pages": 19,
