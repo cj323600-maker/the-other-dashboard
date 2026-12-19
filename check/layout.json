@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-19T07:49:41.771Z",
-  "trigger": "schedule",
+  "at": "2026-12-19T08:24:55.861Z",
+  "trigger": "workflow_dispatch",
   "widths": [
    320,
    390,
@@ -133,46 +133,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-16T17:58:04.392Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 20,
-    "bad": 0
-   },
-   "bad": []
-  },
-  {
-   "at": "2026-12-16T19:53:53.474Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 20,
-    "bad": 0
-   },
-   "bad": []
-  },
-  {
-   "at": "2026-12-16T22:00:25.044Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 20,
-    "bad": 0
-   },
-   "bad": []
-  },
-  {
-   "at": "2026-12-16T23:14:11.145Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 20,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-16T23:30:53.697Z",
    "trigger": "push",
@@ -2152,6 +2112,46 @@
   {
    "at": "2026-12-19T07:49:41.771Z",
    "trigger": "schedule",
+   "c": {
+    "pages": 19,
+    "ok": 19,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-19T07:55:00.183Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 19,
+    "ok": 19,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-19T08:05:03.426Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 19,
+    "ok": 19,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-19T08:15:03.211Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 19,
+    "ok": 19,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-19T08:24:55.861Z",
+   "trigger": "workflow_dispatch",
    "c": {
     "pages": 19,
     "ok": 19,
