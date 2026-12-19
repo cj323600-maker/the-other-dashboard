@@ -2095,9 +2095,17 @@
   var WXB = /낙찰|출품|유찰|실적|매출|목표|재고|회차|회원|공매|수출|예측|예상\s*낙찰|금리|환율/;
   var WXC = [['안성', 37.008, 127.280], ['서울', 37.566, 126.978], ['수원', 37.263, 127.029], ['평택', 36.992, 127.113], ['용인', 37.241, 127.178], ['천안', 36.815, 127.114], ['인천', 37.456, 126.705], ['성남', 37.420, 127.127], ['화성', 37.199, 126.831], ['부산', 35.180, 129.076], ['대구', 35.871, 128.602], ['대전', 36.351, 127.385], ['광주', 35.160, 126.852], ['울산', 35.539, 129.311], ['세종', 36.480, 127.289], ['제주', 33.500, 126.531], ['청주', 36.642, 127.489], ['춘천', 37.881, 127.730], ['강릉', 37.752, 128.876], ['전주', 35.825, 127.148]];
   function wxName(c) { return c === 0 ? '맑음' : c <= 2 ? '구름 조금' : c === 3 ? '흐림' : c <= 48 ? '안개' : c <= 57 ? '이슬비' : c <= 67 ? '비' : c <= 77 ? '눈' : c <= 82 ? '소나기' : c <= 86 ? '눈 소나기' : '뇌우'; }
+  /* 2026-12-19 사용자 지적("날씨를 묻고 '여기 서울이야'라고 하니 말이 안 이어짐"): 날씨 답 뒤에 지역 · 날짜만 말하면 날씨로 이어서 답함 */
+  function wxFollow(q) {
+    if (!ST.wx || WXQ.test(q) || WXB.test(q) || q.replace(/\s/g, '').length > 30) return q;
+    var city = WXC.filter(function (x) { return q.indexOf(x[0]) >= 0; })[0], dt = q.match(/모레|내일|오늘|지금|이번\s*주|주말|일주일/), air = /미세\s*먼지|초미세|공기/.test(q);
+    if (!city && !dt && !air) return q;
+    return (city ? city[0] : ST.wx.c) + ' ' + (dt ? dt[0] : ST.wx.w) + ' 날씨' + (air || (ST.wx.a && !dt) ? ' 미세먼지' : '');
+  }
   function wxAsk(q) {
     if (!WXQ.test(q) || WXB.test(q) || !window.fetch) return null;
     var c = WXC.filter(function (x) { return q.indexOf(x[0]) >= 0; })[0] || WXC[0], dd = /모레/.test(q) ? 2 : /내일/.test(q) ? 1 : 0, wk = /이번\s*주|주말|일주일|며칠/.test(q), air = /미세\s*먼지|초미세|공기/.test(q);
+    ST.wx = { c: c[0], w: dd === 2 ? '모레' : dd === 1 ? '내일' : wk ? '이번 주' : '오늘', a: air };
     var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + c[1] + '&longitude=' + c[2] + '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=Asia%2FSeoul&forecast_days=7';
     var ua = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + c[1] + '&longitude=' + c[2] + '&current=pm10,pm2_5&timezone=Asia%2FSeoul';
     function gj(x) { return fetch(x).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
@@ -2122,7 +2130,7 @@
     ST.open = true; aiLoad(true); ST.draft = ''; ST.msgs.push({ who: 'u', t: q }); ST.busy = true; renderAll(true);
     load().then(function () {
       var ER = '<p>답을 만드는 중 오류가 났습니다. 다른 표현으로 다시 물어 주세요.</p>';
-      Promise.resolve().then(function () { var w = null; try { w = wxAsk(q); } catch (e) {} return w ? w.catch(function () { return answer(q); }) : answer(q); }).catch(function () { return ER; }).then(function (h) {
+      Promise.resolve().then(function () { var w = null, qw = q; try { qw = wxFollow(q); w = wxAsk(qw); } catch (e) {} if (!w) ST.wx = null; return w ? w.catch(function () { return answer(q); }) : answer(q); }).catch(function () { return ER; }).then(function (h) {
         setTimeout(function () {
           ST.busy = false; var m = { who: 'a', h: h || ER }; try { m.nx = nextQs(q); } catch (e) { m.nx = []; } ST.msgs.push(m); if (ST.msgs.length > 40) ST.msgs.splice(0, ST.msgs.length - 40);
           var ctx = llmCtx(m.h), L = window.__kaaLLM;
@@ -2213,4 +2221,5 @@
   window.__kaaBotReset = function () { ST.ctx = null; };
   window.__kaaBotCtx = llmCtx;   // 점검용: 문장 AI에 넘기는 조회 결과 글
   window.__kaaBotAnswer = function (q) { return load().then(function () { return answer(q); }); }; // 점검용(답이 Promise일 수 있음)
+  window.__kaaBotAsk = function (q) { return load().then(function () { var w = null; try { w = wxAsk(wxFollow(q)); } catch (e) {} if (!w) ST.wx = null; return w ? w.catch(function () { return answer(q); }) : answer(q); }); }; // 점검용: 날씨 이어 묻기까지 실제 질문과 같은 길
 })();
