@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-19T17:32:24.080Z",
+  "at": "2026-12-19T17:42:18.468Z",
   "trigger": "workflow_dispatch",
   "widths": [
    320,
@@ -133,18 +133,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-18T05:32:03.505Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 19,
-    "ok": 18,
-    "bad": 1
-   },
-   "bad": [
-    "수요-공급 매칭테이블(현재 유찰 재고 탭)"
-   ]
-  },
   {
    "at": "2026-12-18T05:40:13.334Z",
    "trigger": "workflow_dispatch",
@@ -2133,6 +2121,16 @@
   },
   {
    "at": "2026-12-19T17:32:24.080Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 19,
+    "ok": 19,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-19T17:42:18.468Z",
    "trigger": "workflow_dispatch",
    "c": {
     "pages": 19,
