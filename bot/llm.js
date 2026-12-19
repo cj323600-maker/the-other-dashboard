@@ -31,7 +31,7 @@
     var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { ac && ac.abort(); }, 45000);
     return fetch(EP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: mask(q, 300), mode: 'free' }), signal: ac ? ac.signal : undefined })
       .then(function (r) { if (!r.ok) { if (r.status === 502 || r.status === 500 || r.status === 429) OFF = Date.now() + 600000; return null; } return r.json(); })
-      .then(function (j) { clearTimeout(to); var t = j && j.text ? String(j.text).replace(/\*\*|^#+\s*/gm, '').replace(/\n{3,}/g, '\n\n').trim() : ''; return t.length >= 2 && t.length <= 1200 && !HAN.test(t) ? t : null; })
+      .then(function (j) { clearTimeout(to); var t = j && j.text ? String(j.text).replace(/\*\*|^#+\s*/gm, '').replace(/\n{3,}/g, '\n\n').replace(/(^|[\s·])[a-z]{4,}(?=[\s·,.])/g, '$1').replace(/ {2,}/g, ' ').trim() : ''; return t.length >= 2 && t.length <= 1200 && !HAN.test(t) ? t : null; })
       .catch(function () { clearTimeout(to); return null; });
   }
   L.free = free;

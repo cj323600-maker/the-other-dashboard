@@ -1686,13 +1686,18 @@
   }
   /* 소형 AI: 규칙으로 답을 못 찾은 질문만 뜻으로 의도를 맞춘다(ai.js) */
   var FALL = /게시된 화면에서 찾은 내용입니다|맞는 답을 찾지 못했습니다/;
-  var OPQ = /확률|전망|가능성|오를까|내릴까|떨어질까|오를지|내릴지|떨어질지|어떻게 될|왜 (?:올|내|떨|늘|줄)|영향|해석|의미|시사점|어떨까|예측해/;
+  var ECQ = /경제|경기|불황|호황|침체|물가|인플레|금리|환율|달러|루블|유가|운임|무역|관세|수출 시장|중고차 시장|시장 전망|시황/;
+  function macroCtx() {   /* 2026-12-19: 경제 · 전망 질문에 붙일 일간보고 국제 동향 지표(이름 · 값 · 전년 대비만, 짧게) */
+    return linesOf('일간보고').filter(function (l) { return /^(원\/달러|원\/루블|국고채 3년|기준금리|미국 기준금리|두바이유|SCFI|수출금액지수 자동차)/.test(l) && l.length < 120; }).slice(0, 9)
+      .map(function (l) { var m = l.match(/^(.+?)(\d+\/\d+|\d+월) · \S+?([\d,.]+ ?[^\d\s전]*)전년 대비 ?([^전]+)/); return m ? m[1].trim().replace('수출금액지수 ', '수출지수 ') + ' ' + m[3].replace(/ ?달러\/배럴/, '달러').trim() + '(전년 ' + m[4].trim() + ')' : ''; }).filter(Boolean).join(', ');
+  }
+  var OPQ = /확률|전망|가능성|오를까|내릴까|떨어질까|오를지|내릴지|떨어질지|어떻게 ?될|어떻게 ?돼|왜 (?:올|내|떨|늘|줄)|영향|해석|의미|시사점|어떨까|예측해/;
   var FREEQ = /찾지 못했습니다|게시된 화면에서 찾은 내용입니다|게시 자료에 없습니다|뜻이 가까운 항목을 AI가 골랐습니다|cbtalk/;
   var MOB = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.connection && navigator.connection.saveData);
   function llmLoad(go) {   // 문장 AI(EXAONE, llm.js): PC · 휴대폰 모두 대화를 열면 자동으로 켠다
     if (window.__kaaLLM) { if (go) window.__kaaLLM.start(); return; }
     if (llmLoad.p) return;
-    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1219c'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1219e'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     llmLoad.p.then(function () { if (go && window.__kaaLLM) window.__kaaLLM.start(); });
   }
   function aiLoad(go) {
@@ -2055,8 +2060,8 @@
     if (m.who === 'u') return '<div class="cbu"><div>' + esc(m.t) + '</div></div>';
     var top = m.aiw ? '<p class="cbai w">AI가 답을 정리하는 중입니다<span class="cbd"><i></i><i></i><i></i></span></p>'
       : m.ai ? '<p class="cbai">' + esc(m.ai) + '</p><p class="cbm cbsrc">근거 자료</p>'
-      : m.aif ? '<div class="cbai cbaf"><span class="cbfl">' + (m.aio ? 'AI 해석 · 전망은 참고용' : 'AI 일반 답변 · ERP 자료 아님') + '</span>' + esc(m.aif).replace(/\n/g, '<br>') + '</div>' + (/<button/.test(m.h) ? '<p class="cbm cbsrc">카봇(KAA BOT) 기본 답</p>' : '') : '';
-    var base = (m.aif && !m.aio && !/<button/.test(m.h)) ? '' : m.h;   /* 2026-12-19: 해석 답(aio)은 근거 카드를 남김 */ //   // 일반 답변이 붙으면 '자료가 없네요' 같은 기본 답은 감춘다(고를 단추가 있는 답은 남김)
+      : m.aif ? '<div class="cbai cbaf"><span class="cbfl">' + (m.aio === 4 ? 'AI 해석 · 최신 국제 동향 지표 기준 · 전망은 참고용' : m.aio === 3 ? 'AI 답변 · 참고용' : m.aio === 2 ? 'AI 정리 · 숫자는 아래 근거 자료 확인' : m.aio ? 'AI 해석 · 전망은 참고용' : 'AI 일반 답변 · ERP 자료 아님') + '</span>' + esc(m.aif).replace(/\n/g, '<br>') + '</div>' + (/<button/.test(m.h) ? '<p class="cbm cbsrc">카봇(KAA BOT) 기본 답</p>' : '') : '';
+    var base = (m.aif && (!m.aio || m.aio === 4) && !/<button/.test(m.h)) ? '' : m.h;   /* 2026-12-19: 해석 답(aio)은 근거 카드를 남김 */ //   // 일반 답변이 붙으면 '자료가 없네요' 같은 기본 답은 감춘다(고를 단추가 있는 답은 남김)
     return '<div class="cba"><span class="chd"></span><div>' + top + base + nxHtml(m) + '</div></div>';
   }
   function render(sec) {
@@ -2136,17 +2141,24 @@
         setTimeout(function () {
           ST.busy = false; var m = { who: 'a', h: h || ER }; try { m.nx = nextQs(q); } catch (e) { m.nx = []; } ST.msgs.push(m); if (ST.msgs.length > 40) ST.msgs.splice(0, ST.msgs.length - 40);
           var ctx = llmCtx(m.h), L = window.__kaaLLM;
-          if (ctx && L && L.state === 'ready' && L.free && OPQ.test(q)) {
+          var mc = (!ctx && ECQ.test(q) && L && L.state === 'ready' && L.free) ? macroCtx() : '';
+          if (mc) {   /* 2026-12-19 사용자 지적("한국 경제는 어떻게 될까"에 막연한 답): 경제 · 시장 질문은 최신 국제 동향 지표를 붙여 근거 있는 해석으로 */
+            m.aiw = 1; m.aio = 4;
+            L.free(q + ' — 최신 지표로 근거 들어 3~5문장 전망, 중고차 수출·경매 영향 한 줄, 단정 금지. 지표: ' + mc).then(function (t) { m.aiw = 0; m.aif = t || ''; renderAll(); }, function () { m.aiw = 0; renderAll(); });
+          } else if (ctx && L && L.state === 'ready' && L.free && OPQ.test(q)) {
             /* 2026-12-19 사용자 지적("금리상승확률 같은 건 답을 못 하네"): 전망 · 확률 · 이유 · 영향을 묻는 질문은 숫자 검사 문장(write)이 걸러져 비므로, 게시 지표를 붙여 일반 답변으로 해석한다(표시 'AI 해석 · 전망은 참고') */
             m.aiw = 1; m.aio = 1;
             L.free(q + ' — 아래 지표와 일반 경제 지식으로 앞으로 방향과 가능성을 해석해 줘(단정하지 말고 근거와 함께). 지표: ' + ctx.replace(/\n/g, ' · ')).then(function (t) { m.aiw = 0; m.aif = t || ''; renderAll(); }, function () { m.aiw = 0; renderAll(); });
           } else if (ctx && L && L.state === 'ready') {
             m.aiw = 1;
-            L.write(q, ctx).then(function (t) { m.aiw = 0; m.ai = t || ''; renderAll(); }, function () { m.aiw = 0; renderAll(); });
-          } else if (!ctx && L && L.state === 'ready' && L.free && typeof m.h === 'string' && FREEQ.test(m.h) && q.length >= 4) {
+            /* 2026-12-19 사용자 지시("카봇은 엔비디아를 최대한 활용"): 숫자 검사를 통과한 문장이 없으면 게시 값을 붙여 일반 답변으로 한 번 더 받아 빈 답을 남기지 않는다 */
+            var fb = function () { if (!L.free) { m.aiw = 0; renderAll(); return; } L.free(q + ' — 아래 ERP 게시 값으로 질문에 맞게 2~3문장으로 정리해 줘(값에 없는 숫자는 쓰지 말 것). 값: ' + ctx.replace(/\n/g, ' · ')).then(function (t2) { m.aiw = 0; if (t2) { m.aif = t2; m.aio = 2; } renderAll(); }, function () { m.aiw = 0; renderAll(); }); };
+            L.write(q, ctx).then(function (t) { if (t) { m.aiw = 0; m.ai = t; renderAll(); } else fb(); }, fb);
+          } else if (!ctx && L && L.state === 'ready' && L.free && typeof m.h === 'string' && q.length >= 2 && m.h !== HELP && !/사용법|도움말|뭘 물어|뭐 물어|무엇을 물어|카봇.{0,6}(뭐|누구|소개)/.test(q)) {   /* 2026-12-19: 숫자 없는 답도 AI 답을 붙임(못 찾은 답 · 대화는 기본 답을 감추고, 그 밖은 기본 답을 남김) */
+            if (!FREEQ.test(m.h)) m.aio = 3;   // 안내 · 표 같은 기본 답은 남기고 그 내용을 AI에 넘김(못 찾은 답 · 대화 답은 감춤)
             /* 2026-12-15: 게시 자료에서 답을 못 찾았거나 업무 외 대화면 K-EXAONE 일반 답변을 위에 붙인다('AI 일반 답변' 표시) */
             m.aiw = 1;
-            L.free(q).then(function (t) { m.aiw = 0; m.aif = t || ''; renderAll(); }, function () { m.aiw = 0; renderAll(); });
+            L.free(m.aio === 3 ? q + ' — 참고(ERP 기본 답): ' + m.h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150) : q).then(function (t) { m.aiw = 0; m.aif = t || ''; renderAll(); }, function () { m.aiw = 0; renderAll(); });
           }
           renderAll(true);
         }, 350);
