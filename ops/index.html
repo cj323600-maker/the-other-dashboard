@@ -97,7 +97,7 @@ html,body{height:100%;overflow:hidden;background:#EDF1F6}
 .lb.on rect:first-child{stroke:#3B6CF6!important;stroke-width:2}
 .zl{display:none}
 @media(max-width:1700px){.tl .sub,.hint{display:none}}
-@media(max-width:1180px){.tc{top:auto;bottom:74px}.tc .kp{min-width:0}.tc .kp .d{display:none}.tl .sub{display:none}}
+@media(max-width:1180px){.tc{top:auto;bottom:74px;width:calc(100vw - 32px)}.tc .kp{min-width:0;flex:1 1 0}.tc .kp .v{font-size:19px;white-space:nowrap}.tc .kp .v small{font-size:12.5px}.tc .kp .d{display:none}.tl .sub{display:none}}
 @media(max-width:760px){html,body{overflow:auto;height:auto}.app{position:static;padding:10px}
  #iso{position:relative;height:300px!important;border-radius:16px;background:#EDF1F6}
  .ov,#det,#info{position:static;transform:none!important;opacity:1;pointer-events:auto;width:auto;max-width:none;max-height:none;margin-bottom:10px}
@@ -347,7 +347,7 @@ Object.entries(SLOT).forEach(([k,a])=>a.forEach((q,j)=>robot(ZK[k],ZK[k].ac,0,fa
 // 2026-12-20 사용자 지적("건물 위에 로봇이 있다"): 바깥 로봇은 자기 구역 바로 다음 층에 그려 앞 건물에 가려지게
 const WL={};['rep','mt','kai','bot','sup','mkt','chk'].forEach(k=>{WL[k]=document.createElementNS(NS,'g');S.insertBefore(WL[k],ZG[k].nextSibling)});
 ['rep','mt','kai','bot','sup','mkt'].forEach((k,i)=>robot(ZK[k],ZK[k].ac,.15+i*.21,i%2==0,WL[k]));robot(ZK.kai,ZK.kai.ac,.6,true,WL.kai);robot(ZK.chk,'#1FA45A',.3,false,WL.chk);
-drone(ZK.bot,100,120,0,'#7E5FE6');drone(ZK.chk,150,260,.4,'#1FA45A');
+drone(ZK.bot,100,120,0,'#7E5FE6');/* 2026-12-20 사용자 지시("차라리 드론을 더") */drone(ZK.rep,120,250,.2,'#3B6CF6');drone(ZK.mt,130,150,.55,'#E8962C');drone(ZK.kai,110,130,.1,'#EF5A5A');drone(ZK.mkt,120,210,.7,'#0EA5E9');drone(ZK.pred,120,190,.35,'#D97706');drone(ZK.sup,120,170,.85,'#9333EA');drone(ZK.ana,110,190,.45,'#16A37A');drone(ZK.chk,150,260,.4,'#1FA45A');
 // 이름표는 맨 위 층(로봇 · 차가 가리지 않게), 누르면 그 구역 선택
 const TOP=el('g',{});Z.forEach(z=>{const l=ZG[z.k].querySelector('.lb');TOP.appendChild(l);l.style.cursor='pointer';l.addEventListener('click',()=>pick(z.k,1))});
 
