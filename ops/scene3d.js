@@ -5,7 +5,9 @@ import {OrbitControls} from './vendor/OrbitControls.js';
 
 const Z = window.Z, ZK = window.ZK, U = 0.1;              // 지도 단위 → 3D 단위(1/10)
 const host = document.getElementById('cv');
-const R = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
+let R;
+try { R = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'}); }
+catch (e) { host.innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;color:#334155;font-weight:700">이 브라우저는 3D 화면(WebGL)을 지원하지 않아 <a href="./2d.html" style="margin-left:6px">평면 화면</a>으로 보세요.</div>'; throw e; }
 R.setPixelRatio(Math.min(devicePixelRatio, 2));
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
@@ -14,7 +16,7 @@ host.appendChild(R.domElement);
 const S = new THREE.Scene();
 {const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#CFE0F7');gr.addColorStop(1,'#EEF3F9');g.fillStyle=gr;g.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;S.background=t} S.fog = new THREE.Fog('#E8EEF6', 160, 330);
 const CAM = new THREE.PerspectiveCamera(32, 1, 1, 900);
-const C0 = new THREE.Vector3(19, 0, 19);
+const C0 = new THREE.Vector3(16, 0, 16);
 CAM.position.set(C0.x + 92, 92, C0.z + 92);
 const OC = new OrbitControls(CAM, R.domElement);
 OC.target.copy(C0); OC.enableDamping = true; OC.dampingFactor = .08; OC.maxPolarAngle = 1.25; OC.minPolarAngle = .35;
