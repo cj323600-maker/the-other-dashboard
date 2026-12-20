@@ -8,7 +8,7 @@ const host = document.getElementById('cv');
 let R;
 try { R = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'}); }
 catch (e) { host.innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;color:#334155;font-weight:700">이 브라우저는 3D 화면(WebGL)을 지원하지 않아 <a href="./2d.html" style="margin-left:6px">평면 화면</a>으로 보세요.</div>'; throw e; }
-R.setPixelRatio(Math.min(devicePixelRatio, 2));
+R.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
 R.outputColorSpace = THREE.SRGBColorSpace;
@@ -177,28 +177,46 @@ const DRAW = {
     const wf = new THREE.Mesh(new THREE.SphereGeometry(4.25, 16, 10), new THREE.MeshBasicMaterial({color: '#E0F2FE', wireframe: true, transparent: true, opacity: .5})); wf.position.copy(gb.position); g.add(wf);
     const ld = new THREE.Mesh(new THREE.SphereGeometry(4.23, 24, 16, .4, 1.4, .7, .9), mat('#22C55E', {roughness: .5})); ld.position.copy(gb.position); g.add(ld);
     SPIN.push({o: gb, s: .003}, {o: wf, s: .003}, {o: ld, s: .003}); return b + 16.5; },
-  mt(z, g, b) { const w = z.w * U, d = z.d * U, ww = w - 4;
-    box(ww, 4, d, facade('#F1F4F8', '#94A3B8', 8, 1), -2, b, 0, g);
-    const sh = new THREE.Shape(); sh.moveTo(-d / 2 - .3, 0); sh.lineTo(d / 2 + .3, 0); sh.lineTo(0, 3); sh.closePath();
-    const rf = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: ww + .6, bevelEnabled: false}), mat('#E8962C', {roughness: .5})));
-    rf.rotation.y = Math.PI / 2; rf.position.set(-2 - ww / 2 - .3, b + 4, 0); g.add(rf);
-    [['#60A5FA', 0], ['#94A3B8', 3.2]].forEach(([c, o]) => box(2.2, 2.4, 5.6, mat(c, {roughness: .5}), w / 2 - 1.3, b, -d / 2 + 4 + o * 1.2, g));
-    return b + 7; },
-  bot(z, g, b) { const t = cyl(5, 5, 12, glass('#A78BFA', .82), 0, b, 0, g);
-    for (let i = 1; i < 6; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(5.05, .09, 8, 64), mat('#EDE9FE')); r.rotation.x = Math.PI / 2; r.position.set(0, b + i * 2, 0); g.add(r); }
-    cyl(5.2, 5.2, .5, mat('#7E5FE6'), 0, b + 12, 0, g); cyl(.15, .15, 3, mat('#6D5BD0'), 0, b + 12.5, 0, g);
-    const dish = new THREE.Mesh(new THREE.SphereGeometry(1.2, 24, 12, 0, Math.PI * 2, 0, 1), mat('#EDE9FE', {side: THREE.DoubleSide})); dish.position.set(0, b + 15.6, 0); dish.rotation.x = Math.PI; g.add(dish); SPIN.push({o: dish, s: .01});
-    return b + 16.5; },
+  mt(z, g, b) { const w = z.w * U, d = z.d * U, ww = w - 1.6, dd = d - 1.6;   // 물류 창고: 골강판 벽 · 둥근 지붕 · 천창 띠 · 하역문 · 차양 · 컨테이너(2026-12-21 개선)
+    const rib = cvTex('rib', q => { q.fillStyle = '#E6EAF0'; q.fillRect(0, 0, 256, 256); for (let x = 0; x < 256; x += 16) { q.fillStyle = 'rgba(15,23,42,.12)'; q.fillRect(x, 0, 3, 256); q.fillStyle = 'rgba(255,255,255,.7)'; q.fillRect(x + 5, 0, 2, 256); } q.fillStyle = '#E8962C'; q.fillRect(0, 0, 256, 18); }, 1); rib.repeat.set(5, 1);
+    const wall = shadowy(new THREE.Mesh(rgeo(ww, 4.4, dd, .6), new THREE.MeshStandardMaterial({map: rib, roughness: .5, metalness: .25}))); wall.position.set(0, b, 0); g.add(wall);
+    const roofM = mat('#E8962C', {roughness: .42, metalness: .25});
+    const rf = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(dd / 2 + .3, dd / 2 + .3, ww + .5, 48, 1, false, 0, Math.PI), roofM)); rf.rotation.z = Math.PI / 2; rf.scale.set(.36, 1, 1); rf.position.set(0, b + 4.4, 0); g.add(rf);
+    [-.32, 0, .32].forEach(t => { const sk = new THREE.Mesh(new THREE.CylinderGeometry(dd / 2 + .36, dd / 2 + .36, 1.4, 32, 1, true, Math.PI / 2 - .5, 1), glass('#DDEBFF', .85)); sk.rotation.z = Math.PI / 2; sk.scale.set(.36, 1, 1); sk.position.set(t * ww, b + 4.4, 0); g.add(sk); });
+    const door = cvTex('door', q => { q.fillStyle = '#CBD5E1'; q.fillRect(0, 0, 256, 256); q.fillStyle = 'rgba(15,23,42,.18)'; for (let y = 0; y < 256; y += 18) q.fillRect(0, y, 256, 3); }, 1);
+    [-.3, 0, .3].forEach(t => { box(3.4, 3, .12, new THREE.MeshStandardMaterial({map: door, roughness: .5, metalness: .3}), t * ww, b + .1, dd / 2 + .04, g);
+      rbox(4.2, .18, 1.6, .2, mat('#334155', {roughness: .4}), t * ww, b + 3.4, dd / 2 + .8, g); box(.12, .9, .12, mat('#475569'), t * ww - 2, b + 2.5, dd / 2 + 1.4, g); box(.12, .9, .12, mat('#475569'), t * ww + 2, b + 2.5, dd / 2 + 1.4, g);
+      box(.9, .25, .5, mat('#F59E0B', {emissive: '#F59E0B', emissiveIntensity: .6}), t * ww, b + 3.15, dd / 2 + .15, g); });
+    const cor = c => cvTex('cn' + c, q => { q.fillStyle = c; q.fillRect(0, 0, 256, 256); q.fillStyle = 'rgba(0,0,0,.16)'; for (let x = 0; x < 256; x += 22) q.fillRect(x, 0, 6, 256); q.fillStyle = 'rgba(255,255,255,.18)'; for (let x = 8; x < 256; x += 22) q.fillRect(x, 0, 3, 256); }, 1);
+    [['#2563EB', -ww / 2 + 3.2, -dd / 2 - 1.6], ['#94A3B8', -ww / 2 + 3.2, -dd / 2 - 4.3]].forEach(([c, x, zz]) => rbox(6.2, 2.5, 2.5, .15, new THREE.MeshStandardMaterial({map: cor(c), roughness: .55, metalness: .3}), x, b, zz + dd, g).position.z = -dd / 2 + 2.2 + (zz === -dd / 2 - 1.6 ? 0 : 2.7));
+    return b + 4.4 + dd * .36 / 2 + .6; },
+  bot(z, g, b) { const R0 = 5.2, F = 5, FH = 2.5;   // 카봇 센터: 층마다 흰 바닥판 + 유리 · 세로 핀 · 보라 빛 띠 · 유리 돔 · 안테나(2026-12-21 개선)
+    for (let i = 0; i < F; i++) { cyl(R0 + .25, R0 + .25, .32, mat('#F8FAFC', {roughness: .4}), 0, b + i * FH, 0, g, 56); cyl(R0 - .2, R0 - .2, FH - .32, glass('#C4B5FD', .55), 0, b + i * FH + .32, 0, g, 56);
+      const lt = new THREE.Mesh(new THREE.TorusGeometry(R0 - .1, .05, 6, 64), new THREE.MeshStandardMaterial({color: '#C4B5FD', emissive: '#8B5CF6', emissiveIntensity: 1.2})); lt.rotation.x = Math.PI / 2; lt.position.set(0, b + i * FH + .38, 0); g.add(lt); }
+    const fin = mat('#7E5FE6', {roughness: .35, metalness: .3});
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, f = box(.14, F * FH, .55, fin, Math.cos(a) * (R0 + .05), b, Math.sin(a) * (R0 + .05), g); f.rotation.y = -a; }
+    cyl(R0 + .5, R0 + .3, .5, mat('#F8FAFC', {roughness: .4}), 0, b + F * FH, 0, g, 56);
+    const dm = shadowy(new THREE.Mesh(new THREE.SphereGeometry(R0 - .6, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2), glass('#EDE9FE', .7))); dm.scale.y = .55; dm.position.set(0, b + F * FH + .5, 0); g.add(dm);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(R0 + .55, .1, 8, 80), new THREE.MeshStandardMaterial({color: '#DDD6FE', emissive: '#8B5CF6', emissiveIntensity: 1.6})); band.rotation.x = Math.PI / 2; band.position.y = b + F * FH + .5; g.add(band);
+    cyl(.12, .18, 4, mat('#6D5BD0', {metalness: .5}), 0, b + F * FH + 2.6, 0, g, 12);
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(1.1, 24, 12, 0, Math.PI * 2, 0, 1), mat('#F5F3FF', {side: THREE.DoubleSide})); dish.position.set(0, b + F * FH + 5.4, 0); dish.rotation.x = Math.PI; g.add(dish); SPIN.push({o: dish, s: .01});
+    rbox(5, .25, 2.4, .5, mat('#7E5FE6'), 0, .35 + HR * .55, R0 + 1.6, g);
+    return b + F * FH + 6.5; },
   pred(z, g, b) { const w = z.w * U, d = z.d * U;
     box(w, 4.6, d, facade('#9EC5F5', '#E6F0FF', 10, 3), 0, b, 0, g);
     [[0, 2.6], [1, 4.4], [2, 6.2]].forEach(([k, h]) => box(2.8, h, 2.8, mat('#FBBF24', {roughness: .45}), -w / 2 + 4 + k * 4.4, b + 4.6, 0, g));
     return b + 11; },
-  sup(z, g, b) { const w = z.w * U, d = z.d * U;
-    box(w, 3.4, d, facade('#F4F6FA', '#C4B5FD', 10, 2), 0, b, 0, g);
-    for (let i = 0; i < 4; i++) { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(d / 4, 0); sh.lineTo(d / 4, 2.2); sh.closePath();
-      const p = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: w, bevelEnabled: false}), [mat('#E9D5FF'), mat('#A855F7', {roughness: .3})]));
-      p.rotation.y = -Math.PI / 2; p.position.set(w / 2, b + 3.4, -d / 2 + i * d / 4); g.add(p); }
-    return b + 5.8; },
+  sup(z, g, b) { const w = z.w * U, d = z.d * U;   // 출품 구조 분석소: 연구동 + 북향 톱니 지붕(유리면 · 흰 틀) + 유리 아트리움 + 보라 세로 핀(2026-12-21 개선)
+    box(w - .6, 3.6, d - .6, facade('#F4F6FA', '#B9A8F5', 10, 2), 0, b, 0, g);
+    const WH = mat('#FFFFFF', {roughness: .45}), GL = glass('#D8CCFF', .75), n = 4, tw = (d - .6) / n;
+    for (let i = 0; i < n; i++) { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(tw, 0); sh.lineTo(tw, 2.4); sh.lineTo(tw - .25, 2.4); sh.closePath();
+      const p = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: w - .8, bevelEnabled: false}), [WH, WH])); p.rotation.y = -Math.PI / 2; p.position.set((w - .8) / 2, b + 3.6, -(d - .6) / 2 + i * tw); g.add(p);
+      const gz = -(d - .6) / 2 + i * tw; box(w - 1.2, 2.2, .06, GL, 0, b + 3.65, gz + tw + .05, g);
+      for (let m = -3; m <= 3; m++) box(.09, 2.3, .09, WH, m * (w - 1.2) / 7, b + 3.6, gz + tw + .1, g); }
+    const at = shadowy(new THREE.Mesh(rgeo(5.4, 5.6, 5.4, .4), glass('#E9D5FF', .55))); at.position.set(-w / 2 + 3.6, b, d / 2 - 3.6); g.add(at);
+    const ed = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(5.4, 5.6, 5.4)), new THREE.LineBasicMaterial({color: '#FFFFFF'})); ed.position.set(-w / 2 + 3.6, b + 2.8, d / 2 - 3.6); g.add(ed);
+    const fn = mat('#9333EA', {roughness: .35, metalness: .3}); for (let k = 0; k < 9; k++) box(.16, 3.4, .5, fn, -w / 2 + 7.5 + k * ((w - 9) / 8), b + .1, d / 2 - .05, g);
+    return b + 6.4; },
   kai(z, g) { const w = z.w * U, d = z.d * U;
     box(w, .25, d, mat('#E5E9F0'), 0, .35, 0, g);
     box(7.4, 6, d - 3, facade('#FDE8E8', '#FCA5A5', 6, 4), w / 2 - 4.5, .35, 0, g);
@@ -344,7 +362,7 @@ function placeLabels() { const w = R.domElement.clientWidth, h = R.domElement.cl
   const L = [];
   for (const k in LB3) { const el = window.LBEL && window.LBEL[k]; if (!el) continue; V.copy(LB3[k]).project(CAM);
     if (!(V.z < 1) || el.offsetParent === null && el.style.display !== 'none') { el.style.display = V.z < 1 ? '' : 'none'; if (!(V.z < 1)) continue; }
-    el.style.display = ''; const ew = el.offsetWidth, eh = el.offsetHeight; const px = (V.x * .5 + .5) * w, py = (-V.y * .5 + .5) * h; if (px < -20 || px > w + 20 || py < 0 || py > h + 30) { el.style.visibility = 'hidden'; continue; } L.push({el, x: px, y: py, ew, eh}); }
+    el.style.display = ''; if (!el._w || el._t !== el.textContent) { el._w = el.offsetWidth; el._h = el.offsetHeight; el._t = el.textContent; } const ew = el._w, eh = el._h; const px = (V.x * .5 + .5) * w, py = (-V.y * .5 + .5) * h; if (px < -20 || px > w + 20 || py < 0 || py > h + 30) { el.style.visibility = 'hidden'; continue; } L.push({el, x: px, y: py, ew, eh}); }
   L.sort((a, b) => b.y - a.y); const put = [];
   const hit = (x, y, o) => { const l = x - o.ew / 2, t = y - o.eh - 8, r = x + o.ew / 2, b = y; return put.concat(SB).find(q => l < q.r && r > q.l && t < q.b && b > q.t); };
   L.forEach(o => { let x = Math.min(Math.max(o.x, o.ew / 2 + 6), w - o.ew / 2 - 6), y = o.y, n = 0, q;
@@ -410,7 +428,10 @@ function tick(now) {
   }
   if (FLY.on) { const u = Math.min(1, (performance.now() - FLY.t0) / 700), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
     CAM.position.lerpVectors(FLY.p0, FLY.p1, e); OC.target.lerpVectors(FLY.g0, FLY.g1, e); if (u >= 1) FLY.on = false; }
-  OC.update(); R.render(S, CAM); placeLabels(); requestAnimationFrame(tick);
+  OC.update(); if ((SHF++ & 1) === 0) R.shadowMap.needsUpdate = true; R.render(S, CAM); if ((SHF & 1) === 0 || FLY.on) placeLabels(); requestAnimationFrame(tick);
 }
+{ const MOV = new Set(); BOTS.forEach(o => MOV.add(o.r)); DRONES.forEach(o => { MOV.add(o.g); MOV.add(o.sc); }); CARS.forEach(o => MOV.add(o.g)); SPIN.forEach(o => MOV.add(o.o)); MOV.add(CMDO.MV); MOV.add(CMDO.beam); if (window.__beacon) MOV.add(window.__beacon);
+  const fr = o => { if (MOV.has(o)) return; o.updateMatrix(); o.matrixAutoUpdate = false; o.children.forEach(fr); }; S.children.forEach(fr); S.updateMatrixWorld(true); }   // 2026-12-21 끊김 줄이기
+R.shadowMap.autoUpdate = false; let SHF = 0;
 requestAnimationFrame(tick);
 window.__ready3d = true;
