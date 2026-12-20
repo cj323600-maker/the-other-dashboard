@@ -118,7 +118,7 @@ for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by 
     flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: park, roughness: .9}), cx, .37, cz);
     const C = ['#F1F5F9', '#334155', '#CBD5E1', '#94A3B8', '#DC2626', '#2563EB'];
     for (let r = 0; r < 2; r++) for (let c = 0; c < 8; c++) if ((r * 3 + c + hs) % 4 !== 0) { const car = makeCar(c % 3 ? 'sedan' : 'suv', C[(r + c + hs) % C.length]); car.scale.setScalar(.95); car.rotation.y = Math.PI / 2 * (r ? -1 : 1); car.position.set(cx - 9.6 + c * 2.75, .37, cz - 9.6 + 2.6 + r * 11.7); S.add(car); }
-  } else if (hs % 5 === 0) {                                        // 높은 빌딩(2026-12-20 사용자 지시): 층이 꺾이는 유리 타워 + 첨탑
+  } else if (false) {                                        // 높은 빌딩(2026-12-20 사용자 지시): 층이 꺾이는 유리 타워 + 첨탑
     flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz);
     const TW = [['#E3E6EA', '#8E9BAB'], ['#E8EAED', '#97A3B1'], ['#DEE2E6', '#8592A3']][hs % 3], fl = 14 + hs % 9, w = 10 + hs % 3;
     const h1 = fl * .6 * 1.7, h2 = fl * .3 * 1.7, h3 = fl * .15 * 1.7;
@@ -127,7 +127,7 @@ for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by 
     flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz);
     const [bc, wc] = BGC[hs % BGC.length], fl = 2 + hs % 4, h = fl * 1.7, w = 9 + hs % 3 * 2.2, d = w * .85;
     box(w, h, d, mat(bc, {roughness: .6}), cx - 3, .4, cz - 3);   // 비활성 건물은 모양만(창 · 층 띠 · 옥상 설비 없음)
-    if (hs % 3 === 0) { const w2 = 6, h2 = (fl + 3) * 1.7; box(w2, h2, w2, mat('#DCE3EC', {roughness: .6}), cx + 6, .4, cz + 6); }
+    if (hs % 3 === 0) { const w2 = 6, h2 = (fl + 1) * 1.7; box(w2, h2, w2, mat('#DCE3EC', {roughness: .6}), cx + 6, .4, cz + 6); }
   }
 }
 // 공원 · 호수: 둥근 잔디 언덕 · 구불구불한 호숫가 · 산책길 · 작은 섬
@@ -252,7 +252,8 @@ const DRAW = {
 };
 Z.forEach(z => {
   const g = new THREE.Group(); g.position.set((z.x + z.w / 2) * U, 0, (z.y + z.d / 2) * U); g.userData.k = z.k; S.add(g);
-  rbox(z.w * U + 6, .7, z.d * U + 6, 2, mat(z.ac, {emissive: z.ac, emissiveIntensity: .35, roughness: .5}), 0, .05, 0, g);   // 활성 구역 표시(2026-12-21 사용자 지시: 쉬는 배경 건물과 구분)
+  { const W2 = z.w * U + 2, D2 = z.d * U + 2, t = .55, M = mat(z.ac, {emissive: z.ac, emissiveIntensity: .25, roughness: .5});   // 활성 구역 표시: 받침판 둘레 구역 색 테두리(2026-12-21 사용자 지시 '틀이 안 맞고 촌스럽다' → 받침판에 딱 맞춘 얇은 띠)
+    box(W2 + 2 * t, .42, t, M, 0, 0, -D2 / 2 - t / 2, g); box(W2 + 2 * t, .42, t, M, 0, 0, D2 / 2 + t / 2, g); box(t, .42, D2, M, -W2 / 2 - t / 2, 0, 0, g); box(t, .42, D2, M, W2 / 2 + t / 2, 0, 0, g); }
   box(z.w * U + 2, .35, z.d * U + 2, mat('#FFFFFF', {roughness: .7}), 0, 0, 0, g);           // 받침판
   let b = .35; if (OFF.includes(z.k)) { office(z, g); b = .35 + HR + .45; }
   const top = DRAW[z.k](z, g, b); g.traverse(o => { if (o.isMesh) o.userData.k = z.k; }); PICK.push(g);
