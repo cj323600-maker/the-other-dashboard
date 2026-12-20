@@ -1901,6 +1901,7 @@
     if (/공매/.test(q0) && /유찰/.test(q0) && /남|현재|지금|그대로/.test(q0) && !/회차|월/.test(q0)) q0 = '공매 회원 매칭 공매 유찰 차량';   // 2026-12-16: 남은 공매 유찰 차 = 공매 회원 매칭 대상(반출 차 제외)
     if (/공매\s*(?:회원\s*)?매칭/.test(q0)) { try { var pd = docOf('매칭테이블 공매 회원 매칭'); if (pd) { var pl = pd.text.split('\n').filter(function (l) { return /유찰|리스트|겹침|전체/.test(l) && l.length < 120; }).slice(0, 8); return kp('매칭테이블 공매 회원 매칭', []) .replace(/^/, '') + '<ul class="cbl">' + pl.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' + src('매칭테이블 공매 회원 매칭 화면'); } } catch (e) {} }
     try { var bq0 = String(q0 || '').trim(); if (BASQ.test(bq0) && ST.ctx && ST.ctx.q && bq0.length <= 24) return basis(ST.ctx.q); } catch (e) {}   // 2026-12-16: '근거는'이 일상 대화 답보다 먼저
+    q0 = String(q0 || '').replace(/^\s*(?:주말인데|고객\s*통화\s*끝나고)\s*/, '').replace(/\s*(?:메일에\s*(?:쓸게|넣을게|붙일게)(?:요)?|주말이라\s*짧게)\s*[?？.!]*\s*$/, '') || q0;   // 2026-12-20: 앞말 '주말인데 · 고객 통화 끝나고', 끝말 '메일에 쓸게 · 주말이라 짧게'
     try { var cs0 = casual(String(q0 || ''), true); if (cs0) return cs0; } catch (e) {}   // 2026-12-15: 분류가 분명한 일상 대화(원문 기준)
     var LA = KB && ansLong(String(q0 || '')); if (LA) return LA;
     try { q0 = despace(String(q0 || '')); } catch (e) {}
