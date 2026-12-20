@@ -19,7 +19,7 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#F2F4F8;
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px}
 .scene{position:relative;background:radial-gradient(120% 90% at 50% 20%,#FFFFFF 0,#EEF2F8 60%,#E5EAF2 100%);border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 1px #E3E8F0}
 .scene svg{display:block;width:100%;height:auto;max-height:calc(100vh - 330px);min-height:420px}
-.zg{cursor:pointer}.zg:hover .lb rect{stroke:#3B6CF6}.zg.on .lb rect{stroke:#3B6CF6;stroke-width:2}
+.zg{cursor:pointer}.lb:hover rect{stroke:#3B6CF6}.lb.on rect{stroke:#3B6CF6;stroke-width:2}
 .side{display:flex;flex-direction:column;gap:12px}
 .card{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06)}
 .card h3{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
@@ -37,6 +37,10 @@ body{font-family:"Pretendard Variable",Pretendard,sans-serif;background:#F2F4F8;
 .st i{display:grid;place-items:center;margin:0 auto 6px;width:32px;height:32px;border-radius:50%;background:#E1E5EC;font-style:normal;font-weight:800;color:#fff}
 .st.ok2 i{background:#3B6CF6}.st.now i{background:#fff;border:3px solid #3B6CF6;color:#3B6CF6;box-shadow:0 0 0 6px rgba(59,108,246,.14)}
 .st b{display:block;color:#1B2433}
+.pf{display:flex;gap:10px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed #E1E6EE}.av{width:44px;height:52px;border-radius:12px;display:grid;place-items:center}.pf b{display:block;font-size:15px}.pf small{color:#4A5568;font-size:12.5px}
+.rl{margin-top:8px;font-size:13px}.rl span{display:inline-block;min-width:44px;font-weight:800;color:#4A5568;margin-right:6px}
+.ab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;margin-top:6px;font-size:13px}.ab span{color:#4A5568}.ab i{grid-column:1/-1;height:7px;border-radius:4px;background:#EEF1F6;overflow:hidden}.ab u{display:block;height:100%;background:linear-gradient(90deg,#3B6CF6,#7E5FE6);border-radius:4px}
+.glow{animation:gl 3s infinite}@keyframes gl{50%{opacity:.4}}
 .lbl{font:700 13px "Pretendard Variable",sans-serif}.lbs{font:600 12.5px "Pretendard Variable",sans-serif}
 .zl{display:none}
 @media(max-width:1180px){.grid{grid-template-columns:minmax(0,1fr)}.kps{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -78,7 +82,15 @@ function tree(x,y){const [a,b]=P(x,y);el('ellipse',{cx:a,cy:b,rx:9,ry:4,fill:'rg
 el('ellipse',{cx:ox,cy:oy+310*SC,rx:620*.866*SC*1.12,ry:620*.5*SC*1.12,fill:'rgba(40,70,120,.05)'});
 face([P(0,0),P(620,0),P(620,620),P(0,620)],'#F7F9FC',S,{stroke:'#E1E6EE'});
 face([P(0,282),P(620,282),P(620,338),P(0,338)],'#E3E8F0');face([P(282,0),P(338,0),P(338,620),P(282,620)],'#E3E8F0');
-for(let i=12;i<620;i+=36){if(i>270&&i<350)continue;face([P(i,309),P(i+16,309),P(i+16,311),P(i,311)],'#fff');face([P(309,i),P(311,i),P(311,i+16),P(309,i+16)],'#fff')}
+[[0,0],[338,0],[0,338],[338,338]].forEach(([x,y])=>face([P(x+6,y+6),P(x+276,y+6),P(x+276,y+276),P(x+6,y+276)],'#EAF5EE'));   // 잔디 구역
+[[0,274,620,8],[0,338,620,8],[274,0,8,620],[338,0,8,620]].forEach(([x,y,w,d])=>face([P(x,y),P(x+w,y),P(x+w,y+d),P(x,y+d)],'#FFFFFF'));   // 보도
+for(let i=12;i<620;i+=36){if(i>262&&i<350)continue;face([P(i,309),P(i+16,309),P(i+16,311),P(i,311)],'#fff');face([P(309,i),P(311,i),P(311,i+16),P(309,i+16)],'#fff')}
+for(let k=0;k<6;k++){const o=288+k*9;face([P(o,262),P(o+5,262),P(o+5,274),P(o,274)],'#fff');face([P(o,346),P(o+5,346),P(o+5,358),P(o,358)],'#fff');face([P(262,o),P(274,o),P(274,o+5),P(262,o+5)],'#fff');face([P(346,o),P(358,o),P(358,o+5),P(346,o+5)],'#fff')}   // 횡단보도
+// 연못
+{const [cx,cy]=P(565,560);el('ellipse',{cx,cy,rx:46,ry:22,fill:'#BFE3F5',stroke:'#9CCFE8'});el('ellipse',{cx:cx-10,cy:cy-4,rx:14,ry:5,fill:'rgba(255,255,255,.6)'})}
+// 꽃밭
+[[20,250],[250,250],[360,250],[600,320],[20,600],[250,360]].forEach(([x,y],i)=>{const [a,b]=P(x,y);el('ellipse',{cx:a,cy:b,rx:14,ry:6,fill:'#DDEFE3'});['#FF8FA3','#FFC857','#9B8CFF','#FF8FA3'].forEach((c,j)=>el('circle',{cx:a-8+j*5.5,cy:b-1-(j%2)*2,r:2.4,fill:c}))});
+
 const Z=[
  {k:'rep',x:40,y:40,w:200,d:170,h:70,ac:'#3B6CF6',rows:2,n:'보고서동',s:'일간 · 주간 · 월간보고',href:'../#daily'},
  {k:'ana',x:380,y:110,w:160,d:140,h:56,ac:'#16A37A',rows:2,n:'분석동',s:'회원사 · 추이 · 출품 구조',href:'../#member'},
@@ -93,7 +105,14 @@ Z.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(z=>{const g=el('g',{class:'zg
  bldg(z.x,z.y,z.w,z.d,z.h,z.ac,g,z.rows);
  if(z.k=='chk'){const [ax,ay]=P(z.x+z.w/2,z.y+z.d/2,z.h);el('line',{x1:ax,y1:ay,x2:ax,y2:ay-26,stroke:'#475569','stroke-width':2},g);z.beacon=el('circle',{cx:ax,cy:ay-28,r:5,fill:'#1FA45A'},g)}
  g.addEventListener('click',()=>pick(z.k))});
-[[262,24],[600,250],[20,300],[262,600],[560,560],[360,600]].forEach(([x,y])=>tree(x,y));
+[[262,24],[600,250],[20,300],[262,600],[360,600],[20,20],[600,120],[130,262],[450,262],[620,460]].forEach(([x,y])=>tree(x,y));
+// 가로등(교차로 네 귀퉁이 · 길가)
+function lamp(x,y){const [a,b]=P(x,y);el('rect',{x:a-1,y:b-34,width:2,height:34,fill:'#94A3B8'});el('rect',{x:a-1,y:b-35,width:9,height:2,rx:1,fill:'#94A3B8'});el('circle',{cx:a+8,cy:b-33,r:3,fill:'#FFE08A'});el('circle',{cx:a+8,cy:b-33,r:9,fill:'rgba(255,224,138,.25)',class:'glow'})}
+[[270,270],[350,270],[270,350],[350,350],[120,270],[500,350],[270,120],[350,500]].forEach(([x,y])=>lamp(x,y));
+// 주차된 차
+function car(x,y,c){const g=el('g',{});slab(x,y,26,13,9,[c,c,c],g);face([P(x+6,y,9),P(x+18,y,9),P(x+18,y+13,9),P(x+6,y+13,9)],'rgba(255,255,255,.55)',g)}
+car(250,420,'#F87171');car(250,445,'#60A5FA');car(560,250,'#FBBF24');
+
 // 상태 점 + 이름표(맨 위에)
 const LB={};Z.forEach(z=>{const [tx,ty]=P(z.x+z.w/2,z.y+z.d/2,z.h+(z.k=='chk'?36:0));const g=el('g',{class:'lb',transform:`translate(${tx},${ty-46})`},ZG[z.k]);
  el('rect',{x:-86,y:-24,width:172,height:44,rx:12,fill:'#fff',stroke:'#E1E6EE'},g);
@@ -103,12 +122,48 @@ const LB={};Z.forEach(z=>{const [tx,ty]=P(z.x+z.w/2,z.y+z.d/2,z.h+(z.k=='chk'?36
 // 길 위 점검 차(지금 도는 작업)
 const VAN=[];function van(col,axis,t0){const g=el('g',{});slab(0,0,34,16,14,[col,col,col],g);face([P(0,0,14),P(10,0,14),P(10,16,14),P(0,16,14)],'rgba(255,255,255,.35)',g);VAN.push({g,axis,t:t0});}
 van('#7E5FE6','x',.1);van('#3B6CF6','y',.6);
+// 2026-12-20 사용자 지시: 일하며 움직이는 로봇(구역 둘레를 돌며 상자를 나르고, 서면 작업 불빛이 깜박임)
+const BOT=[],RBI0={rep:'리포트봇 · 보고서 책임매니저',ana:'애널리스트봇 · 분석 책임매니저',mt:'매칭봇 · 재고 매칭 매니저',bot:'카봇 · 질의응답 책임매니저',chk:'감시봇 · 점검 책임매니저'};
+function robot(z,col,t0,box){const g=el('g',{class:'rb'});
+ el('ellipse',{cx:0,cy:2,rx:9,ry:4,fill:'rgba(20,40,80,.16)'},g);
+ const b=el('g',{},g);
+ el('rect',{x:-7,y:-20,width:14,height:16,rx:5,fill:'#fff',stroke:'#C9D2E0'},b);
+ el('rect',{x:-5,y:-14,width:10,height:3,rx:1.5,fill:col,opacity:.85},b);
+ el('rect',{x:-6,y:-31,width:12,height:10,rx:4,fill:'#fff',stroke:'#C9D2E0'},b);
+ const eye=el('rect',{x:-4,y:-28,width:8,height:3,rx:1.5,fill:col},b);
+ el('line',{x1:0,y1:-31,x2:0,y2:-36,stroke:'#9AA6B8','stroke-width':1.5},b);
+ const tip=el('circle',{cx:0,cy:-37,r:2,fill:col},b);
+ const arm=el('rect',{x:6,y:-18,width:7,height:3,rx:1.5,fill:'#C9D2E0'},b);
+ let cargo=null;if(box)cargo=el('rect',{x:-8,y:-27,width:16,height:9,rx:2,fill:'#D9A66A',stroke:'#B9844A'},b);
+ if(cargo){b.insertBefore(cargo,b.children[3])}
+ g.style.cursor='pointer';g.addEventListener('click',()=>pick(z.k));el('title',{},g).textContent=RBI0[z.k];
+ BOT.push({g,b,eye,tip,arm,z,t:t0,sp:.0009+Math.random()*.0006,col})}
+function along(z,t){const m=14,x0=z.x-m,y0=z.y-m,w=z.w+2*m,d=z.d+2*m,L=w+d;let u=(t<.5?t*2:2-t*2)*L;   // 앞쪽 두 변만 오감(건물 뒤로 가려지지 않게)
+ if(u<w)return[x0+u,y0+d];u-=w;return[x0+w,y0+d-u]}
+Z.forEach((z,i)=>{if(z.k=='chk')return;robot(z,z.ac,.1+i*.17,true);robot(z,z.ac,.55+i*.11,false)});
+robot(Z[4],'#1FA45A',.3,false);
+// 이름표는 맨 위 층(로봇 · 차가 가리지 않게), 누르면 그 구역 선택
+const TOP=el('g',{});Z.forEach(z=>{const l=ZG[z.k].querySelector('.lb');TOP.appendChild(l);l.style.cursor='pointer';l.addEventListener('click',()=>pick(z.k))});
+
 (function tick(){VAN.forEach(o=>{o.t=(o.t+.0012)%1;const v=o.t*640-20;const [px,py]=o.axis=='x'?P(v,292):P(292,v);const [bx,by]=P(0,0);o.g.setAttribute('transform',`translate(${px-bx},${py-by})`)});
+ const now=Date.now();BOT.forEach((o,i)=>{const cyc=(now/1000+i*1.7)%8,stop=cyc>5.6;if(!stop)o.t=(o.t+o.sp)%1;
+  const [x,y]=along(o.z,o.t);const [px,py]=P(x,y,6);o.g.setAttribute('transform',`translate(${px},${py})`);
+  const bob=stop?0:Math.abs(Math.sin(now/140+i))*2;o.b.setAttribute('transform',`translate(0,${-bob})`);
+  o.arm.setAttribute('transform',stop?`rotate(${Math.sin(now/90+i)*35} 6 -16)`:'');
+  o.tip.setAttribute('opacity',stop?(Math.sin(now/120)>0?1:.25):.9);o.eye.setAttribute('fill',stop?'#FFB020':o.col)});
  const b=Z[4].beacon;if(b)b.setAttribute('r',4+Math.abs(Math.sin(Date.now()/500))*2.5);
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(tick)})();
-let D={},CUR='rep';const ST={ok:['정상','t-ok','#1FA45A'],run:['점검 중','t-run','#3B6CF6'],wait:['원천 대기','t-wait','#E8962C'],bad:['오류 있음','t-bad','#C42B1C']};
-function pick(k){CUR=k;Object.entries(ZG).forEach(([kk,g])=>g.classList.toggle('on',kk==k));const z=Z.find(q=>q.k==k),d=D[k]||{};
- $('#det').innerHTML=`<h3><i style="background:${z.ac}"></i>${z.n}</h3><span class="tag ${ST[d.st||'ok'][1]}">${d.tag||ST[d.st||'ok'][0]}</span><div class="rows">${(d.rows||[]).map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div><a class="open" href="${z.href}" target="_top">화면 열기</a>`}
+let D={},CUR='rep',RB={};
+const RBI={rep:['리포트봇','보고서 책임매니저','일간 · 주간 · 월간보고 생성 · 게시'],ana:['애널리스트봇','분석 책임매니저','회원사 분석 · 추이 · 출품 구조 · 예측 산식'],
+ mt:['매칭봇','재고 매칭 매니저','유찰 재고 판정 · 회원사 매칭 · 요청 리스트'],bot:['카봇','질의응답 책임매니저','ERP 질문 답변 · 2시간마다 자가 점검'],chk:['감시봇','점검 책임매니저','숫자 · 화면 · 접속 · AI 점검, 오류 즉시 수정']};
+const bar=(n,v,t)=>`<div class="ab"><span>${n}</span><b>${t}</b>${v==null?'':`<i><u style="width:${Math.max(2,Math.min(100,v))}%"></u></i>`}</div>`;   /* 비율 능력치만 막대, 개수는 숫자만 */const ST={ok:['정상','t-ok','#1FA45A'],run:['점검 중','t-run','#3B6CF6'],wait:['원천 대기','t-wait','#E8962C'],bad:['오류 있음','t-bad','#C42B1C']};
+function pick(k){CUR=k;Object.entries(LB).forEach(([kk,o])=>o.dot.parentNode.classList.toggle('on',kk==k));const z=Z.find(q=>q.k==k),d=D[k]||{};
+ const r=RBI[k];
+ $('#det').innerHTML=`<h3><i style="background:${z.ac}"></i>${z.n}</h3><span class="tag ${ST[d.st||'ok'][1]}">${d.tag||ST[d.st||'ok'][0]}</span><div class="rows">${(d.rows||[]).map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+ <div class="pf"><div class="av" style="background:${z.ac}"><svg viewBox="-12 -40 24 44" width="30" height="44"><rect x="-7" y="-20" width="14" height="16" rx="5" fill="#fff"/><rect x="-6" y="-31" width="12" height="10" rx="4" fill="#fff"/><rect x="-4" y="-28" width="8" height="3" rx="1.5" fill="${z.ac}"/><line x1="0" y1="-31" x2="0" y2="-36" stroke="#fff" stroke-width="1.5"/></svg></div>
+ <div><b>${r[0]}</b><small>${r[1]} · 근무 로봇 ${BOT.filter(o=>o.z.k==k).length}대</small></div></div>
+ <div class="rl"><span>담당</span>${r[2]}</div><div class="rl"><span>능력치</span></div>${(RB[k]||[]).join('')}
+ <a class="open" href="${z.href}" target="_top">화면 열기</a>`}
 async function load(){
  const [s,c,l,h,a]=await Promise.all([J('status.json'),J('../check/latest.json'),J('../check/layout.json'),J('../track/health.json'),J('../check/ai.json')]);if(!s)return;
  const cb=c?.c?.bad||0,lb=l?.latest?.c?.bad||0,hb=h?.bad||0,ab=a?.latest?.bad||0,err=cb+lb+hb+ab,N=s.next,T=s.target,pr=s.pred;
@@ -125,6 +180,12 @@ async function load(){
   mt:{st:'ok',tag:'최근 회차 반영',rows:[['현재 유찰 재고',s.stock+'대'],['기본 기간','최근 8개 회차']]},
   bot:{st:ab?'bad':'ok',tag:ab?'AI 점검 실패 '+a.latest.fail+'개':'AI 점검 통과',rows:[['판 번호',s.bot.ver],['점검 질문',a?.latest?f(a.latest.total)+'개':'-'],['업무 질문 목표',f(s.goal)+'개']]},
   chk:{st:err?'bad':'ok',rows:[['숫자 대조',cb+'건'],['화면 규격',lb+'건'],['접속 기록',hb+'건'],['AI 점검',ab+'건'],['예측 할 일',pr.todo+'건']]}};
+ const pw=x=>Math.round(x*10)/10,acc=a?.latest?100-a.latest.fail/a.latest.total*100:100,nz=[cb,lb,hb,ab].filter(x=>x>0).length;
+ RB={rep:[bar('숫자 대조 정확도',cb?90:100,cb?'불일치 '+cb+'건':'불일치 0건'),bar('화면 규격',lb?90:100,lb?'이상 '+lb+'건':'이상 0건'),bar('게시 보고서',null,'3종 운영')],
+  ana:[bar('낙찰 예측 정확도',100-pr.win.e4,pw(100-pr.win.e4)+'%'),bar('매출이익 예측 정확도',100-pr.gp.e4,pw(100-pr.gp.e4)+'%'),bar('3% 안 회차',pr.win.in4/pr.win.n4*100,pr.win.in4+' / '+pr.win.n4+'회')],
+  mt:[bar('관리 유찰 재고',null,s.stock+'대'),bar('기본 기간',null,'최근 8개 회차')],
+  bot:[bar('점검 정답률',acc,(Math.floor(acc*100)/100).toFixed(2)+'%'),bar('점검 질문 수',null,a?.latest?f(a.latest.total)+'개':'-'),bar('업무 질문 목표',null,f(s.goal)+'개')],
+  chk:[bar('점검 통과',(4-nz)/4*100,(4-nz)+' / 4종'),bar('자동 점검 주기',null,'10분마다'),bar('오류 즉시 수정',null,'매시 40분')]};
  Object.entries(D).forEach(([k,d])=>{LB[k].dot.setAttribute('fill',ST[d.st][2])});
  LB.mt.s2.textContent='유찰 재고 '+s.stock+'대';LB.bot.s2.textContent='판 '+s.bot.ver+' · 실패 '+(ab?a.latest.fail:0);LB.chk.s2.textContent='오류 '+err+'건';
  $('#zl').innerHTML='<h3>구역 상태</h3>'+Z.map(z=>`<div onclick="pick('${z.k}')"><i style="background:${z.ac}"></i><span>${z.n} · ${LB[z.k].s2.textContent}</span><em class="tag ${ST[D[z.k].st][1]}" style="margin:0;font-style:normal">${ST[D[z.k].st][0]}</em></div>`).join('');
