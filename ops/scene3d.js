@@ -101,6 +101,9 @@ const ZB = new Set(Z.map(z => Math.floor((z.x + 20) / 338) * 338 + ',' + Math.fl
 const BGC = [['#ECEDEF', '#AEB7C2'], ['#E6E8EB', '#A3AEBB'], ['#E1E4E8', '#99A5B3'], ['#EEEDEB', '#B3BBC5'], ['#E4E5E9', '#A7B0BD']];
 const PARKS = [{bx: [-1014, -676], by: [-1014, -676, -338]}, {bx: [-1352, -1014, -676], by: [676, 1014, 1352]}];   // 2026-12-21 사용자 지시: 네모난 땅 대신 공원 · 호수
 const inPark = (bx, by) => PARKS.some(q => q.bx.includes(bx) && q.by.includes(by));
+const GRASS2 = new THREE.MeshStandardMaterial({map: grass, roughness: .95}), WATER = new THREE.MeshStandardMaterial({color: '#6FB7E0', roughness: .06, metalness: .25}), SAND = mat('#E9DFC9', {roughness: .9}), PATH = mat('#EDE6D8', {roughness: .85});
+const PSTRIPE = new THREE.MeshStandardMaterial({color: '#7FB069', roughness: 1, transparent: true, opacity: .18, depthWrite: false}), WATER2 = mat('#3E8FC4', {roughness: .05, metalness: .3}),
+  FLOW = [mat('#F2A7C3', {roughness: .9}), mat('#F7D26B', {roughness: .9}), mat('#C7A3E6', {roughness: .9})], PT = [], PB = [];
 for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by += 338) {
   if (inPark(bx, by)) continue;
   const used = ZB.has(bx + ',' + by), cmd = bx === CMD.bx && by === CMD.by, cx = (bx + 138) * U, cz = (by + 138) * U, hs = Math.abs(bx * 7 + by * 13 + 5);
@@ -113,8 +116,15 @@ for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by 
     rbox(26.6, .12, 26.6, 1.6, new THREE.MeshStandardMaterial({map: grass, roughness: .95}), cx, .3, cz).castShadow = false;   // 블록 전체 잔디(2026-12-21 사용자 지적 "네모 위 잔디가 이상")
     const FS = (sh, m, y) => { const o = new THREE.Mesh(new THREE.ShapeGeometry(sh, 4), m); o.rotation.x = -Math.PI / 2; o.position.y = y; o.receiveShadow = true; S.add(o); };
     const px = cx + (hs % 2 ? 3 : -3), pz = cz + (hs % 3 - 1) * 2.5;
-    FS(blob(px, pz, 5.6, 4.2, hs % 5 + 3), mat('#E9DFC9', {roughness: .9}), .44);
-    FS(blob(px, pz, 4.8, 3.5, hs % 5 + 3), new THREE.MeshStandardMaterial({color: '#6FB7E0', roughness: .06, metalness: .25}), .45);
+    // 2026-12-21 사용자 지시("이 디자인 어케 좀"): 잔디 줄무늬 · 연못 둘레 산책로 · 진입로 · 나무 · 벤치 · 꽃밭
+    for (let k = -2; k <= 2; k += 2) flat(4.4, 26.2, PSTRIPE, cx + k * 4.4, .37, cz);
+    const sd = hs % 5 + 3; FS(blob(px, pz, 8.2, 6.4, sd), PATH, .40); FS(blob(px, pz, 6.9, 5.2, sd), GRASS2, .41);
+    const ex = px < cx ? cx + 13.1 : cx - 13.1, ew = Math.abs(ex - px) - 7.6; flat(ew, 1.8, PATH, (ex + px + (px < cx ? 7.6 : -7.6)) / 2, .40, pz);
+    FS(blob(px, pz, 5.6, 4.2, sd), SAND, .44); FS(blob(px, pz, 4.8, 3.5, sd), WATER, .45); FS(blob(px + .4, pz - .2, 3.1, 2.1, sd + 2), WATER2, .46);
+    PB.push([(ex + px) / 2, pz + 1.6, 0], [(ex + px) / 2 + (px < cx ? 3 : -3), pz - 1.6, Math.PI]);
+    [[-11, -11], [11, -11], [-11, 11], [11, 11], [0, hs % 2 ? -11.5 : 11.5]].forEach(([ox, oz], j) => { const tx = cx + ox + ((hs >> j) % 3 - 1) * .8, tz = cz + oz;
+      if (Math.hypot((tx - px) / 9.6, (tz - pz) / 7.8) < 1) return; PT.push([tx, tz, .8 + ((hs >> (j + 2)) % 4) * .14, (hs + j) % 5]); });
+    FS(blob(cx + (px < cx ? 9 : -9), cz + (hs % 2 ? 9.5 : -9.5), 1.9, 1.3, sd), FLOW[hs % 3], .43);
   } else if (kind === 1) {                                          // 주차장
     flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: park, roughness: .9}), cx, .37, cz);
     const C = ['#F1F5F9', '#334155', '#CBD5E1', '#94A3B8', '#DC2626', '#2563EB'];
@@ -132,10 +142,21 @@ for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by 
   }
 }
 // 공원 · 호수: 둥근 잔디 언덕 · 구불구불한 호숫가 · 산책길 · 작은 섬
+// 공원 나무 · 벤치(인스턴스로 한 번에, 렉 방지)
+function parkProps() { if (!PT.length) return; const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V1 = new THREE.Vector3(), SC = new THREE.Vector3(), CL = new THREE.Color();
+  const tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(.22, .3, 1.8, 7), mat('#7A5A3A', {roughness: .9}), PT.length);
+  const cr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.6, 1), new THREE.MeshStandardMaterial({roughness: .85, flatShading: true}), PT.length * 2);
+  const TC = ['#5E9C4E', '#4F8A45', '#6BAF5A', '#7FB85E', '#5A8F6B'];
+  PT.forEach(([x, z, k, c], i) => { M4.compose(V1.set(x, .4 + .9 * k, z), Q.identity(), SC.set(k, k, k)); tr.setMatrixAt(i, M4);
+    M4.compose(V1.set(x, .4 + 2.6 * k, z), Q, SC.set(k, k * 1.05, k)); cr.setMatrixAt(i * 2, M4); cr.setColorAt(i * 2, CL.set(TC[c]));
+    M4.compose(V1.set(x + .5 * k, .4 + 3.5 * k, z - .3 * k), Q, SC.set(k * .7, k * .7, k * .7)); cr.setMatrixAt(i * 2 + 1, M4); cr.setColorAt(i * 2 + 1, CL.set(TC[(c + 2) % 5])); });
+  [tr, cr].forEach(o => { o.castShadow = true; o.receiveShadow = true; S.add(o); });
+  if (PB.length) { const bn = new THREE.InstancedMesh(new THREE.BoxGeometry(1.8, .28, .55), mat('#9C6B3E', {roughness: .8}), PB.length);
+    PB.forEach(([x, z, r], i) => { M4.compose(V1.set(x, .75, z), Q.setFromAxisAngle(V1.clone().set(0, 1, 0), r), SC.set(1, 1, 1)); bn.setMatrixAt(i, M4); }); bn.castShadow = true; S.add(bn); } }
 function blob(cx, cz, rx, rz, seed, n = 72) { const sh = new THREE.Shape(); for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, k = 1 + .07 * Math.sin(a * 3 + seed) + .05 * Math.sin(a * 5 + seed * 2) + .03 * Math.sin(a * 9 + seed * 3);
   const x = cx + Math.cos(a) * rx * k, z = cz + Math.sin(a) * rz * k; i ? sh.lineTo(x, -z) : sh.moveTo(x, -z); } return sh; }
 const flatShape = (sh, m, y) => { const o = new THREE.Mesh(new THREE.ShapeGeometry(sh, 4), m); o.rotation.x = -Math.PI / 2; o.position.y = y; o.receiveShadow = true; S.add(o); return o; };
-const GRASS2 = new THREE.MeshStandardMaterial({map: grass, roughness: .95}), WATER = new THREE.MeshStandardMaterial({color: '#6FB7E0', roughness: .06, metalness: .25}), SAND = mat('#E9DFC9', {roughness: .9}), PATH = mat('#EDE6D8', {roughness: .85});
+parkProps();
 PARKS.forEach((q, pi) => { const x0 = Math.min(...q.bx) * U, x1 = (Math.max(...q.bx) + 276) * U, z0 = Math.min(...q.by) * U, z1 = (Math.max(...q.by) + 276) * U, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, rx = (x1 - x0) / 2, rz = (z1 - z0) / 2;
   const curb = flatShape(blob(cx, cz, rx + 1.2, rz + 1.2, pi + 1), mat('#C7CED8', {roughness: .8}), .2); flatShape(blob(cx, cz, rx, rz, pi + 1), GRASS2, .32);
   const lx = cx + rx * (pi ? .12 : -.08), lz = cz + rz * (pi ? -.1 : .12), lrx = rx * .52, lrz = rz * .42;
