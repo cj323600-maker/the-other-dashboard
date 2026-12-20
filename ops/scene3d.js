@@ -20,8 +20,8 @@ const C0 = new THREE.Vector3(16, 0, 16);
 CAM.position.set(C0.x + 92, 92, C0.z + 92);
 const OC = new OrbitControls(CAM, R.domElement);
 OC.target.copy(C0); OC.enableDamping = true; OC.dampingFactor = .08; OC.maxPolarAngle = 1.25; OC.minPolarAngle = .35;
-OC.minDistance = 40; OC.maxDistance = 260; OC.screenSpacePanning = false;
-const HOME = {p: CAM.position.clone(), t: OC.target.clone()};
+OC.minDistance = 14; OC.maxDistance = 260; OC.zoomToCursor = true; OC.screenSpacePanning = false;
+const HOME = {p: CAM.position.clone(), t: OC.target.clone()}, HOME0 = CAM.position.clone();
 
 // 빛: 하늘 · 땅 반사 + 해(그림자)
 S.add(new THREE.HemisphereLight('#EAF2FF', '#B8C4D4', 1.35));
@@ -36,8 +36,34 @@ const MAT = {};
 const mat = (c, o = {}) => { const k = c + JSON.stringify(o); return MAT[k] || (MAT[k] = new THREE.MeshStandardMaterial(Object.assign({color: c, roughness: .62, metalness: .02}, o))); };
 const glass = (c = '#9EC5F5', op = .5) => mat(c, {roughness: .08, metalness: .25, transparent: true, opacity: op});
 const shadowy = m => { m.castShadow = true; m.receiveShadow = true; return m; };
-function box(w, h, d, m, x, y, z, p = S) { const o = shadowy(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)); o.position.set(x, y + h / 2, z); p.add(o); return o; }
+function box(w, h, d, m, x, y, z, p = S) { if (m && m.userData && m.userData.rows && w > 2.5 && d > 2.5 && !m.userData.plain) decorate(p, w, h, d, x, y, z, m.userData.rows, m.userData.base); const o = shadowy(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)); o.position.set(x, y + h / 2, z); p.add(o); return o; }
 function cyl(rt, rb, h, m, x, y, z, p = S, seg = 40) { const o = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m)); o.position.set(x, y + h / 2, z); p.add(o); return o; }
+// 모서리 둥근 판 · 상자(2026-12-20 사용자 지적 "네모나게 모델링돼 디테일이 떨어짐")
+const RG = {};
+function rgeo(w, h, d, r) { const k = [w, h, d, r].join(); if (RG[k]) return RG[k];
+  r = Math.max(.05, Math.min(r, w / 2 - .02, d / 2 - .02)); const s = new THREE.Shape(), x = -w / 2, y = -d / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + d - r); s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
+  s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  const bv = Math.min(.12, h * .22, r * .5);
+  const g = new THREE.ExtrudeGeometry(s, {depth: Math.max(.01, h - bv * 2), bevelEnabled: true, bevelThickness: bv, bevelSize: bv * .8, bevelSegments: 2, curveSegments: 6});
+  g.rotateX(-Math.PI / 2); g.translate(0, bv, 0); return RG[k] = g; }
+function rbox(w, h, d, r, m, x, y, z, p = S) { const o = shadowy(new THREE.Mesh(rgeo(w, h, d, r), m)); o.position.set(x, y, z); p.add(o); return o; }
+const TRIM = mat('#FFFFFF', {roughness: .55}), PLINTH = mat('#8C97A6', {roughness: .7}), ROOF = mat('#AEB8C5', {roughness: .9});
+function decorate(p, w, h, d, x, y, z, rows, base) {   // 층마다 띠, 네 모서리 둥근 기둥, 아래 기단, 위 처마 · 옥상 면
+  const fh = h / rows;
+  for (let i = 1; i < rows; i++) rbox(w + .24, .12, d + .24, .3, TRIM, x, y + i * fh - .06, z, p);
+  rbox(w + .42, .32, d + .42, .45, TRIM, x, y + h - .05, z, p);
+  rbox(w + .3, .34, d + .3, .4, PLINTH, x, y, z, p);
+  const cm = mat(base, {roughness: .5});
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => cyl(.26, .26, h, cm, x + a * w / 2, y, z + b * d / 2, p, 16));
+  rbox(Math.max(.3, w - .5), .05, Math.max(.3, d - .5), .3, ROOF, x, y + h + .27, z, p);
+}
+function roofKit(p, w, d, x, y, z, seed) {   // 옥상 공조기 · 환기통 · 물탱크
+  const eq = mat('#E2E8F0', {roughness: .5}), dk = mat('#94A3B8', {roughness: .6});
+  rbox(Math.min(2.4, w * .3), .9, Math.min(1.6, d * .25), .25, eq, x - w * .18, y, z - d * .15, p);
+  [0, 1].forEach(i => cyl(.32, .32, .5, dk, x + w * .12 + i * .9, y, z + d * .18, p, 14));
+  if (seed % 2) cyl(.7, .7, 1.2, eq, x + w * .22, y, z - d * .22, p, 20);
+}
 // 창문 결(캔버스 무늬) — 벽에 층과 창이 보이게
 const TEX = {};
 function winTex(base, win, cols, rows, frame = '#FFFFFF') {
@@ -45,31 +71,71 @@ function winTex(base, win, cols, rows, frame = '#FFFFFF') {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
   g.fillStyle = base; g.fillRect(0, 0, 256, 256);
   const cw = 256 / cols, rh = 256 / rows;
-  for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
-    g.fillStyle = win; g.fillRect(q * cw + cw * .12, r * rh + rh * .18, cw * .76, rh * .62);
-    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(q * cw + cw * .12, r * rh + rh * .18, cw * .76, rh * .12);
+  for (let r = 0; r < rows; r++) { g.fillStyle = 'rgba(15,23,42,.06)'; g.fillRect(0, r * rh + rh * .84, 256, rh * .16);
+   for (let q = 0; q < cols; q++) { const x0 = q * cw + cw * .1, y0 = r * rh + rh * .14, ww = cw * .8, hh = rh * .66;
+    g.fillStyle = 'rgba(15,23,42,.22)'; g.fillRect(x0 - 1, y0 - 1, ww + 2, hh + 3);
+    const gr = g.createLinearGradient(0, y0, 0, y0 + hh); gr.addColorStop(0, '#F5F9FF'); gr.addColorStop(.35, win); gr.addColorStop(1, win); g.fillStyle = gr; g.fillRect(x0, y0, ww, hh);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x0 + ww * .5 - .8, y0, 1.6, hh); g.fillRect(x0, y0 + hh * .55, ww, 1.4);
+    g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(x0, y0 + hh); g.lineTo(x0 + ww * .45, y0); g.lineTo(x0 + ww * .62, y0); g.lineTo(x0 + ww * .17, y0 + hh); g.fill(); }
   }
   g.strokeStyle = frame; g.lineWidth = 2; for (let r = 1; r < rows; r++) { g.beginPath(); g.moveTo(0, r * rh); g.lineTo(256, r * rh); g.stroke(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return TEX[k] = t;
 }
-const facade = (base, win, cols, rows) => new THREE.MeshStandardMaterial({map: winTex(base, win, cols, rows), roughness: .45, metalness: .05});
+const facade = (base, win, cols, rows) => { const m = new THREE.MeshStandardMaterial({map: winTex(base, win, cols, rows), roughness: .45, metalness: .05}); m.userData = {rows, base}; return m; };
 
-// 바닥 · 길 · 구획
-const G0 = shadowy(new THREE.Mesh(new THREE.PlaneGeometry(900, 900), mat('#C5CCD6', {roughness: .95})));
-G0.rotation.x = -Math.PI / 2; G0.position.set(C0.x, 0, C0.z); S.add(G0);
+// 바닥 · 길 · 구획(2026-12-20 사용자 지적 "바닥을 저렇게 통일해야 하나"): 아스팔트 길 · 연석과 보도 · 광장 포장 · 잔디 공원 · 주차장 · 물
+function cvTex(key, draw, rep = 1) { if (TEX[key]) return TEX[key]; const c = document.createElement('canvas'); c.width = c.height = 256; draw(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4; return TEX[key] = t; }
+const asph = cvTex('asph', g => { g.fillStyle = '#7C8491'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 2200; i++) { const v = 110 + Math.random() * 40 | 0; g.fillStyle = `rgba(${v},${v + 6},${v + 14},.35)`; g.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 1.5); } }, 60);
+const pave = cvTex('pave', g => { g.fillStyle = '#ECE6DB'; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(120,105,85,.22)'; g.lineWidth = 2;
+  for (let y = 0; y <= 256; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); for (let x = (y / 32 % 2) * 32; x <= 256; x += 64) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke(); } } }, 3);
+const walk = cvTex('walk', g => { g.fillStyle = '#D9DEE5'; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(80,90,105,.22)'; g.lineWidth = 2; for (let v = 0; v <= 256; v += 42) { g.beginPath(); g.moveTo(v, 0); g.lineTo(v, 256); g.stroke(); g.beginPath(); g.moveTo(0, v); g.lineTo(256, v); g.stroke(); } }, 4);
+const grass = cvTex('grass', g => { g.fillStyle = '#9CC77F'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 1600; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(70,130,60,.25)' : 'rgba(200,235,160,.25)'; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 3); }
+  g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 18; for (let x = -256; x < 256; x += 64) { g.beginPath(); g.moveTo(x, 256); g.lineTo(x + 256, 0); g.stroke(); } }, 2);
+const park = cvTex('park', g => { g.fillStyle = '#7F8794'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#F8FAFC'; g.lineWidth = 3;
+  for (let r = 0; r < 2; r++) { const y0 = 28 + r * 120; g.beginPath(); g.moveTo(14, y0 + 50); g.lineTo(242, y0 + 50); g.stroke(); for (let x = 14; x <= 242; x += 28.5) { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + 100); g.stroke(); } } }, 1);
+const flat = (w, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); o.rotation.x = -Math.PI / 2; o.position.set(x, y, z); o.receiveShadow = true; S.add(o); return o; };
+const G0 = flat(900, 900, new THREE.MeshStandardMaterial({map: asph, roughness: .92}), C0.x, 0, C0.z);
+const CMD = {bx: 99999, by: 99999}, CMDP = [31, 31];             // 총괄봇: 도시 한가운데 교차로 관제 광장
 const ZB = new Set(Z.map(z => Math.floor((z.x + 20) / 338) * 338 + ',' + Math.floor((z.y + 20) / 338) * 338));
+const BGC = [['#F3EEE6', '#8FB1D6'], ['#E9EDF2', '#7FA0C4'], ['#DDE5EE', '#5F86B5'], ['#F6F1EA', '#A7C0DA'], ['#E6E1F0', '#8D9FD0']];
 for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by += 338) {
-  const used = ZB.has(bx + ',' + by);
-  box(27.6, .35, 27.6, mat(used ? '#F7F9FC' : '#EEF2F7', {roughness: .9}), (bx + 138) * U, 0, (by + 138) * U);
-  box(26, .05, 26, mat(used ? '#EAF4EE' : '#E9EFF5', {roughness: .95}), (bx + 138) * U, .35, (by + 138) * U);
-  if (!used && Math.abs(bx * 7 + by * 13) % 3 !== 0) {             // 배경 건물(낮고 차분하게)
-    const h = 3 + Math.abs(bx * 3 + by) % 5 * 1.6, w = 7 + Math.abs(bx) % 3 * 2;
-    box(w, h, w * .9, facade('#F7F9FC', '#DCE6F3', 6, Math.max(2, Math.round(h / 1.6))), (bx + 90) * U, .4, (by + 90) * U);
+  const used = ZB.has(bx + ',' + by), cmd = bx === CMD.bx && by === CMD.by, cx = (bx + 138) * U, cz = (by + 138) * U, hs = Math.abs(bx * 7 + by * 13 + 5);
+  rbox(27.8, .3, 27.8, 1.2, mat('#C7CED8', {roughness: .8}), cx, 0, cz);                        // 연석
+  const wk = rbox(27.2, .06, 27.2, 1, new THREE.MeshStandardMaterial({map: walk, roughness: .85}), cx, .3, cz); wk.castShadow = false;   // 보도
+  if (used || cmd) { flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz); continue; }
+  const kind = hs % 9 < 3 ? 0 : hs % 9 === 3 ? 1 : 2;               // 공원 3 : 주차장 1 : 건물 5(사용자 지적 "주차장이 너무 많다")
+  if (kind === 0) {                                                 // 잔디 공원 + 산책길 + 연못
+    flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: grass, roughness: .95}), cx, .37, cz);
+    flat(3, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .38, cz); flat(24.4, 3, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .381, cz);
+    const pd = new THREE.Mesh(new THREE.CircleGeometry(4.2, 40), new THREE.MeshStandardMaterial({color: '#7EC3E6', roughness: .08, metalness: .2})); pd.rotation.x = -Math.PI / 2; pd.position.set(cx + 6.5, .39, cz + 6.5); S.add(pd);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(4.25, .22, 8, 48), mat('#E7E2D7')); rim.rotation.x = -Math.PI / 2; rim.position.set(cx + 6.5, .42, cz + 6.5); S.add(rim);
+  } else if (kind === 1) {                                          // 주차장
+    flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: park, roughness: .9}), cx, .37, cz);
+    const C = ['#F1F5F9', '#334155', '#CBD5E1', '#94A3B8', '#DC2626', '#2563EB'];
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 8; c++) if ((r * 3 + c + hs) % 4 !== 0) { const car = makeCar(c % 3 ? 'sedan' : 'suv', C[(r + c + hs) % C.length]); car.scale.setScalar(.95); car.rotation.y = Math.PI / 2 * (r ? -1 : 1); car.position.set(cx - 9.6 + c * 2.75, .37, cz - 9.6 + 2.6 + r * 11.7); S.add(car); }
+  } else if (hs % 5 === 0) {                                        // 높은 빌딩(2026-12-20 사용자 지시): 층이 꺾이는 유리 타워 + 첨탑
+    flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz);
+    const TW = [['#DCE6F2', '#3F6EA8'], ['#E8EEF5', '#5A84B8'], ['#D8DEE8', '#2F5D96']][hs % 3], fl = 14 + hs % 9, w = 10 + hs % 3;
+    const h1 = fl * .6 * 1.7, h2 = fl * .3 * 1.7, h3 = fl * .15 * 1.7;
+    box(w, h1, w, facade(TW[0], TW[1], 7, Math.round(fl * .6)), cx, .4, cz);
+    box(w - 2.4, h2, w - 2.4, facade(TW[0], TW[1], 6, Math.round(fl * .3)), cx, .4 + h1 + .3, cz);
+    box(w - 4.6, h3, w - 4.6, facade(TW[0], TW[1], 4, Math.max(2, Math.round(fl * .15))), cx, .4 + h1 + h2 + .6, cz);
+    const top = .4 + h1 + h2 + h3 + .9; cyl(.18, .32, 5, mat('#CBD5E1', {metalness: .6, roughness: .3}), cx, top, cz, S, 12);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(.28, 12, 10), new THREE.MeshStandardMaterial({color: '#FCA5A5', emissive: '#EF4444', emissiveIntensity: 1.5})); tip.position.set(cx, top + 5.1, cz); S.add(tip);
+  } else {                                                          // 배경 건물(둥근 모서리 · 층 띠 · 옥상 설비)
+    flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz);
+    const [bc, wc] = BGC[hs % BGC.length], fl = 2 + hs % 4, h = fl * 1.7, w = 9 + hs % 3 * 2.2, d = w * .85;
+    box(w, h, d, facade(bc, wc, Math.round(w / 1.3), fl), cx - 3, .4, cz - 3);
+    roofKit(S, w, d, cx - 3, .4 + h + .3, cz - 3, hs);
+    if (hs % 3 === 0) { const w2 = 6, h2 = (fl + 3) * 1.7; box(w2, h2, w2, facade('#DCE6F2', '#4F78A8', 5, fl + 3), cx + 6, .4, cz + 6); roofKit(S, w2, w2, cx + 6, .4 + h2 + .3, cz + 6, hs + 1); }
   }
 }
-// 차선 점선(큰길 두 줄)
-const dash = mat('#FFFFFF', {roughness: .8});
-for (let v = -120; v < 180; v += 3.6) { box(1.6, .03, .22, dash, v, .02, 31); box(.22, .03, 1.6, dash, 31, .02, v); }
+// 차선(큰길 두 줄) · 횡단보도
+const dash = mat('#FFFFFF', {roughness: .8}), yel = mat('#F2C230', {roughness: .7});
+const LN = 64.8;                                                    // 차가 다니는 큰길(가운데 교차로는 관제 광장)
+for (let v = -120; v < 180; v += 3.6) { if (Math.abs(v - LN) > 5) { box(1.6, .03, .22, dash, v, .02, LN); box(.22, .03, 1.6, dash, LN, .02, v); } }
+for (let a = -1; a <= 1; a += 2) for (let i = 0; i < 6; i++) { const o = LN - 2.4 + i * .95; box(.55, .03, 3.6, dash, o - .5, .02, LN + a * 4.6); box(3.6, .03, .55, dash, LN + a * 4.6, .02, o - .5); }
 
 // ── 구역 건물 ──
 const HR = 6.2, PICK = [], LB3 = {}, BOTS = [], DRONES = [], CARS = [], SPIN = [];
@@ -176,6 +242,51 @@ function robot(z, parent, pos, desk) {
 }
 // 바깥을 걷는 로봇(구역 둘레 한 바퀴)
 ['rep', 'mt', 'kai', 'bot', 'sup', 'mkt', 'chk', 'ana', 'pred'].forEach((k, i) => { const z = ZK[k]; robot(z, S, new THREE.Vector3(), false).walk = true; });
+// ── 총괄봇: 모든 로봇을 통제 · 관리하는 검정 로봇(2026-12-20 사용자 지시) ──
+const CMDG = new THREE.Group(); CMDG.position.set(CMDP[0], .02, CMDP[1]); CMDG.userData.k = 'cmd'; S.add(CMDG);
+const CMDO = (() => {
+  const blk = mat('#050608', {roughness: .18, metalness: .8}), dk2 = mat('#0A0C10', {roughness: .3, metalness: .7}), gold = mat('#050608', {roughness: .22, metalness: .8});
+  const cyan = new THREE.MeshStandardMaterial({color: '#7DD3FC', emissive: '#38BDF8', emissiveIntensity: 2}), eyeG = new THREE.MeshStandardMaterial({color: '#FFD54A', emissive: '#F5B70A', emissiveIntensity: 2.4});
+  cyl(4.3, 4.6, .45, mat('#1F2937', {roughness: .4, metalness: .4}), 0, 0, 0, CMDG, 64);                 // 지휘 단상
+  cyl(3.4, 3.4, .14, mat('#111827', {roughness: .3}), 0, .45, 0, CMDG, 64);
+  const rg = new THREE.Mesh(new THREE.TorusGeometry(4.0, .1, 8, 96), cyan); rg.rotation.x = Math.PI / 2; rg.position.y = .5; CMDG.add(rg);
+  const MV = new THREE.Group(); MV.position.set(CMDP[0], .6, CMDP[1]); MV.userData.k = 'cmd'; S.add(MV);
+  const r = new THREE.Group(); MV.add(r);
+  // 사람 형태(2026-12-20 사용자 지시 "감시봇은 다른 봇과 다른 형태, 사람 형태"): 다리 · 골반 · 몸통 · 어깨 · 팔 · 목 · 머리, 전부 검정 · 눈 황금색
+  const cap = (rad, len, m, x, y, z, par) => { const o = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(rad, len, 8, 18), m)); o.position.set(x, y, z); par.add(o); return o; };
+  const legs = [-1, 1].map(sx => { const hp = new THREE.Group(); hp.position.set(sx * .2, 1.0, 0); r.add(hp);
+    cap(.13, .38, blk, 0, -.25, 0, hp); const kn = new THREE.Group(); kn.position.y = -.5; hp.add(kn); cap(.115, .36, blk, 0, -.22, 0, kn);
+    const ft = shadowy(new THREE.Mesh(rgeo(.26, .12, .42, .1), dk2)); ft.position.set(0, -.5, .07); kn.add(ft); return {hp, kn}; });
+  const pel = shadowy(new THREE.Mesh(rgeo(.56, .2, .32, .12), dk2)); pel.position.y = .98; r.add(pel);
+  const tor = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(.36, .26, .78, 24), blk)); tor.position.y = 1.5; r.add(tor);
+  const chest = shadowy(new THREE.Mesh(new THREE.SphereGeometry(.38, 24, 14), blk)); chest.scale.set(1.15, .62, .8); chest.position.y = 1.78; r.add(chest);
+  const em = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .04, 6), eyeG); em.rotation.x = Math.PI / 2; em.position.set(0, 1.66, .3); r.add(em);
+  [-1, 1].forEach(sx => { const sp = shadowy(new THREE.Mesh(new THREE.SphereGeometry(.15, 18, 12), dk2)); sp.position.set(sx * .45, 1.86, 0); r.add(sp); });
+  cyl(.09, .1, .16, blk, 0, 1.98, 0, r, 14);
+  const hd = shadowy(new THREE.Mesh(new THREE.SphereGeometry(.24, 28, 20), blk)); hd.scale.set(.92, 1.08, 1); hd.position.y = 2.3; r.add(hd);
+  const vz = new THREE.Mesh(new THREE.CapsuleGeometry(.05, .2, 6, 12), eyeG); vz.rotation.z = Math.PI / 2; vz.position.set(0, 2.32, .2); r.add(vz);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(.34, .03, 8, 48), eyeG); halo.rotation.x = Math.PI / 2; halo.position.y = 2.72; r.add(halo);
+  const arms = [-1, 1].map(sx => { const a = new THREE.Group(); a.position.set(sx * .47, 1.84, 0); cap(.09, .34, blk, 0, -.24, 0, a);
+    const el = new THREE.Group(); el.position.y = -.48; a.add(el); cap(.08, .3, blk, 0, -.2, 0, el); const hnd = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 10), dk2); hnd.position.y = -.42; el.add(hnd); r.add(a); return a; });
+  r.scale.setScalar(3.0); r.position.y = 0;
+  const panels = Z.map((z, i) => { const pnl = new THREE.Group(); const sc = new THREE.Mesh(new THREE.BoxGeometry(1.1, .7, .05), new THREE.MeshStandardMaterial({color: z.ac, emissive: z.ac, emissiveIntensity: .9, transparent: true, opacity: .85}));
+    pnl.add(sc); MV.add(pnl); return {g: pnl, a: i / Z.length * Math.PI * 2}; });
+  const beam = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 24, 1, true), new THREE.MeshBasicMaterial({color: '#FFD54A', transparent: true, opacity: .22, side: THREE.DoubleSide, depthWrite: false})); beam.visible = false; S.add(beam);
+  return {MV, r, arms, legs, halo, rg, vz, panels, beam, eyeG};
+})();
+PICK.push(CMDG, CMDO.MV); [CMDG, CMDO.MV].forEach(g => g.traverse(o => { if (o.isMesh) o.userData.k = 'cmd'; }));
+LB3.cmd = new THREE.Vector3(CMDG.position.x, 13, CMDG.position.z);
+// 순찰 길: 도로선(…, -2.8, 31, 64.8, 98.6, …) 위로만 다님. 구역마다 가장 가까운 도로 위 지점에서 멈춰 점검
+const RD = v => Math.round((v - 31) / 33.8) * 33.8 + 31;
+const STOPS = Z.map(z => { const cx = (z.x + z.w / 2) * U, cz = (z.y + z.d / 2) * U, rx = RD(cx), rz = RD(cz);
+  return Math.abs(cz - rz) <= Math.abs(cx - rx) ? {k: z.k, t: 'z', x: cx, z: rz, c: [cx, cz]} : {k: z.k, t: 'x', x: rx, z: cz, c: [cx, cz]}; });
+STOPS.sort((a, b) => Math.atan2(a.z - 31, a.x - 31) - Math.atan2(b.z - 31, b.x - 31));
+function route(a, b) { const P = [];   // a, b: {t, x, z}
+  if (a.t === 'z' && b.t === 'z') { if (Math.abs(a.z - b.z) > .1) { const xr = RD((a.x + b.x) / 2); P.push([xr, a.z], [xr, b.z]); } }
+  else if (a.t === 'x' && b.t === 'x') { if (Math.abs(a.x - b.x) > .1) { const zr = RD((a.z + b.z) / 2); P.push([a.x, zr], [b.x, zr]); } }
+  else if (a.t === 'z') P.push([b.x, a.z]); else P.push([a.x, b.z]);
+  P.push([b.x, b.z]); return P; }
+const PAT = {i: -1, cur: {t: 'z', x: CMDP[0], z: CMDP[1]}, path: [], wait: 2600, k: null};
 function ring(z, t) { const m = 1.6, x0 = z.x * U - m, z0 = z.y * U - m, w = z.w * U + 2 * m, d = z.d * U + 2 * m, L = 2 * (w + d); let u = t * L;
   if (u < w) return [x0 + u, z0 + d]; u -= w; if (u < d) return [x0 + w, z0 + d - u]; u -= d; if (u < w) return [x0 + w - u, z0]; u -= w; return [x0, z0 + u]; }
 
@@ -194,44 +305,66 @@ function drone(z, rad, h, t0, col) {
  ['mkt', 12, 22, .7, '#0EA5E9'], ['pred', 12, 20, .35, '#D97706'], ['sup', 12, 17, .85, '#9333EA'], ['ana', 11, 19, .45, '#16A37A']].forEach(a => drone(ZK[a[0]], ...a.slice(1)));
 
 // ── 자동차 5종 ──
-function makeCar(type, col) {
-  const g = new THREE.Group(); const [L, W] = {sedan: [4.4, 2], suv: [4.6, 2.2], truck: [5.8, 2.2], van: [4.8, 2.2], bus: [8.4, 2.4]}[type];
-  const paint = mat(col, {roughness: .35, metalness: .25}), win = mat('#1E3A5F', {roughness: .1, metalness: .5}), white = mat('#F1F5F9', {roughness: .5});
+function makeCar(type, col) {     // 둥근 차체 · 기울어진 유리 · 휠 · 범퍼 · 전조등 · 후미등
+  const g = new THREE.Group(); const [L, W] = {sedan: [4.4, 2], suv: [4.6, 2.15], truck: [5.8, 2.2], van: [4.8, 2.2], bus: [8.4, 2.4]}[type];
+  const paint = mat(col, {roughness: .28, metalness: .35}), win = mat('#1B2C44', {roughness: .08, metalness: .6}), white = mat('#F4F6F9', {roughness: .45}), blk = mat('#1F2937', {roughness: .7});
   const wheels = [];
-  const wl = (x, z) => { const w = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .32, 18), mat('#111827', {roughness: .8}))); w.rotation.x = Math.PI / 2; w.position.set(x, .42, z); g.add(w); wheels.push(w); };
+  const wl = (x, z) => { const w = new THREE.Group(); w.position.set(x, .42, z); w.rotation.x = Math.PI / 2;
+    const t = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .32, 22), mat('#111827', {roughness: .85}))); w.add(t);
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .34, 14), mat('#CBD5E1', {roughness: .3, metalness: .7})); w.add(rim);
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(.4, .35, .06), mat('#94A3B8', {metalness: .6})); w.add(sp); g.add(w); wheels.push(w); };
   const ax = type === 'bus' ? [-L / 2 + 1.4, L / 2 - 1.6] : [-L / 2 + 1, L / 2 - 1];
-  ax.forEach(x => { wl(x, W / 2 - .12); wl(x, -W / 2 + .12); });
-  if (type === 'truck') { box(1.8, 1.7, W, paint, L / 2 - .9, .35, 0, g); box(.05, .7, W - .4, win, L / 2 + .01, 1.2, 0, g); box(L - 2, 2.2, W, white, -1, .35, 0, g); }
-  else if (type === 'van') { box(L, 2.1, W, paint, 0, .35, 0, g); box(.05, .8, W - .3, win, L / 2 + .01, 1.45, 0, g); box(L - 1.6, .6, .05, win, -.3, 1.5, W / 2 + .01, g); box(L - 1.6, .6, .05, win, -.3, 1.5, -W / 2 - .01, g); }
-  else if (type === 'bus') { box(L, 2.5, W, paint, 0, .35, 0, g); box(L - 1, .8, .05, win, -.2, 1.6, W / 2 + .01, g); box(L - 1, .8, .05, win, -.2, 1.6, -W / 2 - .01, g); box(.05, 1.4, W - .3, win, L / 2 + .01, 1.2, 0, g); box(L, .12, W, white, 0, 2.85, 0, g); }
-  else { const h = type === 'suv' ? 1.05 : .8; box(L, h, W, paint, 0, .35, 0, g);
-    const cl = type === 'suv' ? L - 1.6 : L - 2.2, cx = type === 'suv' ? -.4 : -.2;
-    box(cl, .85, W - .3, paint, cx, .35 + h, 0, g); box(cl - .3, .6, .05, win, cx, .45 + h, W / 2 - .14, g); box(cl - .3, .6, .05, win, cx, .45 + h, -W / 2 + .14, g);
-    box(.05, .65, W - .5, win, cx + cl / 2 + .01, .45 + h, 0, g); }
-  const hl = new THREE.MeshStandardMaterial({color: '#FEF3C7', emissive: '#FDE68A', emissiveIntensity: 1.2});
-  [-1, 1].forEach(s => box(.06, .22, .4, hl, L / 2 + .02, .75, s * (W / 2 - .4), g));
+  ax.forEach(x => { wl(x, W / 2 - .14); wl(x, -W / 2 + .14); });
+  const cab = (x0, x1, x2, x3, h, y, wd, m) => { const sh = new THREE.Shape(); sh.moveTo(x0, 0); sh.lineTo(x3, 0); sh.lineTo(x2, h); sh.lineTo(x1, h); sh.closePath();
+    const ge = new THREE.ExtrudeGeometry(sh, {depth: wd, bevelEnabled: true, bevelThickness: .06, bevelSize: .06, bevelSegments: 2}); ge.translate(0, 0, -wd / 2); const o = shadowy(new THREE.Mesh(ge, m)); o.position.y = y; g.add(o); return o; };
+  if (type === 'truck') { rbox(1.9, 1.75, W, .35, paint, L / 2 - .95, .3, 0, g); box(.05, .7, W - .4, win, L / 2 + .02, 1.15, 0, g); rbox(L - 2.1, 2.3, W, .2, white, -1.05, .3, 0, g); }
+  else if (type === 'van') { rbox(L, 2.1, W, .45, paint, 0, .3, 0, g); cab(L / 2 - .9, L / 2 - .9, L / 2 - .3, L / 2 + .02, .85, 1.25, W - .25, win); box(L - 2, .62, .05, win, -.45, 1.45, W / 2 + .01, g); box(L - 2, .62, .05, win, -.45, 1.45, -W / 2 - .01, g); }
+  else if (type === 'bus') { rbox(L, 2.55, W, .5, paint, 0, .3, 0, g); box(L - 1, .82, .05, win, -.2, 1.6, W / 2 + .01, g); box(L - 1, .82, .05, win, -.2, 1.6, -W / 2 - .01, g); box(.05, 1.4, W - .3, win, L / 2 + .02, 1.2, 0, g); rbox(L - .6, .14, W - .3, .3, white, 0, 2.85, 0, g); }
+  else { const h = type === 'suv' ? 1.0 : .78; rbox(L, h, W, .55, paint, 0, .3, 0, g);
+    const lo = type === 'suv' ? [-L / 2 + .35, -L / 2 + .5, L / 2 - 1.5, L / 2 - .95] : [-L / 2 + .7, -L / 2 + 1.25, L / 2 - 1.7, L / 2 - 1.05];
+    cab(lo[0], lo[1], lo[2], lo[3], .78, .3 + h, W - .34, win);
+    rbox(lo[2] - lo[1] - .1, .1, W - .4, .3, paint, (lo[1] + lo[2]) / 2, .3 + h + .78, 0, g); }
+  rbox(.3, .32, W - .1, .12, blk, L / 2 - .1, .32, 0, g); rbox(.3, .32, W - .1, .12, blk, -L / 2 + .1, .32, 0, g);   // 앞 · 뒤 범퍼
+  const hl = new THREE.MeshStandardMaterial({color: '#FEF3C7', emissive: '#FDE68A', emissiveIntensity: 1.3}), tl = new THREE.MeshStandardMaterial({color: '#EF4444', emissive: '#DC2626', emissiveIntensity: .9});
+  [-1, 1].forEach(s => { box(.06, .18, .42, hl, L / 2 + .02, .78, s * (W / 2 - .38), g); box(.06, .16, .42, tl, -L / 2 - .02, .78, s * (W / 2 - .38), g); });
   g.userData.wheels = wheels; return g;
 }
-[['sedan', '#3B6CF6', 'x', 29.8, 1, .05], ['truck', '#F8FAFC', 'x', 32.2, -1, .5], ['bus', '#16A37A', 'x', 29.8, 1, .55], ['suv', '#7E5FE6', 'z', 29.8, 1, .3],
- ['sedan', '#EF5A5A', 'z', 32.2, -1, .75], ['van', '#F59E0B', 'z', 32.2, -1, .05]].forEach(([ty, c, ax, lane, dir, t]) => { const g = makeCar(ty, c); g.scale.setScalar(1.25); S.add(g); CARS.push({g, ax, lane, dir, t}); });
+[['sedan', '#3B6CF6', 'x', 63.6, 1, .05], ['truck', '#F8FAFC', 'x', 66.0, -1, .5], ['bus', '#16A37A', 'x', 63.6, 1, .55], ['suv', '#7E5FE6', 'z', 63.6, 1, .3],
+ ['sedan', '#EF5A5A', 'z', 66.0, -1, .75], ['van', '#F59E0B', 'z', 66.0, -1, .05]].forEach(([ty, c, ax, lane, dir, t]) => { const g = makeCar(ty, c); g.scale.setScalar(1.25); S.add(g); CARS.push({g, ax, lane, dir, t}); });
 
 // ── 이름표(화면 위 HTML, 3D 위치를 따라감) ──
 const V = new THREE.Vector3();
-function placeLabels() { const w = R.domElement.clientWidth, h = R.domElement.clientHeight;
+function safeBox() { const b = R.domElement.getBoundingClientRect(), keep = [];
+  document.querySelectorAll('.tl,.tc,.tr,.bt,.zm,.hint,.mz,#det.show').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.height && getComputedStyle(e).display !== 'none') keep.push({l: r.left - b.left - 6, t: r.top - b.top - 6, r: r.right - b.left + 6, b: r.bottom - b.top + 6}); }); return keep; }
+let SB = [], sbT = 0;
+function placeLabels() { const w = R.domElement.clientWidth, h = R.domElement.clientHeight; if (performance.now() - sbT > 700) { SB = safeBox(); sbT = performance.now(); }
+  const L = [];
   for (const k in LB3) { const el = window.LBEL && window.LBEL[k]; if (!el) continue; V.copy(LB3[k]).project(CAM);
-    const vis = V.z < 1; el.style.display = vis ? '' : 'none'; el.style.transform = `translate(${(V.x * .5 + .5) * w}px,${(-V.y * .5 + .5) * h}px) translate(-50%,-100%)`; } }
+    if (!(V.z < 1) || el.offsetParent === null && el.style.display !== 'none') { el.style.display = V.z < 1 ? '' : 'none'; if (!(V.z < 1)) continue; }
+    el.style.display = ''; const ew = el.offsetWidth, eh = el.offsetHeight; const px = (V.x * .5 + .5) * w, py = (-V.y * .5 + .5) * h; if (px < -20 || px > w + 20 || py < 0 || py > h + 30) { el.style.visibility = 'hidden'; continue; } L.push({el, x: px, y: py, ew, eh}); }
+  L.sort((a, b) => b.y - a.y); const put = [];
+  const hit = (x, y, o) => { const l = x - o.ew / 2, t = y - o.eh - 8, r = x + o.ew / 2, b = y; return put.concat(SB).find(q => l < q.r && r > q.l && t < q.b && b > q.t); };
+  L.forEach(o => { let x = Math.min(Math.max(o.x, o.ew / 2 + 6), w - o.ew / 2 - 6), y = o.y, n = 0, q;
+    while ((q = hit(x, y, o)) && n++ < 14) y = Math.min(y, q.t - 2);
+    if (y - o.eh < 0 || hit(x, y, o)) { y = o.y; n = 0; while ((q = hit(x, y, o)) && n++ < 14) y = Math.max(y, q.b + o.eh + 10); }
+    const bad = hit(x, y, o) || y > h || y - o.eh < 0; o.el.style.visibility = bad ? 'hidden' : '';
+    o.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; if (!bad) put.push({l: x - o.ew / 2 - 4, t: y - o.eh - 12, r: x + o.ew / 2 + 4, b: y + 4}); }); }
 
 // ── 누르면 상태 카드 ──
 const RC = new THREE.Raycaster(), M2 = new THREE.Vector2(); let down = null;
 R.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
 R.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const r = R.domElement.getBoundingClientRect();
   M2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); RC.setFromCamera(M2, CAM);
-  const hit = RC.intersectObjects(PICK, true).find(h => h.object.userData.k); if (hit && window.pick) window.pick(hit.object.userData.k, 1); });
-window.__home = () => { CAM.position.copy(HOME.p); OC.target.copy(HOME.t); };
+  const hit = RC.intersectObjects(PICK, true).find(h => h.object.userData.k); if (!hit) return; const k = hit.object.userData.k; window.__focus(k); if (k === 'cmd') { window.pickCmd && window.pickCmd(); return; } if (window.pick) window.pick(k, 1); });
+const FLY = {on: false};
+function flyTo(tp, dist, p1) { const dir = CAM.position.clone().sub(OC.target).normalize(); FLY.on = true; FLY.t0 = performance.now(); FLY.p0 = CAM.position.clone(); FLY.g0 = OC.target.clone(); FLY.g1 = tp.clone(); FLY.p1 = p1 ? p1.clone() : tp.clone().add(dir.multiplyScalar(dist)); }
+function focusObj(o) { const bb = new THREE.Box3().setFromObject(o), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()); c.y = Math.min(c.y, 6); flyTo(c, Math.max(34, Math.max(sz.x, sz.z, sz.y) * 2.4)); }
+window.__focus = k => { if (k === 'cmd') { const t = CMDO.MV.position.clone().setY(4); flyTo(t, 0, t.clone().add(new THREE.Vector3(.38, 1, .38).normalize().multiplyScalar(58))); return; }   /* 위에서 내려다봐 건물에 가리지 않게 */ const g = PICK.find(o => o.userData.k === k); if (g) focusObj(g); };
+window.__home = () => flyTo(HOME.t.clone(), 0, HOME.p);
 window.__zoom = f => { const d = CAM.position.clone().sub(OC.target).multiplyScalar(f); if (d.length() > OC.minDistance && d.length() < OC.maxDistance) CAM.position.copy(OC.target).add(d); };
 
 function resize() { const w = host.clientWidth, h = host.clientHeight; R.setSize(w, h, false); CAM.aspect = w / h;
-  CAM.position.copy(HOME.p.clone().sub(HOME.t).multiplyScalar(w / h < 1.2 ? 1.5 : 1).add(HOME.t)); HOME.p.copy(CAM.position); CAM.updateProjectionMatrix(); }
+  const nf = w / h < 1.2 ? 1.5 : 1; if (nf !== (resize.f || 1)) { const v = HOME0.clone().sub(HOME.t).multiplyScalar(nf).add(HOME.t); HOME.p.copy(v); const dv = CAM.position.clone().sub(OC.target).multiplyScalar(nf / (resize.f || 1)); CAM.position.copy(OC.target).add(dv); resize.f = nf; } CAM.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last = performance.now();
@@ -250,10 +383,26 @@ function tick(now) {
       o.rot.forEach(p => p.rotation.y += .9); });
     CARS.forEach(o => { o.t = (o.t + .000035 * dt) % 1; const v = -140 + o.t * 330, p = o.dir > 0 ? v : 190 - (v + 140);
       if (o.ax === 'x') { o.g.position.set(p, 0, o.lane); o.g.rotation.y = o.dir > 0 ? 0 : Math.PI; } else { o.g.position.set(o.lane, 0, p); o.g.rotation.y = o.dir > 0 ? -Math.PI / 2 : Math.PI / 2; }
-      o.g.userData.wheels.forEach(w => w.rotation.y += .2); });
+      o.g.userData.wheels.forEach(w => w.rotation.y -= .2); });
     SPIN.forEach(s => s.o.rotation.y += s.s * dt / 16);
+    { const c = CMDO, M = c.MV;   // 총괄 감시봇: 구역을 차례로 돌며 점검
+      if (PAT.wait > 0) { PAT.wait -= dt; const st = STOPS[PAT.i]; if (st) { const ty = Math.atan2(st.c[0] - M.position.x, st.c[1] - M.position.z); let dy = ty - c.r.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.r.rotation.y += dy * Math.min(1, dt / 220);
+          c.beam.visible = true; const hx = M.position.x, hy = 7.2, hz = M.position.z, tx = st.c[0], tz = st.c[1], L = Math.hypot(tx - hx, 4 - hy, tz - hz);
+          c.beam.scale.set(3.2, L, 3.2); c.beam.position.set((hx + tx) / 2, (hy + 4) / 2, (hz + tz) / 2); c.beam.lookAt(tx, 4, tz); c.beam.rotateX(-Math.PI / 2); c.beam.material.opacity = .14 + Math.abs(Math.sin(T * 4)) * .14;
+          c.arms[1].rotation.x = -1.4 - Math.sin(T * 3) * .2; c.legs.forEach(l => { l.hp.rotation.x *= .85; l.kn.rotation.x *= .85; }); M.position.y = .6; }
+        if (PAT.wait <= 0) { PAT.i = (PAT.i + 1) % STOPS.length; const nx = STOPS[PAT.i]; PAT.path = route(PAT.cur, nx); PAT.cur = nx; c.beam.visible = false; } }
+      else { const tg = PAT.path[0]; if (!tg) PAT.wait = 3000; else { const dx = tg[0] - M.position.x, dz = tg[1] - M.position.z, dd = Math.hypot(dx, dz), stp = .011 * dt;
+          if (dd <= stp) { M.position.x = tg[0]; M.position.z = tg[1]; PAT.path.shift(); } else { M.position.x += dx / dd * stp; M.position.z += dz / dd * stp; }
+          let dy = Math.atan2(dx, dz) - c.r.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.r.rotation.y += dy * Math.min(1, dt / 160);
+          const ph = T * 5.5; c.arms.forEach((a, j) => a.rotation.x = Math.sin(ph) * (j ? .55 : -.55)); c.legs.forEach((l, j) => { const q = Math.sin(ph) * (j ? -.6 : .6); l.hp.rotation.x = q; l.kn.rotation.x = Math.max(0, -q) * .9; }); M.position.y = .6 + Math.abs(Math.sin(ph)) * .1; } }
+      c.arms[0].rotation.x = PAT.wait > 0 ? Math.sin(T * 1.4) * .15 : c.arms[0].rotation.x;
+      c.halo.rotation.z += .02; c.halo.position.y = 2.72 + Math.sin(T * 2) * .03; c.rg.material.emissiveIntensity = 1.4 + Math.sin(T * 3) * .6; c.eyeG.emissiveIntensity = 2 + Math.sin(T * 5) * .6;
+      c.panels.forEach((p, i) => { const a = p.a + T * .25; p.g.position.set(Math.cos(a) * 3.4, 9.4 + Math.sin(T * 1.5 + i) * .3, Math.sin(a) * 3.4); p.g.lookAt(M.position.x, M.position.y + 9, M.position.z); p.g.rotateY(Math.PI); });
+      LB3.cmd.set(M.position.x, 12, M.position.z); }
     if (window.__beacon) window.__beacon.material.emissiveIntensity = 1 + Math.abs(Math.sin(T * 3)) * 1.5;
   }
+  if (FLY.on) { const u = Math.min(1, (performance.now() - FLY.t0) / 700), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    CAM.position.lerpVectors(FLY.p0, FLY.p1, e); OC.target.lerpVectors(FLY.g0, FLY.g1, e); if (u >= 1) FLY.on = false; }
   OC.update(); R.render(S, CAM); placeLabels(); requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);

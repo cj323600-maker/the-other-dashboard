@@ -85,7 +85,7 @@ html,body{height:100%;overflow:hidden;background:#EDF1F6}
 .nav{display:flex;gap:2px;padding:5px;border-radius:999px;overflow-x:auto;scrollbar-width:none}
 .nav button{border:0;background:transparent;border-radius:999px;padding:8px 14px;font:700 13.5px "Pretendard Variable",sans-serif;color:#1B2433;white-space:nowrap;cursor:pointer;display:flex;gap:6px;align-items:center}
 .nav button i{width:8px;height:8px;border-radius:50%}.nav button:hover{background:rgba(59,108,246,.08)}.nav button.on{background:#1B2433;color:#fff}
-.hint{left:16px;bottom:16px;padding:7px 12px;font-size:12.5px;color:#334155;font-weight:600;border-radius:999px}
+.hint{left:16px;bottom:86px;padding:7px 12px;font-size:12.5px;color:#334155;font-weight:600;border-radius:999px}
 #det{position:absolute;top:84px;right:70px;width:370px;max-height:calc(100% - 170px);overflow:auto;z-index:6;opacity:0;transform:translateX(16px);pointer-events:none;transition:opacity .2s,transform .2s;background:rgba(255,255,255,.94);backdrop-filter:blur(14px)}
 #det.show{opacity:1;transform:none;pointer-events:auto}
 #det.lft{right:auto;left:16px;transform:translateX(-16px)}#det.lft.show{transform:none}
@@ -112,11 +112,22 @@ html,body{height:100%;overflow:hidden;background:#EDF1F6}
 .l3 i{width:9px;height:9px;border-radius:50%;background:#9AA3B2;flex:none}.l3 b{display:block;font-size:13px;font-weight:800;color:#1B2433}.l3 small{display:block;font-size:12.5px;font-weight:600;color:#4A5568}
 .l3.on{outline:2px solid #3B6CF6}
 @media(max-width:760px){#cv{position:relative;height:340px;border-radius:16px;overflow:hidden;order:3}#lbs{display:none}}
+.rtag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#EEF2FF;color:#1B3FB5;font-size:12.5px;font-weight:800;vertical-align:1px}
+.rlist{display:grid;gap:6px;margin:6px 0 10px}.rlist>div{display:grid;grid-template-columns:10px auto auto 1fr;gap:6px;align-items:center;font-size:13px}.rlist i{width:10px;height:10px;border-radius:50%}.rlist small{color:#4A5568;font-size:12.5px;min-width:0}
+.l3.cmd{background:#0B0F17;border-left-color:#38BDF8}.l3.cmd:after{border-top-color:#0B0F17}.l3.cmd b{color:#fff}.l3.cmd small{color:#CBD5E1}
+.mz{display:none}
+@media(max-width:760px),(max-height:500px){.mz{display:flex;position:absolute;right:10px;bottom:10px;z-index:4;flex-direction:column;gap:8px}
+ .mz button{width:48px;height:48px;border-radius:14px;border:0;background:rgba(255,255,255,.96);box-shadow:0 4px 14px rgba(15,23,42,.22);font:800 22px "Pretendard Variable",sans-serif;color:#1B2433;display:grid;place-items:center}
+ .mz button.fs{width:auto;padding:0 14px;font-size:14px;background:#1B64DA;color:#fff}
+ body.fs3{overflow:hidden}body.fs3 #cv{position:fixed;inset:0;height:100vh;height:100dvh;border-radius:0;z-index:60}
+ body.fs3 #lbs{display:block;position:fixed;inset:0;z-index:61;pointer-events:none}body.fs3 #lbs .l3{pointer-events:auto;padding:4px 9px}body.fs3 #lbs .l3 small{display:none}
+ body.fs3 .mz{position:fixed;z-index:62;bottom:calc(16px + env(safe-area-inset-bottom))}
+ body.fs3 #det .cx{display:block}body.fs3 #det.show{position:fixed;left:10px;right:10px;bottom:10px;top:auto;z-index:63;max-height:55vh;overflow:auto;margin:0}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head><body><div class="wr">
 <div class="app">
-<div id="cv" role="img" aria-label="작업 구역 3D 지도"></div><div id="lbs"></div>
+<div id="cv" role="img" aria-label="작업 구역 3D 지도"><div class="mz" id="mz"><button class="fs" id="mfs" aria-label="전체 보기">전체 보기</button><button id="mzi" aria-label="확대">+</button><button id="mzo" aria-label="축소">−</button><button id="mzh" aria-label="처음 위치" style="font-size:14px">처음</button></div></div><div id="lbs"></div>
 <div class="ov tl"><div class="gl ttl"><b>작업 관제 </b><small>KOLON AUTO AUCTION · 전략기획팀</small></div><div class="gl sub" id="sub">불러오는 중</div></div>
 <div class="ov tc" id="kps"></div>
 <div class="ov tr"><span class="gl live"><b></b><span id="clk">실시간</span></span><button class="gl ib" id="ibtn" aria-label="작업 현황">작업 현황</button></div>
@@ -148,27 +159,42 @@ const ZK={};Z.forEach(z=>ZK[z.k]=z);window.Z=Z;window.ZK=ZK;
 var BOT=[];window.BOT=BOT;
 // 이름표(HTML) — 3D 장면이 위치를 맞춤
 const LB={},ZG={};window.LBEL={};
-Z.forEach(z=>{const d=document.createElement('div');d.className='l3';d.style.setProperty('--ac',z.ac);d.innerHTML=`<i></i><span><b>${z.n}</b><small>${z.s}</small></span>`;d.onclick=()=>pick(z.k,1);$('#lbs').appendChild(d);
+Z.forEach(z=>{const d=document.createElement('div');d.className='l3';d.style.setProperty('--ac',z.ac);d.innerHTML=`<i></i><span><b>${z.n}</b><small>${z.s}</small></span>`;d.onclick=()=>{pick(z.k,1);window.__focus&&window.__focus(z.k)};$('#lbs').appendChild(d);
  const dot=d.querySelector('i'),s2=d.querySelector('small');window.LBEL[z.k]=d;
  LB[z.k]={dot:{setAttribute:(a,v)=>{if(a=='fill')dot.style.background=v},parentNode:d},s2};ZG[z.k]={getBoundingClientRect:()=>d.getBoundingClientRect()}});
 function fitLB(){}
+{const fsb=$('#mfs');fsb.onclick=()=>{const on=document.body.classList.toggle('fs3');fsb.textContent=on?'전체 보기 닫기':'전체 보기';try{if(on){const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el);screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen()}catch(e){}fsb.setAttribute('aria-label',fsb.textContent);dispatchEvent(new Event('resize'))};
+ $('#mzi').onclick=()=>window.__zoom&&window.__zoom(.75);$('#mzo').onclick=()=>window.__zoom&&window.__zoom(1.3);$('#mzh').onclick=()=>window.__home&&window.__home();
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('fs3'))fsb.click()})}
+/* 2026-12-20 사용자 지시: 모든 로봇을 통제 · 관리하는 검정 총괄봇 */
+{const d=document.createElement('div');d.className='l3 cmd';d.style.setProperty('--ac','#0B0F17');d.innerHTML='<i style="background:#38BDF8"></i><span><b>총괄 감시봇</b><small>구역을 돌며 전체 로봇 통제 · 점검</small></span>';d.onclick=()=>{window.__focus&&window.__focus('cmd');window.pickCmd()};$('#lbs').appendChild(d);window.LBEL.cmd=d}
+window.pickCmd=function(){const dt=document.getElementById('det');dt.classList.remove('lft');dt.classList.add('show');
+ const ks=Z.map(z=>z.k),st=k=>(D[k]&&D[k].st)||'ok',ok=ks.filter(k=>st(k)=='ok').length,bad=ks.filter(k=>st(k)=='bad'),wt=ks.filter(k=>st(k)=='wait');
+ const rows=[['관리 구역',`${ks.length}개 구역`],['정상 구역',`${ok}개 / ${ks.length}개`],['오류 있는 구역',bad.length?bad.map(k=>ZK[k].n).join(', '):'0개'],['원천 대기 구역',wt.length?wt.map(k=>ZK[k].n).join(', '):'0개'],['지휘하는 로봇',`${BOT.length}대`]];
+ dt.innerHTML=`<button class="cx" aria-label="닫기" onclick="document.getElementById('det').classList.remove('show')">×</button><h3><i style="background:#0B0F17"></i>관제 광장</h3><span class="tag ${bad.length?'t-bad':'t-ok'}">${bad.length?'오류 구역 '+bad.length+'개 · 즉시 지시':'전 구역 정상 운영'}</span><div class="rows">${rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+ <div class="pf"><div class="av" style="background:#0B0F17"><svg viewBox="-14 -49 28 52" width="32" height="50"><path d="M-9 -24 Q-9 -6 0 -6 Q9 -6 9 -24 Z" fill="#1E2430"/><circle cx="0" cy="-15" r="3" fill="#E2B33B"/><rect x="-7" y="-5" width="14" height="4" rx="2" fill="#E2B33B"/><rect x="-9" y="-40" width="18" height="14" rx="6" fill="#1E2430"/><rect x="-7" y="-35" width="14" height="4" rx="2" fill="#38BDF8"/><ellipse cx="0" cy="-45" rx="6" ry="1.6" fill="none" stroke="#E2B33B" stroke-width="1.2"/></svg></div>
+ <div><b>총괄 감시봇 ${roleTag('cmd')}</b><small>총괄 관리 책임매니저 · 9개 구역을 차례로 돌며 점검 · 로봇 ${BOT.length}대 지휘</small></div></div>
+ <div class="rl"><span>담당</span>9개 구역 로봇 배치 · 작업 순서 조율 · 점검 오류가 나면 담당 로봇에 바로 수정 지시</div><div class="rl"><span>역할 분담</span></div><div class="rlist">${Z.map(z=>`<div><i style="background:${z.ac}"></i><b>${RBI[z.k][0]}</b>${roleTag(z.k)}<small>${ROLE[z.k][1]}</small></div>`).join('')}</div><div class="rl"><span>능력치</span></div>${bar('정상 운영 구역',ok/ks.length*100,ok+' / '+ks.length+'개')}`};
 const NAVK=['all','rep','ana','mkt','mt','kai','bot','pred','sup','chk'];
 function setNav(k){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==k))}
 $('#nav').innerHTML=NAVK.map(k=>k=='all'?'<button data-k="all">전경</button>':`<button data-k="${k}"><i style="background:${ZK[k].ac}"></i>${ZK[k].n}</button>`).join('');
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k=='all'){window.__home&&window.__home();setNav('all');document.getElementById('det').classList.remove('show')}else pick(k,1)});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k=='all'){window.__home&&window.__home();setNav('all');document.getElementById('det').classList.remove('show')}else{pick(k,1);window.__focus&&window.__focus(k)}});
 $('#zin').onclick=()=>window.__zoom&&window.__zoom(.8);$('#zout').onclick=()=>window.__zoom&&window.__zoom(1.25);$('#ibtn').onclick=()=>document.getElementById('info').classList.toggle('show');
 setNav('all');
 
 let D={},CUR='rep',RB={};
 const RBI={rep:['리포트봇','보고서 책임매니저','일간 · 주간 · 월간보고 생성 · 게시'],ana:['애널리스트봇','분석 책임매니저','회원사 분석 · 출품 및 낙찰 추이'],
  mkt:['마켓봇','시장 분석 매니저','수출시장 환경모니터 · 국내 경매장 시장'],kai:['선적봇','수출 재고 선별 매니저','KAI 라이브 옥션 재고 선별 · 수출업체 조건 맞춤'],pred:['예측봇','예측 책임매니저','낙찰 · 매출이익 예측, 매시 23분 정기점검'],sup:['구조봇','출품 구조 분석 매니저','업체 구분별 출품대행 · 자사 · 유도, 법인 서비스'],
- mt:['매칭봇','재고 매칭 매니저','유찰 재고 판정 · 회원사 매칭 · 요청 리스트'],bot:['카봇','질의응답 책임매니저','ERP 질문 답변 · 2시간마다 자가 점검'],chk:['감시봇','점검 책임매니저','숫자 · 화면 · 접속 · AI 점검, 오류 즉시 수정']};
+ mt:['매칭봇','재고 매칭 매니저','유찰 재고 판정 · 회원사 매칭 · 요청 리스트'],bot:['카봇','질의응답 책임매니저','ERP 질문 답변 · 2시간마다 자가 점검'],chk:['점검봇','점검 책임매니저','숫자 · 화면 · 접속 · AI 점검, 오류 즉시 수정']};
+const ROLE={rep:['실행','보고서를 만들어 게시'],ana:['분석','쌓인 경매 자료를 분석'],mkt:['리서치','환율 · 금리 · 수출 규제 · 타 경매장 정보 조사'],kai:['선별','수출업체 조건에 맞는 재고 선별'],pred:['예측','다음 경매 낙찰 · 매출이익 예측'],sup:['수집','출품 · 매입 원천 자료를 모아 구조 정리'],mt:['매칭','유찰 차량과 회원사를 연결해 요청'],bot:['응답','질문에 자료로 답변'],chk:['검증','숫자 · 화면 · 접속 · AI 점검'],cmd:['통제','모든 로봇 배치 · 순서 조율 · 오류 수정 지시']};
+const roleTag=k=>`<span class="rtag">${ROLE[k][0]}</span>`;
 const bar=(n,v,t)=>`<div class="ab"><span>${n}</span><b>${t}</b>${v==null?'':`<i><u style="width:${Math.max(2,Math.min(100,v))}%"></u></i>`}</div>`;   /* 비율 능력치만 막대, 개수는 숫자만 */const ST={ok:['정상','t-ok','#1FA45A'],run:['점검 중','t-run','#3B6CF6'],wait:['원천 대기','t-wait','#E8962C'],bad:['오류 있음','t-bad','#C42B1C']};
 function pick(k,open){CUR=k;if(open){const dt=document.getElementById('det'),zr=ZG[k]&&ZG[k].getBoundingClientRect();dt.classList.toggle('lft',!!zr&&zr.left+zr.width/2>innerWidth/2);dt.classList.add('show');if(typeof setNav=='function')setNav(k)}Object.entries(LB).forEach(([kk,o])=>o.dot.parentNode.classList.toggle('on',kk==k));const z=Z.find(q=>q.k==k),d=D[k]||{};
  const r=RBI[k];
  $('#det').innerHTML=`<button class="cx" aria-label="닫기" onclick="document.getElementById('det').classList.remove('show')">×</button><h3><i style="background:${z.ac}"></i>${z.n}</h3><span class="tag ${ST[d.st||'ok'][1]}">${d.tag||ST[d.st||'ok'][0]}</span><div class="rows">${(d.rows||[]).map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
  <div class="pf"><div class="av" style="background:${z.ac}"><svg viewBox="-14 -49 28 52" width="32" height="50"><path d="M-9 -24 Q-9 -6 0 -6 Q9 -6 9 -24 Z" fill="#fff"/><rect x="-5" y="-19" width="10" height="7" rx="2" fill="#EEF2F8"/><rect x="-13" y="-21" width="4" height="11" rx="2" fill="#E2E8F0"/><rect x="9" y="-21" width="4" height="11" rx="2" fill="#E2E8F0"/><rect x="-7" y="-5" width="14" height="4" rx="2" fill="#334155"/><rect x="-9" y="-40" width="18" height="14" rx="6" fill="#fff"/><rect x="-7" y="-37.5" width="14" height="8.5" rx="4" fill="#0F172A"/><circle cx="-3" cy="-33.2" r="1.6" fill="${z.ac}"/><circle cx="3" cy="-33.2" r="1.6" fill="${z.ac}"/><line x1="0" y1="-40" x2="0" y2="-45" stroke="#fff" stroke-width="1.2"/><circle cx="0" cy="-46.5" r="2.2" fill="#fff"/></svg></div>
- <div><b>${r[0]}</b><small>${r[1]} · 근무 로봇 ${BOT.filter(o=>o.z.k==k).length}대</small></div></div>
+ <div><b>${r[0]} ${roleTag(k)}</b><small>${r[1]} · 근무 로봇 ${BOT.filter(o=>o.z.k==k).length}대</small></div></div>
+ <div class="rl"><span>역할</span>${ROLE[k][0]} · ${ROLE[k][1]}</div>
  <div class="rl"><span>담당</span>${r[2]}</div><div class="rl"><span>능력치</span></div>${(RB[k]||[]).join('')}
  <a class="open" href="${z.href}" target="_top">화면 열기</a>`}
 async function load(){
