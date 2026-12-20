@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>작업 관제 · 사무실 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;background:#E9E6E1;color:#1B2433;word-break:keep-all}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;height:100vh;gap:14px;padding:14px}
+.pn{background:rgba(255,255,255,.9);border-radius:18px;box-shadow:0 8px 24px rgba(60,45,30,.10);padding:16px;overflow:auto;min-height:0}
+h1{font-size:19px;margin:0 0 2px}.sub{font-size:12.5px;color:#5B6472;margin-bottom:12px}.tag{display:inline-block;font-size:12.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:#FFF3D6;color:#8A5A00;margin-bottom:10px}
+.rm{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;cursor:pointer;border:1px solid transparent}.rm:hover,.rm.on{background:#F4F1EC;border-color:#E1D8CB}
+.rm i{width:12px;height:12px;border-radius:50%;flex:none}.rm b{display:block;font-size:14px}.rm small{display:block;font-size:12.5px;color:#5B6472}
+.rt{margin-left:auto;font-size:12.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#EEF2FF;color:#1B3FB5;white-space:nowrap}
+#cv{position:relative;border-radius:18px;overflow:hidden;min-height:0}#cv canvas{display:block;width:100%;height:100%}
+#lbs{position:absolute;inset:0;pointer-events:none}.l{position:absolute;left:0;top:0;background:#fff;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:800;box-shadow:0 4px 12px rgba(60,45,30,.18);white-space:nowrap;pointer-events:auto;cursor:pointer}
+.l em{font-style:normal;font-weight:700;color:#5B6472;margin-left:5px}.l.cmd{background:#0B0F17;color:#FFD54A}.l.cmd em{color:#E5E7EB}
+#bub{position:absolute;left:0;top:0;max-width:300px;background:#fff;border:2px solid #111;border-radius:16px;padding:10px 12px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 20px rgba(0,0,0,.15);display:none}
+#bub:after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#111}
+#bub b{display:inline-block;background:#111;color:#fff;font-size:12.5px;padding:1px 7px;border-radius:6px;margin-right:6px}
+.st{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid #EFEAE3}.st:last-child{border-bottom:0}.st i{width:18px;height:18px;border-radius:50%;border:2px solid #111;margin-top:1px}.st i.dn{background:#111}.st i.rn{border-color:#2563EB;background:#DBEAFE}
+.st b{font-size:13.5px;display:block}.st small{font-size:12.5px;color:#5B6472}
+.hm{position:absolute;left:14px;bottom:14px;background:#fff;border:0;border-radius:999px;padding:8px 14px;font:700 13px inherit;box-shadow:0 4px 12px rgba(0,0,0,.12);cursor:pointer}
+@media(max-width:1100px){.app{grid-template-columns:minmax(0,1fr);height:auto}#cv{height:62vh}.pn{max-height:none}}
+</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<div class="app">
+<div class="pn"><h1>작업 관제 사무실</h1><div class="sub">누가 무슨 일을 하는지 보이게 차린 사무실 · 시안</div><span class="tag">시안 · 숫자 연결 전</span><div id="rl"></div></div>
+<div id="cv"><div id="lbs"></div><div id="bub"></div><button class="hm" id="hm">전체 보기</button></div>
+<div class="pn"><h1 id="ih">총괄 감시봇</h1><div class="sub" id="is">통제 · 9개 방을 돌며 점검</div><div style="font-size:12.5px;font-weight:800;color:#5B6472;margin:6px 0">지금 하는 일</div><div id="steps"></div></div>
+</div>
+<script>
+window.OFFICE=[
+ {k:'rep',n:'리포트봇',room:'보고서실',role:'실행',ac:'#3B6CF6',do:['원천 5종 받기','일간보고 만들기','숫자 대조 · 화면 점검','게시']},
+ {k:'ana',n:'애널리스트봇',room:'분석실',role:'분석',ac:'#16A37A',do:['회차 결과 쌓기','회원사 분석','추이 갱신']},
+ {k:'mt',n:'매칭봇',room:'매칭실',role:'매칭',ac:'#E8962C',do:['유찰 재고 판정','회원사 연결','요청 리스트 올리기']},
+ {k:'bot',n:'카봇',room:'카봇 상담실',role:'응답',ac:'#7E5FE6',do:['질문 받기','자료에서 숫자 찾기','답변 · 2시간마다 자가 점검']},
+ {k:'mkt',n:'마켓봇',room:'리서치 구역',role:'리서치',ac:'#0EA5E9',do:['환율 · 금리 수집','수출 규제 조사','타 경매장 비교']},
+ {k:'sup',n:'구조봇',room:'출품 구조실',role:'수집',ac:'#9333EA',do:['출품 · 매입 원천 수집','업체 구분별 정리']},
+ {k:'kai',n:'선적봇',room:'선적 데스크',role:'선별',ac:'#E5484D',do:['유찰 재고 읽기','수출업체 조건 맞춤','선택 차량 저장']},
+ {k:'chk',n:'점검봇',room:'점검실',role:'검증',ac:'#475569',do:['숫자 대조','화면 규격 점검','오류 즉시 수정']},
+ {k:'pred',n:'예측봇',room:'예측실',role:'예측',ac:'#E8962C',do:['여러 방법으로 예측','지난 회차 오차 확인','합리적 추정 게시']}];
+const CMD={k:'cmd',n:'총괄 감시봇',room:'총괄실',role:'통제',ac:'#0B0F17',do:['방마다 순찰','막힌 일 확인','담당 로봇에 수정 지시']};
+const ALL=[CMD,...OFFICE],$=s=>document.querySelector(s);
+$('#rl').innerHTML=ALL.map(o=>`<div class="rm" data-k="${o.k}"><i style="background:${o.ac}"></i><div><b>${o.room}</b><small>${o.n}</small></div><span class="rt">${o.role}</span></div>`).join('');
+$('#lbs').innerHTML=ALL.map(o=>`<div class="l${o.k=='cmd'?' cmd':''}" id="lb_${o.k}" data-k="${o.k}">${o.n}<em>${o.role}</em></div>`).join('');
+let cur='cmd',si=0;
+function sel(k,fly){cur=k;si=0;const o=ALL.find(q=>q.k==k);document.querySelectorAll('.rm').forEach(e=>e.classList.toggle('on',e.dataset.k==k));$('#ih').textContent=o.n;$('#is').textContent=o.role+' · '+o.room;draw();if(fly&&window.__focusRoom)window.__focusRoom(k)}
+function draw(){const o=ALL.find(q=>q.k==cur);$('#steps').innerHTML=o.do.map((d,i)=>`<div class="st"><i class="${i<si?'dn':i==si?'rn':''}"></i><div><b>${d}</b><small>${i<si?'끝남':i==si?'하는 중':'다음'}</small></div></div>`).join('');
+ const b=$('#bub');b.dataset.k=cur;b.style.display='block';b.innerHTML=`<b>${o.role}</b>${o.n} · ${o.do[si]}`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(t&&!t.id.startsWith('bub'))sel(t.dataset.k,1)});
+$('#hm').onclick=()=>window.__homeRoom&&window.__homeRoom();
+setInterval(()=>{const o=ALL.find(q=>q.k==cur);si=(si+1)%o.do.length;draw()},2600);
+sel('cmd');
+</script>
+<script type="module" src="./office3d.js"></script>
+</body></html>
