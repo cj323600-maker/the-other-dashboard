@@ -107,7 +107,7 @@ for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by 
   rbox(27.8, .3, 27.8, 1.2, mat('#C7CED8', {roughness: .8}), cx, 0, cz);                        // 연석
   const wk = rbox(27.2, .06, 27.2, 1, new THREE.MeshStandardMaterial({map: walk, roughness: .85}), cx, .3, cz); wk.castShadow = false;   // 보도
   if (used || cmd) { flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz); continue; }
-  const kind = hs % 9 < 3 ? 0 : hs % 9 === 3 ? 1 : 2;               // 공원 3 : 주차장 1 : 건물 5(사용자 지적 "주차장이 너무 많다")
+  const kind = hs % 9 < 4 ? 0 : 2;   // 2026-12-21 렉 줄이기: 배경 주차장(차 모델) 없앰, 공원 4 : 건물 5               // 공원 3 : 주차장 1 : 건물 5(사용자 지적 "주차장이 너무 많다")
   if (kind === 0) {                                                 // 둥근 잔디 공원 + 구불구불한 연못(2026-12-21 사용자 지시: 네모난 땅 대신)
     flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz);
     const FS = (sh, m, y) => { const o = new THREE.Mesh(new THREE.ShapeGeometry(sh, 4), m); o.rotation.x = -Math.PI / 2; o.position.y = y; o.receiveShadow = true; S.add(o); };
@@ -123,17 +123,12 @@ for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by 
     flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz);
     const TW = [['#E3E6EA', '#8E9BAB'], ['#E8EAED', '#97A3B1'], ['#DEE2E6', '#8592A3']][hs % 3], fl = 14 + hs % 9, w = 10 + hs % 3;
     const h1 = fl * .6 * 1.7, h2 = fl * .3 * 1.7, h3 = fl * .15 * 1.7;
-    box(w, h1, w, facade(TW[0], TW[1], 7, Math.round(fl * .6)), cx, .4, cz);
-    box(w - 2.4, h2, w - 2.4, facade(TW[0], TW[1], 6, Math.round(fl * .3)), cx, .4 + h1 + .3, cz);
-    box(w - 4.6, h3, w - 4.6, facade(TW[0], TW[1], 4, Math.max(2, Math.round(fl * .15))), cx, .4 + h1 + h2 + .6, cz);
-    const top = .4 + h1 + h2 + h3 + .9; cyl(.18, .32, 5, mat('#CBD5E1', {metalness: .6, roughness: .3}), cx, top, cz, S, 12);
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(.28, 12, 10), new THREE.MeshStandardMaterial({color: '#FCA5A5', emissive: '#EF4444', emissiveIntensity: 1.5})); tip.position.set(cx, top + 5.1, cz); S.add(tip);
+    const BM = mat(TW[0], {roughness: .6}); box(w, h1, w, BM, cx, .4, cz); box(w - 2.4, h2, w - 2.4, BM, cx, .4 + h1 + .3, cz); box(w - 4.6, h3, w - 4.6, BM, cx, .4 + h1 + h2 + .6, cz);   // 비활성 건물은 모양만(2026-12-21)
   } else {                                                          // 배경 건물(둥근 모서리 · 층 띠 · 옥상 설비)
     flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz);
     const [bc, wc] = BGC[hs % BGC.length], fl = 2 + hs % 4, h = fl * 1.7, w = 9 + hs % 3 * 2.2, d = w * .85;
-    box(w, h, d, facade(bc, wc, Math.round(w / 1.3), fl), cx - 3, .4, cz - 3);
-    roofKit(S, w, d, cx - 3, .4 + h + .3, cz - 3, hs);
-    if (hs % 3 === 0) { const w2 = 6, h2 = (fl + 3) * 1.7; box(w2, h2, w2, facade('#DCE6F2', '#4F78A8', 5, fl + 3), cx + 6, .4, cz + 6); roofKit(S, w2, w2, cx + 6, .4 + h2 + .3, cz + 6, hs + 1); }
+    box(w, h, d, mat(bc, {roughness: .6}), cx - 3, .4, cz - 3);   // 비활성 건물은 모양만(창 · 층 띠 · 옥상 설비 없음)
+    if (hs % 3 === 0) { const w2 = 6, h2 = (fl + 3) * 1.7; box(w2, h2, w2, mat('#DCE3EC', {roughness: .6}), cx + 6, .4, cz + 6); }
   }
 }
 // 공원 · 호수: 둥근 잔디 언덕 · 구불구불한 호숫가 · 산책길 · 작은 섬
