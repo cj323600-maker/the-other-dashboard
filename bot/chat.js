@@ -703,11 +703,11 @@
       var t = KB && KB.made ? new Date(Date.parse(KB.made) + 9 * 3600e3) : null;
       return tk('자료는 일간보고가 게시될 때마다(평일 저녁 18시 이후) 갱신됩니다.' + (t ? ' 지금 자료는 ' + t.getUTCFullYear() + '.' + String(t.getUTCMonth() + 1).padStart(2, '0') + '.' + String(t.getUTCDate()).padStart(2, '0') + ' ' + String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0') + '에 갱신된 것입니다.' : '') + ' 주간 · 월간보고 숫자는 각 보고서가 나온 날 기준입니다.');
     }
-    if (/경매\s*(는|은)?\s*(언제|몇\s*시|무슨\s*요일|날짜)|경매일\s*(언제|이|은)?|오늘\s*경매|경매\s*(있|하|없)(어|니|나|냐|지|는)|연말\s*휴무|휴무\s*(있|일|언제)|경매\s*(쉬|안\s*하)|결과\s*(는|은)?\s*언제|언제\s*(나와|나오|올라)|경매\s*일정|남은\s*경매/.test(x) && !/몇\s*대|대수|출품|낙찰|예상|매출|실적|결과(?!\s*(는|은)?\s*언제)/.test(x)) {
+    if (/경매\s*(는|은)?\s*(언제|몇\s*시|무슨\s*요일|날짜)|경매일\s*(언제|이|은)?|오늘\s*경매|경매\s*(있|하|없)(어|니|나|냐|지|는)|연말\s*휴무|휴무\s*(있|일|언제)|경매\s*(쉬|안\s*하)|결과\s*(는|은)?\s*언제|언제\s*(나와|나오|올라)|경매\s*일정|남은\s*경매|(연말|올해|이번\s*달|12월)\s*까지\s*경매\s*몇\s*(번|회)|경매\s*몇\s*(번|회)\s*남|(?<!작년\s*|\d년\s*)(올해|연말)\s*마지막\s*경매/.test(x) && !/몇\s*대|대수|출품|낙찰|예상|매출|실적|결과(?!\s*(는|은)?\s*언제)/.test(x)) {
       na = nextAuc(); k = kst();
       var today = na && na.mo === k.mo && na.dd === k.dd;
       if (today) { try { var ymd = k.y + '-' + String(k.mo).padStart(2, '0') + '-' + String(k.dd).padStart(2, '0'); if (lastDate() >= ymd) { var nd = new Date(Date.UTC(k.y, k.mo - 1, k.dd) + 7 * 864e5); return tk('경매는 매주 수요일에 열립니다. 오늘(' + na.t + ') 경매는 끝났고, 다음 경매는 ' + (nd.getUTCMonth() + 1) + '/' + nd.getUTCDate() + '(수)입니다. 오늘 결과는 "오늘 경매 결과"로, 다음 회차 예상은 다음 날 일간보고부터 "다음 경매 예상 낙찰"로 물어봐 주세요.'); } } catch (e) {} }
-      var rest = ''; if (na && /남은|일정/.test(x)) { var dd = [], y0 = k.y, d0 = new Date(Date.UTC(y0, na.mo - 1, na.dd)); for (var w = 0; w < 6; w++) { var dw = new Date(d0.getTime() + w * 7 * 864e5); if (dw.getUTCMonth() + 1 !== na.mo) break; dd.push((dw.getUTCMonth() + 1) + '/' + dw.getUTCDate() + '(수)'); } rest = ' ' + na.mo + '월 남은 경매는 수요일 기준 ' + dd.length + '회(' + dd.join(' · ') + ')이며, 휴무 일정은 경매지원팀 공지를 확인해 주세요.'; }
+      var rest = ''; if (na && /남(은|았|아)|일정|까지|마지막/.test(x)) { var dd = [], y0 = k.y, d0 = new Date(Date.UTC(y0, na.mo - 1, na.dd)); for (var w = 0; w < 6; w++) { var dw = new Date(d0.getTime() + w * 7 * 864e5); if (dw.getUTCMonth() + 1 !== na.mo) break; dd.push((dw.getUTCMonth() + 1) + '/' + dw.getUTCDate() + '(수)'); } rest = ' ' + na.mo + '월 남은 경매는 수요일 기준 ' + dd.length + '회(' + dd.join(' · ') + ')이며, 휴무 일정은 경매지원팀 공지를 확인해 주세요.'; }
       return tk('경매는 매주 수요일에 열립니다.' + (na ? (today ? ' 오늘(' + na.t + ') 경매가 있습니다.' : ' 다음 경매는 ' + na.t + '입니다.') : '') + rest + (/휴무|쉬|안\s*하/.test(x) ? ' 연말 · 명절 휴무 일정은 게시 자료에 없어 경매지원팀 공지를 확인해 주세요.' : '') + ' 경매 결과는 경매 당일 저녁 일간보고에, 재무 확정 매출이익은 다음 날 주간보고에 반영됩니다.<br>예상 숫자는 "다음 경매 예상 낙찰"처럼 물어봐 주세요.');
     }
     if (/(경매장|경매)\s*(은|는)?\s*(위치|어디(야|에|서|있)|주소|오시는\s*길)/.test(x) && !/타\s*경매장|다른|순위|비교/.test(x)) return tk('경매는 경기도 안성 경매장에서 열립니다. 자세한 주소 · 오시는 길은 게시 자료에 없어 경매지원팀에 문의해 주세요.');
@@ -1902,7 +1902,7 @@
     if (/공매/.test(q0) && /유찰/.test(q0) && /남|현재|지금|그대로/.test(q0) && !/회차|월/.test(q0)) q0 = '공매 회원 매칭 공매 유찰 차량';   // 2026-12-16: 남은 공매 유찰 차 = 공매 회원 매칭 대상(반출 차 제외)
     if (/공매\s*(?:회원\s*)?매칭/.test(q0)) { try { var pd = docOf('매칭테이블 공매 회원 매칭'); if (pd) { var pl = pd.text.split('\n').filter(function (l) { return /유찰|리스트|겹침|전체/.test(l) && l.length < 120; }).slice(0, 8); return kp('매칭테이블 공매 회원 매칭', []) .replace(/^/, '') + '<ul class="cbl">' + pl.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' + src('매칭테이블 공매 회원 매칭 화면'); } } catch (e) {} }
     try { var bq0 = String(q0 || '').trim(); if (BASQ.test(bq0) && ST.ctx && ST.ctx.q && bq0.length <= 24) return basis(ST.ctx.q); } catch (e) {}   // 2026-12-16: '근거는'이 일상 대화 답보다 먼저
-    q0 = String(q0 || '').replace(/^\s*(?:주말인데|일요일인데|토요일인데|고객\s*통화\s*끝나고)\s*/, '').replace(/\s*(?:메일에\s*(?:쓸게|넣을게|붙일게)(?:요)?|주말이라\s*짧게|(?:월요일|다음\s*주|출근해서)\s*에?\s*(?:볼게|볼게요|확인할게|볼래))\s*[?？.!]*\s*$/, '') || q0;   // 2026-12-20: 앞말 '주말인데 · 고객 통화 끝나고', 끝말 '메일에 쓸게 · 주말이라 짧게'
+    q0 = String(q0 || '').replace(/^\s*(?:연말\s*정산\s*하다가|주말인데|일요일인데|토요일인데|고객\s*통화\s*끝나고)\s*/, '').replace(/\s*(?:메일에\s*(?:쓸게|넣을게|붙일게)(?:요)?|주말이라\s*짧게|나중에\s*다시\s*(?:볼게|볼게요|확인할게)|(?:월요일|다음\s*주|출근해서)\s*에?\s*(?:볼게|볼게요|확인할게|볼래))\s*[?？.!]*\s*$/, '') || q0;   // 2026-12-20: 앞말 '주말인데 · 고객 통화 끝나고', 끝말 '메일에 쓸게 · 주말이라 짧게'
     try { var cs0 = casual(String(q0 || ''), true); if (cs0) return cs0; } catch (e) {}   // 2026-12-15: 분류가 분명한 일상 대화(원문 기준)
     var LA = KB && ansLong(String(q0 || '')); if (LA) return LA;
     try { q0 = despace(String(q0 || '')); } catch (e) {}
