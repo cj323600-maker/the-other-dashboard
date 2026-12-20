@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-20T19:49:53.875Z",
+  "at": "2026-12-20T19:59:49.535Z",
   "trigger": "workflow_dispatch",
   "widths": [
    320,
@@ -12,8 +12,8 @@
   ],
   "c": {
    "pages": 20,
-   "ok": 20,
-   "bad": 0
+   "ok": 19,
+   "bad": 1
   },
   "pages": [
    {
@@ -115,8 +115,10 @@
    {
     "k": "live",
     "name": "KAI 라이브 옥션",
-    "bad": 0,
-    "items": []
+    "bad": 1,
+    "items": [
+     "1526px: 카드 밖으로 나간 글자 1곳(b '20' '20' 4px)"
+    ]
    },
    {
     "k": "portal",
@@ -139,16 +141,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-19T09:50:44.565Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 19,
-    "ok": 19,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-19T10:00:37.140Z",
    "trigger": "workflow_dispatch",
@@ -2144,6 +2136,18 @@
     "bad": 0
    },
    "bad": []
+  },
+  {
+   "at": "2026-12-20T19:59:49.535Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 20,
+    "ok": 19,
+    "bad": 1
+   },
+   "bad": [
+    "KAI 라이브 옥션"
+   ]
   }
  ]
 }
