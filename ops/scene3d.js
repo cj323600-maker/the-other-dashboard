@@ -98,25 +98,30 @@ const flat = (w, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.PlaneGeo
 const G0 = flat(900, 900, new THREE.MeshStandardMaterial({map: asph, roughness: .92}), C0.x, 0, C0.z);
 const CMD = {bx: 99999, by: 99999}, CMDP = [31, 31];             // 총괄봇: 도시 한가운데 교차로 관제 광장
 const ZB = new Set(Z.map(z => Math.floor((z.x + 20) / 338) * 338 + ',' + Math.floor((z.y + 20) / 338) * 338));
-const BGC = [['#F3EEE6', '#8FB1D6'], ['#E9EDF2', '#7FA0C4'], ['#DDE5EE', '#5F86B5'], ['#F6F1EA', '#A7C0DA'], ['#E6E1F0', '#8D9FD0']];
+const BGC = [['#ECEDEF', '#AEB7C2'], ['#E6E8EB', '#A3AEBB'], ['#E1E4E8', '#99A5B3'], ['#EEEDEB', '#B3BBC5'], ['#E4E5E9', '#A7B0BD']];
+const PARKS = [{bx: [-1014, -676], by: [-1014, -676, -338]}, {bx: [-1352, -1014, -676], by: [676, 1014, 1352]}];   // 2026-12-21 사용자 지시: 네모난 땅 대신 공원 · 호수
+const inPark = (bx, by) => PARKS.some(q => q.bx.includes(bx) && q.by.includes(by));
 for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by += 338) {
+  if (inPark(bx, by)) continue;
   const used = ZB.has(bx + ',' + by), cmd = bx === CMD.bx && by === CMD.by, cx = (bx + 138) * U, cz = (by + 138) * U, hs = Math.abs(bx * 7 + by * 13 + 5);
   rbox(27.8, .3, 27.8, 1.2, mat('#C7CED8', {roughness: .8}), cx, 0, cz);                        // 연석
   const wk = rbox(27.2, .06, 27.2, 1, new THREE.MeshStandardMaterial({map: walk, roughness: .85}), cx, .3, cz); wk.castShadow = false;   // 보도
   if (used || cmd) { flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz); continue; }
   const kind = hs % 9 < 3 ? 0 : hs % 9 === 3 ? 1 : 2;               // 공원 3 : 주차장 1 : 건물 5(사용자 지적 "주차장이 너무 많다")
-  if (kind === 0) {                                                 // 잔디 공원 + 산책길 + 연못
-    flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: grass, roughness: .95}), cx, .37, cz);
-    flat(3, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .38, cz); flat(24.4, 3, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .381, cz);
-    const pd = new THREE.Mesh(new THREE.CircleGeometry(4.2, 40), new THREE.MeshStandardMaterial({color: '#7EC3E6', roughness: .08, metalness: .2})); pd.rotation.x = -Math.PI / 2; pd.position.set(cx + 6.5, .39, cz + 6.5); S.add(pd);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(4.25, .22, 8, 48), mat('#E7E2D7')); rim.rotation.x = -Math.PI / 2; rim.position.set(cx + 6.5, .42, cz + 6.5); S.add(rim);
+  if (kind === 0) {                                                 // 둥근 잔디 공원 + 구불구불한 연못(2026-12-21 사용자 지시: 네모난 땅 대신)
+    flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz);
+    const FS = (sh, m, y) => { const o = new THREE.Mesh(new THREE.ShapeGeometry(sh, 4), m); o.rotation.x = -Math.PI / 2; o.position.y = y; o.receiveShadow = true; S.add(o); };
+    FS(blob(cx, cz, 11.4, 11.4, hs % 7), new THREE.MeshStandardMaterial({map: grass, roughness: .95}), .38);
+    const px = cx + (hs % 2 ? 3 : -3), pz = cz + (hs % 3 - 1) * 2.5;
+    FS(blob(px, pz, 5.6, 4.2, hs % 5 + 3), mat('#E9DFC9', {roughness: .9}), .39);
+    FS(blob(px, pz, 4.8, 3.5, hs % 5 + 3), new THREE.MeshStandardMaterial({color: '#6FB7E0', roughness: .06, metalness: .25}), .4);
   } else if (kind === 1) {                                          // 주차장
     flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: park, roughness: .9}), cx, .37, cz);
     const C = ['#F1F5F9', '#334155', '#CBD5E1', '#94A3B8', '#DC2626', '#2563EB'];
     for (let r = 0; r < 2; r++) for (let c = 0; c < 8; c++) if ((r * 3 + c + hs) % 4 !== 0) { const car = makeCar(c % 3 ? 'sedan' : 'suv', C[(r + c + hs) % C.length]); car.scale.setScalar(.95); car.rotation.y = Math.PI / 2 * (r ? -1 : 1); car.position.set(cx - 9.6 + c * 2.75, .37, cz - 9.6 + 2.6 + r * 11.7); S.add(car); }
   } else if (hs % 5 === 0) {                                        // 높은 빌딩(2026-12-20 사용자 지시): 층이 꺾이는 유리 타워 + 첨탑
     flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz);
-    const TW = [['#DCE6F2', '#3F6EA8'], ['#E8EEF5', '#5A84B8'], ['#D8DEE8', '#2F5D96']][hs % 3], fl = 14 + hs % 9, w = 10 + hs % 3;
+    const TW = [['#E3E6EA', '#8E9BAB'], ['#E8EAED', '#97A3B1'], ['#DEE2E6', '#8592A3']][hs % 3], fl = 14 + hs % 9, w = 10 + hs % 3;
     const h1 = fl * .6 * 1.7, h2 = fl * .3 * 1.7, h3 = fl * .15 * 1.7;
     box(w, h1, w, facade(TW[0], TW[1], 7, Math.round(fl * .6)), cx, .4, cz);
     box(w - 2.4, h2, w - 2.4, facade(TW[0], TW[1], 6, Math.round(fl * .3)), cx, .4 + h1 + .3, cz);
@@ -131,6 +136,22 @@ for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by 
     if (hs % 3 === 0) { const w2 = 6, h2 = (fl + 3) * 1.7; box(w2, h2, w2, facade('#DCE6F2', '#4F78A8', 5, fl + 3), cx + 6, .4, cz + 6); roofKit(S, w2, w2, cx + 6, .4 + h2 + .3, cz + 6, hs + 1); }
   }
 }
+// 공원 · 호수: 둥근 잔디 언덕 · 구불구불한 호숫가 · 산책길 · 작은 섬
+function blob(cx, cz, rx, rz, seed, n = 72) { const sh = new THREE.Shape(); for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, k = 1 + .07 * Math.sin(a * 3 + seed) + .05 * Math.sin(a * 5 + seed * 2) + .03 * Math.sin(a * 9 + seed * 3);
+  const x = cx + Math.cos(a) * rx * k, z = cz + Math.sin(a) * rz * k; i ? sh.lineTo(x, -z) : sh.moveTo(x, -z); } return sh; }
+const flatShape = (sh, m, y) => { const o = new THREE.Mesh(new THREE.ShapeGeometry(sh, 4), m); o.rotation.x = -Math.PI / 2; o.position.y = y; o.receiveShadow = true; S.add(o); return o; };
+const GRASS2 = new THREE.MeshStandardMaterial({map: grass, roughness: .95}), WATER = new THREE.MeshStandardMaterial({color: '#6FB7E0', roughness: .06, metalness: .25}), SAND = mat('#E9DFC9', {roughness: .9}), PATH = mat('#EDE6D8', {roughness: .85});
+PARKS.forEach((q, pi) => { const x0 = Math.min(...q.bx) * U, x1 = (Math.max(...q.bx) + 276) * U, z0 = Math.min(...q.by) * U, z1 = (Math.max(...q.by) + 276) * U, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, rx = (x1 - x0) / 2, rz = (z1 - z0) / 2;
+  const curb = flatShape(blob(cx, cz, rx + 1.2, rz + 1.2, pi + 1), mat('#C7CED8', {roughness: .8}), .2); flatShape(blob(cx, cz, rx, rz, pi + 1), GRASS2, .32);
+  const lx = cx + rx * (pi ? .12 : -.08), lz = cz + rz * (pi ? -.1 : .12), lrx = rx * .52, lrz = rz * .42;
+  flatShape(blob(lx, lz, lrx + 1.4, lrz + 1.4, pi + 5), SAND, .36); flatShape(blob(lx, lz, lrx, lrz, pi + 5), WATER, .4);
+  flatShape(blob(lx + lrx * .35, lz - lrz * .2, lrx * .16, lrz * .2, pi + 9), GRASS2, .44);
+  const pts = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2; pts.push(new THREE.Vector3(lx + Math.cos(a) * (lrx + 4.2) * (1 + .05 * Math.sin(a * 4 + pi)), .45, lz + Math.sin(a) * (lrz + 4.2) * (1 + .05 * Math.sin(a * 3 + pi)))); }
+  const path = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, .9, 4, true), PATH); path.scale.y = .08; path.position.y = .4; path.receiveShadow = true; S.add(path);
+  [[-.62, -.55, 1], [.6, .58, .8], [-.55, .6, .7], [.65, -.6, .9]].forEach(([a, b2, k]) => { const h = sh0(new THREE.Mesh(new THREE.SphereGeometry(6 * k, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), GRASS2)); h.scale.y = .28; h.position.set(cx + a * rx, .3, cz + b2 * rz); S.add(h); });
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + pi; rbox(1.8, .5, .6, .15, mat('#8B6B4A'), lx + Math.cos(a) * (lrx + 6), .45, lz + Math.sin(a) * (lrz + 6)); }
+});
+function sh0(m) { m.receiveShadow = true; m.castShadow = false; return m; }
 // 차선(큰길 두 줄) · 횡단보도
 const dash = mat('#FFFFFF', {roughness: .8}), yel = mat('#F2C230', {roughness: .7});
 const LN = 64.8;                                                    // 차가 다니는 큰길(가운데 교차로는 관제 광장)
@@ -237,6 +258,7 @@ const DRAW = {
 };
 Z.forEach(z => {
   const g = new THREE.Group(); g.position.set((z.x + z.w / 2) * U, 0, (z.y + z.d / 2) * U); g.userData.k = z.k; S.add(g);
+  rbox(z.w * U + 6, .7, z.d * U + 6, 2, mat(z.ac, {emissive: z.ac, emissiveIntensity: .35, roughness: .5}), 0, .05, 0, g);   // 활성 구역 표시(2026-12-21 사용자 지시: 쉬는 배경 건물과 구분)
   box(z.w * U + 2, .35, z.d * U + 2, mat('#FFFFFF', {roughness: .7}), 0, 0, 0, g);           // 받침판
   let b = .35; if (OFF.includes(z.k)) { office(z, g); b = .35 + HR + .45; }
   const top = DRAW[z.k](z, g, b); g.traverse(o => { if (o.isMesh) o.userData.k = z.k; }); PICK.push(g);
@@ -319,11 +341,10 @@ function drone(z, rad, h, t0, col) {
     const l = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), led); l.position.set(a * 1.05, -.05, b * 1.05); g.add(l); });
   const sc = new THREE.Mesh(new THREE.ConeGeometry(2.2, 1, 24, 1, true), new THREE.MeshBasicMaterial({color: col, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false})); sc.visible = false; S.add(sc);
   g.scale.setScalar(1.7); S.add(g); h = 22 + DRONES.length % 4 * 2.5;
-  const n = DRONES.length, ord = Z.map((q, j) => Z[(j * 4 + n * 2) % Z.length]);           // 드론마다 다른 순서로 9개 구역 전체를 돎
+  const n = DRONES.length, ord = Z.map((q, j) => Z[(j * 4 + n * 5) % Z.length]);           // 드론 2대(2026-12-21 사용자 지시 '드론은 많아야 2개')가 서로 다른 순서로 9개 구역 전체를 돎
   DRONES.push({g, z, rad, h, rot, sc, ord, wi: 0, hold: 1200 + n * 500, pos: new THREE.Vector3((z.x + z.w / 2) * U, h, (z.y + z.d / 2) * U)});
 }
-[['bot', 11, 20, 0, '#7E5FE6'], ['chk', 15, 38, .4, '#1FA45A'], ['rep', 12, 27, .2, '#3B6CF6'], ['mt', 13, 15, .55, '#E8962C'], ['kai', 11, 12, .1, '#EF5A5A'],
- ['mkt', 12, 22, .7, '#0EA5E9'], ['pred', 12, 20, .35, '#D97706'], ['sup', 12, 17, .85, '#9333EA'], ['ana', 11, 19, .45, '#16A37A']].forEach(a => drone(ZK[a[0]], ...a.slice(1)));
+[['chk', 15, 38, .4, '#1FA45A'], ['bot', 11, 20, 0, '#7E5FE6']].forEach(a => drone(ZK[a[0]], ...a.slice(1)));
 
 // ── 자동차 5종 ──
 function makeCar(type, col) {     // 둥근 차체 · 기울어진 유리 · 휠 · 범퍼 · 전조등 · 후미등
