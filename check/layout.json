@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-20T04:31:32.643Z",
-  "trigger": "push",
+  "at": "2026-12-20T04:40:27.955Z",
+  "trigger": "workflow_dispatch",
   "widths": [
    320,
    390,
@@ -12,8 +12,8 @@
   ],
   "c": {
    "pages": 19,
-   "ok": 18,
-   "bad": 1
+   "ok": 19,
+   "bad": 0
   },
   "pages": [
    {
@@ -55,10 +55,8 @@
    {
     "k": "matching_g",
     "name": "수요-공급 매칭테이블(사용 안내)",
-    "bad": 1,
-    "items": [
-     "320px: 쪽 가로 넘침 280px, 화면 밖 요소 6곳(img 80px · strong 'We're having a really ba' 100px)"
-    ]
+    "bad": 0,
+    "items": []
    },
    {
     "k": "matching_r",
@@ -135,16 +133,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-18T19:16:38.783Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 19,
-    "ok": 19,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-18T19:26:53.658Z",
    "trigger": "workflow_dispatch",
@@ -2132,6 +2120,16 @@
   {
    "at": "2026-12-20T04:31:32.643Z",
    "trigger": "push",
+   "c": {
+    "pages": 19,
+    "ok": 19,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-20T04:40:27.955Z",
+   "trigger": "workflow_dispatch",
    "c": {
     "pages": 19,
     "ok": 19,
