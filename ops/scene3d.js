@@ -342,6 +342,7 @@ function drone(z, rad, h, t0, col) {
   const sc = new THREE.Mesh(new THREE.ConeGeometry(2.2, 1, 24, 1, true), new THREE.MeshBasicMaterial({color: col, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false})); sc.visible = false; S.add(sc);
   g.scale.setScalar(1.7); S.add(g); h = 22 + DRONES.length % 4 * 2.5;
   const n = DRONES.length, ord = Z.map((q, j) => Z[(j * 4 + n * 5) % Z.length]);           // 드론 2대(2026-12-21 사용자 지시 '드론은 많아야 2개')가 서로 다른 순서로 9개 구역 전체를 돎
+  g.traverse(o => { if (o.isMesh) { o.userData.k = 'dr'; o.userData.i = n; } }); PICK.push(g);
   DRONES.push({g, z, rad, h, rot, sc, ord, wi: 0, hold: 1200 + n * 500, pos: new THREE.Vector3((z.x + z.w / 2) * U, h, (z.y + z.d / 2) * U)});
 }
 [['chk', 15, 38, .4, '#1FA45A'], ['bot', 11, 20, 0, '#7E5FE6']].forEach(a => drone(ZK[a[0]], ...a.slice(1)));
@@ -372,7 +373,8 @@ function makeCar(type, col) {     // 둥근 차체 · 기울어진 유리 · 휠
   g.userData.wheels = wheels; return g;
 }
 [['sedan', '#3B6CF6', 'x', 63.6, 1, .05], ['truck', '#F8FAFC', 'x', 66.0, -1, .5], ['bus', '#16A37A', 'x', 63.6, 1, .55], ['suv', '#7E5FE6', 'z', 63.6, 1, .3],
- ['sedan', '#EF5A5A', 'z', 66.0, -1, .75], ['van', '#F59E0B', 'z', 66.0, -1, .05]].forEach(([ty, c, ax, lane, dir, t]) => { const g = makeCar(ty, c); g.scale.setScalar(1.25); S.add(g); CARS.push({g, ax, lane, dir, t}); });
+ ['sedan', '#EF5A5A', 'z', 66.0, -1, .75], ['van', '#F59E0B', 'z', 66.0, -1, .05]].forEach(([ty, c, ax, lane, dir, t]) => { const g = makeCar(ty, c); g.scale.setScalar(1.25); S.add(g); const ci = CARS.length; g.traverse(o => { if (o.isMesh) { o.userData.k = 'car'; o.userData.i = ci; } }); PICK.push(g); CARS.push({g, ax, lane, dir, t, ty}); });
+window.__dr = i => { const o = DRONES[i]; return o && {s: o.z.k, n: o.ord[o.wi].k}; }; window.__car = i => CARS[i] && CARS[i].ty; window.__scr = (k, i) => { const o = (k === 'dr' ? DRONES : CARS)[i]; if (!o) return null; const v = (k === 'dr' ? o.g.position : o.g.position).clone().project(CAM), b = R.domElement.getBoundingClientRect(); return [b.left + (v.x * .5 + .5) * b.width, b.top + (-v.y * .5 + .5) * b.height]; };
 
 // ── 이름표(화면 위 HTML, 3D 위치를 따라감) ──
 const V = new THREE.Vector3();
@@ -397,7 +399,7 @@ const RC = new THREE.Raycaster(), M2 = new THREE.Vector2(); let down = null;
 R.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
 R.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const r = R.domElement.getBoundingClientRect();
   M2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); RC.setFromCamera(M2, CAM);
-  const hit = RC.intersectObjects(PICK, true).find(h => h.object.userData.k); if (!hit) return; const k = hit.object.userData.k; window.__focus(k); if (k === 'cmd') { window.pickCmd && window.pickCmd(); return; } if (window.pick) window.pick(k, 1); });
+  const hit = RC.intersectObjects(PICK, true).find(h => h.object.userData.k); if (!hit) return; const k = hit.object.userData.k; if (k === 'dr' || k === 'car') { window.pickRole && window.pickRole(k, hit.object.userData.i); return; } window.__focus(k); if (k === 'cmd') { window.pickCmd && window.pickCmd(); return; } if (window.pick) window.pick(k, 1); });
 const FLY = {on: false};
 function flyTo(tp, dist, p1) { const dir = CAM.position.clone().sub(OC.target).normalize(); FLY.on = true; FLY.t0 = performance.now(); FLY.p0 = CAM.position.clone(); FLY.g0 = OC.target.clone(); FLY.g1 = tp.clone(); FLY.p1 = p1 ? p1.clone() : tp.clone().add(dir.multiplyScalar(dist)); }
 function focusObj(o) { const bb = new THREE.Box3().setFromObject(o), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()); c.y = Math.min(c.y, 6); flyTo(c, Math.max(34, Math.max(sz.x, sz.z, sz.y) * 2.4)); }
