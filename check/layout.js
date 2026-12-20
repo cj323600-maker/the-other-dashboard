@@ -16,7 +16,7 @@
     ["matching_r", "수요-공급 매칭테이블(요청 리스트 탭)", "Matching-dashboard/request.html"],
     ["matching_s", "수요-공급 매칭테이블(현재 유찰 재고 탭)", "Matching-dashboard/stock.html"],
     ["matching_k", "수요-공급 매칭테이블(오더 차량 성과 지표 탭)", "Matching-dashboard/kpi.html"], ["matching_p", "수요-공급 매칭테이블(공매 회원 매칭 탭)", "Matching-dashboard/pub.html"],
-    ["market", "수출시장 환경모니터", "the-other-dashboard/market/"], ["kmarket", "국내 경매장 시장", "the-other-dashboard/kmarket/"], ["supply", "출품 구조 분석", "the-other-dashboard/supply/"], ["predcheck", "일간보고 예측통계 정기점검", "the-other-dashboard/predcheck/"],
+    ["market", "수출시장 환경모니터", "the-other-dashboard/market/"], ["kmarket", "국내 경매장 시장", "the-other-dashboard/kmarket/"], ["supply", "출품 구조 분석", "the-other-dashboard/supply/"], ["predcheck", "일간보고 예측통계 정기점검", "the-other-dashboard/predcheck/"], ["ops", "작업 관제", "the-other-dashboard/ops/"],
     ["live", "KAI 라이브 옥션", "KAI-Live-auction-dashboard./"], ["portal", "ERP 포털 홈", "the-other-dashboard/"],
     ["check", "보고서 점검 프로그램", "the-other-dashboard/check/"],
     ["access", "접속 기록", "the-other-dashboard/access/"]];
