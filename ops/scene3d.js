@@ -104,7 +104,8 @@ const inPark = (bx, by) => PARKS.some(q => q.bx.includes(bx) && q.by.includes(by
 for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by += 338) {
   if (inPark(bx, by)) continue;
   const used = ZB.has(bx + ',' + by), cmd = bx === CMD.bx && by === CMD.by, cx = (bx + 138) * U, cz = (by + 138) * U, hs = Math.abs(bx * 7 + by * 13 + 5);
-  rbox(27.8, .3, 27.8, 1.2, mat('#C7CED8', {roughness: .8}), cx, 0, cz);                        // 연석
+  const zc = used ? (Z.find(q => Math.floor((q.x + 20) / 338) * 338 === bx && Math.floor((q.y + 20) / 338) * 338 === by) || {}).ac : null;
+  rbox(27.8, .3, 27.8, 1.2, zc ? mat(zc, {emissive: zc, emissiveIntensity: .2, roughness: .6}) : mat('#C7CED8', {roughness: .8}), cx, 0, cz);   // 연석(활성 구역은 구역 색 = 블록 테두리, 2026-12-21 사용자 지시 '네모 맞게')
   const wk = rbox(27.2, .06, 27.2, 1, new THREE.MeshStandardMaterial({map: walk, roughness: .85}), cx, .3, cz); wk.castShadow = false;   // 보도
   if (used || cmd) { flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz); continue; }
   const kind = hs % 9 < 4 ? 0 : 2;   // 2026-12-21 렉 줄이기: 배경 주차장(차 모델) 없앰, 공원 4 : 건물 5               // 공원 3 : 주차장 1 : 건물 5(사용자 지적 "주차장이 너무 많다")
@@ -252,8 +253,7 @@ const DRAW = {
 };
 Z.forEach(z => {
   const g = new THREE.Group(); g.position.set((z.x + z.w / 2) * U, 0, (z.y + z.d / 2) * U); g.userData.k = z.k; S.add(g);
-  { const W2 = z.w * U + 2, D2 = z.d * U + 2, t = .55, M = mat(z.ac, {emissive: z.ac, emissiveIntensity: .25, roughness: .5});   // 활성 구역 표시: 받침판 둘레 구역 색 테두리(2026-12-21 사용자 지시 '틀이 안 맞고 촌스럽다' → 받침판에 딱 맞춘 얇은 띠)
-    box(W2 + 2 * t, .42, t, M, 0, 0, -D2 / 2 - t / 2, g); box(W2 + 2 * t, .42, t, M, 0, 0, D2 / 2 + t / 2, g); box(t, .42, D2, M, -W2 / 2 - t / 2, 0, 0, g); box(t, .42, D2, M, W2 / 2 + t / 2, 0, 0, g); }
+  // 활성 구역 표시는 블록 연석 색으로(위 연석 줄)
   box(z.w * U + 2, .35, z.d * U + 2, mat('#FFFFFF', {roughness: .7}), 0, 0, 0, g);           // 받침판
   let b = .35; if (OFF.includes(z.k)) { office(z, g); b = .35 + HR + .45; }
   const top = DRAW[z.k](z, g, b); g.traverse(o => { if (o.isMesh) o.userData.k = z.k; }); PICK.push(g);
