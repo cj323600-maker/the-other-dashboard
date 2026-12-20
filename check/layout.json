@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-20T13:37:33.017Z",
-  "trigger": "workflow_dispatch",
+  "at": "2026-12-20T13:48:47.531Z",
+  "trigger": "push",
   "widths": [
    320,
    390,
@@ -11,8 +11,8 @@
    1920
   ],
   "c": {
-   "pages": 19,
-   "ok": 19,
+   "pages": 20,
+   "ok": 20,
    "bad": 0
   },
   "pages": [
@@ -107,6 +107,12 @@
     "items": []
    },
    {
+    "k": "ops",
+    "name": "작업 관제",
+    "bad": 0,
+    "items": []
+   },
+   {
     "k": "live",
     "name": "KAI 라이브 옥션",
     "bad": 0,
@@ -133,16 +139,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-19T04:14:02.355Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 19,
-    "ok": 19,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-19T04:24:04.291Z",
    "trigger": "workflow_dispatch",
@@ -2133,6 +2129,16 @@
    "c": {
     "pages": 19,
     "ok": 19,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-20T13:48:47.531Z",
+   "trigger": "push",
+   "c": {
+    "pages": 20,
+    "ok": 20,
     "bad": 0
    },
    "bad": []
