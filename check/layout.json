@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-20T01:34:43.884Z",
-  "trigger": "workflow_dispatch",
+  "at": "2026-12-20T01:40:38.418Z",
+  "trigger": "push",
   "widths": [
    320,
    390,
@@ -2128,8 +2128,8 @@
    "bad": []
   },
   {
-   "at": "2026-12-20T01:34:43.884Z",
-   "trigger": "workflow_dispatch",
+   "at": "2026-12-20T01:40:38.418Z",
+   "trigger": "push",
    "c": {
     "pages": 19,
     "ok": 19,
