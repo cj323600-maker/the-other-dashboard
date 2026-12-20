@@ -274,7 +274,7 @@ const CMDO = (() => {
   const beam = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 24, 1, true), new THREE.MeshBasicMaterial({color: '#FFD54A', transparent: true, opacity: .22, side: THREE.DoubleSide, depthWrite: false})); beam.visible = false; S.add(beam);
   return {MV, r, arms, legs, halo, rg, vz, panels, beam, eyeG};
 })();
-PICK.push(CMDG, CMDO.MV); [CMDG, CMDO.MV].forEach(g => g.traverse(o => { if (o.isMesh) o.userData.k = 'cmd'; }));
+CMDG.visible = false; PICK.push(CMDO.MV); [CMDG, CMDO.MV].forEach(g => g.traverse(o => { if (o.isMesh) o.userData.k = 'cmd'; }));
 LB3.cmd = new THREE.Vector3(CMDG.position.x, 13, CMDG.position.z);
 // 순찰 길: 도로선(…, -2.8, 31, 64.8, 98.6, …) 위로만 다님. 구역마다 가장 가까운 도로 위 지점에서 멈춰 점검
 const RD = v => Math.round((v - 31) / 33.8) * 33.8 + 31;
@@ -299,7 +299,10 @@ function drone(z, rad, h, t0, col) {
   [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => { const arm = box(1.3, .08, .12, mat('#64748B'), a * .6, -.02, b * .6, g); arm.rotation.y = a * b > 0 ? -Math.PI / 4 : Math.PI / 4;
     const p = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .02, 20), new THREE.MeshStandardMaterial({color: '#94A3B8', transparent: true, opacity: .45})); p.position.set(a * 1.05, .12, b * 1.05); g.add(p); rot.push(p);
     const l = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), led); l.position.set(a * 1.05, -.05, b * 1.05); g.add(l); });
-  g.scale.setScalar(1.7); S.add(g); DRONES.push({g, z, rad, h, t: t0, rot, lp: null});
+  const sc = new THREE.Mesh(new THREE.ConeGeometry(2.2, 1, 24, 1, true), new THREE.MeshBasicMaterial({color: col, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false})); sc.visible = false; S.add(sc);
+  g.scale.setScalar(1.7); S.add(g); h = 22 + DRONES.length % 4 * 2.5;
+  const n = DRONES.length, ord = Z.map((q, j) => Z[(j * 4 + n * 2) % Z.length]);           // 드론마다 다른 순서로 9개 구역 전체를 돎
+  DRONES.push({g, z, rad, h, rot, sc, ord, wi: 0, hold: 1200 + n * 500, pos: new THREE.Vector3((z.x + z.w / 2) * U, h, (z.y + z.d / 2) * U)});
 }
 [['bot', 11, 20, 0, '#7E5FE6'], ['chk', 15, 38, .4, '#1FA45A'], ['rep', 12, 27, .2, '#3B6CF6'], ['mt', 13, 15, .55, '#E8962C'], ['kai', 11, 12, .1, '#EF5A5A'],
  ['mkt', 12, 22, .7, '#0EA5E9'], ['pred', 12, 20, .35, '#D97706'], ['sup', 12, 17, .85, '#9333EA'], ['ana', 11, 19, .45, '#16A37A']].forEach(a => drone(ZK[a[0]], ...a.slice(1)));
@@ -378,9 +381,13 @@ function tick(now) {
         o.eyeM.emissiveIntensity = stop ? .6 : 1.6; }
       else { o.arms[1].rotation.x = -.9 + Math.sin(T * 9 + i) * .25; o.arms[0].rotation.x = -.6 + Math.sin(T * 7 + i) * .2; o.r.rotation.y = Math.sin(T * .6 + i) * .25; }
     });
-    DRONES.forEach((o, i) => { o.t = (o.t + .00011 * dt) % 1; const a = o.t * Math.PI * 2, cx = (o.z.x + o.z.w / 2) * U, cz = (o.z.y + o.z.d / 2) * U;
-      const x = cx + Math.cos(a) * o.rad, z = cz + Math.sin(a) * o.rad; o.g.position.set(x, o.h + Math.sin(T * 1.6 + i) * .5, z); o.g.rotation.y = -a; o.g.rotation.z = .16;
-      o.rot.forEach(p => p.rotation.y += .9); });
+    DRONES.forEach((o, i) => { const q = o.ord[o.wi], tx = (q.x + q.w / 2) * U + Math.cos(i * 2.1) * 4, tz = (q.y + q.d / 2) * U + Math.sin(i * 2.1) * 4;
+      if (o.hold > 0) { o.hold -= dt; o.sc.visible = true; o.sc.scale.set(1, o.pos.y - 1, 1); o.sc.position.set(o.pos.x, (o.pos.y + 1) / 2, o.pos.z); o.sc.material.opacity = .1 + Math.abs(Math.sin(T * 3 + i)) * .12;
+        o.g.rotation.y += .01; o.g.rotation.z *= .9; if (o.hold <= 0) { o.wi = (o.wi + 1) % o.ord.length; o.sc.visible = false; } }
+      else { const dx = tx - o.pos.x, dz = tz - o.pos.z, dd = Math.hypot(dx, dz), stp = .012 * dt;
+        if (dd <= stp) { o.pos.x = tx; o.pos.z = tz; o.hold = 2600; } else { o.pos.x += dx / dd * stp; o.pos.z += dz / dd * stp; }
+        let dy = Math.atan2(dx, dz) - o.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); o.g.rotation.y += dy * Math.min(1, dt / 300); o.g.rotation.z = .14; }
+      o.g.position.set(o.pos.x, o.h + Math.sin(T * 1.6 + i) * .5, o.pos.z); o.rot.forEach(p => p.rotation.y += .9); });
     CARS.forEach(o => { o.t = (o.t + .000035 * dt) % 1; const v = -140 + o.t * 330, p = o.dir > 0 ? v : 190 - (v + 140);
       if (o.ax === 'x') { o.g.position.set(p, 0, o.lane); o.g.rotation.y = o.dir > 0 ? 0 : Math.PI; } else { o.g.position.set(o.lane, 0, p); o.g.rotation.y = o.dir > 0 ? -Math.PI / 2 : Math.PI / 2; }
       o.g.userData.wheels.forEach(w => w.rotation.y -= .2); });
