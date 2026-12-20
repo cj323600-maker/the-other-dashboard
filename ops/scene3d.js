@@ -109,12 +109,11 @@ for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by 
   if (used || cmd) { flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz); continue; }
   const kind = hs % 9 < 4 ? 0 : 2;   // 2026-12-21 렉 줄이기: 배경 주차장(차 모델) 없앰, 공원 4 : 건물 5               // 공원 3 : 주차장 1 : 건물 5(사용자 지적 "주차장이 너무 많다")
   if (kind === 0) {                                                 // 둥근 잔디 공원 + 구불구불한 연못(2026-12-21 사용자 지시: 네모난 땅 대신)
-    flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: pave, roughness: .85}), cx, .37, cz);
+    rbox(26.6, .12, 26.6, 1.6, new THREE.MeshStandardMaterial({map: grass, roughness: .95}), cx, .3, cz).castShadow = false;   // 블록 전체 잔디(2026-12-21 사용자 지적 "네모 위 잔디가 이상")
     const FS = (sh, m, y) => { const o = new THREE.Mesh(new THREE.ShapeGeometry(sh, 4), m); o.rotation.x = -Math.PI / 2; o.position.y = y; o.receiveShadow = true; S.add(o); };
-    FS(blob(cx, cz, 11.4, 11.4, hs % 7), new THREE.MeshStandardMaterial({map: grass, roughness: .95}), .38);
     const px = cx + (hs % 2 ? 3 : -3), pz = cz + (hs % 3 - 1) * 2.5;
-    FS(blob(px, pz, 5.6, 4.2, hs % 5 + 3), mat('#E9DFC9', {roughness: .9}), .39);
-    FS(blob(px, pz, 4.8, 3.5, hs % 5 + 3), new THREE.MeshStandardMaterial({color: '#6FB7E0', roughness: .06, metalness: .25}), .4);
+    FS(blob(px, pz, 5.6, 4.2, hs % 5 + 3), mat('#E9DFC9', {roughness: .9}), .44);
+    FS(blob(px, pz, 4.8, 3.5, hs % 5 + 3), new THREE.MeshStandardMaterial({color: '#6FB7E0', roughness: .06, metalness: .25}), .45);
   } else if (kind === 1) {                                          // 주차장
     flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: park, roughness: .9}), cx, .37, cz);
     const C = ['#F1F5F9', '#334155', '#CBD5E1', '#94A3B8', '#DC2626', '#2563EB'];
