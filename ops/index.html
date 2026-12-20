@@ -142,9 +142,9 @@ const PARK=[];face([P(-1100,-1100),P(1720,-1100),P(1720,1720),P(-1100,1720)],'#E
 for(let bx=-1014;bx<1400;bx+=338)for(let by=-1014;by<1400;by+=338){if(bx>=0&&bx<620&&by>=0&&by<620)continue;const ZB=['-338,338','338,-338','-338,676','676,-338'].includes(bx+','+by);
  face([P(bx+6,by+6),P(bx+276,by+6),P(bx+276,by+276),P(bx+6,by+276)],ZB?'#F7F9FC':'#F2F5F9',S);
  const ZB2=ZB||(bx==676&&by==0);const hh=Math.abs(bx*7+by*13)%4;
- if(!ZB2&&!(bx>=0&&bx<620&&by>=0&&by<620)){if(hh<2){face([P(bx+40,by+130,.5),P(bx+236,by+130,.5),P(bx+236,by+146,.5),P(bx+40,by+146,.5)],'#E7E1D3',S);
-   [[60,50],[110,80],[180,60],[220,110],[70,200],[140,220],[210,200],[90,120]].forEach(([u,v],i)=>{if((i+hh)%3==0)PARK.push([bx+u,by+v])})}
-  else{const tw=70+hh*15,td=60+hh*10,og=el('g',{});og.dataset.dp=bx+by+120;slab(bx+60,by+60,tw,td,30+hh*14,['#F8FAFC','#E5EAF1','#D6DDE7'],og);slab(bx+150,by+150,60,60,22,['#F8FAFC','#E5EAF1','#D6DDE7'],og);TREES.push(og);PARK.push([bx+70,by+220],[bx+230,by+80])}}
+ if(!ZB2&&!(bx>=0&&bx<620&&by>=0&&by<620)){if(hh<2){
+   [[60,50],[110,80],[180,60],[220,110],[70,200],[140,220],[210,200],[90,120]].forEach(([u,v],i)=>{if(false)PARK.push([bx+u,by+v])})}
+  else{const tw=70+hh*15,td=60+hh*10,og=el('g',{});og.dataset.dp=bx+by+120;slab(bx+60,by+60,tw,td,30+hh*14,['#F8FAFC','#E5EAF1','#D6DDE7'],og);slab(bx+150,by+150,60,60,22,['#F8FAFC','#E5EAF1','#D6DDE7'],og);TREES.push(og);}}
  if(false){const w=60+h*25,d=50+h*20,x0=bx+40+h*20,y0=by+60;slab(x0,y0,w,d,14+h*10,['#FBFCFE','#E8EDF4','#DCE3EC'],S)}}
 [[-1100,282,2820,56],[282,-1100,56,2820]].forEach(([x,y,w,d])=>face([P(x,y),P(x+w,y),P(x+w,y+d),P(x,y+d)],'#E3E8F0',S));
 face([P(0,0),P(620,0),P(620,620),P(0,620)],'#F7F9FC',S,{stroke:'#E1E6EE'});
@@ -275,7 +275,7 @@ Z.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(z=>{const g=el('g',{class:'zg
  slab(z.x-10,z.y-10,z.w+20,z.d+20,6,['#FFFFFF','#E8ECF3','#DCE2EC'],g);
  if(OFF.includes(z.k)){room(z,g);const up=el('g',{transform:`translate(0,${-HR*SC})`},g);DRAW[z.k](z,up);glassFront(z,g);const B=6,{x,y,w,d}=z,cp=el('clipPath',{id:'rc_'+z.k},DEFS);el('polygon',{points:[P(x,y+d,B),P(x+w,y+d,B),P(x+w,y,B),P(x+w,y,B+HR),P(x+w,y+d,B+HR),P(x,y+d,B+HR)].map(q=>q.join(',')).join(' ')},cp);const rl=el('g',{'clip-path':`url(#rc_${z.k})`},g);SLOT[z.k].forEach(q=>q.g=rl)}else DRAW[z.k](z,g);
  g.addEventListener('click',()=>pick(z.k,1))});
-[[262,24],[20,300],[262,600],[600,560],[130,262],[-560,40],[1060,120],[760,180],[-60,980]].concat(PARK).forEach(([x,y])=>tree(x,y));
+/* 2026-12-20 사용자 지시("나무가 너무 많다, 없애라"): 나무 없음 */
 // 나무를 깊이 순서대로 건물 사이에 끼워 넣음(뒤 나무가 앞 건물 위에 그려지지 않게)
 {const zs=[...S.querySelectorAll('.zg')].map(g=>({g,dp:(ZK[g.dataset.k].x+ZK[g.dataset.k].y)}));TREES.forEach(t=>{const dp=+t.dataset.dp;const f=zs.find(o=>o.dp>dp);if(f)S.insertBefore(t,f.g)})}
 // 가로등(교차로 네 귀퉁이 · 길가)
