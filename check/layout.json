@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-20T04:15:21.691Z",
+  "at": "2026-12-20T04:25:25.265Z",
   "trigger": "workflow_dispatch",
   "widths": [
    320,
@@ -12,8 +12,8 @@
   ],
   "c": {
    "pages": 19,
-   "ok": 19,
-   "bad": 0
+   "ok": 18,
+   "bad": 1
   },
   "pages": [
    {
@@ -55,8 +55,10 @@
    {
     "k": "matching_g",
     "name": "수요-공급 매칭테이블(사용 안내)",
-    "bad": 0,
-    "items": []
+    "bad": 1,
+    "items": [
+     "320px: 쪽 가로 넘침 280px, 화면 밖 요소 6곳(img 80px · strong 'We're having a really ba' 100px)"
+    ]
    },
    {
     "k": "matching_r",
@@ -133,16 +135,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-18T19:06:27.698Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 19,
-    "ok": 19,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-18T19:16:38.783Z",
    "trigger": "workflow_dispatch",
@@ -2136,6 +2128,18 @@
     "bad": 0
    },
    "bad": []
+  },
+  {
+   "at": "2026-12-20T04:25:25.265Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 19,
+    "ok": 18,
+    "bad": 1
+   },
+   "bad": [
+    "수요-공급 매칭테이블(사용 안내)"
+   ]
   }
  ]
 }
