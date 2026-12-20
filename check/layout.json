@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-20T01:49:34.960Z",
+  "at": "2026-12-20T01:59:17.457Z",
   "trigger": "workflow_dispatch",
   "widths": [
    320,
@@ -133,16 +133,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-18T16:35:56.514Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 19,
-    "ok": 19,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-18T16:45:43.801Z",
    "trigger": "workflow_dispatch",
@@ -2129,6 +2119,16 @@
   },
   {
    "at": "2026-12-20T01:49:34.960Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 19,
+    "ok": 19,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-20T01:59:17.457Z",
    "trigger": "workflow_dispatch",
    "c": {
     "pages": 19,
