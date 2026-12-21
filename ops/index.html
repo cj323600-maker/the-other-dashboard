@@ -177,7 +177,7 @@ function drawRL(){const el=$('#rlp');if(!el)return;const it=[['cmd','총괄 감�
  $('#mzi').onclick=()=>window.__zoom&&window.__zoom(.75);$('#mzo').onclick=()=>window.__zoom&&window.__zoom(1.3);$('#mzh').onclick=()=>window.__home&&window.__home();
  addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('fs3'))fsb.click()})}
 /* 2026-12-20 사용자 지시: 모든 로봇을 통제 · 관리하는 검정 총괄봇 */
-{const d=document.createElement('div');d.className='l3 cmd';d.style.setProperty('--ac','#0B0F17');d.innerHTML='<i style="background:#0B0F17"></i><span><b>총괄 감시봇</b><small>구역을 돌며 전체 로봇 통제 · 점검</small></span>';d.onclick=()=>{window.__focus&&window.__focus('cmd');window.pickCmd()};$('#lbs').appendChild(d);window.LBEL.cmd=d}
+/* 2026-12-21 사용자 지시: 돌아다니는 총괄 감시봇 이름표 삭제(렉) · 로봇을 누르거나 아래 메뉴로 카드 열기 */
 window.pickCmd=function(){const dt=document.getElementById('det');dt.classList.remove('lft');dt.classList.add('show');
  const ks=Z.map(z=>z.k),st=k=>(D[k]&&D[k].st)||'ok',ok=ks.filter(k=>st(k)=='ok').length,bad=ks.filter(k=>st(k)=='bad'),wt=ks.filter(k=>st(k)=='wait');
  const rows=[['관리 구역',`${ks.length}개 구역`],['정상 구역',`${ok}개 / ${ks.length}개`],['오류 있는 구역',bad.length?bad.map(k=>ZK[k].n).join(', '):'0개'],['원천 대기 구역',wt.length?wt.map(k=>ZK[k].n).join(', '):'0개'],['지휘하는 로봇',`${BOT.length}대`]];
