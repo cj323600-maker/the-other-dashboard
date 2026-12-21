@@ -464,6 +464,31 @@ function tick(now) {
 }
 { const MOV = new Set(); BOTS.forEach(o => MOV.add(o.r)); DRONES.forEach(o => { MOV.add(o.g); MOV.add(o.sc); }); CARS.forEach(o => MOV.add(o.g)); SPIN.forEach(o => MOV.add(o.o)); MOV.add(CMDO.MV); MOV.add(CMDO.beam); if (window.__beacon) MOV.add(window.__beacon);
   const fr = o => { if (MOV.has(o)) return; o.updateMatrix(); o.matrixAutoUpdate = false; o.children.forEach(fr); }; S.children.forEach(fr); S.updateMatrixWorld(true); }   // 2026-12-21 끊김 줄이기
+// 2026-12-21 사용자 지시("픽셀 안 깨지고 부드럽게, 최선을"): 움직이지 않고 누르지도 않는 물체(바닥 · 길 · 배경 건물 · 공원 등)를 재질별로 한 덩어리로 합쳐 그리기 횟수를 줄임
+{ const SK = new Set(), mk = o => { SK.add(o); o.children.forEach(mk); };
+  PICK.forEach(mk); BOTS.forEach(o => mk(o.r)); DRONES.forEach(o => { mk(o.g); mk(o.sc); }); CARS.forEach(o => mk(o.g)); SPIN.forEach(o => mk(o.o)); mk(CMDO.MV); mk(CMDO.beam); if (window.__beacon) mk(window.__beacon);
+  const G = new Map(); S.updateMatrixWorld(true);
+  S.traverse(o => { if (!o.isMesh || o.isInstancedMesh || SK.has(o) || !o.visible || Array.isArray(o.material) || !o.geometry || !o.geometry.attributes.position) return;
+    let p = o.parent, vis = true; while (p) { if (!p.visible || SK.has(p)) { vis = false; break; } p = p.parent; } if (!vis) return;
+    const k = o.material.uuid; if (!G.has(k)) G.set(k, []); G.get(k).push(o); });
+  let before = 0, after = 0;
+  G.forEach(L => { before += L.length; if (L.length < 2) { after += L.length; return; }
+    const uv = L.every(o => o.geometry.attributes.uv), pos = [], nor = [], uvs = [];
+    L.forEach(o => { const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); g.applyMatrix4(o.matrixWorld); if (!g.attributes.normal) g.computeVertexNormals();
+      pos.push(g.attributes.position.array); nor.push(g.attributes.normal.array); if (uv) uvs.push(g.attributes.uv.array); g.dispose(); });
+    const cat = A => { const n = A.reduce((s, a) => s + a.length, 0), r = new Float32Array(n); let i = 0; A.forEach(a => { r.set(a, i); i += a.length; }); return r; };
+    const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(cat(pos), 3)); mg.setAttribute('normal', new THREE.BufferAttribute(cat(nor), 3)); if (uv) mg.setAttribute('uv', new THREE.BufferAttribute(cat(uvs), 2));
+    const m = new THREE.Mesh(mg, L[0].material); m.matrixAutoUpdate = false; m.receiveShadow = true; S.add(m); L.forEach(o => o.parent.remove(o)); after++; });
+  // 구역 건물(누르면 상태 카드)도 구역마다 재질별로 합침 · 합친 덩어리에 구역 표시(userData.k)를 남겨 누르기 그대로
+  const MV2 = new Set(); BOTS.forEach(o => { const q = n => { MV2.add(n); n.children.forEach(q); }; q(o.r); }); SPIN.forEach(o => { const q = n => { MV2.add(n); n.children.forEach(q); }; q(o.o); }); if (window.__beacon) MV2.add(window.__beacon);
+  PICK.forEach(g => { if (g === CMDO.MV || (g.userData && g.userData.k === 'dr') || DRONES.some(d => d.g === g)) return; const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), GG = new Map();
+    g.traverse(o => { if (!o.isMesh || o.isInstancedMesh || MV2.has(o) || !o.visible || Array.isArray(o.material) || !o.geometry || !o.geometry.attributes.position) return; let p = o.parent, ok = true; while (p && p !== g) { if (MV2.has(p) || !p.visible) { ok = false; break; } p = p.parent; } if (!ok) return; const k = o.material.uuid; if (!GG.has(k)) GG.set(k, []); GG.get(k).push(o); });
+    GG.forEach(L => { before += L.length; if (L.length < 2) { after += L.length; return; } const uv = L.every(o => o.geometry.attributes.uv), pos = [], nor = [], uvs = [], M = new THREE.Matrix4();
+      L.forEach(o => { const q = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); q.applyMatrix4(M.multiplyMatrices(inv, o.matrixWorld)); if (!q.attributes.normal) q.computeVertexNormals(); pos.push(q.attributes.position.array); nor.push(q.attributes.normal.array); if (uv) uvs.push(q.attributes.uv.array); q.dispose(); });
+      const cat = A => { const n = A.reduce((s, a) => s + a.length, 0), r = new Float32Array(n); let i = 0; A.forEach(a => { r.set(a, i); i += a.length; }); return r; };
+      const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(cat(pos), 3)); mg.setAttribute('normal', new THREE.BufferAttribute(cat(nor), 3)); if (uv) mg.setAttribute('uv', new THREE.BufferAttribute(cat(uvs), 2));
+      const m = new THREE.Mesh(mg, L[0].material); m.userData = Object.assign({}, L[0].userData); m.matrixAutoUpdate = false; g.add(m); L.forEach(o => o.parent.remove(o)); after++; }); g.updateMatrixWorld(true); });
+  window.__mergeInfo = [before, after]; }
 R.shadowMap.autoUpdate = false; let SHF = 0;
 requestAnimationFrame(tick);
-window.__ready3d = true;
+window.__ready3d = true; window.__R3 = R;
