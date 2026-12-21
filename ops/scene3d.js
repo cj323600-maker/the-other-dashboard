@@ -6,10 +6,11 @@ import {OrbitControls} from './vendor/OrbitControls.js';
 const Z = window.Z, ZK = window.ZK, U = 0.1;              // 지도 단위 → 3D 단위(1/10)
 const host = document.getElementById('cv');
 let R;
-try { R = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'}); }
+try { R = new THREE.WebGLRenderer({antialias: false, powerPreference: 'high-performance'}); /* 2026-12-21 렉 줄이기 2차: 계단 현상 보정 끔 */ }
 catch (e) { host.innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;color:#334155;font-weight:700">이 브라우저는 3D 화면(WebGL)을 지원하지 않아 <a href="./2d.html" style="margin-left:6px">평면 화면</a>으로 보세요.</div>'; throw e; }
 R.setPixelRatio(Math.min(devicePixelRatio, 1));   // 2026-12-21 렉 줄이기: 화면 배율 1
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
+R.shadowMap.enabled = false;   // 2026-12-21 렉 줄이기 2차: 그림자 끔(가장 무거운 계산)
+ R.shadowMap.type = THREE.PCFShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
 R.outputColorSpace = THREE.SRGBColorSpace;
 host.appendChild(R.domElement);
@@ -418,7 +419,7 @@ addEventListener('resize', resize); resize();
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last = performance.now();
 function tick(now) {
-  if (now - last < 31 && !FLY.on) { requestAnimationFrame(tick); return; }
+  if (now - last < 40 && !FLY.on) { requestAnimationFrame(tick); return; }
   const dt = Math.min(60, now - last); last = now; const T = now / 1000;
   if (!RM) {
     BOTS.forEach((o, i) => {

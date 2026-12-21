@@ -372,7 +372,7 @@ var MODS=[
   {key:"kai",    grp:"분석",name:"KAI 라이브 옥션 재고 선별",dir:"kai",src:"KAI-Live-auction-dashboard.",c:"var(--c-member)", ic:"market", noList:true},
   {key:"market", grp:"시장",name:"수출시장 환경모니터",dir:"market", self:true,              c:"var(--c-market)", ic:"globe", subSel:".hd p"},
   {key:"kmarket",grp:"시장",name:"국내 경매장 시장", dir:"kmarket",self:true,              c:"var(--c-kmarket)",ic:"market",subSel:".sub"},
-  {key:"ops",    grp:"관리",name:"작업 관제",           dir:"ops",    self:true, dp:"ops/status.json",             c:"var(--c-check)",  ic:"check", subSel:".sub", noList:true},
+  {key:"ops",    grp:"관리",name:"작업 관제 · 점검 프로그램",           dir:"ops",    self:true, dp:"ops/status.json",             c:"var(--c-check)",  ic:"check", subSel:".sub", noList:true},
   {key:"check",  grp:"관리",name:"보고서 점검 프로그램",hide:true,dir:"check",  self:true, dp:"check/latest.json",              c:"var(--c-check)",  ic:"check", subSel:".sub", noList:true},
   {key:"access", grp:"관리",name:"접속 기록",           dir:"access", self:true, dp:"track/log.json",              c:"var(--c-check)",  ic:"eye",   subSel:".sub", noList:true},
   {key:"predcheck",grp:"관리",name:"일간보고 예측통계 정기점검",dir:"predcheck",self:true,        c:"var(--c-check)",  ic:"trend", subSel:".sub", noList:true}
@@ -449,7 +449,7 @@ var NAVCUR="home";function renderNav(cur){NAVCUR=cur;
   var html='<a href="#home" class="'+(cur==="home"?"on":"")+'">'+ico("home")+'홈</a>',g=null;
   var GI={"보고":"file","분석":"trend","시장":"globe","관리":"check"},cg=BY[cur]?BY[cur].grp:"";
   MODS.forEach(function(m){if(m.hide)return;if(m.grp!==g){g=m.grp;html+='<div class="grp'+(g===cg?" cur":"")+'" data-g="'+g+'" role="button" tabindex="0" aria-label="'+g+' 메뉴 펼치기">'+ico(GI[g]||"grid")+'<span>'+g+'</span></div>';}
-    html+='<a href="#'+m.key+'" class="'+(cur===m.key?"on":"")+'" style="--c:'+m.c+'">'+ico(m.ic)+esc(m.name)+(m.key==="ops"?chkBadge():m.key==="access"?(TRH&&TRH.bad?'<span class="cst bad" title="접속 기록 점검 이상 '+TRH.bad+'건 · 작업 관제에서 확인">'+TRH.bad+'</span>':'<span class="cst" title="접속 기록 실시간 기록 중 · 자동 점검 이상 없음"></span>'):(fresh(m)&&!m.noList?'<span class="dot" title="36시간 이내 갱신"></span>':''))+'</a>';});
+    html+='<a href="#'+m.key+'" class="'+(cur===m.key?"on":"")+'" style="--c:'+m.c+'">'+ico(m.ic)+esc(m.name)+(m.key==="ops"?chkBadge():m.key==="access"?(TRH&&TRH.bad?'<span class="cst bad" title="접속 기록 점검 이상 '+TRH.bad+'건 · 작업 관제 · 점검 프로그램에서 확인">'+TRH.bad+'</span>':'<span class="cst" title="접속 기록 실시간 기록 중 · 자동 점검 이상 없음"></span>'):(fresh(m)&&!m.noList?'<span class="dot" title="36시간 이내 갱신"></span>':''))+'</a>';});
   var nv=document.getElementById("nav");nv.innerHTML=html;
   // 레일 상태에서도 점검 이상이 보이게: 이상 표시가 있는 메뉴의 묶음 머리글에 빨간 점
   [].forEach.call(nv.querySelectorAll("a .bad"),function(x){var e=x.closest("a").previousElementSibling;while(e&&!e.classList.contains("grp"))e=e.previousElementSibling;if(e)e.classList.add("al");});
