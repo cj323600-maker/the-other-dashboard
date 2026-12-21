@@ -9,7 +9,7 @@ function clean(e, ts) {
   if (!e || typeof e !== 'object' || !e.n || !e.id || (e.t !== 'add' && e.t !== 'upd') || TEAMS.indexOf(e.by) < 0) return null;
   if (e.t === 'add' && (TEAMS.indexOf(e.b) < 0 || !e.o)) return null;
   const r = { n: S(e.n, 24), t: e.t, id: S(e.id, 24), by: e.by, ts: +ts || 0 };
-  if (e.t === 'add') { r.b = e.b; r.o = S(e.o, 60); r.m = S(e.m, 200); r.q = S(e.q, 20); r.d = S(e.d, 12); }
+  if (e.t === 'add') { r.b = e.b; r.o = S(e.o, 60); r.m = S(e.m, 200); r.q = S(e.q, 20); r.d = S(e.d, 12); if (/^[PM]$/.test(e.k || '') && /^[A-Za-z0-9,]+$/.test(e.x || '')) { r.k = e.k; r.x = S(e.x, 800); } /* 2026-12-21: 출품처 묶음 · 차종 요청의 차대번호 목록 */ }
   else { if (e.s != null && ((+e.s >= 1 && +e.s <= 5) || (+e.s === 9 && e.by === '전략기획'))) r.s = +e.s; /* 2026-12-08: 5 = 미완료, 9 = 전략기획팀 기록 삭제 */ if (e.r != null && e.r !== '') r.r = S(e.r, 200); if (+e.s === 2 && e.k) { r.w = S(e.w, 20); r.k = S(e.k, 20); r.u = S(e.u, 4); if (e.c != null && isFinite(+e.c)) r.c = Math.max(0, Math.round(+e.c)); } /* 2026-12-10: 완료 기록 한 일 · 결과 종류 · 결과 수 */ if (r.s == null && r.r == null) return null; }
   return r;
 }
