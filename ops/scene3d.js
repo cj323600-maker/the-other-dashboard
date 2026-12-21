@@ -8,8 +8,8 @@ const host = document.getElementById('cv');
 let R;
 try { R = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'}); }
 catch (e) { host.innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;color:#334155;font-weight:700">이 브라우저는 3D 화면(WebGL)을 지원하지 않아 <a href="./2d.html" style="margin-left:6px">평면 화면</a>으로 보세요.</div>'; throw e; }
-R.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.setPixelRatio(Math.min(devicePixelRatio, 1));   // 2026-12-21 렉 줄이기: 화면 배율 1
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
 R.outputColorSpace = THREE.SRGBColorSpace;
 host.appendChild(R.domElement);
@@ -27,7 +27,7 @@ const HOME = {p: CAM.position.clone(), t: OC.target.clone()}, HOME0 = CAM.positi
 S.add(new THREE.HemisphereLight('#EAF2FF', '#B8C4D4', 1.35));
 const SUN = new THREE.DirectionalLight('#FFF6E8', 2.4);
 SUN.position.set(C0.x - 60, 120, C0.z + 40); SUN.target.position.copy(C0);
-SUN.castShadow = true; SUN.shadow.mapSize.set(2048, 2048); SUN.shadow.bias = -0.0004; SUN.shadow.normalBias = .03;
+SUN.castShadow = true; SUN.shadow.mapSize.set(1024, 1024); SUN.shadow.bias = -0.0004; SUN.shadow.normalBias = .03;
 Object.assign(SUN.shadow.camera, {left: -95, right: 95, top: 95, bottom: -95, near: 10, far: 320});
 S.add(SUN, SUN.target);
 
@@ -104,7 +104,7 @@ const inPark = (bx, by) => PARKS.some(q => q.bx.includes(bx) && q.by.includes(by
 const GRASS2 = new THREE.MeshStandardMaterial({map: grass, roughness: .95}), WATER = new THREE.MeshStandardMaterial({color: '#6FB7E0', roughness: .06, metalness: .25}), SAND = mat('#E9DFC9', {roughness: .9}), PATH = mat('#EDE6D8', {roughness: .85});
 const PSTRIPE = new THREE.MeshStandardMaterial({color: '#7FB069', roughness: 1, transparent: true, opacity: .18, depthWrite: false}), WATER2 = mat('#3E8FC4', {roughness: .05, metalness: .3}),
   FLOW = [mat('#F2A7C3', {roughness: .9}), mat('#F7D26B', {roughness: .9}), mat('#C7A3E6', {roughness: .9})], PT = [], PB = [];
-for (let bx = -1352; bx <= 1690; bx += 338) for (let by = -1352; by <= 1690; by += 338) {
+for (let bx = -1014; bx <= 1352; bx += 338) for (let by = -1014; by <= 1352; by += 338) {
   if (inPark(bx, by)) continue;
   const used = ZB.has(bx + ',' + by), cmd = bx === CMD.bx && by === CMD.by, cx = (bx + 138) * U, cz = (by + 138) * U, hs = Math.abs(bx * 7 + by * 13 + 5);
   const zc = used ? (Z.find(q => Math.floor((q.x + 20) / 338) * 338 === bx && Math.floor((q.y + 20) / 338) * 338 === by) || {}).ac : null;
@@ -153,7 +153,7 @@ function parkProps() { if (!PT.length) return; const M4 = new THREE.Matrix4(), Q
   [tr, cr].forEach(o => { o.castShadow = true; o.receiveShadow = true; S.add(o); });
   if (PB.length) { const bn = new THREE.InstancedMesh(new THREE.BoxGeometry(1.8, .28, .55), mat('#9C6B3E', {roughness: .8}), PB.length);
     PB.forEach(([x, z, r], i) => { M4.compose(V1.set(x, .75, z), Q.setFromAxisAngle(V1.clone().set(0, 1, 0), r), SC.set(1, 1, 1)); bn.setMatrixAt(i, M4); }); bn.castShadow = true; S.add(bn); } }
-function blob(cx, cz, rx, rz, seed, n = 72) { const sh = new THREE.Shape(); for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, k = 1 + .07 * Math.sin(a * 3 + seed) + .05 * Math.sin(a * 5 + seed * 2) + .03 * Math.sin(a * 9 + seed * 3);
+function blob(cx, cz, rx, rz, seed, n = 28) { const sh = new THREE.Shape(); for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, k = 1 + .07 * Math.sin(a * 3 + seed) + .05 * Math.sin(a * 5 + seed * 2) + .03 * Math.sin(a * 9 + seed * 3);
   const x = cx + Math.cos(a) * rx * k, z = cz + Math.sin(a) * rz * k; i ? sh.lineTo(x, -z) : sh.moveTo(x, -z); } return sh; }
 const flatShape = (sh, m, y) => { const o = new THREE.Mesh(new THREE.ShapeGeometry(sh, 4), m); o.rotation.x = -Math.PI / 2; o.position.y = y; o.receiveShadow = true; S.add(o); return o; };
 parkProps();
@@ -429,7 +429,8 @@ addEventListener('resize', resize); resize();
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last = performance.now();
 function tick(now) {
-  const dt = Math.min(50, now - last); last = now; const T = now / 1000;
+  if (now - last < 31 && !FLY.on) { requestAnimationFrame(tick); return; }
+  const dt = Math.min(60, now - last); last = now; const T = now / 1000;
   if (!RM) {
     BOTS.forEach((o, i) => {
       if (o.walk) { const cyc = (T + i * 1.7) % 8, stop = cyc > 5.8; if (!stop) o.t = (o.t + o.sp * dt / 16) % 1;
@@ -467,7 +468,7 @@ function tick(now) {
   }
   if (FLY.on) { const u = Math.min(1, (performance.now() - FLY.t0) / 700), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
     CAM.position.lerpVectors(FLY.p0, FLY.p1, e); OC.target.lerpVectors(FLY.g0, FLY.g1, e); if (u >= 1) FLY.on = false; }
-  OC.update(); if ((SHF++ & 1) === 0) R.shadowMap.needsUpdate = true; R.render(S, CAM); if ((SHF & 1) === 0 || FLY.on) placeLabels(); requestAnimationFrame(tick);
+  OC.update(); if ((SHF++ & 3) === 0) R.shadowMap.needsUpdate = true; R.render(S, CAM); if (SHF % 3 === 0 || FLY.on) placeLabels(); requestAnimationFrame(tick);
 }
 { const MOV = new Set(); BOTS.forEach(o => MOV.add(o.r)); DRONES.forEach(o => { MOV.add(o.g); MOV.add(o.sc); }); CARS.forEach(o => MOV.add(o.g)); SPIN.forEach(o => MOV.add(o.o)); MOV.add(CMDO.MV); MOV.add(CMDO.beam); if (window.__beacon) MOV.add(window.__beacon);
   const fr = o => { if (MOV.has(o)) return; o.updateMatrix(); o.matrixAutoUpdate = false; o.children.forEach(fr); }; S.children.forEach(fr); S.updateMatrixWorld(true); }   // 2026-12-21 끊김 줄이기

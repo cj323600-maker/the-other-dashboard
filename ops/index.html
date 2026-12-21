@@ -216,14 +216,14 @@ function pick(k,open){CUR=k;if(open){const dt=document.getElementById('det'),zr=
  <div class="rl"><span>담당</span>${r[2]}</div><div class="rl"><span>능력치</span></div>${(RB[k]||[]).join('')}
  <a class="open" href="${z.href}" target="_top">화면 열기</a>`}
 async function load(){
- const [s,c,l,h,a]=await Promise.all([J('status.json'),J('../check/latest.json'),J('../check/layout.json'),J('../track/health.json'),J('../check/ai.json')]);if(!s)return;
- const cb=c?.c?.bad||0,lb=l?.latest?.c?.bad||0,hb=h?.bad||0,ab=a?.latest?.bad||0,err=cb+lb+hb+ab,N=s.next,T=s.target,pr=s.pred;
+ const [s,c,l,h,a,mq]=await Promise.all([J('status.json'),J('../check/latest.json'),J('../check/layout.json'),J('../track/health.json'),J('../check/ai.json'),J('mt_check.json')]);if(!s)return;const M=mq?.latest;
+ const cb=c?.c?.bad||0,lb=l?.latest?.c?.bad||0,hb=h?.bad||0,ab=a?.latest?.bad||0,mb=M?.bad||0,err=cb+lb+hb+ab+mb,N=s.next,T=s.target,pr=s.pred;
  const n=x=>Number(String(x).replace(/,/g,''));const exr=(n(N.ex)/n(T.ex)*100).toFixed(1);
  $('#sub').textContent=`${s.made} 기준 · 일간보고 ${s.daily.slice(5).replace('-','/')} 판 · 주간보고 ${s.weekly} · 월간보고 ${s.monthly} 마감`;
  $('#kps').innerHTML=[
   ['다음 경매 '+N.date.slice(5).replace('-','/'),`${N.ex}<small> / ${T.ex}대</small>`,`<span class="${exr>=100?'ok':'bad'}">${exr>=100?'':'▼ '}출품 목표 대비 ${exr}%</span>`],
   ['예상 낙찰 · 매출이익',`${N.win}<small>대 · ${N.gp}억원</small>`,`<span class="ok">합리적 추정 ${N.fair}대(${N.fairgap})</span>`],
-  ['점검 오류',`${err}<small>건 / 4개 점검</small>`,`<span class="${err?'bad':'ok'}">숫자 ${cb} · 화면 ${lb} · 접속 ${hb} · AI ${ab}</span>`],
+  ['점검 오류',`${err}<small>건 / 5개 점검</small>`,`<span class="${err?'bad':'ok'}">숫자 ${cb} · 화면 ${lb} · 접속 ${hb} · AI ${ab} · 매칭 ${mb}</span>`],
   ['카봇 점검 질문',`${a?.latest?Math.round(a.latest.total/1e4)/100:'-'}<small>백만 개</small>`,`<span class="${ab?'bad':'ok'}">판 ${s.bot.ver} · 실패 ${ab?a.latest.fail:0}</span>`],
  ].map(k=>`<div class="kp"><div class="t">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
  D={rep:{st:'wait',tag:'게시 완료 · 다음 판 원천 대기',rows:[['일간보고 기준일',s.daily],['주간보고',s.weekly],['월간보고',s.monthly+' 마감'],['다음 경매 출품',`${N.ex} / ${T.ex}대`]]},
@@ -232,7 +232,7 @@ async function load(){
   kai:{st:'ok',tag:s.kai.base+' 경매 종료 기준',rows:[['유찰 재고(FC · 코인중)',s.kai.stock+'대'],['조건 일치 업체 있는 차',s.kai.cond+'대'],['선택 차량',s.kai.sel+'대']]},
   pred:{st:pr.todo?'wait':'ok',tag:pr.todo?'할 일 '+pr.todo+'건':'정기점검 정상',rows:[['다음 경매 예상 낙찰',N.win+'대'],['예상 매출이익',N.gp+'억원'],['낙찰 오차(최근 4개 회차)',pr.win.e4+'%'],['매출이익 오차(최근 4개 회차)',pr.gp.e4+'%']]},
   sup:{st:'ok',tag:s.sup.rd+' 회차 기준',rows:[['출품전문점 · FC 출품',s.sup.ex+'대'],['출품대행 비중',s.sup.dae+'%'],['법인영업 거래처 차량',s.sup.corp+'대']]},
-  mt:{st:'ok',tag:'최근 회차 반영',rows:[['현재 유찰 재고',s.stock+'대'],['기본 기간','최근 8개 회차']]},
+  mt:{st:M&&M.bad?'bad':'ok',tag:M?'시간마다 점검 '+M.at.slice(5).replace('-','/'):'최근 회차 반영',rows:[['현재 유찰 재고',s.stock+'대'],['기본 기간','최근 8개 회차']].concat(M?[['시간마다 점검 통과',M.pass+' / '+M.total+'가지'+(M.bad?' · 이상 '+M.bad+'건':'')]]:[])},
   bot:{st:ab?'bad':'ok',tag:ab?'AI 점검 실패 '+a.latest.fail+'개':'AI 점검 통과',rows:[['판 번호',s.bot.ver],['점검 질문',a?.latest?f(a.latest.total)+'개':'-'],['업무 질문 목표',f(s.goal)+'개']]},
   chk:{st:err?'bad':'ok',rows:[['숫자 대조',cb+'건'],['화면 규격',lb+'건'],['접속 기록',hb+'건'],['AI 점검',ab+'건'],['예측 할 일',pr.todo+'건']]}};
  const pw=x=>Math.round(x*10)/10,acc=a?.latest?100-a.latest.fail/a.latest.total*100:100,nz=[cb,lb,hb,ab].filter(x=>x>0).length;
