@@ -18,7 +18,7 @@ const S = new THREE.Scene();
 {const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#CFE0F7');gr.addColorStop(1,'#EEF3F9');g.fillStyle=gr;g.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;S.background=t} S.fog = new THREE.Fog('#E8EEF6', 160, 330);
 const CAM = new THREE.PerspectiveCamera(32, 1, 1, 900);
 const C0 = new THREE.Vector3(16, 0, 16);
-CAM.position.set(C0.x + 92, 92, C0.z + 92);
+CAM.position.set(C0.x + 104, 84, C0.z + 104);   // 2026-12-21 사용자 지시: 전경을 조금 낮은 각도(건물 옆면 · 1층 사무실이 보이게)
 const OC = new OrbitControls(CAM, R.domElement);
 OC.target.copy(C0); OC.enableDamping = true; OC.dampingFactor = .08; OC.maxPolarAngle = 1.25; OC.minPolarAngle = .35;
 OC.minDistance = 14; OC.maxDistance = 260; OC.zoomToCursor = true; OC.screenSpacePanning = false;
@@ -269,6 +269,7 @@ Z.forEach(z => {
   box(z.w * U + 2, .35, z.d * U + 2, mat('#FFFFFF', {roughness: .7}), 0, 0, 0, g);           // 받침판
   let b = .35; if (OFF.includes(z.k)) { office(z, g); b = .35 + HR + .45; }
   const top = DRAW[z.k](z, g, b); g.traverse(o => { if (o.isMesh) o.userData.k = z.k; }); PICK.push(g);
+  if (OFF.includes(z.k)) { g.updateMatrixWorld(true); const bx = new THREE.Box3(); g.traverse(o => { if (o.isMesh && !o.isInstancedMesh) { bx.setFromObject(o); if (bx.min.y >= HR + .1) o.userData.up = 1; } }); }   // 2026-12-21 사용자 지시: 1층 사무실 위(바닥판 · 위층)는 고른 구역에서 투명하게
   LB3[z.k] = new THREE.Vector3(g.position.x, top + 1.6, g.position.z);
 });
 
@@ -408,9 +409,12 @@ R.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clie
   const hit = RC.intersectObjects(PICK, true).find(h => h.object.userData.k); if (!hit) return; const k = hit.object.userData.k; if (k === 'dr' || k === 'car') { window.pickRole && window.pickRole(k, hit.object.userData.i); return; } window.__focus(k); if (k === 'cmd') { window.pickCmd && window.pickCmd(); return; } if (window.pick) window.pick(k, 1); });
 const FLY = {on: false};
 function flyTo(tp, dist, p1) { const dir = CAM.position.clone().sub(OC.target).normalize(); FLY.on = true; FLY.t0 = performance.now(); FLY.p0 = CAM.position.clone(); FLY.g0 = OC.target.clone(); FLY.g1 = tp.clone(); FLY.p1 = p1 ? p1.clone() : tp.clone().add(dir.multiplyScalar(dist)); }
-function focusObj(o) { const bb = new THREE.Box3().setFromObject(o), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()); c.y = Math.min(c.y, 6); flyTo(c, Math.max(34, Math.max(sz.x, sz.z, sz.y) * 2.4)); }
+function fadeUp(k) { PICK.forEach(g => g.traverse(o => { if (!o.isMesh || !o.userData.up) return; const on = g.userData.k === k;
+  if (on && !o.userData.m0) { o.userData.m0 = o.material; o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .14; o.material.depthWrite = false; }
+  else if (!on && o.userData.m0) { o.material.dispose(); o.material = o.userData.m0; o.userData.m0 = null; } })); window.__needR = 1; }
+function focusObj(o) { fadeUp(o.userData && o.userData.k); const bb = new THREE.Box3().setFromObject(o), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()); c.y = Math.min(c.y, 6); flyTo(c, Math.max(34, Math.max(sz.x, sz.z, sz.y) * 2.4)); }
 window.__focus = k => { if (k === 'cmd') { const t = CMDO.MV.position.clone().setY(4); flyTo(t, 0, t.clone().add(new THREE.Vector3(.38, 1, .38).normalize().multiplyScalar(58))); return; }   /* 위에서 내려다봐 건물에 가리지 않게 */ const g = PICK.find(o => o.userData.k === k); if (g) focusObj(g); };
-window.__home = () => flyTo(HOME.t.clone(), 0, HOME.p);
+window.__home = () => { fadeUp(null); flyTo(HOME.t.clone(), 0, HOME.p); };
 window.__zoom = f => { const d = CAM.position.clone().sub(OC.target).multiplyScalar(f); if (d.length() > OC.minDistance && d.length() < OC.maxDistance) CAM.position.copy(OC.target).add(d); };
 
 function resize() { const w = host.clientWidth, h = host.clientHeight; R.setSize(w, h, false); CAM.aspect = w / h;
@@ -482,7 +486,7 @@ function tick(now) {
   // 구역 건물(누르면 상태 카드)도 구역마다 재질별로 합침 · 합친 덩어리에 구역 표시(userData.k)를 남겨 누르기 그대로
   const MV2 = new Set(); BOTS.forEach(o => { const q = n => { MV2.add(n); n.children.forEach(q); }; q(o.r); }); SPIN.forEach(o => { const q = n => { MV2.add(n); n.children.forEach(q); }; q(o.o); }); if (window.__beacon) MV2.add(window.__beacon);
   PICK.forEach(g => { if (g === CMDO.MV || (g.userData && g.userData.k === 'dr') || DRONES.some(d => d.g === g)) return; const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), GG = new Map();
-    g.traverse(o => { if (!o.isMesh || o.isInstancedMesh || MV2.has(o) || !o.visible || Array.isArray(o.material) || !o.geometry || !o.geometry.attributes.position) return; let p = o.parent, ok = true; while (p && p !== g) { if (MV2.has(p) || !p.visible) { ok = false; break; } p = p.parent; } if (!ok) return; const k = o.material.uuid; if (!GG.has(k)) GG.set(k, []); GG.get(k).push(o); });
+    g.traverse(o => { if (!o.isMesh || o.isInstancedMesh || MV2.has(o) || !o.visible || Array.isArray(o.material) || !o.geometry || !o.geometry.attributes.position) return; let p = o.parent, ok = true; while (p && p !== g) { if (MV2.has(p) || !p.visible) { ok = false; break; } p = p.parent; } if (!ok) return; const k = o.material.uuid + (o.userData.up ? 'u' : ''); if (!GG.has(k)) GG.set(k, []); GG.get(k).push(o); });
     GG.forEach(L => { before += L.length; if (L.length < 2) { after += L.length; return; } const uv = L.every(o => o.geometry.attributes.uv), pos = [], nor = [], uvs = [], M = new THREE.Matrix4();
       L.forEach(o => { const q = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); q.applyMatrix4(M.multiplyMatrices(inv, o.matrixWorld)); if (!q.attributes.normal) q.computeVertexNormals(); pos.push(q.attributes.position.array); nor.push(q.attributes.normal.array); if (uv) uvs.push(q.attributes.uv.array); q.dispose(); });
       const cat = A => { const n = A.reduce((s, a) => s + a.length, 0), r = new Float32Array(n); let i = 0; A.forEach(a => { r.set(a, i); i += a.length; }); return r; };
