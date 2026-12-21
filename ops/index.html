@@ -137,7 +137,7 @@ html,body{height:100%;overflow:hidden;background:#EDF1F6}
 <div id="cv" role="img" aria-label="작업 구역 3D 지도"><div class="mz" id="mz"><button class="fs" id="mfs" aria-label="전체 보기">전체 보기</button><button id="mzi" aria-label="확대">+</button><button id="mzo" aria-label="축소">−</button><button id="mzh" aria-label="처음 위치" style="font-size:14px">처음</button></div></div><div id="lbs"></div>
 <div class="ov tl"><div class="gl ttl"><b>작업 관제 </b><small>KOLON AUTO AUCTION · 전략기획팀</small></div><div class="gl sub" id="sub">불러오는 중</div><div class="gl rlp" id="rlp"></div></div>
 <div class="ov tc" id="kps"></div>
-<div class="ov tr"><span class="gl live"><b></b><span id="clk">실시간</span></span><button class="gl ib" id="ibtn" aria-label="작업 현황">작업 현황</button></div>
+<div class="ov tr"><span class="gl live"><b></b><span id="clk">실시간</span></span><button class="gl ib" id="ibtn" aria-label="작업 현황">작업 현황</button><button class="gl ib" id="cbtn" aria-label="보고서 점검 상세">점검 상세</button></div>
 <div class="card" id="det"></div>
 <div class="card" id="info"><button class="cx" aria-label="닫기" onclick="document.getElementById('info').classList.remove('show')">×</button><div class="trk"><h3>작업 진행 추적 · <span id="trkt"></span></h3><div class="steps" id="steps"></div></div><div class="jb"><h3>예약 작업 · 자동 점검</h3><div id="jobs"></div></div></div>
 <div class="ov zm"><button class="gl" id="zin" aria-label="확대">+</button><button class="gl" id="zout" aria-label="축소">−</button></div>
@@ -258,4 +258,10 @@ setInterval(()=>{$('#clk').textContent='실시간 · '+new Date(Date.now()+9*360
 window.pick=pick;
 </script>
 <script type="module" src="./scene3d.js"></script>
+<style id="ck1221">#ckw{position:fixed;inset:0;z-index:90;background:rgba(8,12,22,.5);display:none;align-items:center;justify-content:center;padding:16px}#ckw.on{display:flex}#ckw .b{background:#fff;border-radius:16px;width:min(1400px,96vw);height:min(92vh,980px);display:flex;flex-direction:column;overflow:hidden}#ckw .h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #E2E8F0}#ckw .h b{font-size:16px}#ckw .h button{margin-left:auto;border:0;background:#EEF1F5;border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer}#ckw iframe{flex:1;border:0;width:100%}@media(max-width:760px){#ckw{padding:0}#ckw .b{width:100vw;height:100dvh;border-radius:0}}</style>
+<div id="ckw" role="dialog" aria-modal="true" aria-label="보고서 점검 상세"><div class="b"><div class="h"><b>보고서 점검 상세 · 숫자 대조 · 화면 규격 · 접속 기록 · AI · 매칭</b><button id="ckx" aria-label="닫기">×</button></div><div id="ckb" style="flex:1;display:flex"></div></div></div>
+<script>/* 2026-12-21 사용자 지시("보고서 점검 프로그램과 작업 관제가 중복, 작업 관제에서 다 할 수 있게"): 점검 화면을 작업 관제 안 팝업으로 */
+document.getElementById('cbtn').onclick=function(){document.getElementById('ckb').innerHTML='<iframe src="../check/index.html" title="보고서 점검 상세"></iframe>';document.getElementById('ckw').classList.add('on')};
+document.getElementById('ckx').onclick=function(){document.getElementById('ckw').classList.remove('on');document.getElementById('ckb').innerHTML=''};
+document.getElementById('ckw').addEventListener('click',function(e){if(e.target.id==='ckw')document.getElementById('ckx').click()});</script>
 </body></html>

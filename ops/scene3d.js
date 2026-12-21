@@ -114,17 +114,7 @@ for (let bx = -1014; bx <= 1352; bx += 338) for (let by = -1014; by <= 1352; by 
   const kind = hs % 9 < 4 ? 0 : 2;   // 2026-12-21 렉 줄이기: 배경 주차장(차 모델) 없앰, 공원 4 : 건물 5               // 공원 3 : 주차장 1 : 건물 5(사용자 지적 "주차장이 너무 많다")
   if (kind === 0) {                                                 // 둥근 잔디 공원 + 구불구불한 연못(2026-12-21 사용자 지시: 네모난 땅 대신)
     rbox(26.6, .12, 26.6, 1.6, new THREE.MeshStandardMaterial({map: grass, roughness: .95}), cx, .3, cz).castShadow = false;   // 블록 전체 잔디(2026-12-21 사용자 지적 "네모 위 잔디가 이상")
-    const FS = (sh, m, y) => { const o = new THREE.Mesh(new THREE.ShapeGeometry(sh, 4), m); o.rotation.x = -Math.PI / 2; o.position.y = y; o.receiveShadow = true; S.add(o); };
-    const px = cx + (hs % 2 ? 3 : -3), pz = cz + (hs % 3 - 1) * 2.5;
-    // 2026-12-21 사용자 지시("이 디자인 어케 좀"): 잔디 줄무늬 · 연못 둘레 산책로 · 진입로 · 나무 · 벤치 · 꽃밭
-    for (let k = -2; k <= 2; k += 2) flat(4.4, 26.2, PSTRIPE, cx + k * 4.4, .37, cz);
-    const sd = hs % 5 + 3; FS(blob(px, pz, 8.2, 6.4, sd), PATH, .40); FS(blob(px, pz, 6.9, 5.2, sd), GRASS2, .41);
-    const ex = px < cx ? cx + 13.1 : cx - 13.1, ew = Math.abs(ex - px) - 7.6; flat(ew, 1.8, PATH, (ex + px + (px < cx ? 7.6 : -7.6)) / 2, .40, pz);
-    FS(blob(px, pz, 5.6, 4.2, sd), SAND, .44); FS(blob(px, pz, 4.8, 3.5, sd), WATER, .45); FS(blob(px + .4, pz - .2, 3.1, 2.1, sd + 2), WATER2, .46);
-    PB.push([(ex + px) / 2, pz + 1.6, 0], [(ex + px) / 2 + (px < cx ? 3 : -3), pz - 1.6, Math.PI]);
-    [[-11, -11], [11, -11], [-11, 11], [11, 11], [0, hs % 2 ? -11.5 : 11.5]].forEach(([ox, oz], j) => { const tx = cx + ox + ((hs >> j) % 3 - 1) * .8, tz = cz + oz;
-      if (Math.hypot((tx - px) / 9.6, (tz - pz) / 7.8) < 1) return; PT.push([tx, tz, .8 + ((hs >> (j + 2)) % 4) * .14, (hs + j) % 5]); });
-    FS(blob(cx + (px < cx ? 9 : -9), cz + (hs % 2 ? 9.5 : -9.5), 1.9, 1.3, sd), FLOW[hs % 3], .43);
+    // 2026-12-21 사용자 지시("주변 환경은 몇 개 빼고 모델링만"): 배경 공원 블록은 잔디판만
   } else if (kind === 1) {                                          // 주차장
     flat(24.4, 24.4, new THREE.MeshStandardMaterial({map: park, roughness: .9}), cx, .37, cz);
     const C = ['#F1F5F9', '#334155', '#CBD5E1', '#94A3B8', '#DC2626', '#2563EB'];
@@ -310,9 +300,8 @@ const CMDO = (() => {
   const r = new THREE.Group(); MV.add(r);
   // 사람 형태(2026-12-20 사용자 지시 "감시봇은 다른 봇과 다른 형태, 사람 형태"): 다리 · 골반 · 몸통 · 어깨 · 팔 · 목 · 머리, 전부 검정 · 눈 황금색
   const cap = (rad, len, m, x, y, z, par) => { const o = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(rad, len, 8, 18), m)); o.position.set(x, y, z); par.add(o); return o; };
-  const legs = [-1, 1].map(sx => { const hp = new THREE.Group(); hp.position.set(sx * .2, 1.0, 0); r.add(hp);
-    cap(.13, .38, blk, 0, -.25, 0, hp); const kn = new THREE.Group(); kn.position.y = -.5; hp.add(kn); cap(.115, .36, blk, 0, -.22, 0, kn);
-    const ft = shadowy(new THREE.Mesh(rgeo(.26, .12, .42, .1), dk2)); ft.position.set(0, -.5, .07); kn.add(ft); return {hp, kn}; });
+  // 2026-12-21 사용자 지시("대장 로봇 2족 보행 때문에 렉, 다리를 다른 로봇처럼"): 다리 대신 바퀴 받침 + 기둥
+  const legs = []; cyl(.42, .52, .3, dk2, 0, 0, 0, r, 20); cyl(.18, .26, .72, blk, 0, .28, 0, r, 14);
   const pel = shadowy(new THREE.Mesh(rgeo(.56, .2, .32, .12), dk2)); pel.position.y = .98; r.add(pel);
   const tor = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(.36, .26, .78, 24), blk)); tor.position.y = 1.5; r.add(tor);
   const chest = shadowy(new THREE.Mesh(new THREE.SphereGeometry(.38, 24, 14), blk)); chest.scale.set(1.15, .62, .8); chest.position.y = 1.78; r.add(chest);
