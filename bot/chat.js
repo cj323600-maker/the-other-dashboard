@@ -667,7 +667,7 @@
     [/도와\s*줘|도움|살려|어떻게\s*써|사용법|사용\s*방법|뭘\s*물어|뭐\s*물어/, ['이렇게 물어보시면 됩니다. "12/9 회차 결과", "11월 팀별 매출이익", "수출 국가별 낙찰 순위", "다음 경매 낙찰 예상", "유찰 재고 판정별 대수". 날짜 · 팀 · 지표를 넣을수록 정확해집니다.']]
   ];
   function casual(q, early) {
-    var x = String(q || '').trim(); if (early && /바이브|클로드|claude|gpt|누가\s*만들|누가\s*관리|만든\s*(사람|곳|팀)|개발자|이름이?\s*(뭐|머)|정체|누구야|너\s*누구/i.test(x)) return null; x = x.replace(/^\s*(점심|저녁|커피|밥)\s*(먹고|마시고)\s*(보려는데|보려고|볼\s*건데|확인하려는데)\s*/, ''); x = x.replace(/^\s*(?:(?:점심|저녁|퇴근|회의)\s*시간\s*(?:전에|되기\s*전에)|경매\s*(?:끝나기|시작하기|열리기)\s*전에)\s*/, ''); var xt = x.replace(/어제|엊그제|그저께|그제|이따가|아까|방금|오늘|내일|지금/g, ' '); if (early && syn(xt) !== xt) return null; var xg = xt.replace(/(새해|신년|인생|개인|다이어트|운동|공부|올해의?)\s*(목표|계획|다짐)/g, ' '); if (!x || BIZX.test(xg)) return null;
+    var x = fluff(q); if (early && /바이브|클로드|claude|gpt|누가\s*만들|누가\s*관리|만든\s*(사람|곳|팀)|개발자|이름이?\s*(뭐|머)|정체|누구야|너\s*누구/i.test(x)) return null; x = x.replace(/^\s*(점심|저녁|커피|밥)\s*(먹고|마시고)\s*(보려는데|보려고|볼\s*건데|확인하려는데)\s*/, ''); x = x.replace(/^\s*(?:(?:점심|저녁|퇴근|회의)\s*시간\s*(?:전에|되기\s*전에)|경매\s*(?:끝나기|시작하기|열리기)\s*전에)\s*/, ''); var xt = x.replace(/어제|엊그제|그저께|그제|이따가|아까|방금|오늘|내일|지금/g, ' '); if (early && syn(xt) !== xt) return null; var xg = xt.replace(/(새해|신년|인생|개인|다이어트|운동|공부|올해의?)\s*(목표|계획|다짐)/g, ' '); if (!x || BIZX.test(xg)) return null;
     try { if (teamHit(xg) || (countriesHit(xg) || []).length || docHint(xg).length || carHit(xg)) return null; } catch (e) {}
     try { var tk1 = talk(x); if (tk1) return tk1; } catch (e) {}   // 업무 낱말이 없을 때는 기존 안내 답(talk)을 먼저
     for (var i = 0; i < CAS.length; i++) if (CAS[i][0].test(x)) {
@@ -1365,10 +1365,11 @@
   /* 오타 바로잡기: 자모 한두 개만 다른 낱말을 표준 낱말로(게시 화면에 실제로 있는 낱말은 건드리지 않음) */
   function jamo(s) { var o = ''; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i) - 0xAC00; if (c < 0 || c > 11171) { o += s[i]; continue; } o += String.fromCharCode(0x1100 + Math.floor(c / 588), 0x1161 + Math.floor(c % 588 / 28)) + (c % 28 ? String.fromCharCode(0x11A7 + c % 28) : ''); } return o; }
   function lev(a, b, mx) { if (Math.abs(a.length - b.length) > mx) return 9; var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j; for (i = 1; i <= a.length; i++) { var c = [i]; for (j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; }
-  var VOC = null, ALLT = null;
+  var VOC = null, ALLT = null, FXC = {};   /* 2026-12-22 FXC: 같은 낱말은 한 번만 계산(답 속도) */
   function fixTypos(s) {
     if (!VOC) { VOC = ['출품영업', '법인영업', '플랫폼매입', '시너지', '낙찰률', '낙찰', '출품', '매출이익', '영업이익', '매출액', '유찰', '재고', '수출', '공매', '환율', '달성률', '회원사', '점유율', '목표', '유찰재고'].concat(ctable().rows.map(cname).filter(function (n) { return n.length >= 2 && !/미확정|기타/.test(n) && n.indexOf(' ') < 0; })).map(function (w) { return [w, jamo(w)]; }); ALLT = KB.docs.map(function (d) { return d.text; }).join('\n'); }
-    return s.split(' ').map(function (tok) {
+    return s.split(' ').map(function (tok) { return Object.prototype.hasOwnProperty.call(FXC, tok) ? FXC[tok] : (FXC[tok] = fix1(tok)); }).join(' ');
+    function fix1(tok) {
       var m = tok.match(/^([가-힣]{2,7})([^가-힣]*)$/); if (!m) return tok;
       var w = m[1], tries = [w, strip(w)].filter(function (x, i, a) { return x.length >= 2 && a.indexOf(x) === i; });
       for (var t = 0; t < tries.length; t++) { var x = tries[t]; if (VOC.some(function (v) { return x === v[0]; }) || BASIC.test(x) || STOP.test(x) || ALLT.indexOf(x) >= 0) return tok; }
@@ -1376,7 +1377,7 @@
         VOC.forEach(function (v) { if (v[0].length !== x2.length) return; var d = lev(jx, v[1], 2); if (d <= (x2.length >= 4 ? 2 : 1) && (!best || d < best[1])) best = [v[0], d]; });
         if (best) return best[0] + w.slice(x2.length) + m[2]; }
       return tok;
-    }).join(' ');
+    }
   }
   /* 주제 가르기(두 질문 나누기 · 모호한 질문 판별용) */
   function topicOf(p) {
@@ -1739,7 +1740,11 @@
   }
   window.addEventListener('kaa-ai', function () { if (ST.open) { ST.draft = (document.querySelector('section.chb .cbf input') || {}).value || ST.draft; renderAll(); } });
   /* 일상 말 → 봇이 아는 낱말(규칙이 엉뚱한 답을 내던 질문) */
+  /* 2026-12-22 21시 점검: 질문 앞뒤 채움말을 어느 답보다 먼저 뗌(일부 경로에서 안 떼여 화면 글자 · 대화 답으로 가던 것) */
+  function fluff(q) { return String(q || '').trim().replace(/^(?:송년회\s*가기\s*전에|경매\s*전날이라\s*바쁜데|공매\s*연락\s*돌리기\s*전에|퇴근길에\s*(?:확인하는데|잠깐)|발표\s*준비하다가)\s*/, '').replace(/\s*(?:저녁|밤|아침|주말)에\s*(?:다시\s*)?볼게\S*$/, '').trim() || String(q || '').trim(); }
   var SYN = [
+    [/^\s*(?:오늘|최신|이번)?\s*(?:의\s*)?(?:일보|일간\s*보고)\s*(?:내용\s*)?(?:요약|정리|핵심)\S*(?:\s*(?:해\s*줘|해줘|알려\s*줘|좀))*\s*$/, '다음 경매 낙찰 예상'],   // 2026-12-22: 점검 화면 글자로 가던 것 → 일간보고 첫 화면
+    [/^.*신규\s*회원\S*\s*(?:몇\s*(?:개소|곳|명)\S*\s*)?낙찰\s*(?:을\s*)?시작\S*.*$/, '회원운영팀 신규 회원 이행률'],   // 2026-12-22: 회원 현황으로 가던 것
     [/(?:매치\s*-?\s*업|match\s*-?\s*up)(?:\s*프로젝트)?/ig, '매칭테이블'],   // 2026-12-22 화면 이름 MATCH-UP 프로젝트
     [/^.*연말\s*까지\s*(출품|낙찰)?\s*목표\s*(?:얼마|몇\s*대)?\s*남\S*.*$/, '12월 $1 목표'],   // 2026-12-21 22:41: 유찰 재고 찾기로 가던 것
     [/^.*(?:연락할|연락\s*대상|재접촉)\s*비활성\s*회원사?\S*.*$/, '기존 회원 활성화 리스트 몇 개소'],   // 2026-12-16 02시: 회원 명부 답으로 가던 것
@@ -1881,6 +1886,7 @@
     return null;
   }
   function answer(q0) {   // 2026-12-16: 앞쪽 규칙에서 바로 답한 질문도 이어 묻기('근거는' 등) 기준으로 남김
+    q0 = fluff(q0); if (/신규\s*회원/.test(q0) && /낙찰\s*(?:을\s*)?시작/.test(q0) && !/이행/.test(q0)) q0 = '회원운영팀 신규 회원 이행률';
     var qs = String(q0 || '').trim();
     // 2026-12-16 KAA Bot 점검: 코인중 재고 대수(김포점 제외) · 원본 대수
     if (/코인중/.test(qs) && /재고|김포/.test(qs) && (/몇|대수|얼마|빼고|제외|전체/.test(qs) || /^\s*(KAI|카이(?!엔))?\s*(라이브\s*옥션)?\s*코인중\s*재고\s*[?？.]*\s*$/i.test(qs)) && !/유찰/.test(qs)) { var d0 = docOf('KAI 라이브 옥션'), L0 = d0 ? d0.text.split('\n').map(function (l) { return l.trim(); }) : [], lc = L0.filter(function (l) { return /^코인중 재고 \(김포점 제외\)[\d,]+대$/.test(l); })[0]; if (lc) { var nc = +lc.replace(/\D/g, ''); { var rr = kp('KAI 라이브 옥션 · 코인중 재고', [['김포점 제외', n0(nc) + '대']], '코인중 홈페이지 재고 엑셀에서 판매지점 김포점을 뺀 대수') + src('KAI 라이브 옥션 코인중 재고 탭'); ST.ctx = { q: qs }; return rr; } } }
@@ -1943,6 +1949,7 @@
     var kc0 = /조건|일치|맞는\s*차|확인\s*필요|불일치|업체별|kai|라이브\s*옥션|오토셀카|카모두/i.test(String(q0 || '')) ? kaiCo(String(q0 || '')) : null; if (kc0) return kc0;
     if (/(예측|예상).{0,10}(틀려|틀리|틀린|틀렸|빗나|안\s*맞)/.test(String(q0 || '')) && !/팀|회차별|\d{1,2}\s*\/\s*\d{1,2}/.test(String(q0 || ''))) q0 = String(q0).replace(/^.*?(매출\s*이익|낙찰)?.*$/, function (m, a) { return (a || '') + ' 예측 정확도 오차'; });   // 2026-12-16 04시 점검
     q0 = String(q0 || '').replace(/\s*(?:단톡방?|카톡방?|팀방)에\s*(?:올릴게|공유할게|보낼게)(?:요)?\s*[?？.!]*\s*$/, '').replace(/(\d{1,2}\s*\/\s*\d{1,2}[^가-힣]*(?:회차|경매)?\s*(?:출품|낙찰률|낙찰율|낙찰|유찰|결과)(?:\s*대수)?)\s*(?:은|는|이|가)?\s*(?:전주|지난\s*주|직전\s*회차|직전|전\s*회차)\s*(?:대비|보다|랑\s*비교|와\s*비교|비교)/, '$1');   // 2026-12-17: 회차 답이 직전 회차 증감을 함께 보여 줌
+    q0 = fluff(q0);
     q0 = String(q0 || '').replace(/(FC|출품\s*전문점|출품\s*전문인)\s*(?:은|는|의)?\s*(출품\s*대행|자사)\s*(?:이|가)?\s*(비중|비율)/gi, '$1 $2 $3').replace(/^\s*보고\s*준비\s*중인데\s*/, '').replace(/^\s*(?:팀\s*)?(?:회의|미팅)\s*(?:끝나고|끝나서|마치고|끝난\s*뒤에?)\s*/, '').replace(/^\s*(?:휴가|연차|퇴근)\s*(?:가기|하기|내기)?\s*전에\s*/, '').replace(/\s*정확한\s*숫자로\s*(?:알려\s*줘|알려\s*주세요)?\s*$/, '').replace(/^\s*운전\s*중(?:이라|인데)?\s*(?:짧게)?\s*/, '').replace(/^\s*(?:거래처|고객사?|업체|상사|딜러)\s*(?:미팅|방문|만나기|상담)\s*(?:전에|전인데|가기\s*전에|중인데|중이라)\s*/, '').replace(/^\s*(?:아침|오전|오후)\s*회의\s*(?:전에|전인데|가기\s*전에)\s*/, '').replace(/^\s*(?:아침|점심|저녁)\s*(?:밥\s*)?(?:먹으면서|먹다가|먹고\s*나서|먹고\s*와서|먹고\s*왔는데|먹는\s*중에)\s*/, '').replace(/^\s*(?:출장|외근|회의)\s*중(?:이라|인데)\s*(?:확인이\s*어려운데|화면을\s*못\s*봐서|잘\s*못\s*보는데)?\s*/, '');   // 2026-12-16 02시 점검: 앞말 떼기
     try { if (carHit(q0) && !(countriesHit(q0) || []).length && /몇\s*대|대수/.test(q0) && /팔렸|팔린|팔았|낙찰|판매/.test(q0) && !/재고|유찰|수출|국가|나라|회원|공매|출품|회차|\d+\s*\/\s*\d+|\d+\s*월/.test(q0)) q0 = q0 + ' 수출';   // 2026-12-17 04:41: 차종 전체 낙찰 대수는 게시 자료에 없어 수출 회원사 낙찰 기준으로 답
     } catch (e) {}
