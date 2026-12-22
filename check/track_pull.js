@@ -29,9 +29,11 @@ function apply(rows, idx, m) {
   try { log = JSON.parse(fs.readFileSync(F, 'utf8')); } catch (e) {}
   if (log.v !== 2) log = { v: 2, rows: (log.rows || []).filter(r => !Array.isArray(r)) };
   const idx = {}; log.rows.forEach(r => { idx[r.sid] = r; });
-  let txt = '';
-  try { const r = await fetch(`https://ntfy.sh/${NT}/json?poll=1&since=all`); txt = await r.text(); } catch (e) { console.log('ntfy 읽기 실패', e.message); return; }
-  const msgs = txt.split('\n').map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(m => m && m.event === 'message').sort((a, b) => a.time - b.time);
+  let txt = '', W = [];
+  // 2026-12-22: 받는 곳 = 중계 서버 저장소(ch=acc) + ntfy(이전 화면 · 예비)
+  try { const r = await fetch('https://red-smoke-b900.cj323600.workers.dev/?ch=acc&since=' + Math.floor(Date.now() / 1000 - 7 * 86400)); if (r.ok) W = ((await r.json()).ev || []).map(e => ({ event: 'message', id: String(e.n), time: e.ts, message: String(e.m || '') })); else console.log('중계 서버 읽기', r.status); } catch (e) { console.log('중계 서버 읽기 실패', e.message); }
+  try { const r = await fetch(`https://ntfy.sh/${NT}/json?poll=1&since=all`); txt = await r.text(); } catch (e) { console.log('ntfy 읽기 실패', e.message); if (!W.length) return; }
+  const msgs = txt.split('\n').map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).concat(W).filter(m => m && m.event === 'message').sort((a, b) => a.time - b.time);
   const before = log.rows.length;
   msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && d.t !== 'e' && d.t !== 'b' && d.t !== 'q' && d.t !== 'g' && d.t !== 'n') apply(log.rows, idx, m); });
   msgs.forEach(m => { let d; try { d = JSON.parse(m.message); } catch (e) { return; } if (d && (d.t === 'e' || d.t === 'b')) apply(log.rows, idx, m); });

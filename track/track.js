@@ -52,7 +52,9 @@
       dev: dev, os: os, osv: osv, model: model, browser: br, bv: bv, lang: navigator.language || "", tz: tz, screen: screen.width + "x" + screen.height, win: innerWidth + "x" + innerHeight,
       dpr: Math.round((devicePixelRatio || 1) * 100) / 100, touch: ("ontouchstart" in window) ? 1 : 0, net: cn.effectiveType || "", dark: matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? 1 : 0,
       vid: vid, vn: n, vf: first, ref: refp };
-    var post = function (o) { var b = JSON.stringify(o); try { fetch(u, { method: "POST", body: b, keepalive: true }).catch(function () {}); } catch (e) { try { navigator.sendBeacon(u, b); } catch (e2) {} } };
+    // 2026-12-22: ntfy.sh 하루 보내기 한도(IP당 250건)에 걸려 12/17부터 기록이 들어오지 않음 → 사내 중계 서버(Cloudflare 저장소)로 먼저 보내고, 안 될 때만 ntfy로 보냄
+    var post = function (o) { var b = JSON.stringify(o), nf = function () { post0(b); }; try { fetch("https://red-smoke-b900.cj323600.workers.dev/", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ mode: "put", ch: "acc", ev: { n: Math.random().toString(36).slice(2) + Date.now().toString(36), m: b } }), keepalive: true }).then(function (r) { if (!r.ok) nf(); }, nf); } catch (e) { nf(); } };
+    var post0 = function (b) { try { fetch(u, { method: "POST", body: b, keepalive: true }).catch(function () {}); } catch (e) { try { navigator.sendBeacon(u, b); } catch (e2) {} } };
     var sent = false, visit = function () { if (!sent) { sent = true; post(d); } };
     if (!dup) visit();
     // 2026-12-14 사용자 지시("접속 기록에서 봇 사용한 것도 같이 카운팅"): KAA Bot 질문 수만 보냄(질문 글은 보내지 않음)

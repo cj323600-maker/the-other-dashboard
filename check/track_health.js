@@ -36,7 +36,9 @@ const kst = ms => new Date(ms + 9 * 3600e3).toISOString().replace('T', ' ').slic
   // ③ 받는 곳
   let msgs = null;
   try { const t = LOCAL ? '' : await get('https://ntfy.sh/' + NT + '/json?poll=1&since=12h');
-    msgs = t.split('\n').map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(m => m && m.event === 'message');
+    let wk = [], wst = ''; if (!LOCAL) { const r = await fetch('https://red-smoke-b900.cj323600.workers.dev/?ch=acc&since=' + Math.floor(Date.now() / 1000 - 43200)).catch(() => null); if (r && r.ok) wk = ((await r.json()).ev || []).map(e => ({event: 'message', id: String(e.n), time: e.ts, message: String(e.m || '')})); else wst = r ? String(r.status) : '연결 실패'; }
+    if (wst) add('중계 서버(접속 기록 통로)', 'bad', '접속 기록 통로가 열려 있지 않음(' + wst + ') · Cloudflare red-smoke-b900에 새 worker.js 배포 필요');
+    msgs = t.split('\n').map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).concat(wk).filter(m => m && m.event === 'message');
     const last = msgs.length ? Math.max(...msgs.map(m => m.time)) * 1000 : 0;
     add('받는 곳(실시간 통로)', LOCAL ? 'info' : 'ok', LOCAL ? '로컬 확인이라 건너뜀' : '읽기 정상 · 최근 12시간 ' + msgs.length + '건' + (last ? ' · 마지막 ' + kst(last) : ''));
   } catch (e) { add('받는 곳(실시간 통로)', 'bad', '읽지 못함: ' + e.message + ' (이 상태가 12시간 넘게 이어지면 그 사이 기록이 보관되지 않음)'); }
@@ -53,6 +55,9 @@ const kst = ms => new Date(ms + 9 * 3600e3).toISOString().replace('T', ' ').slic
     if (msgs) { const ids = new Set(R.map(r => r.sid)); const lost = msgs.filter(m => { try { const d = JSON.parse(m.message); return d && d.t !== 'e' && d.page && SKIP.indexOf(d.vid) < 0 && !ids.has(String(d.sid || m.id)) && Date.now() / 1000 - m.time > 3600; } catch (e) { return false; } }).length;
       if (lost) bad.push('받는 곳에 1시간 넘게 있는데 보관되지 않은 기록 ' + lost + '건'); }
     const upd = j.updated ? Date.parse(j.updated.replace(' ', 'T') + '+09:00') : 0, old = upd && Date.now() - upd > 2 * 3600e3;
+    // 2026-12-22: 평일인데 들어온 기록이 24시간 넘게 0건이면 이상(12/17~12/22에 한도 초과로 0건이던 것을 '이상 없음'으로 넘긴 것)
+    const lt = R.length ? Date.parse(R.map(r => r.time).sort().pop().replace(' ', 'T') + '+09:00') : 0, wd = new Date(Date.now() + 9 * 3600e3).getUTCDay();
+    if (!LOCAL && lt && wd >= 2 && wd <= 5 && Date.now() - lt > 24 * 3600e3) bad.push('새 접속 기록이 ' + Math.floor((Date.now() - lt) / 3600e3) + '시간째 0건');
     if (old && !LOCAL) bad.push('보관분 마지막 정리가 2시간 넘게 지남(' + j.updated.slice(0, 16) + ')');
     const d7 = kst(Date.now() - 6 * 864e5).slice(0, 10), w = R.filter(r => r.time.slice(0, 10) >= d7), dev = new Set(w.map(r => r.vid)).size;
     add('보관분(track/log.json)', bad.length ? 'bad' : 'ok', bad.length ? bad.join(' · ') : '전체 ' + R.length + '건 · 최근 7일 ' + w.length + '건(기기 ' + dev + '대) · 본인 기기 · 개인 특정 항목 0건 · 마지막 정리 ' + (j.updated || '-').slice(0, 16));
