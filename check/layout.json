@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-22T22:31:47.093Z",
+  "at": "2026-12-22T22:38:17.570Z",
   "trigger": "push",
   "widths": [
    320,
@@ -12,8 +12,8 @@
   ],
   "c": {
    "pages": 20,
-   "ok": 20,
-   "bad": 0
+   "ok": 19,
+   "bad": 1
   },
   "pages": [
    {
@@ -55,8 +55,10 @@
    {
     "k": "matching_g",
     "name": "MATCH-UP 프로젝트(사용 안내)",
-    "bad": 0,
-    "items": []
+    "bad": 1,
+    "items": [
+     "320px: 쪽 가로 넘침 280px, 화면 밖 요소 6곳(img 80px · strong 'We're having a really ba' 100px)"
+    ]
    },
    {
     "k": "matching_r",
@@ -2144,14 +2146,16 @@
    "bad": []
   },
   {
-   "at": "2026-12-22T22:31:47.093Z",
+   "at": "2026-12-22T22:38:17.570Z",
    "trigger": "push",
    "c": {
     "pages": 20,
-    "ok": 20,
-    "bad": 0
+    "ok": 19,
+    "bad": 1
    },
-   "bad": []
+   "bad": [
+    "MATCH-UP 프로젝트(사용 안내)"
+   ]
   }
  ]
 }
