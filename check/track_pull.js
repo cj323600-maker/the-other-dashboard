@@ -56,7 +56,7 @@ function apply(rows, idx, m) {
     const v = S(d.v || (idx[S(d.sid)] || {}).vid).slice(0, 8); if (!/^[A-Z0-9]{4,8}$/.test(v) || SKIP.indexOf(v) >= 0) return; const t = kst(m.time); if (log.names[v] && log.names[v].time >= t) return;
     log.names[v] = { time: t, k: String(d.k).slice(0, 400), iv: String(d.iv).slice(0, 40), x: String(d.x).slice(0, 800) }; });
   log.rows = log.rows.filter(r => SKIP.indexOf(r.vid) < 0);
-  log.rows.forEach(r => { if (r.page === '수요공급 분석 테이블' || r.page === '매칭 테이블') r.page = '수요-공급 매칭테이블'; });
+  log.rows.forEach(r => { if (r.page === '수요공급 분석 테이블' || r.page === '매칭 테이블' || r.page === '수요-공급 매칭테이블') r.page = 'MATCH-UP 프로젝트'; });
   log.rows.sort((a, b) => (a.time < b.time ? 1 : -1));
   log.rows = log.rows.slice(0, 20000);
   log.updated = kst(Date.now() / 1000);

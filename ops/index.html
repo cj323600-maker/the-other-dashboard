@@ -157,7 +157,7 @@ const Z=[
  {k:'kai',x:378,y:-298,w:210,d:190,h:70,ac:'#EF5A5A',n:'KAI 수출 선적장',s:'라이브 옥션 재고',href:'https://cj323600-maker.github.io/KAI-Live-auction-dashboard./'},
  {k:'pred',x:-314,y:700,w:220,d:210,h:112,ac:'#D97706',n:'예측 연구소',s:'낙찰 · 매출이익 예측',href:'../predcheck/'},
  {k:'sup',x:700,y:-314,w:232,d:210,h:78,ac:'#9333EA',n:'출품 구조 분석소',s:'출품대행 · 법인 서비스',href:'../#supply'},
- {k:'mt',x:24,y:362,w:232,d:220,h:66,ac:'#E8962C',rows:1,n:'매칭테이블 창고',s:'유찰 재고',href:'https://cj323600-maker.github.io/Matching-dashboard/'},
+ {k:'mt',x:24,y:362,w:232,d:220,h:66,ac:'#E8962C',rows:1,n:'MATCH-UP 창고',s:'유찰 재고',href:'https://cj323600-maker.github.io/Matching-dashboard/'},
  {k:'bot',x:362,y:362,w:180,d:180,h:138,ac:'#7E5FE6',rows:3,n:'카봇 센터',s:'AI 점검',href:'../'},
  {k:'chk',x:706,y:30,w:220,d:220,h:300,ac:'#475569',rows:4,n:'점검 관제탑',s:'자동 점검',href:'../check/'},
 ];
@@ -199,7 +199,7 @@ const RBI={rep:['리포트봇','보고서 책임매니저','일간 · 주간 · 
 const ROLE={rep:['실행','보고서를 만들어 게시'],ana:['분석','쌓인 경매 자료를 분석'],mkt:['리서치','환율 · 금리 · 수출 규제 · 타 경매장 정보 조사'],kai:['선별','수출업체 조건에 맞는 재고 선별'],pred:['예측','다음 경매 낙찰 · 매출이익 예측'],sup:['수집','출품 · 매입 원천 자료를 모아 구조 정리'],mt:['매칭','유찰 차량과 회원사를 연결해 요청'],bot:['응답','질문에 자료로 답변'],chk:['검증','숫자 · 화면 · 접속 · AI 점검'],cmd:['통제','모든 로봇 배치 · 순서 조율 · 오류 수정 지시'],dr:['2차 점검','구역 위를 돌며 로봇이 한 점검을 한 번 더 확인']};
 
 ROLE.car=['운반','원천 파일과 게시본을 구역 사이로 운반'];
-const CARR={sedan:['원천 운반차','매입 · 매출관리 원천 파일을 보고서동 · 분석동으로 운반'],truck:['경매 원천 트럭','경매 전체 데이터를 매칭테이블 창고 · 예측 연구소로 운반'],bus:['게시 버스','완성된 보고서를 ERP 포털 · 사내 워크스페이스로 배달'],suv:['리서치 차량','환율 · 금리 · 뉴스 · 타 경매장 자료를 시장 정보동으로 수집'],van:['요청 배달 밴','요청 장부의 요청을 받는 팀으로 전달']};
+const CARR={sedan:['원천 운반차','매입 · 매출관리 원천 파일을 보고서동 · 분석동으로 운반'],truck:['경매 원천 트럭','경매 전체 데이터를 MATCH-UP 창고 · 예측 연구소로 운반'],bus:['게시 버스','완성된 보고서를 ERP 포털 · 사내 워크스페이스로 배달'],suv:['리서치 차량','환율 · 금리 · 뉴스 · 타 경매장 자료를 시장 정보동으로 수집'],van:['요청 배달 밴','요청 장부의 요청을 받는 팀으로 전달']};
 window.pickRole=function(k,i){const dt=document.getElementById('det');dt.classList.remove('lft');dt.classList.add('show');let t,rows,tag;
  if(k=='dr'){const d=window.__dr&&window.__dr(i)||{};t='드론 '+(i+1);tag='2차 점검';rows=[['출발 구역',ZK[d.s]?ZK[d.s].n:'-'],['지금 점검 구역',ZK[d.n]?ZK[d.n].n:'-'],['역할',ROLE.dr[1]],['도는 방법','9개 구역을 차례로 돌며 멈춰서 아래를 다시 확인']];}
  else{const ty=window.__car&&window.__car(i)||'sedan',c=CARR[ty]||CARR.sedan;t=c[0];tag='운반';rows=[['역할',c[1]],['다니는 길','바깥 큰길(구역 사이)']];}

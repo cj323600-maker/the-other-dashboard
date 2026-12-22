@@ -368,7 +368,7 @@ var MODS=[
   {key:"member", grp:"분석",name:"회원사 분석",       dir:"member", src:"Country-dashboard", c:"var(--c-member)", ic:"member", subSel:"small"},
   {key:"trend",  grp:"분석",name:"출품 및 낙찰 추이", dir:"trend",  src:"Auction-dashboard", c:"var(--c-trend)",  ic:"trend"},
   {key:"supply", grp:"분석",name:"출품 구조 분석",     dir:"supply", self:true,              c:"var(--c-trend)",  ic:"pie",   subSel:".sub"},
-  {key:"matching",grp:"분석",name:"수요-공급 매칭테이블",dir:"matching",src:"Matching-dashboard",newwin:true,c:"var(--c-matching)",ic:"grid", subSel:".sub"},
+  {key:"matching",grp:"분석",name:"MATCH-UP 프로젝트",dir:"matching",src:"Matching-dashboard",newwin:true,c:"var(--c-matching)",ic:"grid", subSel:".sub"},
   {key:"kai",    grp:"분석",name:"KAI 라이브 옥션 재고 선별",dir:"kai",src:"KAI-Live-auction-dashboard.",c:"var(--c-member)", ic:"market", noList:true},
   {key:"market", grp:"시장",name:"수출시장 환경모니터",dir:"market", self:true,              c:"var(--c-market)", ic:"globe", subSel:".hd p"},
   {key:"kmarket",grp:"시장",name:"국내 경매장 시장", dir:"kmarket",self:true,              c:"var(--c-kmarket)",ic:"market",subSel:".sub"},
@@ -528,7 +528,7 @@ function renderHome(){
   var s_=document.getElementById('nms');if(s_){s_.onclick=function(){var v=(document.getElementById('nmi').value||'').trim();if(!v)return;try{localStorage.setItem('kaa_name',v);}catch(e){}renderHome();};document.getElementById('nmk').onclick=function(){try{localStorage.setItem('kaa_name_skip','1');}catch(e){}renderHome();};}
 }
 function renderModule(m,sub){
-  // 2026-11-20: 수요-공급 매칭테이블은 별도 ERP(자체 메뉴)로 운영. 메뉴를 누르면 그 화면으로 이동하고, 뒤로 가기는 홈으로 돌아옴
+  // 2026-11-20: MATCH-UP 프로젝트은 별도 ERP(자체 메뉴)로 운영. 메뉴를 누르면 그 화면으로 이동하고, 뒤로 가기는 홈으로 돌아옴
   if(m.key==="matching"&&!sub){try{history.replaceState(null,"","#home");}catch(e){}var w_=window.open(liveUrl(m),"_blank");if(!w_)location.href=liveUrl(m);else if(typeof route==="function")route();return;}   /* 2026-12-11 사용자 지시: 매칭테이블은 별도 저장소(Matching-dashboard), 새 창으로 열림, 매칭테이블에서 전략 ERP로 돌아가는 링크 없음 */   // 2026-11-26: 첫 화면 = 한눈에 보기(m.html), 상세는 그 안에서 이동
   /* 2026-12-14 사용자 지시(화면 부품 시안 ⑤ 브레드크럼): 홈 › 묶음 › 화면 */document.getElementById("ttl").innerHTML='<span class="bc" role="navigation" aria-label="현재 위치"><a href="#home">홈</a><i>›</i><button type="button" class="bcg" onclick="if(window.innerWidth>=1025){rail(true)}else{menu(true)}">'+esc(m.grp||"")+'</button><i>›</i><b>'+esc(m.name)+'</b></span>';
   var v=LIVE[m.key],list=DATA?DATA[m.key]:null,isList=sub==="list",file=sub&&sub.indexOf("f=")===0?decodeURIComponent(sub.slice(2)):null;

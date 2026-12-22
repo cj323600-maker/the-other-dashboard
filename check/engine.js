@@ -5,7 +5,7 @@
 "use strict";
 var H = "https://cj323600-maker.github.io/";
 var SRC = {daily: ["일간보고", "Daily-dashboard/"], weekly: ["주간보고", "week-dashboard/"], monthly: ["월간보고", "Month-dashboard/"], member: ["회원사 분석", "Country-dashboard/"],
-  trend: ["출품 및 낙찰 추이", "Auction-dashboard/"], market: ["수출시장 환경모니터", "the-other-dashboard/market/"], kmarket: ["국내 경매장 시장", "the-other-dashboard/kmarket/"], matching: ["수요-공급 매칭테이블", "Matching-dashboard/index.html"]};
+  trend: ["출품 및 낙찰 추이", "Auction-dashboard/"], market: ["수출시장 환경모니터", "the-other-dashboard/market/"], kmarket: ["국내 경매장 시장", "the-other-dashboard/kmarket/"], matching: ["MATCH-UP 프로젝트", "Matching-dashboard/index.html"]};
 var ENT = {"&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&nbsp;": " "};
 function text(h) { return h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, function (e) { return ENT[e] || " "; }).replace(/\s+/g, " "); }
 var num = function (s) { return s == null ? null : +String(s).replace(/,/g, ""); };
@@ -43,7 +43,7 @@ function run(get, now) {
     if (mt) mtd = mt[1] + "-" + mt[2] + "-" + mt[3];
     else { var m2 = S.matching && S.matching.match(/데이터 (\d{1,2})\/(\d{1,2}) 경매까지/); /* 2026-12-18 상세 화면 게시 중단 → 첫 화면의 M/D 표기 */
       if (m2) { var nw = new Date(Date.now() + 9 * 3600e3), yy = nw.getUTCFullYear(); if (+m2[1] > nw.getUTCMonth() + 1) yy--; mtd = yy + "-" + ("0" + m2[1]).slice(-2) + "-" + ("0" + m2[2]).slice(-2); } }
-    fresh("수요-공급 매칭테이블", mtd, "데이터 마지막 경매일");
+    fresh("MATCH-UP 프로젝트", mtd, "데이터 마지막 경매일");
     var dd = T.daily && T.daily.match(/기준일 (\d{4})\.(\d\d)\.(\d\d)/), dn = iso(prevBiz(today)); if (today.getDay() % 6 && now.getHours() >= 19) dn = iso(today);
     addFresh("일간보고", dd ? md(dd[1] + "-" + dd[2] + "-" + dd[3]) + "(" + WK[new Date(+dd[1], +dd[2] - 1, +dd[3]).getDay()] + ")" : "찾지 못함", md(dn) + " 이후", dd && (dd[1] + "-" + dd[2] + "-" + dd[3]) >= dn ? "ok" : "bad", "기준일 · 평일 19시 이후는 당일, 그 전은 직전 영업일");
     var wkd = T.weekly && T.weekly.match(/경매 (\d{1,2})\/(\d{1,2})\(수\)/), wd = wkd ? "2026-" + pad(+wkd[1]) + "-" + pad(+wkd[2]) : null;
