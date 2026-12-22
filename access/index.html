@@ -148,7 +148,7 @@ function draw(){
      '<div class="lx">'+labs.map(function(l,i){return'<span style="left:'+X(i)+'%"'+(i%every?' class="h"':'')+'>'+esc(l)+'</span>';}).join('')+'</div></div>';};
   var dd=[],dl=[];for(var i=6;i>=0;i--){var d=new Date(Date.now()+9*3600e3-i*864e5).toISOString().slice(0,10);dl.push(+d.slice(5,7)+'/'+ +d.slice(8,10));dd.push(W.filter(function(r){return day(r.time)===d;}).length);}
   var hh=[],hl=[];for(var i=0;i<24;i++){hh.push(0);hl.push(i+'시');}W.forEach(function(r){hh[+r.time.slice(11,13)]++;});
-  h+='<div class="g2"><div class="card"><h2>일자별 접속 추이<small>최근 7일 · 단위 건</small></h2>'+line(dd,dl,1)+'</div><div class="card"><h2>시간대별 접속 추이<small>최근 7일 합계 · 한국 시각 · 단위 건</small></h2>'+line(hh,hl,3)+'</div></div>';
+  h+='<div class="g2"><div class="card"><h2>일자별 접속 추이<small>최근 7일 · 단위 건</small></h2>'+line(dd,dl,1)+lostN()+'</div><div class="card"><h2>시간대별 접속 추이<small>최근 7일 합계 · 한국 시각 · 단위 건</small></h2>'+line(hh,hl,3)+'</div></div>';
   var pgOf=function(r){return /^지난 보고서/.test(r.page)?"지난 보고서":r.page;},cnt=function(a,k){return a.filter(function(r){return r.kind===k;}).length;};
   var known={};MENU.forEach(function(g){g[1].forEach(function(n){known[n]=1;});});
   var etc=by(W.filter(function(r){return!known[pgOf(r)];}),pgOf).map(function(p){return p[0];});
@@ -175,6 +175,10 @@ function draw(){
   [].forEach.call(box.querySelectorAll('button.nr'),function(b){b.onclick=function(){var n=b.getAttribute('data-n');FN=FN===n?"":n;MORE=false;draw();var c=document.getElementById('rcd');if(FN&&c)c.scrollIntoView({behavior:'smooth',block:'start'});};});
   var fx=document.getElementById('fnx');if(fx)fx.onclick=function(){FN="";draw();};
 }
+/* 2026-12-22 사용자 요청(12/17~12/22 기록이 막힌 동안의 접속): 기기마다 브라우저에 남은 방문 번호(vn)는 막힌 동안에도 올라갔으므로, 막히기 전 마지막 번호와 돌아온 뒤 첫 번호의 차이로 놓친 접속 수를 셈. 날짜 · 화면은 알 수 없음 */
+function lostN(){var A="2026-12-17 00:30:00",Z="2026-12-22 10:40:00",B={},C={},n=0,d=0,back=0;R.forEach(function(r){if(!r.vid||r.vn==null)return;if(r.time<A)B[r.vid]=Math.max(B[r.vid]||0,+r.vn);else if(r.time>=Z&&(C[r.vid]==null||+r.vn<C[r.vid]))C[r.vid]=+r.vn;});
+ Object.keys(C).forEach(function(v){back++;var b=B[v]!=null?B[v]:0,f=R.filter(function(r){return r.vid===v&&r.time>=Z;}).slice(-1)[0];if(B[v]==null&&!(f&&f.vf>="2026-12-17"&&f.vf<"2026-12-22"))return;var g=C[v]-b-1;if(g>0){n+=g;d++;}});
+ return '<p style="margin:10px 0 0;font-size:14px;font-weight:600;line-height:1.6;color:#E6E8EE">12/17~12/22 오전은 기록이 막혔던 기간 · 다시 들어온 기기 '+back+'대에서 확인한 이 기간 접속 <b style="font-size:17px">'+n+'건</b>(기기 '+d+'대)<br>그래프에는 넣지 않음 · 날짜와 화면은 알 수 없음 · 다른 기기가 다시 들어오면 늘어남</p>';}
 function apply(idx,rows,m){var d;try{d=JSON.parse(m.message);}catch(e){return;}if(!d||typeof d!=="object")return;
   if(d.t==="b"){var rb=idx[S(d.sid)];if(rb)rb.bot=Math.max(N(rb.bot),N(d.n));return;}
   if(d.t==="e"){var r=idx[S(d.sid)];if(r&&N(d.sec)>=N(r.sec)){r.sec=N(d.sec);r.tot=N(d.tot);r.deep=Math.max(N(r.deep),N(d.deep));r.clicks=N(d.clicks);r.tabs=(Array.isArray(d.tabs)?d.tabs:[]).slice(0,30).map(S);}return;}
