@@ -15,6 +15,8 @@ function clean(e, ts) {
   // 2026-12-17 저장한 목록 삭제 {n, t:'snapdel', sig:'저장일|차량번호,…', d}
   if (e && e.t === 'snapdel' && e.n && typeof e.sig === 'string' && /^\d{4}-\d\d-\d\d\|/.test(e.sig) && /^\d{4}-\d\d-\d\d$/.test(String(e.d || '')))
     return { n: S(e.n, 24), t: 'snapdel', sig: S(e.sig, 8000), d: e.d, ts: +ts || 0 };
+  // 2026-12-22 KAI 결과 {n, t:'res', p, v:'sold'|'no'|'', sg:저장 목록 번호, d}
+  if (e && e.t === 'res' && e.n && e.p && ['sold', 'no', ''].indexOf(e.v) >= 0 && /^\d{4}-\d\d-\d\d$/.test(String(e.d || ''))) return { n: S(e.n, 24), t: 'res', p: S(e.p, 16), v: e.v, sg: S(e.sg, 24), d: e.d, ts: +ts || 0 };
   if (!e || typeof e !== 'object' || e.t !== 'sel' || !e.n || !e.p || !/^\d{4}-\d\d-\d\d$/.test(String(e.d || ''))) return null;
   const r = { n: S(e.n, 24), t: 'sel', p: S(e.p, 16), on: e.on ? 1 : 0, d: e.d, ts: +ts || 0 };
   if (r.on && e.c && typeof e.c === 'object') {
