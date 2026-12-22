@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-22T01:14:11.893Z",
-  "trigger": "push",
+  "at": "2026-12-22T01:21:35.861Z",
+  "trigger": "workflow_dispatch",
   "widths": [
    320,
    390,
@@ -12,8 +12,8 @@
   ],
   "c": {
    "pages": 20,
-   "ok": 19,
-   "bad": 1
+   "ok": 20,
+   "bad": 0
   },
   "pages": [
    {
@@ -73,10 +73,8 @@
    {
     "k": "matching_k",
     "name": "수요-공급 매칭테이블(오더 차량 성과 지표 탭)",
-    "bad": 1,
-    "items": [
-     "768px: 카드 밖으로 나간 글자 5곳(i.gpc '70%' '70%' 7px · i.gpc '100%' '100%' 12px)"
-    ]
+    "bad": 0,
+    "items": []
    },
    {
     "k": "matching_p",
@@ -141,16 +139,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-20T13:29:44.871Z",
-   "trigger": "push",
-   "c": {
-    "pages": 19,
-    "ok": 19,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-20T13:37:33.017Z",
    "trigger": "workflow_dispatch",
@@ -2154,6 +2142,16 @@
   {
    "at": "2026-12-22T01:14:11.893Z",
    "trigger": "push",
+   "c": {
+    "pages": 20,
+    "ok": 20,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-22T01:21:35.861Z",
+   "trigger": "workflow_dispatch",
    "c": {
     "pages": 20,
     "ok": 20,
