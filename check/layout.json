@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-22T02:27:32.360Z",
-  "trigger": "workflow_dispatch",
+  "at": "2026-12-22T02:34:12.558Z",
+  "trigger": "push",
   "widths": [
    320,
    390,
@@ -2150,16 +2150,14 @@
    "bad": []
   },
   {
-   "at": "2026-12-22T02:27:32.360Z",
-   "trigger": "workflow_dispatch",
+   "at": "2026-12-22T02:34:12.558Z",
+   "trigger": "push",
    "c": {
     "pages": 20,
-    "ok": 19,
-    "bad": 1
+    "ok": 20,
+    "bad": 0
    },
-   "bad": [
-    "수요-공급 매칭테이블(현재 유찰 재고 탭)"
-   ]
+   "bad": []
   }
  ]
 }
