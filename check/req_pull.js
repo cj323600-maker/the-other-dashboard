@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const NT = 'kaa-erp-req-626782b61f7fb4e8';
 const F = path.join(__dirname, '..', 'track', 'req.json');
-const TEAMS = ['출품영업', 'FC', '법인영업', '플랫폼매입', '코오롱인증중고차(시너지)', '경매운영', '회원운영', '전략기획'];
+const TEAMS = ['출품영업', 'FC', '법인영업', '플랫폼매입', '코오롱인증중고차(시너지)', '경매운영', '회원운영', '전략기획', '대표이사', '소매판매', '경매지원', '공매사업TF', '수출사업', '차세대개발', '경영지원', '재무회계'];   // 2026-12-22 조직도 기준 추가(매칭테이블/tools/mt_org.py)
 const S = (v, n) => String(v == null ? '' : v).slice(0, n);
 function clean(e, ts) {
   if (!e || typeof e !== 'object' || !e.n || !e.id || (e.t !== 'add' && e.t !== 'upd') || TEAMS.indexOf(e.by) < 0) return null;
