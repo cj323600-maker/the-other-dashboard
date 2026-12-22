@@ -1,3 +1,4 @@
+/* 2026-12-18부터 NVIDIA AI(qwen)를 씀. 아래 EXAONE 설명은 그 전 기록 */
 /* KAA Bot 문장 AI · 2026-12-15 사용자 지시("최신 EXAONE으로 업그레이드, 무료 API")
    LG K-EXAONE(EXAONE API Platform)을 중계 서버(Cloudflare Workers, 포털_대화창/exaone/worker.js)를 거쳐 부른다.
    규칙 봇이 찾은 [조회 결과]를 1~3문장으로 바꾸고, 화면에 올리기 전에 검사한다(check). 통과하지 못하면 문장 없이 조회 결과만 보인다.
@@ -7,7 +8,7 @@
   'use strict';
   if (window.__kaaLLM) return;
   var EP = 'https://red-smoke-b900.cj323600.workers.dev/';
-  var L = window.__kaaLLM = { state: 'off', pct: 100, device: 'api k-exaone', start: start, write: write, check: check, SYS: '' }, P = null, OFF = 0;
+  var L = window.__kaaLLM = { state: 'off', pct: 100, device: 'api nvidia', start: start, write: write, check: check, SYS: '' }, P = null, OFF = 0;
   function fire() { try { window.dispatchEvent(new Event('kaa-ai')); } catch (e) {} }
   function start() {
     if (P) return P;

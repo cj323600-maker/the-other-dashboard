@@ -1715,7 +1715,7 @@
   var OPQ = /확률|전망|가능성|오를까|내릴까|떨어질까|오를지|내릴지|떨어질지|어떻게 ?될|어떻게 ?돼|왜 (?:올|내|떨|늘|줄)|영향|해석|의미|시사점|어떨까|예측해/;
   var FREEQ = /찾지 못했습니다|게시된 화면에서 찾은 내용입니다|게시 자료에 없습니다|뜻이 가까운 항목을 AI가 골랐습니다|cbtalk/;
   var MOB = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.connection && navigator.connection.saveData);
-  function llmLoad(go) {   // 문장 AI(EXAONE, llm.js): PC · 휴대폰 모두 대화를 열면 자동으로 켠다
+  function llmLoad(go) {   // 문장 AI(NVIDIA, llm.js): PC · 휴대폰 모두 대화를 열면 자동으로 켠다
     if (window.__kaaLLM) { if (go) window.__kaaLLM.start(); return; }
     if (llmLoad.p) return;
     llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1219f'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
@@ -2189,7 +2189,7 @@
             L.write(q, ctx).then(function (t) { if (t) { m.aiw = 0; m.ai = t; renderAll(); } else fb(); }, fb);
           } else if (!ctx && L.free && typeof m.h === 'string' && q.length >= 2 && m.h !== HELP && !/사용법|도움말|뭘 물어|뭐 물어|무엇을 물어|카봇.{0,6}(뭐|누구|소개)/.test(q)) {   /* 2026-12-19: 숫자 없는 답도 AI 답을 붙임(못 찾은 답 · 대화는 기본 답을 감추고, 그 밖은 기본 답을 남김) */
             if (!FREEQ.test(m.h)) m.aio = 3;   // 안내 · 표 같은 기본 답은 남기고 그 내용을 AI에 넘김(못 찾은 답 · 대화 답은 감춤)
-            /* 2026-12-15: 게시 자료에서 답을 못 찾았거나 업무 외 대화면 K-EXAONE 일반 답변을 위에 붙인다('AI 일반 답변' 표시) */
+            /* 2026-12-15: 게시 자료에서 답을 못 찾았거나 업무 외 대화면 AI 일반 답변을 위에 붙인다('AI 일반 답변' 표시) */
             m.aiw = 1;
             L.free(m.aio === 3 ? q + ' — 참고(ERP 기본 답): ' + m.h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150) : q).then(function (t) { m.aiw = 0; if (t) m.aif = t; else aiNo(m); renderAll(); }, function () { aiNo(m); renderAll(); });
           }

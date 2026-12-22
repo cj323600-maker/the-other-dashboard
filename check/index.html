@@ -163,7 +163,7 @@ function aiDraw(){var j=AJ&&AJ.latest;var L={ok:"이상 없음",bad:"이상",inf
   row("질문 묶음 전체",'질문 '+j.total.toLocaleString()+'개 중 실패 '+j.fail+'개'+(j.known?' · 기준 차이 '+j.known+'개(알려진 차이)':''),j.fail?"bad":"ok",'규칙 답'+T);
   j.suites.forEach(function(x){row(x.name.replace(/_/g," "),'질문 '+x.n+'개 중 실패 '+x.fail+'개'+(x.fail?' · '+esc(x.fails.map(function(f){return f.q;}).slice(0,3).join(" / ")):''),x.fail?"bad":"ok",'질문 묶음');});
   if(j.ai)row("뜻 맞추기 AI",j.ai.state==="ready"?('AI 질문 '+j.ai.n+'개 중 기대 답 '+j.ai.ok+'개 · AI가 뜻을 맞춘 답 '+j.ai.ai_answer+'개 · 후보 제시 '+j.ai.chips+'개 · 켜지는 시간 '+j.ai.load_s+'초'):'AI가 켜지지 않음('+esc(j.ai.state)+')',j.ai.state!=="ready"||j.ai.ok<j.ai.n?"bad":"ok",'질문 뜻을 예문과 맞추는 AI');
-  if(j.llm)row("문장 AI(EXAONE)",'질문 '+j.llm.n+'개 중 문장 표시 '+j.llm.shown+'개 · 그중 맞음 '+j.llm.correct+'개',"info",esc(j.llm.note)+' · '+esc(j.llm.date));
+  row("문장 AI(NVIDIA)","2026-12-18부터 NVIDIA AI로 답을 정리","info","하루 사용 한도를 아끼려고 자동 점검에서는 부르지 않음 · 근거 자료에 없는 숫자가 든 문장은 화면에서 자동으로 뺌");
   row("화면 스크립트 오류",'오류 '+j.js_errors+'건',j.js_errors?"bad":"ok",'봇 화면');
   $("aic").innerHTML=R.join("");
   var k=document.getElementById("aisum");if(!k){k=document.createElement("div");k.id="aisum";}$("sum").appendChild(k);
