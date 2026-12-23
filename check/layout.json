@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-23T12:32:40.931Z",
-  "trigger": "push",
+  "at": "2026-12-23T12:41:34.054Z",
+  "trigger": "workflow_dispatch",
   "widths": [
    320,
    390,
@@ -139,18 +139,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-22T00:47:10.413Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 20,
-    "ok": 19,
-    "bad": 1
-   },
-   "bad": [
-    "수요-공급 매칭테이블(오더 차량 성과 지표 탭)"
-   ]
-  },
   {
    "at": "2026-12-22T01:00:45.671Z",
    "trigger": "workflow_dispatch",
@@ -2148,6 +2136,16 @@
   {
    "at": "2026-12-23T12:32:40.931Z",
    "trigger": "push",
+   "c": {
+    "pages": 20,
+    "ok": 20,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-23T12:41:34.054Z",
+   "trigger": "workflow_dispatch",
    "c": {
     "pages": 20,
     "ok": 20,
