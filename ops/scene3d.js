@@ -410,8 +410,8 @@ R.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clie
 const FLY = {on: false};
 function flyTo(tp, dist, p1) { const dir = CAM.position.clone().sub(OC.target).normalize(); FLY.on = true; FLY.t0 = performance.now(); FLY.p0 = CAM.position.clone(); FLY.g0 = OC.target.clone(); FLY.g1 = tp.clone(); FLY.p1 = p1 ? p1.clone() : tp.clone().add(dir.multiplyScalar(dist)); }
 function fadeUp(k) { PICK.forEach(g => g.traverse(o => { if (!o.isMesh || !o.userData.up) return; const on = g.userData.k === k;
-  if (on && !o.userData.m0) { o.userData.m0 = o.material; o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .14; o.material.depthWrite = false; }
-  else if (!on && o.userData.m0) { o.material.dispose(); o.material = o.userData.m0; o.userData.m0 = null; } })); window.__needR = 1; }
+  if (on && !o.userData.m0) { o.userData.m0 = o.material; const cl = m => { const c = m.clone(); c.transparent = true; c.opacity = .14; c.depthWrite = false; return c; }; o.material = Array.isArray(o.material) ? o.material.map(cl) : cl(o.material); }   /* 재질이 여러 개인 물체(출품 구조 분석소)도 처리 */
+  else if (!on && o.userData.m0) { [].concat(o.material).forEach(m => m.dispose()); o.material = o.userData.m0; o.userData.m0 = null; } })); window.__needR = 1; }
 function focusObj(o) { fadeUp(o.userData && o.userData.k); const bb = new THREE.Box3().setFromObject(o), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()); c.y = Math.min(c.y, 6); flyTo(c, Math.max(34, Math.max(sz.x, sz.z, sz.y) * 2.4)); }
 window.__focus = k => { if (k === 'cmd') { const t = CMDO.MV.position.clone().setY(4); flyTo(t, 0, t.clone().add(new THREE.Vector3(.38, 1, .38).normalize().multiplyScalar(58))); return; }   /* 위에서 내려다봐 건물에 가리지 않게 */ const g = PICK.find(o => o.userData.k === k); if (g) focusObj(g); };
 window.__home = () => { fadeUp(null); flyTo(HOME.t.clone(), 0, HOME.p); };
