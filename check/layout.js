@@ -15,7 +15,7 @@
     ["matching_g", "MATCH-UP 프로젝트(사용 안내)", "Matching-dashboard/guide.html"],
     ["matching_r", "MATCH-UP 프로젝트(요청 리스트 탭)", "Matching-dashboard/request.html"],
     ["matching_s", "MATCH-UP 프로젝트(현재 유찰 재고 탭)", "Matching-dashboard/stock.html"],
-    ["matching_k", "MATCH-UP 프로젝트(오더 차량 성과 지표 탭)", "Matching-dashboard/kpi.html"], ["matching_p", "MATCH-UP 프로젝트(공매 회원 매칭 탭)", "Matching-dashboard/pub.html"],
+    ["matching_k", "MATCH-UP 프로젝트(오더 차량 성과 지표 탭)", "Matching-dashboard/kpi.html"], ["matching_p", "MATCH-UP 프로젝트(공매 회원 연락 탭)", "Matching-dashboard/pubnow.html"],
     ["market", "수출시장 환경모니터", "the-other-dashboard/market/"], ["kmarket", "국내 경매장 시장", "the-other-dashboard/kmarket/"], ["supply", "출품 구조 분석", "the-other-dashboard/supply/"], ["predcheck", "일간보고 예측통계 정기점검", "the-other-dashboard/predcheck/"], ["ops", "작업 관제 · 점검 프로그램", "the-other-dashboard/ops/"],
     ["live", "KAI 라이브 옥션", "KAI-Live-auction-dashboard./"], ["portal", "ERP 포털 홈", "the-other-dashboard/"],
     ["check", "보고서 점검 프로그램", "the-other-dashboard/check/"],
