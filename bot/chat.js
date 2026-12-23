@@ -644,7 +644,7 @@
     [/(^|\s)(hello|hi)(\s|$|[?!.~,])|하이(?!브리드|패스|엔드|라이트|퍼)|헬로|안녕|반가|반갑|좋은\s*(아침|오후|저녁|하루)|굿모닝|처음\s*뵙|잘\s*지냈/i, ['안녕하세요. 오늘도 좋은 하루 보내세요. 출품 · 낙찰 · 팀 실적이 궁금하시면 편하게 물어봐 주세요.', '반갑습니다. 필요한 숫자가 있으면 바로 찾아 드릴게요. 예를 들어 "12/9 회차 결과"처럼 물어보시면 됩니다.']],
     [/잘\s*(자|가|있어|쉬어)|좋은\s*(밤|꿈)|퇴근\s*(한다|할게|해요)|내일\s*봐|다음에\s*(봐|또)|바이|bye/i, ['수고 많으셨습니다. 편히 쉬세요. 내일 또 필요한 자료가 있으면 불러 주세요.', '오늘도 고생 많으셨어요. 다음에 또 도와 드릴게요.']],
     [/잘했|똑똑|최고|대단|훌륭|멋지|천재|굿|짱|칭찬|좋아요|좋네|맘에\s*들|마음에\s*들/, ['말씀 감사합니다. 더 정확하게 답할 수 있도록 계속 배우고 있어요.', '칭찬 감사합니다. 궁금한 숫자가 더 있으면 언제든 물어봐 주세요.']],
-    [/멍청|바보|쓸모\s*없|(?<![가-힣])별로|(?<!부서|팀|월|주|일|종|가|역|사|차|목|대|회|국|권|군|도|시)별로|답답|짜증|구리|못\s*알아|이상해|엉망|한심|꺼져|닥쳐|시발|씨발|ㅅㅂ|개새|병신|ㅂㅅ|미친/, ['불편을 드려 죄송합니다. 원하시는 답을 못 드렸다면 날짜 · 팀 · 지표를 함께 넣어 다시 물어봐 주세요. 이런 질문도 모아서 계속 고치고 있습니다.', '답이 마음에 들지 않으셨군요. 죄송합니다. 어떤 숫자가 필요하신지 조금만 더 구체적으로 알려 주시면 다시 찾아볼게요.']],
+    [/멍청|바보|쓸모\s*없|(?<![가-힣])별로|(?:진짜|정말|완전|되게|너무|좀|영|답|답이|이거|이건|그건|봇|봇이)\s*별로|답답|짜증|구리|못\s*알아|이상해|엉망|한심|꺼져|닥쳐|시발|씨발|ㅅㅂ|개새|병신|ㅂㅅ|미친/, ['불편을 드려 죄송합니다. 원하시는 답을 못 드렸다면 날짜 · 팀 · 지표를 함께 넣어 다시 물어봐 주세요. 이런 질문도 모아서 계속 고치고 있습니다.', '답이 마음에 들지 않으셨군요. 죄송합니다. 어떤 숫자가 필요하신지 조금만 더 구체적으로 알려 주시면 다시 찾아볼게요.']],
     [/(회의|미팅)\S*\s*(가|이)?\s*(너무|진짜|엄청)?\s*많(아|네|다|음)\s*[.!?？ㅠㅜ]*\s*$/, ['회의가 많은 날이군요. 회의 전에 필요한 숫자를 물어보시면 바로 찾아 드릴게요. 예: "12월 팀별 실적"']],
     [/^\s*(요즘|오늘|많이)?\s*바빠\s*[?？]*\s*$|^\s*(요즘|오늘)?\s*바쁘(지|니|세요|시죠)\s*[?？]*\s*$/, ['저는 질문이 올 때마다 바로 답할 준비가 되어 있어요. 확인할 실적이 있으면 편하게 물어봐 주세요.']],
     [/(오늘\s*)?기분\s*(어때|어떠|은\s*어|괜찮)/, ['저는 늘 같은 마음으로 질문을 기다리고 있어요. 오늘 하루는 어떠셨나요? 궁금한 실적이 있으면 언제든 물어봐 주세요.']],
@@ -1908,8 +1908,35 @@
     }
     return null;
   }
+  /* 2026-12-23 사용자 지적("업체별로 알 수 있나"를 불평으로 읽고 답하지 못함): 업체별 출품 · 낙찰(최근 8개 회차). 앞 질문의 팀 · 회차를 이어받음 */
+  function ansVen(q0) {
+    var VT = KB.tables['업체별 출품 · 낙찰']; if (!VT) return null; var q = String(q0 || '').trim(), R = VT.rows, key = function (v) { return String(v).replace(/주식회사|유한회사|\(주\)|[\s·()_]/g, '').toLowerCase(); };
+    if (/kai|라이브|수출|내수|회원|바이어|매칭|매치업|match|공매|유찰|재고|조건|희망가|가격|출품\s*(?:구조|구분|대행)|성약|매출|수수료|이익|인센티브|에누리|예상|예측|목표|달성|이행|오더|상사\s*(?:수|몇)|경매장|신규|재출품|비중|1\s*대\s*당|대당|평균\s*낙찰가/i.test(q)) return null;
+    var by = /(?:업체|거래처|출품처|출품사|상사)\s*별|(?:어느|어떤|무슨)\s*(?:업체|거래처|출품처|출품사)|(?:업체|거래처|출품처|출품사)\s*(?:순위|랭킹|top|상위|목록|리스트|명단)|(?:많은|많이|높은|적은|낮은)\s*(?:출품한|낙찰된|낙찰한|나온|한|낸)?\s*(?:업체|거래처|출품처|출품사)|(?:업체|거래처|출품처)\s*(?:까지|단위|수준|기준)/i.test(q), kq = key(q), hit = [];
+    if (!by && q.length >= 2) { var N = {}; R.forEach(function (r) { N[r[2]] = 1; }); Object.keys(N).forEach(function (n) { var k = key(n); if ((k.length >= 3 || (k.length === 2 && new RegExp('(^|\\s)' + k + '(\\s|은|는|이|가|의|$)').test(q))) && !/^(플랫폼매입|개인출품자|신규기타|법인협력점|업체미기재|자사법인|자사클레임|중고차마트|오토플러스주?)$/.test(k) && kq.indexOf(k) >= 0) hit.push(n); });
+      if (hit.length && !/출품|낙찰|실적|몇|대수|어때|어땠|결과|추이|성적/.test(q) && kq.length > Math.max.apply(null, hit.map(function (n) { return key(n).length; })) + 2) hit = []; }
+    if (!by && !hit.length && ST.ctx && /업체별 출품 낙찰/.test(String(ST.ctx.q)) && /^(?:그럼|그러면|그건)?\s*[\d\/월일\s가-힣A-Za-z]{1,14}(?:은|는|도|요)?\s*[?？]*$/.test(q) && !/출품|낙찰|실적|왜|이유|원인|근거/.test(q)) { var of = parse(q); by = !!(of.md || of.month || of.latest || teamsHit(q).length); }
+    if (!by && !hit.length) return null;
+    if (hit.length > 1) { var mx = Math.max.apply(null, hit.map(function (n) { return key(n).length; })); hit = hit.filter(function (n) { return key(n).length === mx; }); }
+    var o = parse(q), tm = teamsHit(q), cq = ST.ctx && ST.ctx.q ? String(ST.ctx.q) : '', used = '';
+    if (by && cq && !tm.length) { var t0 = teamsHit(cq); if (t0.length && !/전체|전사/.test(q)) { tm = t0; used = cq; } }
+    if (!o.md && !o.month && !o.latest && !o.year && by && cq) { var oc = parse(cq); if (oc.md || oc.month || oc.latest) { o.md = oc.md; o.month = oc.month; o.latest = oc.latest; o.year = oc.year; used = cq; } }
+    if (o.latest === 'up') o.latest = 1;
+    var DS = []; R.forEach(function (r) { if (DS.indexOf(r[0]) < 0) DS.push(r[0]); }); var fr = o.md || o.latest ? findRound(o) : null, note = '', pk;
+    if (fr && DS.indexOf(fr[0]) >= 0) pk = [fr[0]];
+    else if (o.month && !fr) { pk = DS.filter(function (d) { return +d.slice(5, 7) === o.month && (!o.year || +d.slice(0, 4) === o.year); }); }
+    else if (hit.length && !fr) pk = DS.slice();
+    if (!pk || !pk.length) { if (fr || o.month || o.year) note = '업체별 자료는 최근 8개 회차(' + md(DS[0]) + '~' + md(DS[DS.length - 1]) + ')만 있어 최근 회차로 답합니다.'; pk = [DS[DS.length - 1]]; }
+    var tl = pk.length === 1 ? md(pk[0]) + ' 회차' : o.month ? o.month + '월(' + pk.length + '개 회차)' : '최근 ' + pk.length + '개 회차', S = R.filter(function (r) { return pk.indexOf(r[0]) >= 0 && (!tm.length || tm.some(function (t) { return t[2].indexOf(r[1]) >= 0; })); }), sr = src('일보 누적 실적(출품 분류 기준, 경매 다음 날 집계라 공식 낙찰과 조금 다를 수 있음)');
+    if (hit.length) { S = S.filter(function (r) { return hit.indexOf(r[2]) >= 0; }); if (!S.length) return null; var n1 = 0, w1 = 0, tn = {}; S.forEach(function (r) { n1 += r[3]; w1 += r[4]; tn[teamOf(r[1])] = 1; });
+      ST.ctx = { q: q }; return (note ? tk(note) : '') + kp(hit[0] + ' · ' + tl, [['출품', n0(n1) + '대', Object.keys(tn).join(' · '), '', 'nt'], ['낙찰', n0(w1) + '대'], ['낙찰률', p1(n1 ? w1 / n1 * 100 : 0)]]) + (pk.length > 1 ? table(['경매일', '출품(대)', '낙찰(대)', '낙찰률(%)'], pk.map(function (d) { var a = 0, b = 0; S.forEach(function (r) { if (r[0] === d) { a += r[3]; b += r[4]; } }); return [md(d), a, b, a ? b / a * 100 : 0]; }), [0, 0, 0, 'p']) : '') + sr; }
+    var G = {}, tN = 0, tW = 0; S.forEach(function (r) { var g = G[r[2]] || (G[r[2]] = [r[2], teamOf(r[1]), 0, 0]); g[2] += r[3]; g[3] += r[4]; tN += r[3]; tW += r[4]; }); var L = Object.keys(G).map(function (k) { return G[k]; }); if (!L.length) return null;
+    var low = /적은|낮은/.test(q), mt = /낙찰\s*률/.test(q) ? 4 : /낙찰/.test(q) ? 3 : 2; L = L.map(function (g) { return [g[0], g[1], g[2], g[3], g[2] ? g[3] / g[2] * 100 : 0]; }); if (mt === 4) L = L.filter(function (g) { return g[2] >= 10; }); L.sort(function (a, b) { return low ? a[mt] - b[mt] : b[mt] - a[mt]; });
+    var tn1 = tm.length ? tm.map(function (t) { return t[0]; }).join(' · ') : '전체 팀', rs = L.slice(0, 15); ST.ctx = { q: (tm.length ? tm[0][0] + ' ' : '') + (pk.length === 1 ? (+pk[0].slice(5, 7)) + '/' + (+pk[0].slice(8, 10)) : o.month ? o.month + '월' : '') + ' 업체별 출품 낙찰' }; if (used) ST.note = tn1 + ' ' + tl + ' 업체별 출품 · 낙찰';
+    return (note ? tk(note) : '') + kp(tn1 + ' · ' + tl + ' 업체별', [['업체', n0(Object.keys(G).length) + '개소'], ['출품', n0(tN) + '대'], ['낙찰', n0(tW) + '대', '낙찰률 ' + p1(tN ? tW / tN * 100 : 0), '', 'nt']], (mt === 4 ? '출품 10대 이상 업체를 낙찰률' : mt === 3 ? '낙찰' : '출품') + (low ? ' 적은' : ' 많은') + ' 순 ' + rs.length + '개소') + table(tm.length ? ['업체', '출품(대)', '낙찰(대)', '낙찰률(%)'] : ['업체', '팀', '출품(대)', '낙찰(대)', '낙찰률(%)'], rs.map(function (g) { return tm.length ? [g[0], g[2], g[3], g[4]] : [g[0], g[1], g[2], g[3], g[4]]; }), tm.length ? [0, 0, 0, 'p'] : [0, 0, 0, 0, 'p']) + sr;
+  }
   function answer(q0) {   // 2026-12-16: 앞쪽 규칙에서 바로 답한 질문도 이어 묻기('근거는' 등) 기준으로 남김
-    q0 = fluff(q0); if (/연말\s*재고\s*(?:목표|예측|얼마|몇)/.test(q0) && !/유찰/.test(q0)) q0 = '월말 재고 예측'; if (/신규\s*회원/.test(q0) && /낙찰\s*(?:을\s*)?시작/.test(q0) && !/이행/.test(q0)) q0 = '회원운영팀 신규 회원 이행률';
+    q0 = fluff(q0); { var vq = null; try { vq = ansVen(q0); } catch (e) {} if (vq) return vq; } if (/연말\s*재고\s*(?:목표|예측|얼마|몇)/.test(q0) && !/유찰/.test(q0)) q0 = '월말 재고 예측'; if (/신규\s*회원/.test(q0) && /낙찰\s*(?:을\s*)?시작/.test(q0) && !/이행/.test(q0)) q0 = '회원운영팀 신규 회원 이행률';
     // 2026-12-23 00:41 점검: 비활성 회원사 연락 대수 · 'N월 넷째 주' · 크리스마스 경매 여부
     if (/비활성/.test(q0) && /연락/.test(q0) && /몇|개소|얼마|해야/.test(q0)) q0 = '연락할 비활성 회원사';
     if (/작년|재작년|20\d\d\s*년/.test(q0)) q0 = q0.replace(/(\d{1,2})\s*월\s*(첫|둘|셋|넷|다섯)째?\s*주(?!\s*(?:간|말))/g, function (x, m, k) { return m + '월 ' + ({ '첫': 1, '둘': 2, '셋': 3, '넷': 4, '다섯': 5 })[k] + '주차'; });
