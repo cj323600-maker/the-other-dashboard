@@ -1904,8 +1904,8 @@
   function ansLong(q) {   // 2026-12-15 13시: 가격 조정 필요 재고 화면의 팀별 장기재고(5회차 이상)
     var J = KB.tables['유찰 재고 판정별'];
     if (/장기\s*재고|오래\s*(?:된|남은)?\s*(?:재고|차|유찰\s*재고)/.test(q)) {   // 2026-12-15 13시: 가격 조정 필요 재고 화면의 팀별 장기재고(5회차 이상)
-      var LD = (KB.docs.filter(function (x) { return /현재 유찰 재고/.test(x.name); })[0] || {}).text || '', LS = LD.split('\n'), LR2 = [], li;
-      for (li = 0; li < LS.length; li++) { var lm = LS[li].match(/^(?:팀 전체 유찰 재고 중 )?장기재고\(5회차 이상\)\s*([\d,]+)대\s*(?:\(([\d.]+)%\)|·)/); if (lm) { for (var lj = li - 1; lj >= Math.max(0, li - 7); lj--) if (/^(출품영업|FC|법인영업|플랫폼매입|코오롱인증중고차\(시너지\))$/.test(LS[lj].trim())) { LR2.push([LS[lj].trim(), (LS[lj + 1] || '').trim(), lm[1], lm[2]]); break; } } }
+      var LD = (KB.docs.filter(function (x) { return /현재 유찰 재고/.test(x.name); })[0] || {}).text || '', LR2 = [], LJ = LD.replace(/\s+/g, ' ');
+      LJ.replace(/(출품영업|FC|법인영업|플랫폼매입|코오롱인증중고차\(시너지\)) ?([\d,]+대) ?[\d,]+대 중 ([\d.]+)% ?팀(?: 전체)? 유찰 재고 중 ?장기재고 ?(?:\(5회차 이상\))? ?([\d,]+)대/g, function (m0, t1, n1, p1b, l1) { if (!LR2.some(function (r) { return r[0] === t1; })) LR2.push([t1, n1, l1]); });   // 2026-12-24: 줄 나눔이 바뀌어도 읽게 한 줄로 이어서 찾음
       if (LR2.length) { var LT = LR2.reduce(function (s2, r) { return s2 + +r[2].replace(/,/g, ''); }, 0);
         return kp('현재 유찰 재고 중 장기재고(5회차 이상) ' + n0(LT) + '대 · ' + J.last + ' 경매 기준', LR2.map(function (r) { return [r[0], r[2] + '대', '', '가격 조정 필요 재고 ' + r[1], 'nt']; }), '장기재고 = 최근 8개 회차에 5회차 이상 출품되고도 안 팔린 차') + src('MATCH-UP 프로젝트 가격 조정 필요 재고(' + J.last + ' 경매 기준)'); }
     }
