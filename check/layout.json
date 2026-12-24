@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-24T11:18:41.024Z",
-  "trigger": "push",
+  "at": "2026-12-24T11:27:37.621Z",
+  "trigger": "workflow_dispatch",
   "widths": [
    320,
    390,
@@ -139,18 +139,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-22T22:38:17.570Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 19,
-    "bad": 1
-   },
-   "bad": [
-    "MATCH-UP 프로젝트(사용 안내)"
-   ]
-  },
   {
    "at": "2026-12-22T22:48:34.281Z",
    "trigger": "push",
@@ -2164,6 +2152,16 @@
   {
    "at": "2026-12-24T11:18:41.024Z",
    "trigger": "push",
+   "c": {
+    "pages": 20,
+    "ok": 20,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-24T11:27:37.621Z",
+   "trigger": "workflow_dispatch",
    "c": {
     "pages": 20,
     "ok": 20,
