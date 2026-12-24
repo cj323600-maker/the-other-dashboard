@@ -1,4 +1,4 @@
-/* 2026-12-18부터 NVIDIA AI(qwen)를 씀. 아래 EXAONE 설명은 그 전 기록 */
+/* 2026-12-25부터 구글 Gemini(gemini-helium)를 씀(12/18~12/24 NVIDIA qwen). 아래 EXAONE 설명은 그 전 기록 */
 /* KAA Bot 문장 AI · 2026-12-15 사용자 지시("최신 EXAONE으로 업그레이드, 무료 API")
    LG K-EXAONE(EXAONE API Platform)을 중계 서버(Cloudflare Workers, 포털_대화창/exaone/worker.js)를 거쳐 부른다.
    규칙 봇이 찾은 [조회 결과]를 1~3문장으로 바꾸고, 화면에 올리기 전에 검사한다(check). 통과하지 못하면 문장 없이 조회 결과만 보인다.
@@ -8,7 +8,7 @@
   'use strict';
   if (window.__kaaLLM) return;
   var EP = 'https://red-smoke-b900.cj323600.workers.dev/';
-  var L = window.__kaaLLM = { state: 'off', pct: 100, device: 'api nvidia', start: start, write: write, check: check, SYS: '' }, P = null, OFF = 0;
+  var L = window.__kaaLLM = { state: 'off', pct: 100, device: 'api gemini', start: start, write: write, check: check, SYS: '' }, P = null, OFF = 0;
   function fire() { try { window.dispatchEvent(new Event('kaa-ai')); } catch (e) {} }
   function start() {
     if (P) return P;
@@ -35,8 +35,8 @@
   function free(q, k) {
     if (L.state !== 'ready' || OFF > Date.now()) { L.why = L.state !== 'ready' ? 'AI 연결 준비 전' : '사용 한도 초과(잠시 뒤 다시)'; return Promise.resolve(null); }
     var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { ac && ac.abort(); }, 58000);
-    return post({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: mask(q, k ? 260 : 300) + (k ? KO : ''), mode: 'free' }), signal: ac ? ac.signal : undefined })
-      .then(function (r) { if (!r.ok) { if (r.status === 429) OFF = Date.now() + 60000; L.why = r.status === 429 ? '사용 한도 초과(1분 뒤 다시)' : (r.status === 504 ? 'AI 서버 응답 지연' : 'AI 서버 응답 오류(' + r.status + ')'); return null; } return r.json(); })
+    return post({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: mask(q, k ? 1100 : 1150) + (k ? KO : ''), mode: 'free' }), signal: ac ? ac.signal : undefined })
+      .then(function (r) { if (!r.ok) { if (r.status === 429) OFF = Date.now() + 60000; L.why = r.status === 429 ? '사용 한도 초과(1분 뒤 다시)' : (r.status === 504 ? 'AI 서버 응답 지연' : 'AI 서버 응답 오류(' + r.status + ')'); return r.json().then(function (e) { var w = String(e && e.error || '').split(' · ')[1]; if (w && r.status !== 429) L.why = w; return null; }, function () { return null; }); } return r.json(); })
       .then(function (j) { clearTimeout(to); var t = j && j.text ? String(j.text).replace(/\*\*|^#+\s*/gm, '').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/~+(?=\s|$)/g, '').replace(/\n{3,}/g, '\n\n').replace(/(^|[\s·])[a-z]{4,}(?=[\s·,.])/g, '$1').replace(/ {2,}/g, ' ').trim() : ''; if (!t) { if (j) L.why = '빈 답'; } else if (t.length > 1200) L.why = '답이 너무 김'; else if (HAN.test(t)) { if (!k) return free(q, 1); var u = t.replace(/\s*[(（][^()（）]*[\u3400-\u9fff\uf900-\ufaff][^()（）]*[)）]/g, ''); if (!HAN.test(u)) return u; L.why = '한자가 섞인 답이라 제외'; } return t.length >= 2 && t.length <= 1200 && !HAN.test(t) ? t : null; })
       .catch(function (e) { clearTimeout(to); L.why = e && e.name === 'AbortError' ? '응답 시간 초과' : 'AI 서버 연결 실패'; return null; });
   }
@@ -46,7 +46,7 @@
     if (OFF > Date.now()) { L.why = '사용 한도 초과(잠시 뒤 다시)'; return Promise.resolve(null); }   // 한도 초과 · 연결 실패 뒤 10분은 부르지 않는다
     var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { ac && ac.abort(); }, 58000);
     return post({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: mask(q, k ? 160 : 200) + (k ? KO : ''), ctx: String(ctx).slice(0, 4000) }), signal: ac ? ac.signal : undefined })
-      .then(function (r) { if (!r.ok) { if (r.status === 429) OFF = Date.now() + 60000; L.why = r.status === 429 ? '사용 한도 초과(1분 뒤 다시)' : (r.status === 504 ? 'AI 서버 응답 지연' : 'AI 서버 응답 오류(' + r.status + ')'); return null; } return r.json(); })
+      .then(function (r) { if (!r.ok) { if (r.status === 429) OFF = Date.now() + 60000; L.why = r.status === 429 ? '사용 한도 초과(1분 뒤 다시)' : (r.status === 504 ? 'AI 서버 응답 지연' : 'AI 서버 응답 오류(' + r.status + ')'); return r.json().then(function (e) { var w = String(e && e.error || '').split(' · ')[1]; if (w && r.status !== 429) L.why = w; return null; }, function () { return null; }); } return r.json(); })
       .then(function (j) { clearTimeout(to); if (!j || !j.text) { if (j) L.why = '빈 답'; return null; } if (!k && HAN.test(j.text)) return write1(q, ctx, onTok, 1); var c = clean(j.text), g = !HAN.test(c) && check(c, ctx, q); L.last = { raw: j.text, text: c, ok: g }; if (!g) L.why = HAN.test(c) ? '한자가 섞인 답이라 제외' : '근거 자료에 없는 숫자 · 표현이 있어 제외'; return g ? c : null; })
       .catch(function (e) { clearTimeout(to); L.why = e && e.name === 'AbortError' ? '응답 시간 초과' : 'AI 서버 연결 실패'; return null; });
   }

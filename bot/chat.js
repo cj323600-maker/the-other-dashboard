@@ -1800,10 +1800,10 @@
   var OPQ = /확률|전망|가능성|오를까|내릴까|떨어질까|오를지|내릴지|떨어질지|어떻게 ?될|어떻게 ?돼|왜 (?:올|내|떨|늘|줄)|영향|해석|의미|시사점|어떨까|예측해/;
   var FREEQ = /찾지 못했습니다|게시된 화면에서 찾은 내용입니다|게시 자료에 없습니다|뜻이 가까운 항목을 AI가 골랐습니다|cbtalk/;
   var MOB = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.connection && navigator.connection.saveData);
-  function llmLoad(go) {   // 문장 AI(NVIDIA, llm.js): PC · 휴대폰 모두 대화를 열면 자동으로 켠다
+  function llmLoad(go) {   // 문장 AI(Gemini, llm.js): PC · 휴대폰 모두 대화를 열면 자동으로 켠다
     if (window.__kaaLLM) { if (go) window.__kaaLLM.start(); return; }
     if (llmLoad.p) return;
-    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1224p'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1225a'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     llmLoad.p.then(function () { if (go && window.__kaaLLM) window.__kaaLLM.start(); });
   }
   function aiLoad(go) {
@@ -2350,7 +2350,7 @@
     var head = '<div class="chh"><b><span class="chd"></span>카봇(KAA BOT)</b><small><span class="chl">게시된 ERP 전 화면과 지난 보관본으로 바로 답합니다</span><span class="chs">게시된 ERP 화면으로 바로 답합니다</span></small></div>';
     var chips = '<div class="chq">' + QS.map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
     if (!ST.open) {   // 2026-12-18 사용자 지시: 일보 · 주보 · 월보 떠 있는 창도 안내 카드(대화 시작하기)부터, '대화 시작'을 누르면 대화 화면
-      sec.innerHTML = head + '<div class="chc"><i style="position:absolute;top:14px;right:16px;z-index:2;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#A8D4FF,#CDBBFF);color:#0A1F44;box-shadow:0 0 0 1px rgba(255,255,255,.4);font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">AI</i><i style="position:absolute;top:14px;left:16px;right:auto;width:auto;display:inline-block;z-index:2;padding:3px 10px;border-radius:999px;background:rgba(118,185,0,.14);color:#9BE15D;box-shadow:0 0 0 1px rgba(118,185,0,.55);font-style:normal;font-weight:800;font-size:12.5px;letter-spacing:.06em;line-height:1.3;white-space:nowrap" title="문장 답변 AI = NVIDIA API">NVIDIA</i><canvas class="chglobe" width="440" height="440" aria-hidden="true"></canvas>' +
+      sec.innerHTML = head + '<div class="chc"><i style="position:absolute;top:14px;right:16px;z-index:2;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#A8D4FF,#CDBBFF);color:#0A1F44;box-shadow:0 0 0 1px rgba(255,255,255,.4);font-style:normal;font-weight:800;font-size:12.5px;line-height:1.3;white-space:nowrap">AI</i><i style="position:absolute;top:14px;left:16px;right:auto;width:auto;display:inline-block;z-index:2;padding:3px 10px;border-radius:999px;background:rgba(120,170,255,.16);color:#BBD6FF;box-shadow:0 0 0 1px rgba(120,170,255,.55);font-style:normal;font-weight:800;font-size:12.5px;letter-spacing:.06em;line-height:1.3;white-space:nowrap" title="문장 답변 AI = Google Gemini">Gemini</i><canvas class="chglobe" width="440" height="440" aria-hidden="true"></canvas>' +
         '<h4><span class="chd"></span>카봇(KAA BOT)과 대화 시작하기</h4><p>출품 · 낙찰 · 팀 실적 · 수출 국가 · 유찰 재고에 환율 · 국제 동향 · 날씨까지 물어보세요</p>' +
         '<button type="button" class="chgo" data-act="open">대화 시작</button>' + chips + '</div>';
     } else {
