@@ -1797,13 +1797,13 @@
     return linesOf('일간보고').filter(function (l) { return /^(원\/달러|원\/루블|국고채 3년|기준금리|미국 기준금리|두바이유|SCFI|수출금액지수 자동차)/.test(l) && l.length < 120; }).slice(0, 9)
       .map(function (l) { var m = l.match(/^(.+?)(\d+\/\d+|\d+월) · \S+?([\d,.]+ ?[^\d\s전]*)전년 대비 ?([^전]+)/); return m ? m[1].trim().replace('수출금액지수 ', '수출지수 ') + ' ' + m[3].replace(/ ?달러\/배럴/, '달러').trim() + '(전년 ' + m[4].trim() + ')' : ''; }).filter(Boolean).join(', ');
   }
-  var OPQ = /확률|전망|가능성|오를까|내릴까|떨어질까|오를지|내릴지|떨어질지|어떻게 ?될|어떻게 ?돼|왜 (?:올|내|떨|늘|줄)|영향|해석|의미|시사점|어떨까|예측해/;
+  var OPQ = /확률|전망|가능성|오를까|내릴까|떨어질까|오를지|내릴지|떨어질지|어떻게 ?될|어떻게 ?돼|왜 (?:올|내|떨|늘|줄)|영향|해석|의미|시사점|어떨까|예측해|(?:금리|환율|유가|달러|루블|운임|관세).{0,25}(?:좋|나쁘|나빠|유리|불리|도움|타격)/;
   var FREEQ = /찾지 못했습니다|게시된 화면에서 찾은 내용입니다|게시 자료에 없습니다|뜻이 가까운 항목을 AI가 골랐습니다|cbtalk/;
   var MOB = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.connection && navigator.connection.saveData);
   function llmLoad(go) {   // 문장 AI(Gemini, llm.js): PC · 휴대폰 모두 대화를 열면 자동으로 켠다
     if (window.__kaaLLM) { if (go) window.__kaaLLM.start(); return; }
     if (llmLoad.p) return;
-    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1225a'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1225b'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     llmLoad.p.then(function () { if (go && window.__kaaLLM) window.__kaaLLM.start(); });
   }
   function aiLoad(go) {

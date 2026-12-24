@@ -37,7 +37,7 @@
     var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { ac && ac.abort(); }, 58000);
     return post({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: mask(q, k ? 1100 : 1150) + (k ? KO : ''), mode: 'free' }), signal: ac ? ac.signal : undefined })
       .then(function (r) { if (!r.ok) { if (r.status === 429) OFF = Date.now() + 60000; L.why = r.status === 429 ? '사용 한도 초과(1분 뒤 다시)' : (r.status === 504 ? 'AI 서버 응답 지연' : 'AI 서버 응답 오류(' + r.status + ')'); return r.json().then(function (e) { var w = String(e && e.error || '').split(' · ')[1]; if (w && r.status !== 429) L.why = w; return null; }, function () { return null; }); } return r.json(); })
-      .then(function (j) { clearTimeout(to); var t = j && j.text ? String(j.text).replace(/\*\*|^#+\s*/gm, '').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/~+(?=\s|$)/g, '').replace(/\n{3,}/g, '\n\n').replace(/(^|[\s·])[a-z]{4,}(?=[\s·,.])/g, '$1').replace(/ {2,}/g, ' ').trim() : ''; if (!t) { if (j) L.why = '빈 답'; } else if (t.length > 1200) L.why = '답이 너무 김'; else if (HAN.test(t)) { if (!k) return free(q, 1); var u = t.replace(/\s*[(（][^()（）]*[\u3400-\u9fff\uf900-\ufaff][^()（）]*[)）]/g, ''); if (!HAN.test(u)) return u; L.why = '한자가 섞인 답이라 제외'; } return t.length >= 2 && t.length <= 1200 && !HAN.test(t) ? t : null; })
+      .then(function (j) { clearTimeout(to); var t = j && j.text ? String(j.text).replace(/\*\*|^#+\s*/gm, '').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/~+(?=\s|$)/g, '').replace(/\n{3,}/g, '\n\n').replace(/(^|[\s·])[a-z]{4,}(?=[\s·,.])/g, '$1').replace(/ {2,}/g, ' ').replace(/니다입니다/g, '니다').trim() : ''; if (!t) { if (j) L.why = '빈 답'; } else if (t.length > 1200) L.why = '답이 너무 김'; else if (HAN.test(t)) { if (!k) return free(q, 1); var u = t.replace(/\s*[(（][^()（）]*[\u3400-\u9fff\uf900-\ufaff][^()（）]*[)）]/g, ''); if (!HAN.test(u)) return u; L.why = '한자가 섞인 답이라 제외'; } return t.length >= 2 && t.length <= 1200 && !HAN.test(t) ? t : null; })
       .catch(function (e) { clearTimeout(to); L.why = e && e.name === 'AbortError' ? '응답 시간 초과' : 'AI 서버 연결 실패'; return null; });
   }
   L.free = free; var KO = ' (한자 · 중국어 없이 한글로만 답해 주세요)';   // 2026-12-23: 한자가 섞이면 버리지 않고 한 번 더 받음
@@ -57,7 +57,7 @@
   function clean(t) {
     t = String(t || '').replace(/\s+/g, ' ').trim().replace(/^(네|예|아니요|아니오)[,.\s]+/, '').replace(/(\d)\.(\d)/g, '$1\u00a7$2');   // 소수점은 문장 끝이 아님
     var ss = t.match(/[^.!?]+[.!?]?/g) || []; ss = ss.map(function (x) { return x.trim(); }).filter(function (x) { return x && !BAD.test(x); });
-    return ss.join(' ').replace(/\u00a7/g, '.').trim();
+    return ss.join(' ').replace(/\u00a7/g, '.').replace(/니다입니다/g, '니다').trim();
   }
   L.clean = clean;
   function nums(s) { return (s.match(/\d[\d,]*(\.\d+)?/g) || []).map(function (x) { return x.replace(/,/g, ''); }); }
