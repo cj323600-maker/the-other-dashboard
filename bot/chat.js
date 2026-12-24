@@ -2294,8 +2294,8 @@
   }
   function msgHtml(m) {
     if (m.who === 'u') return '<div class="cbu"><div>' + esc(m.t) + '</div></div>';
-    var why = (!m.aiw && !m.ai && !m.aif && m.aiwhy) ? '<p class="cbm cbsrc">AI 분석 안 됨 · 이유: ' + esc(m.aiwhy) + '</p>' : '', low = '';
-    if (why && /cbtalk/.test(m.h || '')) { low = '<p class="cbm cbsrc">AI 답변 없이 기본 답으로 표시 · ' + esc(m.aiwhy) + '</p>'; why = ''; }   // 2026-12-24: 일상 말에는 답을 먼저, 이유는 아래에
+    var why = (!m.aiw && !m.ai && !m.aif && m.aiwhy) ? '<p class="cbm cbsrc">AI 문장 요약은 받지 못함 · 이유: ' + esc(m.aiwhy) + '</p>' : '', low = '';
+    if (why && /cbtalk/.test(m.h || '')) { low = /자료 밖|아는 범위가 아니|답할 수 있는 자료가 없/.test(m.h) ? '<p class="cbm cbsrc">AI 답변을 받지 못함 · ' + esc(m.aiwhy) + ' · 잠시 뒤 다시 물어봐 주세요</p>' : ''; why = ''; } else { low = why; why = ''; }   // 2026-12-24 사용자 화면: 일상 말은 기본 답으로 충분하므로 실패 글을 띄우지 않고, 답을 못 한 때만 아래에 이유를 적음
     var top = m.aiw ? '<p class="cbai w">AI가 답을 정리하는 중입니다<span class="cbd"><i></i><i></i><i></i></span></p>'
       : m.ai ? '<p class="cbai">' + esc(m.ai) + '</p><p class="cbm cbsrc">근거 자료</p>'
       : m.aif ? '<div class="cbai cbaf"><span class="cbfl">' + (m.aio === 4 ? 'AI 해석 · 최신 국제 동향 지표 기준 · 전망은 참고용' : m.aio === 3 ? 'AI 답변 · 참고용' : m.aio === 2 ? 'AI 정리 · 숫자는 아래 근거 자료 확인' : m.aio ? 'AI 해석 · 전망은 참고용' : 'AI 일반 답변 · ERP 자료 아님') + '</span>' + esc(m.aif).replace(/\n/g, '<br>') + '</div>' + (/<button/.test(m.h) ? '<p class="cbm cbsrc">카봇(KAA BOT) 기본 답</p>' : '') : '';
