@@ -1778,7 +1778,7 @@
   function llmLoad(go) {   // 문장 AI(NVIDIA, llm.js): PC · 휴대폰 모두 대화를 열면 자동으로 켠다
     if (window.__kaaLLM) { if (go) window.__kaaLLM.start(); return; }
     if (llmLoad.p) return;
-    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1224m'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1224p'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     llmLoad.p.then(function () { if (go && window.__kaaLLM) window.__kaaLLM.start(); });
   }
   function aiLoad(go) {
@@ -2379,6 +2379,9 @@
         setTimeout(function () {
           ST.busy = false; var m = { who: 'a', h: h || ER }; try { m.nx = nextQs(q); } catch (e) { m.nx = []; } ST.msgs.push(m); if (ST.msgs.length > 40) ST.msgs.splice(0, ST.msgs.length - 40);
           var ctx = llmCtx(m.h), tries = 0;
+          /* 2026-12-24: 가벼운 말("배불러")은 준비된 답이 바로 나오므로 AI를 부르지 않는다(NVIDIA 대기 7~10초, 답도 준비된 쪽이 나음) */
+          var light = /cbtalk/.test(m.h || '') && q.length <= 14 && !/[?？]|뭐|무엇|어디|언제|누구|왜|어떻게|얼마|몇|알려|추천|뜻|설명/.test(q) && !/자료 밖|아는 범위가 아니|답할 수 있는 자료가 없/.test(m.h);
+          if (light) { renderAll(true); return; }
           var runAI = function () { var L = window.__kaaLLM;   /* 2026-12-19: AI가 아직 준비 전이면 6초까지 기다렸다 부르고, 끝내 못 부르면 이유를 적는다 */
             if (!L || L.state !== 'ready') { if (tries++ < 20 && !(L && L.state === 'fail')) { setTimeout(runAI, 300); return; } m.aiwhy = !L ? 'AI 연결 파일을 불러오지 못함' : L.state === 'fail' ? '자동 점검 화면에서는 AI를 부르지 않음' : 'AI 연결 준비 전'; renderAll(); return; }
           var mc = (!ctx && ECQ.test(q) && L.free) ? macroCtx() : '';
