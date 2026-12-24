@@ -1,14 +1,12 @@
 {
  "latest": {
-  "at": "2026-12-25 04:50",
-  "pass": 674,
-  "total": 675,
-  "ng": [
-   "업무 흐름 점검 중단 | frame.click: Timeout 30000ms exceeded. Call log: \u001b[2m  - waiting for locator('.c1 .nmb')\u001b[22m \u001b[2m    - locator resolved to <button class=\"nmb\" type=\"button\" data-op=\"Rmy1z57a50fblu\">희망가 내리기</button>\u001b[22m \u001b[2m  - attempting click action\u001b[22m \u001b[2m    2 × waitin"
-  ],
+  "at": "2026-12-25 05:05",
+  "pass": 679,
+  "total": 679,
+  "ng": [],
   "sense": 0,
   "js": 0,
-  "bad": 1
+  "bad": 0
  },
  "history": [
   {
@@ -556,6 +554,12 @@
    "pass": 674,
    "total": 675,
    "bad": 1
+  },
+  {
+   "at": "2026-12-25 05:05",
+   "pass": 679,
+   "total": 679,
+   "bad": 0
   }
  ]
 }
