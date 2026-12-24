@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-24T19:50:05.103Z",
-  "trigger": "workflow_dispatch",
+  "at": "2026-12-24T19:56:59.178Z",
+  "trigger": "push",
   "widths": [
    320,
    390,
@@ -139,18 +139,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-23T07:25:03.750Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 20,
-    "ok": 19,
-    "bad": 1
-   },
-   "bad": [
-    "주간보고"
-   ]
-  },
   {
    "at": "2026-12-23T07:41:54.087Z",
    "trigger": "push",
@@ -2160,6 +2148,16 @@
   {
    "at": "2026-12-24T19:50:05.103Z",
    "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 20,
+    "ok": 20,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-24T19:56:59.178Z",
+   "trigger": "push",
    "c": {
     "pages": 20,
     "ok": 20,
