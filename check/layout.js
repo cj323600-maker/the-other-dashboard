@@ -141,7 +141,7 @@
   function summarize(byW) {
     var items = [], bad = 0;
     byW.forEach(function (x) {
-      if (x.err) { items.push(x.w + "px 불러오기 실패"); bad++; return; }
+      if (x.err) { items.push(x.w + "px 불러오기 실패 · " + String(x.err).replace(/\s+/g, " ").slice(0, 90)); bad++; return; }
       x.r.forEach(function (m) {
         var parts = [];
         if (m.hov) parts.push(KIND.hov + " " + m.hov + "px");

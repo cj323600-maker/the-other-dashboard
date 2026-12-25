@@ -3,8 +3,10 @@
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 const host = document.getElementById('cv'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const R = new THREE.WebGLRenderer({antialias: true, alpha: true, powerPreference: 'low-power'});
-R.setPixelRatio(Math.min(devicePixelRatio, 1.75)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setClearColor(0, 0);
+// 느린 기기 대비: LV 0 = 보통, 1 = 해상도 낮춤, 2 = 멈춘 그림(돌리거나 값이 바뀔 때만 다시 그림). 자동 점검 창은 처음부터 2
+const AUTO = navigator.webdriver || /[?&]lc=1/.test(location.search); let LV = AUTO ? 2 : 0, need = 0;
+const R = new THREE.WebGLRenderer({antialias: !AUTO, alpha: true, powerPreference: 'low-power'});
+R.setPixelRatio(AUTO ? .5 : Math.min(devicePixelRatio, 1.75)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setClearColor(0, 0);
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.outputColorSpace = THREE.SRGBColorSpace; host.appendChild(R.domElement);
 const S = new THREE.Scene(), CAM = new THREE.PerspectiveCamera(20, 1, 20, 900), OC = new OrbitControls(CAM, R.domElement);
 Object.assign(OC, {enableDamping: true, enablePan: false, maxPolarAngle: 1.25, minPolarAngle: .45, minAzimuthAngle: -.5, maxAzimuthAngle: .7, zoomSpeed: .7, rotateSpeed: .6});
@@ -136,16 +138,18 @@ R.domElement.addEventListener('pointerdown', e => dn = [e.clientX, e.clientY]); 
 R.domElement.addEventListener('pointermove', e => { if (e.pointerType == 'mouse') R.domElement.style.cursor = hit(e) >= 0 ? 'pointer' : 'grab'; });
 
 // ── 그리기: 초당 24장, 화면이 가려지면 멈춤 ──
-R.shadowMap.autoUpdate = false; let last = 0, warm = 0;
+R.shadowMap.autoUpdate = false; let last = 0, warm = 0, gp = [];
+document.addEventListener('visibilitychange', () => { gp = []; last = 0; });
+function pace(g) { if (LV > 1 || warm < 6 || g > 3000) return; gp.push(g); if (gp.length < 14) return; const m = gp.sort((a, b) => a - b)[7]; gp = []; if (m > 85) { LV++; if (LV == 1) { R.setPixelRatio(1); fit(); } } }          // 한 장 그리는 간격의 가운데 값이 85ms를 넘으면 한 단계 가볍게
 const PA = [[-38, -5.2], [38, -5.2], [38, -4.9], [-38, -4.9]], PB = [[38, 4.5], [-38, 4.5], [-38, 4.4], [38, 4.4]];
 function walk(o, P, t) { const u = (t % 1) * 4, i = Math.floor(u), f = u - i, a = P[i], b = P[(i + 1) % 4], q = t * 1500; o.r.position.set(a[0] + (b[0] - a[0]) * f, Math.abs(Math.sin(q)) * .06, a[1] + (b[1] - a[1]) * f); o.r.rotation.y = i % 2 ? o.r.rotation.y : Math.atan2(b[0] - a[0], b[1] - a[1]); o.legs.forEach((l, j) => { const s = Math.sin(q) * (j ? -.55 : .55); l.hp.rotation.x = s; l.kn.rotation.x = Math.max(0, -s) * .8; }); o.arms[0].a.rotation.x = Math.sin(q) * -.45; }
 const WT = t => { const h = t % 1; return h < .5 ? h * .499 : .5 + (h - .5) * .499; };          // 양 끝에서 바로 돌아섬
 W1.arms[1].a.rotation.x = W2.arms[1].a.rotation.x = -.7; W1.arms[1].el.rotation.x = W2.arms[1].el.rotation.x = -.9;
 function draw() { R.render(S, CAM); }
-function tick(now) { requestAnimationFrame(tick); if (document.hidden || now - last < (now - mvT < 1200 ? 15 : 41)) return; last = now; const T = now / 1000;
+function tick(now) { requestAnimationFrame(tick); if (document.hidden || now - last < (now - mvT < 1200 ? 15 : 41)) return; if (LV > 1 && warm > 4 && now - mvT > 1200 && !need) return; if (need) need--; if (last && now - mvT > 1300) pace(now - last); last = now; const T = now / 1000;
   if (!RM) { PP.forEach((o, i) => { if (!o.sit) return; o.arms[0].el.rotation.x = -.85 + Math.sin(T * 8 + i) * .14; o.arms[1].el.rotation.x = -.85 + Math.sin(T * 7 + i * 2) * .14; }); walk(W1, PA, WT(T / 62)); walk(W2, PB, WT(T / 70 + .3)); BOT.head.position.y = 3.25 + Math.sin(T * 1.6) * .06; BOT.head.rotation.y = Math.sin(T * .7) * .3; const bl = T % 4 < .12 ? .12 : 1; BOT.eyes.forEach(e => e.scale.y = bl); }
   else if (warm > 30 && !moved) return;
   warm++; if (warm < 4) R.shadowMap.needsUpdate = true; OC.update(); draw(); }
 addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(host);
-window.OFC = Object.assign(window.OFC || {}, {ready: true, wall: drawWall, fit, home() { moved = false; document.body.classList.remove('mv'); fit(); }, info: R.info});
+window.OFC = Object.assign(window.OFC || {}, {ready: true, wall(a) { drawWall(a); need = 3; }, level: () => LV, fit, home() { moved = false; document.body.classList.remove('mv'); fit(); }, info: R.info});
 if (window.OFC.onready) window.OFC.onready(); fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (window.OFC.redraw) window.OFC.redraw(); fit(); }); requestAnimationFrame(tick);

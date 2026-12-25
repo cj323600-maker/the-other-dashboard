@@ -8,8 +8,10 @@ let chromium;
 try { ({chromium} = require('playwright')); } catch (e) { console.error('playwright 없음: npm i playwright && npx playwright install chromium'); process.exit(2); }
 
 async function scanOne(browser, url, local) {
-  const byW = [];
-  for (const w of L.WIDTHS) {
+  const byW = [], again = new Set();
+  for (const w of L.WIDTHS.slice()) await one(w);
+  return L.summarize(byW);
+  async function one(w) {
     const p = await browser.newPage({viewport: {width: w, height: L.HEIGHT}});
     try {
       if (local) await p.route(/^https?:/, r => (process.env.LAYOUT_NET && /fonts|jsdelivr|cdnjs|unpkg/.test(r.request().url())) ? r.continue() : r.abort());   // 로컬 파일: 바깥 요청 차단(LAYOUT_NET=1이면 글꼴은 받아 실제 글꼴로 점검)
@@ -18,10 +20,11 @@ async function scanOne(browser, url, local) {
       await p.addScriptTag({content: SRC});
       const r = await p.evaluate(() => window.RLAYOUT.scanWindow(window));
       byW.push({w, r});
-    } catch (e) { byW.push({w, err: String(e.message || e).slice(0, 120)}); }
+    } catch (e) {   // 못 연 화면은 한 번만 다시 열어 봄(통신 · 점검 컴퓨터 지연), 두 번 다 실패하면 이유와 함께 이상으로 기록
+      if (!again.has(w)) { again.add(w); await p.close().catch(() => {}); return one(w); }
+      byW.push({w, err: String(e.message || e).slice(0, 120)}); }
     await p.close();
   }
-  return L.summarize(byW);
 }
 
 (async () => {
