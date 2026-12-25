@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-25T02:46:38.884Z",
-  "trigger": "workflow_dispatch",
+  "at": "2026-12-25T02:54:33.065Z",
+  "trigger": "push",
   "widths": [
    320,
    390,
@@ -139,18 +139,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-23T14:47:39.302Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 20,
-    "ok": 19,
-    "bad": 1
-   },
-   "bad": [
-    "MATCH-UP 프로젝트(현재 유찰 재고 탭)"
-   ]
-  },
   {
    "at": "2026-12-23T14:57:26.870Z",
    "trigger": "workflow_dispatch",
@@ -2148,6 +2136,16 @@
   {
    "at": "2026-12-25T02:46:38.884Z",
    "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 20,
+    "ok": 20,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-25T02:54:33.065Z",
+   "trigger": "push",
    "c": {
     "pages": 20,
     "ok": 20,
