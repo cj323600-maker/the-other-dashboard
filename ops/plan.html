@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><script src="https://cj323600-maker.github.io/the-other-dashboard/track/gate.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>작업 관제 · 점검 프로그램</title>
+
+<style>
+/* 작업 관제 · 사무실 평면도 판. 2026-12-25 사용자 지시("점검 관제가 조금 촌스러우니 오피스 형태로 간단하게") */
+:root{--ink:#111827;--sub:#4B5563;--line:#D5DBE5;--wall:#8A97AB;--navy:#13254D;--blue:#1B64DA;--ok:#177245;--bad:#C42B1C;--wait:#55657D;--room:#fff;--hall:#EAF0FA}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;color:var(--ink);background:#F3F5F9;letter-spacing:-.01em;word-break:keep-all;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100dvh;min-height:600px;display:flex;flex-direction:column;gap:clamp(8px,1.3vh,14px);padding:clamp(10px,1.7vh,20px) clamp(14px,1.4vw,28px);max-width:2100px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;flex:none}.top h1{font-size:21px;font-weight:800;letter-spacing:-.02em}.top .sub{font-size:13px;color:var(--sub)}.top .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.top .clk{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--ok);font-variant-numeric:tabular-nums}.top .clk i,.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:9px;padding:8px 14px;font-size:13.5px;font-weight:700}
+/* 위 숫자 네 가지: 한 줄 */
+.kp{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--line);border-radius:12px;flex:none}
+.kp>div{padding:clamp(7px,1.15vh,13px) 18px;border-left:1px solid var(--line);min-width:0}.kp>div:first-child{border-left:0}
+.kp .t{font-size:13px;color:var(--sub);font-weight:600}.kp .v{font-size:clamp(21px,3vh,30px);font-weight:800;letter-spacing:-.03em;line-height:1.22;font-variant-numeric:tabular-nums}.kp .v small{font-size:14px;font-weight:600;color:var(--sub);letter-spacing:-.01em}.kp .d{font-size:13px;font-weight:700}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.wait{color:var(--wait)}
+/* 평면도 */
+.fl{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr minmax(118px,.86fr) 1fr;background:#fff;border:4px solid var(--wall);border-radius:8px;position:relative}
+.rm{position:relative;display:flex;flex-direction:column;padding:clamp(8px,1.3vh,14px) 14px;min-width:0;min-height:0;border-left:3px solid var(--wall)}
+.rm.c1{border-left:0}.rm.up{border-bottom:3px solid var(--wall)}.rm.dn{border-top:3px solid var(--wall)}
+/* 문: 복도 쪽 벽을 비우고 문이 열린 자국을 그림 */
+.door{position:absolute;right:16px;width:30px;height:30px;pointer-events:none}.door:before{content:'';position:absolute;left:0;right:0;height:3px;background:var(--hall)}.door:after{content:'';position:absolute;inset:0;border:1.5px solid #B6C1D2}
+.up .door{bottom:-3px}.up .door:before{bottom:0}.up .door:after{border-radius:30px 0 0 0;border-right:2.5px solid var(--wall);border-bottom:0}
+.dn .door{top:-3px}.dn .door:before{top:0}.dn .door:after{border-radius:0 0 0 30px;border-right:2.5px solid var(--wall);border-top:0}
+.rh{display:flex;align-items:center;gap:8px;flex:none}.rh b{font-size:15.5px;font-weight:800;letter-spacing:-.02em}.rh em{font-style:normal;font-size:13px;font-weight:700}
+.ds{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;align-items:center;padding-right:0}
+.ds{padding-top:clamp(5px,1vh,12px)}.up .ds{padding-right:0}
+/* 책상: 모니터 + 상판 + 의자에 앉은 사람 */
+.dk{position:relative;display:flex;flex-direction:column;padding-top:7px;padding-bottom:34px;min-width:0;height:100%;max-height:176px}
+.dk .top2{position:relative;z-index:1;flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F5F8FC;border:1.5px solid #C3CDDC;border-radius:8px;padding:9px 5px 4px;text-align:center;box-shadow:0 2px 0 #DCE3ED;transition:border-color .15s,background .15s}
+.dk .mo{position:absolute;z-index:2;top:1px;left:50%;width:46%;max-width:88px;height:11px;margin-left:calc(min(46%,88px)/-2);border-radius:3px;background:#26334D}.dk .mo:after{content:'';position:absolute;left:4px;right:4px;bottom:2px;height:3px;border-radius:2px;background:#4ADE80}
+.dk.bad .mo:after{background:#FF6B60}.dk.wait .mo:after{background:#9DB8E8}
+.dk .t{display:block;font-size:13px;color:var(--sub);font-weight:600;line-height:1.25}.dk .v{display:block;font-size:clamp(19px,3.4vh,30px);font-weight:800;letter-spacing:-.03em;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}.dk .v.lg{font-size:clamp(14.5px,min(2.7vh,1.24vw),24px);line-height:1.45}.dk .v small{font-size:13px;font-weight:600;color:var(--sub);letter-spacing:-.01em}
+/* 사람(위에서 본 모습): 의자 등받이 · 어깨 · 머리 */
+.dk .ch{position:absolute;bottom:3px;left:50%;width:40px;height:27px;margin-left:-20px;border-radius:12px 12px 15px 15px;background:#D5DDE9}.dk .ch:before{content:'';position:absolute;left:4px;right:4px;top:4px;height:15px;border-radius:10px;background:var(--c)}.dk .ch:after{content:'';position:absolute;left:50%;top:1px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:#2B3547;box-shadow:0 0 0 1.5px #fff}
+a.dk:hover .top2{border-color:var(--blue);background:#EAF1FE}a.dk:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+/* 관제실: 가운데 넓은 칸 */
+.hq{grid-column:1/-1;background:var(--hall);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;padding:clamp(9px,1.5vh,16px) 16px;min-height:0}
+.hq .wl{background:var(--navy);border-radius:10px;padding:clamp(8px,1.2vh,13px) 14px;display:flex;flex-direction:column;gap:clamp(5px,.9vh,10px);min-width:0;border:0;text-align:left;color:#fff;width:100%}
+.hq .wl:hover{background:#1A3163}.hq .wh{display:flex;align-items:baseline;gap:9px}.hq .wh b{font-size:15.5px;font-weight:800}.hq .wh span{font-size:13px;color:#C9D6EE}.hq .wh em{margin-left:auto;font-style:normal;font-size:13px;font-weight:700;color:#A9C6FF}
+.hq .sc{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;min-height:0}.hq .sc>span{background:#0B1836;border:1px solid #35508A;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:4px 2px}
+.hq .sc i{font-style:normal;font-size:12.5px;font-weight:600;color:#C9D6EE}.hq .sc strong{font-size:clamp(20px,3vh,30px);font-weight:800;line-height:1.15;color:#6BE3A7;font-variant-numeric:tabular-nums}.hq .sc strong small{font-size:13px;margin-left:1px}.hq .sc .x strong{color:#FF9D94}
+.st{display:flex;flex-direction:column;justify-content:space-between;min-width:0;gap:6px}.st h2{font-size:14.5px;font-weight:800;display:flex;gap:8px;align-items:baseline}.st h2 span{font-size:13px;color:var(--sub);font-weight:600}
+.sp{display:grid;grid-template-columns:repeat(5,1fr);position:relative}.sp:before{content:'';position:absolute;left:10%;right:10%;top:12px;height:2px;background:#B9C6DA}.sp div{position:relative;text-align:center;font-size:12.5px;color:var(--sub);line-height:1.3;min-width:0}.sp i{display:flex;width:25px;height:25px;margin:0 auto 4px;border-radius:50%;background:#fff;border:2px solid #9FB0C9;align-items:center;justify-content:center;font-style:normal;font-size:12.5px;font-weight:800;color:#55657D}.sp b{display:block;font-size:13px;color:var(--ink);font-weight:700}
+.sp .dn2 i{background:var(--navy);border-color:var(--navy);color:#fff}.sp .now i{background:var(--blue);border-color:var(--blue);color:#fff}.sp .now b{color:var(--blue)}
+.jb{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:13px}.jb span b{font-weight:700;margin-right:5px}.jb span{color:var(--sub)}
+.legend{display:none}
+@media(min-height:900px) and (min-width:1181px){.dk .t{font-size:15px}.dk .v small{font-size:15px}.rh b{font-size:18px}.kp .t,.kp .d{font-size:14px}.hq .sc i{font-size:14px}.sp i{width:30px;height:30px}.sp:before{top:14px}.sp b{font-size:14px}.sp div{font-size:13px}}
+@media(max-width:1180px){.app{height:auto}.kp{grid-template-columns:1fr 1fr}.kp>div:nth-child(3){border-left:0}.kp>div:nth-child(n+3){border-top:1px solid var(--line)}.fl{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:auto}.hq{grid-template-columns:1fr;order:-1;border-bottom:3px solid var(--wall)}.hq .sc>span{min-height:66px}.rm{border:0!important;padding:14px}.rm:nth-child(n){border-bottom:3px solid var(--wall)!important}.rm.od{border-right:3px solid var(--wall)!important}.rm.last{border-bottom:0!important}.door{display:none}.ds{padding:8px 0 0}.dk{height:128px}.dk .v{font-size:22px}.dk .v.lg{font-size:17px}}
+@media(max-width:600px){.top{flex-wrap:wrap}.top h1{font-size:19px;width:100%}.top .r{margin-left:0;width:100%}.top .r .btn{margin-left:auto}.top .sub{width:100%}.kp>div{padding:9px 12px}.kp .v{font-size:21px}.kp .d{font-size:12.5px}.fl{grid-template-columns:1fr;border-width:3px}.rm.od{border-right:0!important}.rm:nth-last-child(2){border-bottom:3px solid var(--wall)!important}.hq{padding:12px}.hq .sc{grid-template-columns:repeat(3,1fr);gap:6px}.hq .wh{flex-wrap:wrap}.sp b{font-size:12.5px}.jb{flex-direction:column}.ds{gap:9px}}
+@media(max-width:360px){.dk .v{font-size:19px}.dk .v.lg{font-size:14.5px;letter-spacing:-.05em}.ds{gap:7px}.dk .top2{padding-left:2px;padding-right:2px}.sp div{font-size:12.5px}}
+/* 노트북에서 포털 안에 열면 높이가 500~560px: 여백을 줄여 한 화면에 */
+@media(max-height:640px) and (min-width:1181px){.app{min-height:488px;gap:7px;padding:8px 16px}.top h1{font-size:18px}.btn{padding:5px 12px}.kp>div{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:baseline;padding:5px 12px;gap:0 6px}.kp .t{grid-column:1/-1;line-height:1.3}.kp .v{font-size:20px;white-space:nowrap}.kp .v small{font-size:13px}.kp .d{font-size:12.5px;white-space:nowrap}
+.fl{grid-template-rows:1fr minmax(112px,.8fr) 1fr}.rm{padding:6px 12px 5px}.rh b{font-size:14.5px}.ds{padding-top:3px;gap:9px}.dk{padding-bottom:22px;padding-top:6px}.dk .top2{min-height:50px;padding:6px 4px 2px}.dk .t{font-size:12.5px}.dk .v{font-size:19px;line-height:1.2}.dk .v.lg{font-size:15.5px}.dk .ch{transform:scale(.72);transform-origin:50% 100%;bottom:0}.door{width:22px;height:22px}.hq{padding:7px 12px}.hq .wl{padding:6px 10px;gap:5px}.hq .sc strong{font-size:20px}.st{gap:3px}.sp i{width:22px;height:22px;margin-bottom:2px}.sp:before{top:10px}.jb{font-size:12.5px;gap:1px 12px}}
+@media(max-height:640px) and (min-width:1181px) and (max-width:1420px){.hq{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.jb{letter-spacing:-.03em;gap:1px 9px}}
+@media(prefers-reduced-motion:no-preference){.clk i{animation:bl 2.4s infinite}@keyframes bl{50%{opacity:.35}}}
+#ckw{position:fixed;inset:0;z-index:90;background:rgba(8,12,22,.5);display:none;align-items:center;justify-content:center;padding:16px}#ckw.on{display:flex}#ckw .b{background:#fff;border-radius:16px;width:min(1400px,96vw);height:min(92vh,980px);display:flex;flex-direction:column;overflow:hidden}#ckw .h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #E2E8F0}#ckw .h b{font-size:16px}#ckw .h button{margin-left:auto;border:0;background:#EEF1F5;border-radius:10px;width:36px;height:36px;font-size:18px}#ckb{flex:1;display:flex}#ckw iframe{flex:1;border:0;width:100%}@media(max-width:760px){#ckw{padding:0}#ckw .b{width:100vw;height:100dvh;border-radius:0}}
+</style><!--FONT--><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="kaafont">html,body,button,input,select,textarea,table,th,td,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}body *{word-break:keep-all}td,th{overflow-wrap:break-word}</style><!--/FONT--></head><body>
+<div class="app">
+<div class="top"><h1>작업 관제 · 점검 프로그램</h1><span class="sub" id="sub"></span><div class="r"><span class="clk"><i></i><span id="clk">실시간</span></span><button class="btn" id="cbtn">점검 상세</button></div></div>
+<div class="kp" id="kp"></div>
+<div class="fl" id="fl"></div>
+</div>
+<div id="ckw" role="dialog" aria-modal="true" aria-label="보고서 점검 상세"><div class="b"><div class="h"><b>보고서 점검 상세</b><button id="ckx" aria-label="닫기">×</button></div><div id="ckb"></div></div></div>
+<script>
+const $=s=>document.querySelector(s),f=n=>Number(n).toLocaleString('ko-KR'),N=x=>Number(String(x).replace(/,/g,''));
+const J=u=>fetch(u+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+const MD=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8,10)):'-';
+const hm=t=>{if(!t)return'';const d=new Date(new Date(t).getTime()+9*36e5);return isNaN(d)?'':d.toISOString().slice(11,16)};
+async function load(){
+ const [s,c,l,h,a,mq]=await Promise.all([J('status.json'),J('../check/latest.json'),J('../check/layout.json'),J('../track/health.json'),J('../check/ai.json'),J('mt_check.json')]);if(!s)return;
+ const M=mq&&mq.latest||{},A=a&&a.latest||{},P=s.pred,X=s.next,T=s.target;
+ const cb=c&&c.c&&c.c.bad||0,lb=l&&l.latest&&l.latest.c&&l.latest.c.bad||0,hb=h&&h.bad||0,ab=A.bad||0,mb=M.bad||0,err=cb+lb+hb+ab+mb;
+ const F={};(c&&c.F||[]).forEach(x=>F[x.t]=x);const la=t=>F[t]?F[t].last.replace(/\s*(경매|판|기준)$/,''):'-',jb=t=>F[t]&&F[t].j=='bad'?'bad':'';
+ $('#sub').textContent=`${s.made.slice(5,10).replace('-','/')} ${s.made.slice(11)} 기준`;
+ const er=(N(X.ex)/N(T.ex)*100).toFixed(1);
+ $('#kp').innerHTML=[[`다음 경매 ${MD(X.date)} 출품`,`${X.ex}<small> / ${T.ex}대</small>`,`<span class="${er>=100?'ok':'bad'}">${er>=100?'':'▼ '}주 목표 대비 ${er}%</span>`],
+  ['예상 낙찰 · 매출이익',`${X.win}<small>대 · </small>${X.gp}<small>억원</small>`,`<span class="${N(X.win)>=N(T.win)?'ok':'bad'}">${N(X.win)>=N(T.win)?'':'▼ '}목표 ${T.win}대 · ${T.gp}억원</span>`],
+  ['점검 오류',`${err}<small>건 / 5가지 점검</small>`,`<span class="${err?'bad':'ok'}">${err?'고치는 중':'이상 없음'}</span>`],
+  ['낙찰 예측 오차 · 최근 4개 회차',`${P.win.e4}<small>%</small>`,`<span class="wait">3% 안 ${P.win.in4} / ${P.win.n4}회</span>`]].map(k=>`<div><div class="t">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
+ const G='https://cj323600-maker.github.io/';
+ const R=[
+  ['보고서실','#1B64DA',[['일간보고',MD(s.daily),'판','../#daily',jb('일간보고')],['주간보고',s.weekly,'','../#weekly',jb('주간보고')],['월간보고',s.monthly,'마감','../#monthly',jb('월간보고')]]],
+  ['분석실','#2F6F8F',[['회원사 분석',la('회원사 분석'),'회차','../#member',jb('회원사 분석')],['출품 및 낙찰 추이',la('출품 및 낙찰 추이'),'회차','../#trend',jb('출품 및 낙찰 추이')]]],
+  ['시장 정보실','#4059A9',[['수출 낙찰 비중',s.mkt.share,'%','../#market',''],['국내 출품 점유율',s.mkt.mshare,`% · ${s.mkt.rank}위`,'../#kmarket','']]],
+  ['예측실','#6B4FC4',[[`${MD(X.date)} 예상 낙찰`,X.win,'대','../#predcheck',P.todo?'wait':''],['매출이익 오차',P.gp.e4,'%','../#predcheck','']]],
+  ['MATCH-UP실','#1B64DA',[['현재 유찰 재고',s.stock,'대',G+'Matching-dashboard/',mb?'bad':''],['점검 통과',f(M.pass||0),`/ ${f(M.total||0)}가지`,G+'Matching-dashboard/',mb?'bad':'']]],
+  ['KAI 수출실','#2F6F8F',[['유찰 재고',s.kai.stock,'대','../#kai',''],['조건 일치 차량',s.kai.cond,'대','../#kai',''],['선택 차량',s.kai.sel,'대','../#kai','']]],
+  ['출품 구조실','#4059A9',[['출품대행 비중',s.sup.dae,'%','../#supply',''],['법인 거래처 차량',s.sup.corp,'대','../#supply','']]],
+  ['카봇실','#6B4FC4',[['점검 질문',A.total?f(Math.round(A.total/1e4)):'-','만 개','../',ab?'bad':''],['틀린 답',f(A.fail||0),'개','../',ab?'bad':'']]]];
+ const room=(r,i)=>{const b=r[2].filter(d=>d[4]=='bad').length,w=r[2].some(d=>d[4]=='wait');return `<section class="rm ${i<4?'up':'dn'} ${i%4?'':'c1'} ${i%2?'':'od'} ${i>5?'last':''}"><div class="rh"><span class="dot" style="background:var(--${b?'bad':w?'wait':'ok'})"></span><b>${r[0]}</b><em class="${b?'bad':w?'wait':'ok'}">${b?'오류 '+b+'건':w?'할 일 '+P.todo+'건':'정상'}</em></div><div class="ds">${r[2].map(d=>`<a class="dk ${d[4]}" style="--c:${r[1]}" href="${d[3]}" target="_top"><span class="ch"></span><span class="mo"></span><span class="top2"><span class="t">${d[0]}</span><span class="v${String(d[1]).length>5?' lg':''}">${d[1]}<small>${d[2]&&!/^%|^대|^만/.test(d[2])?' ':''}${d[2]}</small></span></span></a>`).join('')}</div><span class="door"></span></section>`};
+ const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10),done=today>X.date,day=today==X.date;
+ const S=[['원천 받기','평일 18시'],['일간보고','원천 받은 뒤'],['예측 점검','매시 23분'],['경매 결과',MD(X.date)+' 18시'],['주간보고','경매 다음 날']];
+ const hq=`<section class="hq"><button class="wl" id="wl"><span class="wh"><b>관제실</b><span>자동 점검 5가지</span><em>점검 상세 ›</em></span><span class="sc">${[['숫자 대조',cb],['화면 규격',lb],['접속 기록',hb],['카봇 답',ab],['MATCH-UP',mb]].map(x=>`<span class="${x[1]?'x':''}"><i>${x[0]}</i><strong>${x[1]}<small>건</small></strong></span>`).join('')}</span></button>
+ <div class="st"><h2>${MD(X.date)} 경매 준비 <span>지금 할 일 = 파란색</span></h2><div class="sp">${S.map((x,i)=>{const ok=i<2||(i<4&&done),now=!done&&(day?i==3:i==2)||done&&i==4;return `<div class="${ok?'dn2':now?'now':''}"><i>${ok?'✓':i+1}</i><b>${x[0]}</b>${x[1]}</div>`}).join('')}</div>
+ <div class="jb">${s.jobs.map(j=>`<span><b>${j.when.replace(/^하루 세 번 /,'')}</b>${j.name.replace(/^일간보고 예측통계/,'예측').replace(/ · AI 점검$/,'')}</span>`).join('')}</div></div></section>`;
+ $('#fl').innerHTML=R.slice(0,4).map(room).join('')+hq+R.slice(4).map((r,i)=>room(r,i+4)).join('');$('#wl').onclick=op}
+function op(){$('#ckb').innerHTML='<iframe src="../check/index.html" title="보고서 점검 상세"></iframe>';$('#ckw').classList.add('on')}
+$('#cbtn').onclick=op;$('#ckx').onclick=()=>{$('#ckw').classList.remove('on');$('#ckb').innerHTML=''};$('#ckw').onclick=e=>{if(e.target.id=='ckw')$('#ckx').click()};addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#ckw').classList.contains('on'))$('#ckx').click()});
+const ck=()=>$('#clk').textContent='실시간 '+new Date(Date.now()+9*36e5).toISOString().slice(11,16);ck();setInterval(ck,1e4);load();setInterval(load,60000);
+</script><script src="https://cj323600-maker.github.io/the-other-dashboard/track/track.js" defer></script>
+</body></html>
