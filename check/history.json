@@ -1,18 +1,6 @@
 {
  "runs": [
   {
-   "at": "2026-12-23T04:32:10.159Z",
-   "trigger": "push",
-   "c": {
-    "ok": 15,
-    "bad": 0,
-    "wait": 0,
-    "info": 4
-   },
-   "bad": [],
-   "L": "2026-12-16"
-  },
-  {
    "at": "2026-12-23T04:40:53.365Z",
    "trigger": "workflow_dispatch",
    "c": {
@@ -3596,6 +3584,18 @@
   },
   {
    "at": "2026-12-25T11:40:19.790Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "ok": 15,
+    "bad": 0,
+    "wait": 0,
+    "info": 4
+   },
+   "bad": [],
+   "L": "2026-12-23"
+  },
+  {
+   "at": "2026-12-25T11:50:05.627Z",
    "trigger": "workflow_dispatch",
    "c": {
     "ok": 15,
