@@ -4,6 +4,7 @@
 //       ③ 받는 곳(ntfy.sh)이 읽히는지 ④ 보관분(track/log.json)이 정상인지(형식 · 본인 기기 · 개인 특정 항목 0건 · 받는 곳에 있는데 보관분에 없는 기록)
 // 로컬 확인: KAA_LOCAL=<저장소들이 있는 폴더> node check/track_health.js --dry (github.io 주소를 로컬 파일로 읽음, 파일은 쓰지 않음)
 const fs = require('fs'), path = require('path');
+const HOL = require('./engine.js').HOL || '';
 const H = 'https://cj323600-maker.github.io/', NT = 'kaa-erp-acc-86c4494ea7c2f755', SKIP = ['INJ0G8', '9JDA8N', 'D8TFW6', 'H37BDA'];
 const OUT = path.join(__dirname, '..', 'track', 'health.json'), LOG = path.join(__dirname, '..', 'track', 'log.json');
 const PAGES = [['일간보고', 'Daily-dashboard/'], ['주간보고', 'week-dashboard/'], ['월간보고', 'Month-dashboard/'], ['회원사 분석', 'Country-dashboard/'], ['출품 및 낙찰 추이', 'Auction-dashboard/'],
@@ -56,8 +57,10 @@ const kst = ms => new Date(ms + 9 * 3600e3).toISOString().replace('T', ' ').slic
       if (lost) bad.push('받는 곳에 1시간 넘게 있는데 보관되지 않은 기록 ' + lost + '건'); }
     const upd = j.updated ? Date.parse(j.updated.replace(' ', 'T') + '+09:00') : 0, old = upd && Date.now() - upd > 2 * 3600e3;
     // 2026-12-22: 평일인데 들어온 기록이 24시간 넘게 0건이면 이상(12/17~12/22에 한도 초과로 0건이던 것을 '이상 없음'으로 넘긴 것)
-    const lt = R.length ? Date.parse(R.map(r => r.time).sort().pop().replace(' ', 'T') + '+09:00') : 0, wd = new Date(Date.now() + 9 * 3600e3).getUTCDay();
-    if (!LOCAL && lt && wd >= 2 && wd <= 5 && Date.now() - lt > 24 * 3600e3) bad.push('새 접속 기록이 ' + Math.floor((Date.now() - lt) / 3600e3) + '시간째 0건');
+    const lt = R.length ? Date.parse(R.map(r => r.time).sort().pop().replace(' ', 'T') + '+09:00') : 0;
+    // 2026-12-25: 공휴일(12/25)에 접속이 없는 것을 이상으로 잡던 것 → 오늘과 어제가 모두 영업일일 때만 봄(공휴일 목록 = engine.js HOL)
+    const offD = n => { const x = new Date(Date.now() + 9 * 3600e3 - n * 864e5), g = x.getUTCDay(); return g % 6 === 0 || HOL.indexOf(x.toISOString().slice(0, 10)) >= 0; };
+    if (!LOCAL && lt && !offD(0) && !offD(1) && Date.now() - lt > 24 * 3600e3) bad.push('새 접속 기록이 ' + Math.floor((Date.now() - lt) / 3600e3) + '시간째 0건');
     if (old && !LOCAL) bad.push('보관분 마지막 정리가 2시간 넘게 지남(' + j.updated.slice(0, 16) + ')');
     const d7 = kst(Date.now() - 6 * 864e5).slice(0, 10), w = R.filter(r => r.time.slice(0, 10) >= d7), dev = new Set(w.map(r => r.vid)).size;
     add('보관분(track/log.json)', bad.length ? 'bad' : 'ok', bad.length ? bad.join(' · ') : '전체 ' + R.length + '건 · 최근 7일 ' + w.length + '건(기기 ' + dev + '대) · 본인 기기 · 개인 특정 항목 0건 · 마지막 정리 ' + (j.updated || '-').slice(0, 16));
