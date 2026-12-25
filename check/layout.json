@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-25T20:15:44.223Z",
-  "trigger": "schedule",
+  "at": "2026-12-25T20:26:05.748Z",
+  "trigger": "workflow_dispatch",
   "widths": [
    320,
    390,
@@ -139,19 +139,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-24T09:46:02.467Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 18,
-    "bad": 2
-   },
-   "bad": [
-    "MATCH-UP 프로젝트(현재 유찰 재고 탭)",
-    "MATCH-UP 프로젝트(오더 차량 성과 지표 탭)"
-   ]
-  },
   {
    "at": "2026-12-24T09:52:16.360Z",
    "trigger": "workflow_dispatch",
@@ -2137,6 +2124,16 @@
   {
    "at": "2026-12-25T20:15:44.223Z",
    "trigger": "schedule",
+   "c": {
+    "pages": 20,
+    "ok": 20,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-25T20:26:05.748Z",
+   "trigger": "workflow_dispatch",
    "c": {
     "pages": 20,
     "ok": 20,
