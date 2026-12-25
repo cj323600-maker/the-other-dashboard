@@ -13,11 +13,14 @@ var pad = function (n) { return (n < 10 ? "0" : "") + n; };
 var iso = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
 var md = function (s) { return s ? (+s.slice(5, 7)) + "/" + (+s.slice(8, 10)) : "–"; };
 var WK = "일월화수목금토";
+// 2026-12-25: 공휴일을 영업일로 세어 "일간보고 갱신 필요"가 뜨던 것. 목록 = 일보/run18/_설정/공휴일.csv(바뀌면 여기와 포털 index.html HOL도)
+var HOL = "2026-12-25 2027-01-01 2027-02-08 2027-02-09 2027-03-01 2027-05-05 2027-05-13 2027-08-16 2027-09-14 2027-09-15 2027-09-16 2027-10-04 2027-10-11 2027-12-27";
+function off(x) { return x.getDay() % 6 === 0 || HOL.indexOf(iso(x)) >= 0; }
 function run(get, now) {
   now = now || new Date();
   var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  function addBiz(d, k) { var x = new Date(d); while (k > 0) { x.setDate(x.getDate() + 1); if (x.getDay() % 6) k--; } return x; }
-  function prevBiz(d) { var x = new Date(d); do { x.setDate(x.getDate() - 1); } while (x.getDay() === 0 || x.getDay() === 6); return x; }
+  function addBiz(d, k) { var x = new Date(d); while (k > 0) { x.setDate(x.getDate() + 1); if (!off(x)) k--; } return x; }
+  function prevBiz(d) { var x = new Date(d); do { x.setDate(x.getDate() - 1); } while (off(x)); return x; }
   function lastAuction() { var x = new Date(today), back = (x.getDay() - 3 + 7) % 7; if (back === 0 && now.getHours() < 19) back = 7; x.setDate(x.getDate() - back); return x; }
   var R = [], F = [];
   function judge(vals, tol) { var v = vals.filter(function (x) { return x.v != null; }).map(function (x) { return x.v; }); if (v.length < vals.length) return "bad"; if (v.length < 2) return "info"; return (Math.max.apply(null, v) - Math.min.apply(null, v)) <= (tol || 0) + 1e-9 ? "ok" : "bad"; }
@@ -44,7 +47,7 @@ function run(get, now) {
     else { var m2 = S.matching && S.matching.match(/데이터 (\d{1,2})\/(\d{1,2}) 경매까지/); /* 2026-12-18 상세 화면 게시 중단 → 첫 화면의 M/D 표기 */
       if (m2) { var nw = new Date(Date.now() + 9 * 3600e3), yy = nw.getUTCFullYear(); if (+m2[1] > nw.getUTCMonth() + 1) yy--; mtd = yy + "-" + ("0" + m2[1]).slice(-2) + "-" + ("0" + m2[2]).slice(-2); } }
     fresh("MATCH-UP 프로젝트", mtd, "데이터 마지막 경매일");
-    var dd = T.daily && T.daily.match(/기준일 (\d{4})\.(\d\d)\.(\d\d)/), dn = iso(prevBiz(today)); if (today.getDay() % 6 && now.getHours() >= 19) dn = iso(today);
+    var dd = T.daily && T.daily.match(/기준일 (\d{4})\.(\d\d)\.(\d\d)/), dn = iso(prevBiz(today)); if (!off(today) && now.getHours() >= 19) dn = iso(today);
     addFresh("일간보고", dd ? md(dd[1] + "-" + dd[2] + "-" + dd[3]) + "(" + WK[new Date(+dd[1], +dd[2] - 1, +dd[3]).getDay()] + ")" : "찾지 못함", md(dn) + " 이후", dd && (dd[1] + "-" + dd[2] + "-" + dd[3]) >= dn ? "ok" : "bad", "기준일 · 평일 19시 이후는 당일, 그 전은 직전 영업일");
     var wkd = T.weekly && T.weekly.match(/경매 (\d{1,2})\/(\d{1,2})\(수\)/), wd = wkd ? "2026-" + pad(+wkd[1]) + "-" + pad(+wkd[2]) : null;
     var thu = new Date(new Date(LA).getTime() + 864e5), wneed = (today > thu || (+today === +thu && now.getHours() >= 17)) ? LA : wk1;
@@ -91,6 +94,6 @@ function run(get, now) {
   });
 }
 function browserGet(k) { return fetch(H + SRC[k][1] + "?t=" + Date.now(), {cache: "no-store"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }
-var API = {run: run, SRC: SRC, H: H, browserGet: browserGet, text: text};
+var API = {run: run, HOL: HOL, SRC: SRC, H: H, browserGet: browserGet, text: text};
 if (typeof module !== "undefined" && module.exports) module.exports = API; else root.RCHECK = API;
 })(typeof self !== "undefined" ? self : this);
