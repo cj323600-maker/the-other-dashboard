@@ -5,3 +5,4 @@
 {"ts": "2026-12-26T22:15:11+0900", "skill": "작업도구:t", "id": "940b47c3-1323-4395-a698-2ef6292975b2:0:0", "repo": "the-other-dashboard"}
 {"ts": "2026-12-26T22:15:36+0900", "skill": "mcp:claude-code-remote", "id": "1f6cc338-7fdf-4e61-b579-928aa628bca8:0:0", "repo": "the-other-dashboard"}
 {"ts": "2026-12-26T22:15:43+0900", "skill": "mcp:claude-artifacts", "id": "4966fd7f-9a8b-4b54-9c8c-79fca3e140e1:0:0", "repo": "the-other-dashboard"}
+{"ts": "2026-12-26T22:16:10+0900", "skill": "mcp:claude-code-remote", "id": "bd8f44db-df64-4e12-b12c-81414b8aa773:0:0", "repo": "the-other-dashboard"}
