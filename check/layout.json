@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-26T23:47:53.315Z",
-  "trigger": "workflow_dispatch",
+  "at": "2026-12-26T23:54:00.415Z",
+  "trigger": "push",
   "widths": [
    320,
    390,
@@ -12,8 +12,8 @@
   ],
   "c": {
    "pages": 20,
-   "ok": 19,
-   "bad": 1
+   "ok": 20,
+   "bad": 0
   },
   "pages": [
    {
@@ -25,11 +25,8 @@
    {
     "k": "weekly",
     "name": "주간보고",
-    "bad": 2,
-    "items": [
-     "320px 공매 탭: 표 칸 밖 글자 1곳(td '100.0' 2px)",
-     "768px 공매 탭: 표 칸 밖 글자 4곳(td.k '10회차' 2px · td.k '15회차' 2px)"
-    ]
+    "bad": 0,
+    "items": []
    },
    {
     "k": "monthly",
@@ -2137,16 +2134,14 @@
    ]
   },
   {
-   "at": "2026-12-26T23:47:53.315Z",
-   "trigger": "workflow_dispatch",
+   "at": "2026-12-26T23:54:00.415Z",
+   "trigger": "push",
    "c": {
     "pages": 20,
-    "ok": 19,
-    "bad": 1
+    "ok": 20,
+    "bad": 0
    },
-   "bad": [
-    "주간보고"
-   ]
+   "bad": []
   }
  ]
 }
