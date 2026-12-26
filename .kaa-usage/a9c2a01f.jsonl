@@ -14,3 +14,11 @@
 {"ts": "2026-12-27T00:51:45+0900", "skill": "mcp:claude-artifacts", "id": "502aaa5a-fb85-426d-865e-45b7ccccbdd3:0:0", "repo": "the-other-dashboard"}
 {"ts": "2026-12-27T00:51:45+0900", "skill": "mcp:claude-code-remote", "id": "6779e909-37d3-4a3f-8152-24e5f4ff01cb:0:0", "repo": "the-other-dashboard"}
 {"ts": "2026-12-27T00:51:58+0900", "skill": "mcp:claude-artifacts", "id": "f4dc20fd-0873-4b86-bc87-14e5c0cb48fd:0:0", "repo": "the-other-dashboard"}
+{"ts": "2026-12-27T01:07:12+0900", "skill": "작업도구:ref", "id": "b70baa9f-45b4-4ad1-b86b-d709f608d897:0:0", "repo": "the-other-dashboard"}
+{"ts": "2026-12-27T01:10:46+0900", "skill": "작업도구:v", "id": "66809c2f-dff0-4339-bcc1-e5bbbff307e1:0:0", "repo": "the-other-dashboard"}
+{"ts": "2026-12-27T01:11:17+0900", "skill": "작업도구:og", "id": "afc6b424-386c-4e4f-8b74-a78d449b5ddd:0:0", "repo": "the-other-dashboard"}
+{"ts": "2026-12-27T01:11:31+0900", "skill": "작업도구:og", "id": "16a9266f-0193-4721-8c8f-36259f826124:0:0", "repo": "the-other-dashboard"}
+{"ts": "2026-12-27T01:11:41+0900", "skill": "작업도구:gs", "id": "ec14a78d-0839-49ea-a097-a1ff3d195484:0:0", "repo": "the-other-dashboard"}
+{"ts": "2026-12-27T01:11:41+0900", "skill": "작업도구:v", "id": "ec14a78d-0839-49ea-a097-a1ff3d195484:0:1", "repo": "the-other-dashboard"}
+{"ts": "2026-12-27T01:11:54+0900", "skill": "작업도구:gs", "id": "ec629b41-4f81-4e31-a2ee-8b91a29aa84e:0:0", "repo": "the-other-dashboard"}
+{"ts": "2026-12-27T01:11:54+0900", "skill": "작업도구:v", "id": "ec629b41-4f81-4e31-a2ee-8b91a29aa84e:0:1", "repo": "the-other-dashboard"}
