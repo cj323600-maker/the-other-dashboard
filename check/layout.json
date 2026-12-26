@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-26T20:01:50.468Z",
+  "at": "2026-12-26T20:11:52.061Z",
   "trigger": "workflow_dispatch",
   "widths": [
    320,
@@ -139,18 +139,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-25T10:51:24.904Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 19,
-    "bad": 1
-   },
-   "bad": [
-    "작업 관제 · 점검 프로그램"
-   ]
-  },
   {
    "at": "2026-12-25T11:06:18.662Z",
    "trigger": "push",
@@ -2135,6 +2123,16 @@
   },
   {
    "at": "2026-12-26T20:01:50.468Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 20,
+    "ok": 20,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-26T20:11:52.061Z",
    "trigger": "workflow_dispatch",
    "c": {
     "pages": 20,
