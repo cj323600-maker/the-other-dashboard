@@ -22,3 +22,6 @@
 {"ts": "2026-12-27T01:11:41+0900", "skill": "작업도구:v", "id": "ec14a78d-0839-49ea-a097-a1ff3d195484:0:1", "repo": "the-other-dashboard"}
 {"ts": "2026-12-27T01:11:54+0900", "skill": "작업도구:gs", "id": "ec629b41-4f81-4e31-a2ee-8b91a29aa84e:0:0", "repo": "the-other-dashboard"}
 {"ts": "2026-12-27T01:11:54+0900", "skill": "작업도구:v", "id": "ec629b41-4f81-4e31-a2ee-8b91a29aa84e:0:1", "repo": "the-other-dashboard"}
+{"ts": "2026-12-27T01:57:35+0900", "skill": "mcp:claude-code-remote", "id": "aa98b50d-4a42-44dd-8eaa-b4c71b8ce18f:0:0", "repo": "the-other-dashboard"}
+{"ts": "2026-12-27T01:57:35+0900", "skill": "mcp:claude-code-remote", "id": "651e51f7-6105-4e1c-9074-9ad100012c90:0:0", "repo": "the-other-dashboard"}
+{"ts": "2026-12-27T01:57:46+0900", "skill": "mcp:claude-code-remote", "id": "f2005670-bec1-45c8-97c8-08234f4dcb86:0:0", "repo": "the-other-dashboard"}
