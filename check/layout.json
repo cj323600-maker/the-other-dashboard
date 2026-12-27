@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-27T23:14:47.323Z",
+  "at": "2026-12-27T23:20:02.287Z",
   "trigger": "workflow_dispatch",
   "widths": [
    320,
@@ -157,18 +157,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-26T18:44:49.006Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 19,
-    "bad": 1
-   },
-   "bad": [
-    "국내 경매장 시장"
-   ]
-  },
   {
    "at": "2026-12-26T18:54:02.560Z",
    "trigger": "push",
@@ -2196,6 +2184,16 @@
   },
   {
    "at": "2026-12-27T23:14:47.323Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 23,
+    "ok": 23,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-27T23:20:02.287Z",
    "trigger": "workflow_dispatch",
    "c": {
     "pages": 23,
