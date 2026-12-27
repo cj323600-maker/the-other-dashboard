@@ -9,7 +9,7 @@ let chromium;
 try { ({chromium} = require('playwright')); } catch (e) { console.error('playwright 없음: npm i playwright && npx playwright install chromium'); process.exit(2); }
 
 async function scanOne(browser, url, local) {
-  const byW = [], again = new Set();
+  const byW = [], again = new Set(), ft = {};
   for (const w of L.WIDTHS.slice()) await one(w);
   return L.summarize(byW);
   async function one(w) {
@@ -21,6 +21,15 @@ async function scanOne(browser, url, local) {
       await p.addScriptTag({content: SRC});
       if (await p.evaluate(() => window.RLAYOUT.prep(window))) await p.waitForTimeout(2500);   // 2026-12-27: 회원사 분석 안쪽 두 화면까지
       const r = await p.evaluate(() => window.RLAYOUT.scanWindow(window));
+      // 2026-12-27 23:39: 글꼴 배포 서버가 조각 일부를 돌려주지 않아(429 · 실패) 글자 폭이 달라진 것을 화면 이상 7건으로 센 일. 이상이 있고 못 받은 글꼴이 있으면 쉬었다가 세 번까지 다시 열어 봄
+      if (!local) {
+        const nf = await p.evaluate(() => { const F = [...document.fonts].filter(f => /pretendard/i.test(f.family)); return F.filter(f => f.status === 'error').length + (F.some(f => f.status === 'loaded') ? 0 : 1); });   // 글꼴 목록까지 못 받으면 1
+        if (nf && L.summarize([{w, r}]).bad) {
+          ft[w] = (ft[w] || 0) + 1;
+          if (ft[w] <= 3) { await p.close().catch(() => {}); await new Promise(z => setTimeout(z, 4000 * ft[w])); return one(w); }
+          byW.push({w, err: '글꼴 파일 ' + nf + '개를 받지 못해 규격을 재지 못함(글꼴 배포 서버가 돌려주지 않음)'}); await p.close(); return;
+        }
+      }
       byW.push({w, r});
     } catch (e) {   // 못 연 화면은 한 번만 다시 열어 봄(통신 · 점검 컴퓨터 지연), 두 번 다 실패하면 이유와 함께 이상으로 기록
       if (!again.has(w)) { again.add(w); await p.close().catch(() => {}); return one(w); }
