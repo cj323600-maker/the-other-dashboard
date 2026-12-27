@@ -55,7 +55,7 @@ async function load(){
   ['분석실',[['회원사 분석',la('회원사 분석'),' 회차','../#member',jb('회원사 분석')],['출품 및 낙찰 추이',la('출품 및 낙찰 추이'),' 회차','../#trend',jb('출품 및 낙찰 추이')]]],
   ['시장 정보실',[['수출 낙찰 비중',s.mkt.share,'%','../#market',''],['국내 출품 점유율',s.mkt.mshare,`% · ${s.mkt.rank}위`,'../#kmarket','']]],
   ['예측실',[[`${MD(X.date)} 예상 낙찰`,X.win,'대','../#predcheck',P.todo?'wait':''],['낙찰 오차 · 4개 회차',P.win.e4,'%','../#predcheck','']]],
-  ['MATCH-UP실',[[(la('출품 및 낙찰 추이')!=='-'?la('출품 및 낙찰 추이')+' 경매 뒤 ':'')+'유찰 재고',s.stock,'대',G+'Matching-dashboard/',mb?'bad':''],['점검 통과',f(M.pass||0),` / ${f(M.total||0)}가지`,G+'Matching-dashboard/',mb?'bad':'']]],
+  ['MATCH-UP실',[[(la('MATCH-UP 프로젝트')!=='-'?la('MATCH-UP 프로젝트')+' 경매 뒤 ':'')+'유찰 재고',s.stock,'대',G+'Matching-dashboard/',mb?'bad':''],['점검 통과',f(M.pass||0),` / ${f(M.total||0)}가지`,G+'Matching-dashboard/',mb?'bad':'']]],
   ['KAI 수출실',[['유찰 재고',s.kai.stock,'대','../#kai',''],['조건 일치 차량',s.kai.cond,'대','../#kai',''],['선택 차량',s.kai.sel,'대','../#kai','']]],
   ['출품 구조실',[['출품대행 비중',s.sup.dae,'%','../#supply',''],['법인 거래처 차량',s.sup.corp,'대','../#supply','']]],
   ['카봇실',[['점검 질문',A.total?f(Math.round(A.total/1e4)):'-','만 개','../',ab?'bad':''],['틀린 답',f(A.fail||0),'개','../',ab?'bad':'']]]];
