@@ -440,14 +440,17 @@ function today(){document.getElementById("today").innerHTML="<b>"+now.getFullYea
 today();
 var AUC=null,HOL="2026-12-25 2027-01-01 2027-02-08 2027-02-09 2027-03-01 2027-05-05 2027-05-13 2027-08-16 2027-09-14 2027-09-15 2027-09-16 2027-10-04 2027-10-11 2027-12-27";// 2026-12-25: 공휴일(일보/run18/_설정/공휴일.csv와 같은 목록)은 영업일에서 뺌
 function offDay(x){return x.getDay()%6===0||HOL.indexOf(x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()))>=0;}
+// 2026-12-27: 수요일이 아닌 회차(그 주 수요일 → 실제 경매일, 빈 값 = 그 주 경매 없음). check/engine.js의 AX와 같은 목록
+var AX={"2027-03-31":"2027-04-01","2027-05-05":"2027-05-06","2027-06-30":"2027-07-01","2027-09-15":""};
+function nextAuc(t0){for(var w=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-((t0.getDay()-3+7)%7));;w=new Date(w.getFullYear(),w.getMonth(),w.getDate()+7)){var a=AX[w.getFullYear()+"-"+pad(w.getMonth()+1)+"-"+pad(w.getDate())],x=a===undefined?w:a?new Date(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8)):null;if(x&&x>=t0)return x;}}
 /* 2026-12-27: 경매일(월/일)에는 일보 기준일의 해를 붙이고(새해에 '12/30'이 올해 12월로 읽혀 D-247이 되던 것), 끝난 경매는 다음 회차로 넘김.
    경매 당일은 18시부터 끝난 것으로 봄(MATCH-UP과 같은 기준). 다음 회차 = 끝난 경매 5일 뒤부터 처음 오는 수요일(화요일 회차 뒤에도 맞음) */
 var AUCT="";
 function renderAuction(t){if(t)AUCT=t;t=AUCT;
   var d=null,t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),late=now.getHours()>=18,b=t.match(/기준일\s*(\d{4})\.(\d{1,2})\.(\d{1,2})/),m=t.match(/경매일\s*(\d{1,2})\/(\d{1,2})/);
   if(m){var bd=b?new Date(+b[1],+b[2]-1,+b[3]):t0;d=new Date(bd.getFullYear(),+m[1]-1,+m[2]);if(d<bd)d.setFullYear(d.getFullYear()+1);}
-  if(!d||d<t0||(+d===+t0&&late)){var s=new Date(t0);if(s.getDay()===3&&late)s.setDate(s.getDate()+1);
-    if(d){var q=new Date(d);q.setDate(q.getDate()+5);if(q>s)s=q;}s.setDate(s.getDate()+((3-s.getDay()+7)%7));d=s;}
+  if(!d||d<t0||(+d===+t0&&late)){var s=new Date(t0);if(late&&+nextAuc(t0)===+t0)s.setDate(s.getDate()+1);
+    if(d){var q=new Date(d);q.setDate(q.getDate()+5);if(q>s)s=q;}d=nextAuc(s);}
   var dd=0,x=new Date(t0);while(x<d){x.setDate(x.getDate()+1);if(!offDay(x))dd++;}AUC={d:d,dd:dd};// 2026-11-14: D-n은 일보와 같은 영업일(주말 제외) 기준
   document.getElementById("auction").innerHTML="다음 경매 <b>"+md(d)+"</b><span class=\"dday\">"+(dd===0?"D-DAY":"D-"+dd)+"</span>";
 }
@@ -622,7 +625,7 @@ function aucFor(m,it){if(!it.d)return null;var k=String(it.sortKey),x;
   if(m.key==="weekly"){var w=it.title.match(/(\d{1,2})월\s*(\d)주차/);x=w&&moRd((it.y-(+w[1]>it.mo?1:0))+pad(+w[1]))[+w[2]-1];return x?kd(x.k):null;}
   if(m.key!=="daily")return null;
   x=RALL.filter(function(r){return r.k>=k;})[0];if(x)return kd(x.k);
-  var n=new Date(it.ts);n.setDate(n.getDate()+((3-n.getDay()+7)%7));return n;}
+  return nextAuc(new Date(it.ts));}
 function rowName(m,it){var z=function(s){return s.replace(/[\s·]/g,"");};return z(it.title)===z(m.name)?m.name:gw(it.title);}   // 파일 이름 '출품및낙찰추이' → 메뉴 이름
 function rowNote(m,it){var a=aucFor(m,it);
   if(m.key==="daily"&&a)return wkNo(a)+" · "+(+a===it.ts?"경매일":"경매 "+md(a));
@@ -723,7 +726,7 @@ function chkBanner(){if(!CHK)return CHKBUSY?'<div class="cban run">보고서 점
   if(it.length)return'<a class="cban bad" href="#check"><b>보고서 점검 경고 · 불일치 · 갱신 필요 · 화면 규격 '+it.length+'건</b><span>'+esc(it.join(" · "))+'</span><em>마지막 점검 '+tm+' · 보고서 점검 프로그램 열기 →</em></a>';
   return'<a class="cban ok" href="#check"><b>보고서 점검 이상 없음</b><span>일치 · 최신 '+CHK.c.ok+'건'+(CHK.c.info?' · 참고 '+CHK.c.info+'건':'')+(CHK.c.wait?' · 갱신 대기 '+CHK.c.wait+'건':'')+(LYJ&&LYJ.latest?' · 화면 규격 '+LYJ.latest.c.pages+'개 이상 없음':'')+'</span><em>마지막 점검 '+tm+'</em></a>';}
 function runChk(){fetch("track/health.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j){TRH=j;renderNav(NAVCUR);}}).catch(function(){});fetch("check/layout.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j){LYJ=j;renderNav(NAVCUR);if(NAVCUR==="home")renderHome();}}).catch(function(){});if(!window.RCHECK||CHKBUSY)return;CHKBUSY=true;renderNav(NAVCUR);RCHECK.run(RCHECK.browserGet,new Date()).then(function(x){CHK=x;CHKBUSY=false;renderNav(NAVCUR);if(NAVCUR==="home")renderHome();},function(){CHKBUSY=false;renderNav(NAVCUR);});}
-(function(){var s=document.createElement("script");s.src="check/engine.js?v=20261227";s.onload=function(){runChk();setInterval(runChk,10*60*1000);};document.head.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="check/engine.js?v=20261227b";s.onload=function(){runChk();setInterval(runChk,10*60*1000);};document.head.appendChild(s);})();
 var LOADED=0;function loadAll(){LOADED=Date.now();
   Promise.all([loadOps()].concat(MODS.map(function(m){return loadLive(m).then(function(){if(!m.self)return;return selfTime(m).then(function(v){if(v&&LIVE[m.key])LIVE[m.key].lm=v;});});}))).then(function(){route(false);});
   loadTree().then(function(p){DATA=group(p);ERR=null;}).catch(function(e){ERR=e.message||"목록 조회 실패";}).then(function(){route(false);});}
