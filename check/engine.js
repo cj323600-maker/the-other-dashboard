@@ -141,7 +141,16 @@ function run(get, now) {
     return {F: F, R: R, c: c, err: ERR, L: L && L.d, at: now.toISOString()};
   });
 }
-function browserGet(k) { return fetch(H + SRC[k][1] + "?t=" + Date.now(), {cache: "no-store"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }
-var API = {run: run, HOL: HOL, AX: AX, SRC: SRC, H: H, browserGet: browserGet, text: text};
+// 2026-12-27: 켜 둔 포털이 10분마다 보고서 8개(2.6MB)를 통째로 다시 받던 것 → 게시 시각(Last-Modified)만 먼저 묻고(HEAD), 받아 둔 글과 같은 판이면 그 글을 씀. 다르거나 묻지 못하면 전처럼 통째로 받음.
+// ?t=와 no-store는 그대로 둠. 브라우저 저장본(10분 보관)을 읽으면 게시 직후 옛 판과 새 판이 섞여 거짓 "불일치"가 뜨므로, 점검 때마다 모든 보고서의 지금 판을 서버에 확인한다.
+// 받아 둔 글은 window.__kaaPg[주소] = Promise<{t: 글, lm: 게시 시각}>. 포털 홈(index.html pull)이 열 때 받은 글도 여기에 있어 두 번 받지 않는다. node 점검(run.js)은 이 함수를 쓰지 않는다
+function keep(u) {
+  var PG = root.__kaaPg || (root.__kaaPg = {}), k = new URL(u, root.location.href).href.replace(/[?#].*$/, "").replace(/index\.html$/, "");
+  var ask = function (m) { return fetch(u + "?t=" + Date.now(), {method: m, cache: "no-store"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r; }); };
+  var full = function () { return ask("GET").then(function (r) { var lm = r.headers.get("last-modified") || ""; return r.text().then(function (t) { return {t: t, lm: lm}; }); }); };
+  return PG[k] = (PG[k] || Promise.resolve(null)).then(function (v) { return v && v.lm ? ask("HEAD").then(function (r) { return r.headers.get("last-modified") === v.lm ? v : full(); }, full) : full(); }, full);
+}
+function browserGet(k) { return keep(H + SRC[k][1]).then(function (v) { return v.t; }); }
+var API = {run: run, HOL: HOL, AX: AX, SRC: SRC, H: H, browserGet: browserGet, keep: keep, text: text};
 if (typeof module !== "undefined" && module.exports) module.exports = API; else root.RCHECK = API;
 })(typeof self !== "undefined" ? self : this);
