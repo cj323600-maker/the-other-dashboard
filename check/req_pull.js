@@ -8,16 +8,20 @@ const S = (v, n) => String(v == null ? '' : v).slice(0, n);
 // 2026-12-25 5차 시험: 차마다 적은 결과(cv 결과 한 글자 · cp 희망가 · cr 거절 사유)와 진행 대수(pt) · 받은 정보(gt)도 보관(서버가 끊긴 동안 화면이 이 파일로 보여 줄 때 결과가 사라져 보이던 것)
 const MAP = (o, f) => { if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const r = {}; let k = 0; for (const i in o) { if (!/^\d{1,3}$/.test(i)) continue; const v = f(o[i]); if (v == null || v === '') continue; r[i] = v; if (++k >= 400) break; } return k ? r : null; };
 const HID = v => S(v, 60).replace(/\d[\d\- ]{6,}\d/g, '[번호]').replace(/\S+@\S+/g, '[메일]');
-const CAR = (e, r) => { const cv = MAP(e.cv, v => /^[a-z]$/.test(v) ? v : null), cp = MAP(e.cp, v => isFinite(+v) && +v > 0 ? Math.round(+v) : null), cr = MAP(e.cr, HID); if (cv) r.cv = cv; if (cp) r.cp = cp; if (cr) r.cr = cr; if (typeof e.v === 'string' && /^[\d,]+$/.test(e.v)) r.v = S(e.v, 1500); if (e.pt != null && isFinite(+e.pt)) r.pt = Math.max(0, Math.round(+e.pt)); if (e.gt) r.gt = HID(e.gt); };
+// 2026-12-27: 확보 대수 {차종: 대수}를 글자로 바꿔 '[object Object]'로 남던 것 → 차종 60개까지 숫자로 보관
+const GT = o => { if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const r = {}; let k = 0; for (const i in o) { const v = Math.round(+o[i]); if (!isFinite(v) || v < 0 || v > 9999 || /[<>"'`]/.test(i)) continue; r[HID(i).slice(0, 40)] = v; if (++k >= 60) break; } return k ? r : null; };
+const CAR = (e, r) => { const cv = MAP(e.cv, v => /^[a-z]$/.test(v) ? v : null), cp = MAP(e.cp, v => isFinite(+v) && +v > 0 ? Math.round(+v) : null), cr = MAP(e.cr, HID); if (cv) r.cv = cv; if (cp) r.cp = cp; if (cr) r.cr = cr; if (typeof e.v === 'string' && /^[\d,]+$/.test(e.v)) r.v = S(e.v, 1500); if (e.pt != null && isFinite(+e.pt)) r.pt = Math.max(0, Math.round(+e.pt)); const gt = GT(e.gt); if (gt) r.gt = gt; };
 function clean(e, ts) {
   if (!e || typeof e !== 'object' || !e.n || !e.id || (e.t !== 'add' && e.t !== 'upd') || TEAMS.indexOf(e.by) < 0) return null;
   if (e.t === 'add' && (TEAMS.indexOf(e.b) < 0 || !e.o)) return null;
-  const r = { n: S(e.n, 24), t: e.t, id: S(e.id, 24), by: e.by, ts: +ts || 0 };
+  if (![e.n, e.id].every(v => /^[\w-]{1,40}$/.test(String(v)))) return null;   // 2026-12-27: 영문 · 숫자 · _ · - 밖의 글자가 섞인 번호는 화면에서 코드로 읽힐 수 있어 받지 않음
+  const r = { n: S(e.n, 40), t: e.t, id: S(e.id, 40), by: e.by, ts: +ts || 0 };
   if (e.t === 'add') { r.b = e.b; r.o = S(e.o, 60); r.m = S(e.m, 200); r.q = S(e.q, 20); r.d = S(e.d, 12); if (/^[PM]$/.test(e.k || '') && /^[A-Za-z0-9,]+$/.test(e.x || '')) { r.k = e.k; r.x = S(e.x, 6000); } /* 2026-12-21: 출품처 묶음 · 차종 요청의 차대번호 목록. 2026-12-25: 800자에서 잘려 45대까지만 남던 것 → 254대까지 */ if (typeof e.rv === 'string' || typeof e.rv === 'number') r.rv = S(e.rv, 60); if (e.of) r.of = S(e.of, 24); }
   else { if (typeof e.fs === 'string') r.fs = S(e.fs, 28); /* 2026-12-25: 누를 때 본 상태(늦게 올라온 옛 기록을 화면이 가려냄) */ if (e.s != null && ((+e.s >= 1 && +e.s <= 5) || (+e.s === 9 && e.by === '전략기획'))) r.s = +e.s; /* 2026-12-08: 5 = 미완료, 9 = 전략기획팀 기록 삭제 */ if (e.r != null && e.r !== '') r.r = S(e.r, 200); if (+e.s === 2 && e.k) { r.w = S(e.w, 20); r.k = S(e.k, 20); r.u = S(e.u, 4); if (e.c != null && isFinite(+e.c)) r.c = Math.max(0, Math.round(+e.c)); } /* 2026-12-10: 완료 기록 한 일 · 결과 종류 · 결과 수 */ CAR(e, r); if (r.s == null && r.r == null && !r.cv) return null; }
   return r;
 }
-(async () => {
+module.exports = { clean };
+if (require.main === module) (async () => {
   let log = { v: 1, ev: [] };
   try { log = JSON.parse(fs.readFileSync(F, 'utf8')); } catch (e) {}
   const seen = {}; log.ev.forEach((e, i) => { seen[e.n] = i + 1; });
