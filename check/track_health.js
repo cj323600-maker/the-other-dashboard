@@ -19,7 +19,7 @@ async function get(u) {
 }
 const kst = ms => new Date(ms + 9 * 3600e3).toISOString().replace('T', ' ').slice(0, 16);
 (async () => {
-  const items = [], add = (name, st, msg) => items.push({name, st, msg});
+  let RST = ''; const items = [], add = (name, st, msg) => items.push({name, st, msg});
   // ① 화면별 기록 장치
   const miss = [], fail = [];
   for (const [n, u] of PAGES) { try { const h = await get(H + u); if (!/track\/track\.js/.test(h)) miss.push(n); } catch (e) { fail.push(n); } }
@@ -68,9 +68,17 @@ const kst = ms => new Date(ms + 9 * 3600e3).toISOString().replace('T', ' ').slic
     const d7 = kst(Date.now() - 6 * 864e5).slice(0, 10), w = R.filter(r => r.time.slice(0, 10) >= d7), dev = new Set(w.map(r => r.vid)).size;
     add('보관분(track/log.json)', bad.length ? 'bad' : 'ok', bad.length ? bad.join(' · ') : '전체 ' + R.length + '건 · 최근 7일 ' + w.length + '건(기기 ' + dev + '대) · 본인 기기 · 개인 특정 항목 0건 · 마지막 정리 ' + (j.updated || '-').slice(0, 16));
   } catch (e) { add('보관분(track/log.json)', 'bad', '읽지 못함: ' + e.message); }
+  // ⑤ 요청 기록(2026-12-27): 보관분(track/req.json)에는 있는데 중계 서버에서 사라진 요청 · 처리. 서버 저장소가 덮어써지거나 비면 팀 화면에서 요청이 안 보이므로 10분 안에 알림
+  if (!LOCAL) try { const j = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'track', 'req.json'), 'utf8')), W = 'https://red-smoke-b900.cj323600.workers.dev/?ch=';
+    const r = await fetch(W + 'req&since=0'), h = await fetch(W + 'health').then(x => x.json()).catch(() => ({})); if (!r.ok) throw new Error('응답 ' + r.status);
+    const S = new Set(((await r.json()).ev || []).map(e => String(e.n))), now = Date.now() / 1000, FROM = Date.parse('2026-12-18T00:00:00+09:00') / 1000;   // 저장소를 쓰기 시작한 날부터(그 전 기록은 서버에 없는 것이 정상)
+    const L = (j.ev || []).filter(e => e.ts > Math.max(FROM, now - 14 * 86400) && e.ts < now - 600), lost = L.filter(e => !S.has(String(e.n)));
+    const pv = (() => { try { return JSON.parse(fs.readFileSync(OUT, 'utf8')).st || ''; } catch (e) { return ''; } })(), back = pv === 'D1' && h.st && h.st !== 'D1'; RST = h.st || pv;
+    add('요청 기록(중계 서버)', lost.length || back ? 'bad' : 'ok', (lost.length ? '최근 14일 요청 · 처리 ' + L.length + '건 중 ' + lost.length + '건이 서버에서 사라짐(kaa-data 보관본으로 되살리기: tools/relay_restore.py)' : '최근 14일 요청 · 처리 ' + L.length + '건 모두 서버에 있음') + (back ? ' · 데이터베이스(D1) 연결이 끊김' : ''));
+  } catch (e) { add('요청 기록(중계 서버)', 'info', '이번에는 읽지 못함(' + e.message + '), 다음 점검에서 다시 확인'); }
   const bad = items.filter(x => x.st === 'bad').length, at = Date.now();
   let prev = {hist: []}; try { prev = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch (e) {}
   const hist = [{at, bad, msg: items.filter(x => x.st === 'bad').map(x => x.name).join(' · ')}].concat(prev.hist || []).slice(0, 200);
   items.forEach(x => console.log(x.st, '|', x.name, '|', x.msg)); console.log('접속 기록 점검 이상', bad, '건');
-  if (!DRY) fs.writeFileSync(OUT, JSON.stringify({at, bad, items, hist}));
+  if (!DRY) fs.writeFileSync(OUT, JSON.stringify({at, bad, st: RST, items, hist}));
 })();
