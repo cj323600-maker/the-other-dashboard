@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-27T00:00:26.375Z",
+  "at": "2026-12-27T00:22:09.086Z",
   "trigger": "push",
   "widths": [
    320,
@@ -11,9 +11,9 @@
    1920
   ],
   "c": {
-   "pages": 20,
-   "ok": 20,
-   "bad": 0
+   "pages": 23,
+   "ok": 22,
+   "bad": 1
   },
   "pages": [
    {
@@ -48,7 +48,7 @@
    },
    {
     "k": "matching_m",
-    "name": "MATCH-UP 프로젝트(폰 화면)",
+    "name": "MATCH-UP 프로젝트(첫 화면)",
     "bad": 0,
     "items": []
    },
@@ -67,20 +67,36 @@
    {
     "k": "matching_s",
     "name": "MATCH-UP 프로젝트(현재 유찰 재고 탭)",
-    "bad": 1,
-    "items": [
-     "1280px: 카드 밖으로 나간 글자 1곳(th.k-o.kmh '주행거리 (만 km) 이 차 / 낙찰 차' '이 차 / 낙찰 차' 4px)"
-    ]
+    "bad": 0,
+    "items": []
    },
    {
     "k": "matching_k",
-    "name": "MATCH-UP 프로젝트(오더 차량 성과 지표 탭)",
+    "name": "MATCH-UP 프로젝트(오더 성과 탭)",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "matching_b",
+    "name": "MATCH-UP 프로젝트(내린 폭별 결과)",
     "bad": 0,
     "items": []
    },
    {
     "k": "matching_p",
     "name": "MATCH-UP 프로젝트(공매 회원 연락 탭)",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "matching_c",
+    "name": "MATCH-UP 프로젝트(공매 · 경매 비교)",
+    "bad": 0,
+    "items": []
+   },
+   {
+    "k": "matching_o",
+    "name": "MATCH-UP 프로젝트(팀 관제 사무실)",
     "bad": 0,
     "items": []
    },
@@ -117,8 +133,12 @@
    {
     "k": "live",
     "name": "KAI 라이브 옥션",
-    "bad": 0,
-    "items": []
+    "bad": 3,
+    "items": [
+     "1280px 코인중 재고 탭: 카드 밖으로 나간 글자 17곳(td.ct '러시아(CIS) 3대' '러시아(CIS) 3대' 6px · td.ct '요르단 3대 · 몽골 1대 · 키르기스스탄 ' '요르단 3대 · 몽골 1대' 9px)",
+     "1280px 시너지(FC · 코인중 유찰 재고) 탭: 카드 밖으로 나간 글자 26곳(td.ct '러시아(CIS) 4대 · 두바이 1대 · 카' '러시아(CIS) 4대 · ' 2px · td.ct '러시아(CIS) 2대 · 요르단 2대 · 국' '러시아(CIS) 2대 · ' 2px)",
+     "1280px 결과 분석 탭: 카드 밖으로 나간 글자 5곳(th.r '중앙값 대비 스타팅 프라이스' '중앙값 대비 스타팅 프라이' 19px · td.r '94%' '94%' 19px)"
+    ]
    },
    {
     "k": "portal",
@@ -141,26 +161,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-25T14:55:33.299Z",
-   "trigger": "push",
-   "c": {
-    "pages": 20,
-    "ok": 20,
-    "bad": 0
-   },
-   "bad": []
-  },
-  {
-   "at": "2026-12-25T15:04:33.373Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 20,
-    "ok": 20,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-25T15:14:23.427Z",
    "trigger": "workflow_dispatch",
@@ -2147,6 +2147,31 @@
    },
    "bad": [
     "MATCH-UP 프로젝트(현재 유찰 재고 탭)"
+   ]
+  },
+  {
+   "at": "2026-12-27T00:12:35.880Z",
+   "trigger": "schedule",
+   "c": {
+    "pages": 23,
+    "ok": 21,
+    "bad": 2
+   },
+   "bad": [
+    "KAI 라이브 옥션",
+    "ERP 포털 홈"
+   ]
+  },
+  {
+   "at": "2026-12-27T00:22:09.086Z",
+   "trigger": "push",
+   "c": {
+    "pages": 23,
+    "ok": 22,
+    "bad": 1
+   },
+   "bad": [
+    "KAI 라이브 옥션"
    ]
   }
  ]

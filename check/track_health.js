@@ -1,5 +1,5 @@
 // 접속 기록 자가 점검(2026-12-05 사용자 지시: "스스로 오류를 감지, 보고서 점검 프로그램에서 접속 기록도 계속 관리").
-// 자동 점검(.github/workflows/check.yml)이 30분마다 실행 → track/health.json. 보고서 점검 프로그램 화면과 포털 왼쪽 메뉴 점이 이 결과를 읽음.
+// 자동 점검(.github/workflows/check.yml)이 10분마다 실행 → track/health.json. 보고서 점검 프로그램 화면과 포털 왼쪽 메뉴 점이 이 결과를 읽음.
 // 점검: ① 화면마다 기록 장치(track.js 태그)가 붙어 있는지 ② track.js가 정상인지(문법 · 받는 곳 · 본인 기기 제외 · 개인 특정 항목 미전송)
 //       ③ 받는 곳(ntfy.sh)이 읽히는지 ④ 보관분(track/log.json)이 정상인지(형식 · 본인 기기 · 개인 특정 항목 0건 · 받는 곳에 있는데 보관분에 없는 기록)
 // 로컬 확인: KAA_LOCAL=<저장소들이 있는 폴더> node check/track_health.js --dry (github.io 주소를 로컬 파일로 읽음, 파일은 쓰지 않음)
@@ -8,10 +8,10 @@ const HOL = require('./engine.js').HOL || '';
 const H = 'https://cj323600-maker.github.io/', NT = 'kaa-erp-acc-86c4494ea7c2f755', SKIP = ['INJ0G8', '9JDA8N', 'D8TFW6', 'H37BDA'];
 const OUT = path.join(__dirname, '..', 'track', 'health.json'), LOG = path.join(__dirname, '..', 'track', 'log.json');
 const PAGES = [['일간보고', 'Daily-dashboard/'], ['주간보고', 'week-dashboard/'], ['월간보고', 'Month-dashboard/'], ['회원사 분석', 'Country-dashboard/'], ['출품 및 낙찰 추이', 'Auction-dashboard/'],
-  ['MATCH-UP 프로젝트(폰 화면)', 'Matching-dashboard/'], ['수출시장 환경모니터', 'the-other-dashboard/market/'],
+  ['MATCH-UP 프로젝트', 'Matching-dashboard/'], ['수출시장 환경모니터', 'the-other-dashboard/market/'],
   ['국내 경매장 시장', 'the-other-dashboard/kmarket/'], ['출품 구조 분석', 'the-other-dashboard/supply/'], ['KAI 라이브 옥션', 'KAI-Live-auction-dashboard./'], ['ERP 포털 홈', 'the-other-dashboard/'], ['보고서 점검 프로그램', 'the-other-dashboard/check/'], ['접속 기록', 'the-other-dashboard/access/'], ['일간보고 예측통계 정기점검', 'the-other-dashboard/predcheck/'], ['작업 관제 · 점검 프로그램', 'the-other-dashboard/ops/']];
 const LOCAL = process.env.KAA_LOCAL, DRY = process.argv.includes('--dry');
-const LMAP = {'Daily-dashboard': 'daily-dashboard', 'week-dashboard': 'week-dashboard', 'Month-dashboard': 'month-dashboard', 'Country-dashboard': 'country-dashboard', 'Auction-dashboard': 'Auction-dashboard', 'KAI-Live-auction-dashboard.': 'kai-live-auction-dashboard.', 'the-other-dashboard': 'the-other-dashboard'};
+const LMAP = {'Daily-dashboard': 'daily-dashboard', 'week-dashboard': 'week-dashboard', 'Month-dashboard': 'month-dashboard', 'Country-dashboard': 'country-dashboard', 'Auction-dashboard': 'auction-dashboard', 'Matching-dashboard': 'matching-dashboard', 'KAI-Live-auction-dashboard.': 'kai-live-auction-dashboard.', 'the-other-dashboard': 'the-other-dashboard'};
 async function get(u) {
   if (LOCAL && u.startsWith(H)) { const p = u.slice(H.length).split('?')[0].split('/'), f = path.join(LOCAL, LMAP[p[0]] || p[0], ...p.slice(1), /\.[a-z]+$/.test(p[p.length - 1]) ? '' : 'index.html'); return fs.readFileSync(f, 'utf8'); }
   const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);

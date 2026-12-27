@@ -18,6 +18,7 @@ async function scanOne(browser, url, local) {
       await p.goto(url, {waitUntil: local ? 'domcontentloaded' : 'load', timeout: 60000});
       await p.waitForTimeout(3500);
       await p.addScriptTag({content: SRC});
+      if (await p.evaluate(() => window.RLAYOUT.prep(window))) await p.waitForTimeout(2500);   // 2026-12-27: 회원사 분석 안쪽 두 화면까지
       const r = await p.evaluate(() => window.RLAYOUT.scanWindow(window));
       byW.push({w, r});
     } catch (e) {   // 못 연 화면은 한 번만 다시 열어 봄(통신 · 점검 컴퓨터 지연), 두 번 다 실패하면 이유와 함께 이상으로 기록

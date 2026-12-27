@@ -1,21 +1,23 @@
 /* 규격 점검 엔진(2026-12-02 사용자 지시: "일보 · 주보 · 월보뿐 아니라 모든 화면의 규격을 맞추어 보는 점검 프로그램, 지금 점검 프로그램과 함께 실시간 점검")
    같은 파일을 세 곳에서 씀: ① 점검 화면(브라우저, 숨긴 창에 게시본을 폭별로 띄워 검사) ② GitHub Actions(playwright, check/layout_run.js) ③ 배포 전 로컬(kaa_claudecode/tools/layout_check.js).
-   검사 = 화면 폭 320 · 390 · 768 · 1,280 · 1,526 · 1,920px × 탭마다(라디오 탭 tbN) × 접이식을 모두 편 상태에서
+   검사 = 화면 폭 320 · 390 · 768 · 1,280 · 1,526 · 1,920px × 탭마다(라디오 탭 tbN · tN) · 회원사 분석은 안쪽 두 화면까지 × 접이식을 모두 편 상태에서
      ① 쪽 가로 넘침(가로 스크롤 생김)  ② 화면 밖으로 나간 요소(잘려 안 보이는 글자 · 그림)
      ③ 표 칸 밖으로 나간 글자          ④ 상자에 잘린 글자(말줄임 · 숨김으로 끝이 안 보이는 글자)
    ① ~ ④ 가운데 하나라도 있으면 "규격 이상". 안쪽에서 옆으로 밀어 보는 상자(overflow auto) 안의 넘침은 ②로 세지 않음. */
 (function (root) {
   "use strict";
   var H = "https://cj323600-maker.github.io/";
-  // 점검 대상: 포털 메뉴의 모든 화면 + 포털 홈 + 라이브 옥션 + MATCH-UP 프로젝트 폰 화면 · 사용 안내
+  // 점검 대상: 포털 메뉴의 모든 화면 + 포털 홈 + 라이브 옥션 + MATCH-UP 프로젝트 첫 화면과 안쪽 화면(2026-12-27: 내린 폭별 결과 · 공매 · 경매 비교 · 팀 관제 사무실 추가)
   var PAGES = [
     ["daily", "일간보고", "Daily-dashboard/"], ["weekly", "주간보고", "week-dashboard/"], ["monthly", "월간보고", "Month-dashboard/"],
     ["member", "회원사 분석", "Country-dashboard/"], ["trend", "출품 및 낙찰 추이", "Auction-dashboard/"],
-    ["matching_m", "MATCH-UP 프로젝트(폰 화면)", "Matching-dashboard/"],
+    ["matching_m", "MATCH-UP 프로젝트(첫 화면)", "Matching-dashboard/"],
     ["matching_g", "MATCH-UP 프로젝트(사용 안내)", "Matching-dashboard/guide.html"],
     ["matching_r", "MATCH-UP 프로젝트(요청 리스트 탭)", "Matching-dashboard/request.html"],
     ["matching_s", "MATCH-UP 프로젝트(현재 유찰 재고 탭)", "Matching-dashboard/stock.html"],
-    ["matching_k", "MATCH-UP 프로젝트(오더 차량 성과 지표 탭)", "Matching-dashboard/kpi.html"], ["matching_p", "MATCH-UP 프로젝트(공매 회원 연락 탭)", "Matching-dashboard/pubnow.html"],
+    ["matching_k", "MATCH-UP 프로젝트(오더 성과 탭)", "Matching-dashboard/kpi.html"], ["matching_b", "MATCH-UP 프로젝트(내린 폭별 결과)", "Matching-dashboard/band.html"],
+    ["matching_p", "MATCH-UP 프로젝트(공매 회원 연락 탭)", "Matching-dashboard/pubnow.html"], ["matching_c", "MATCH-UP 프로젝트(공매 · 경매 비교)", "Matching-dashboard/pubnow.html?v=pubcmp"],
+    ["matching_o", "MATCH-UP 프로젝트(팀 관제 사무실)", "Matching-dashboard/office.html"],
     ["market", "수출시장 환경모니터", "the-other-dashboard/market/"], ["kmarket", "국내 경매장 시장", "the-other-dashboard/kmarket/"], ["supply", "출품 구조 분석", "the-other-dashboard/supply/"], ["predcheck", "일간보고 예측통계 정기점검", "the-other-dashboard/predcheck/"], ["ops", "작업 관제 · 점검 프로그램", "the-other-dashboard/ops/"],
     ["live", "KAI 라이브 옥션", "KAI-Live-auction-dashboard./"], ["portal", "ERP 포털 홈", "the-other-dashboard/"],
     ["check", "보고서 점검 프로그램", "the-other-dashboard/check/"],
@@ -113,7 +115,13 @@
     return res;
   }
   function tabs(d) { // 라디오 탭(일보 · 주보 · 월보 tbN, tb0 = 폰 전체 메뉴는 제외)
-    return Array.prototype.filter.call(d.querySelectorAll('input[type=radio]'), function (x) { return /^tb[1-9]\d*$/.test(x.id) || /^(wb|tab)\d+$/.test(x.id); });
+    // 2026-12-27: 예측통계 · 출품 구조 분석 · KAI 라이브 옥션은 탭 이름이 tN이라 첫 탭만 보고 있었음(둘째 탭의 nan · 잘린 표를 놓침) → tN도 모두 열어 봄
+    return Array.prototype.filter.call(d.querySelectorAll('input[type=radio]'), function (x) { return /^tb[1-9]\d*$/.test(x.id) || /^(wb|tab|t)\d+$/.test(x.id); });
+  }
+  // 안에 다른 화면을 품은 화면(회원사 분석 수출 · 내수): 단추를 한 번씩 눌러 안쪽 화면을 모두 불러 둠(부르고 2초쯤 뒤 scanWindow)
+  function prep(w) { var b = w.document.querySelectorAll(".seg button[data-m]"); if (b.length > 1) { Array.prototype.forEach.call(b, function (x) { x.click(); }); b[0].click(); } return b.length > 1; }
+  function inner(d) {
+    return Array.prototype.filter.call(d.querySelectorAll("iframe"), function (f) { try { return !f.closest("[aria-hidden=true]") && f.contentDocument && f.contentDocument.body && f.contentDocument.body.children.length > 1; } catch (e) { return false; } });
   }
   function labelOf(d, inp) {
     var l = d.querySelector('label[for="' + inp.id + '"]');
@@ -135,6 +143,9 @@
       out.push(m);
     });
     if (orig) ev(orig);
+    var IN = inner(d); if (IN.length) { var hid = IN.map(function (f) { return f.hidden; });
+      IN.forEach(function (f, i) { IN.forEach(function (g, j) { g.hidden = j !== i; }); try { openAll(f.contentDocument); f.contentWindow.dispatchEvent(new f.contentWindow.Event("resize")); var m = measure(f.contentWindow); m.tab = (f.title || "안쪽 화면") + "(안쪽 화면)"; out.push(m); } catch (e) {} });
+      IN.forEach(function (f, i) { f.hidden = hid[i]; }); }
     return out;
   }
   // 결과 요약: 화면 하나(여러 폭) → {bad:n, items:[문장]}
@@ -151,7 +162,7 @@
     });
     return {bad: bad, items: items};
   }
-  var api = {H: H, PAGES: PAGES, WIDTHS: WIDTHS, HEIGHT: HEIGHT, KIND: KIND, measure: measure, scanWindow: scanWindow, summarize: summarize};
+  var api = {prep: prep, H: H, PAGES: PAGES, WIDTHS: WIDTHS, HEIGHT: HEIGHT, KIND: KIND, measure: measure, scanWindow: scanWindow, summarize: summarize};
 
   // ① 브라우저(점검 화면): 숨긴 창(iframe)에 게시본을 폭별로 띄워 검사. 같은 주소(github.io)라 안쪽을 읽을 수 있음.
   api.browserScan = function (page, onStep) {
@@ -165,10 +176,11 @@
           var done = false, fin = function (r) { if (done) return; done = true; try { f.remove(); } catch (e) {} acc.push(r); if (onStep) onStep(page, wd); res(acc); };
           var to = setTimeout(function () { fin({w: wd, err: "시간 초과"}); }, 40000);
           f.onload = function () {
+            var pw = 0; try { pw = prep(f.contentWindow) ? 2500 : 0; } catch (e) {}
             setTimeout(function () { // 입장 화면 · 자료 불러오기 대기
               try { var r = scanWindow(f.contentWindow); clearTimeout(to); fin({w: wd, r: r}); }
               catch (e) { clearTimeout(to); fin({w: wd, err: String(e.message || e)}); }
-            }, 3500);
+            }, 3500 + pw);
           };
           f.src = url; document.body.appendChild(f);
         });
