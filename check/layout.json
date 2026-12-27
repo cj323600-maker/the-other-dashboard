@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-27T00:22:09.086Z",
-  "trigger": "push",
+  "at": "2026-12-27T00:26:46.342Z",
+  "trigger": "workflow_dispatch",
   "widths": [
    320,
    390,
@@ -161,16 +161,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-25T15:14:23.427Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 20,
-    "ok": 20,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-25T15:24:36.130Z",
    "trigger": "workflow_dispatch",
@@ -2165,6 +2155,18 @@
   {
    "at": "2026-12-27T00:22:09.086Z",
    "trigger": "push",
+   "c": {
+    "pages": 23,
+    "ok": 22,
+    "bad": 1
+   },
+   "bad": [
+    "KAI 라이브 옥션"
+   ]
+  },
+  {
+   "at": "2026-12-27T00:26:46.342Z",
+   "trigger": "workflow_dispatch",
    "c": {
     "pages": 23,
     "ok": 22,
