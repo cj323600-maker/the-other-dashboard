@@ -452,7 +452,7 @@ function renderAuction(t){if(t)AUCT=t;t=AUCT;
   if(!d||d<t0||(+d===+t0&&late)){var s=new Date(t0);if(late&&+nextAuc(t0)===+t0)s.setDate(s.getDate()+1);
     if(d){var q=new Date(d);q.setDate(q.getDate()+5);if(q>s)s=q;}d=nextAuc(s);}
   var dd=0,x=new Date(t0);while(x<d){x.setDate(x.getDate()+1);if(!offDay(x))dd++;}AUC={d:d,dd:dd};// 2026-11-14: D-n은 일보와 같은 영업일(주말 제외) 기준
-  document.getElementById("auction").innerHTML="다음 경매 <b>"+md(d)+"</b><span class=\"dday\">"+(dd===0?"D-DAY":"D-"+dd)+"</span>";
+  document.getElementById("auction").innerHTML="다음 경매 <b>"+(d.getFullYear()!==t0.getFullYear()?d.getFullYear()+"."+("0"+(d.getMonth()+1)).slice(-2)+"."+("0"+d.getDate()).slice(-2)+"("+WK[d.getDay()]+")":md(d))+"</b><span class=\"dday\">"+(dd===0?"D-DAY":"D-"+dd)+"</span>";
 }
 renderAuction("");
 function parse(path){
@@ -746,5 +746,5 @@ setInterval(tick,10*60*1000);document.addEventListener("visibilitychange",functi
 })();
 </script>
 <script src="track/track.js"></script>
-<script src="bot/chat.js?v=1228b" defer></script></body>
+<script src="bot/chat.js?v=1228d" defer></script></body>
 </html>
