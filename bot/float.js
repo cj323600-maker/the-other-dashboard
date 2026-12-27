@@ -38,8 +38,7 @@
     '.kbl.dock{width:56px!important;height:56px!important;padding:0!important;border-radius:50%!important;right:14px;justify-content:center;background:radial-gradient(60% 60% at 50% 38%,#1B4C8F,#071733)!important;border:1px solid rgba(143,192,255,.55)!important;box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 4px rgba(27,100,218,.18)!important;backdrop-filter:none;-webkit-backdrop-filter:none}' +
     '.kbl.dock .kbt{display:none}.kbl.dock .kbo{width:44px!important;height:44px!important;border:0!important;box-shadow:none!important;background:none!important}.kbl.dock .kbo canvas{width:44px!important;height:44px!important}' +
     '.kbl.dock>i{position:absolute!important;top:-6px!important;right:-8px!important;margin:0!important;font-size:11px!important;padding:2px 7px!important}' +
-    '.kbl.dock{transition:border-color .16s,box-shadow .16s,transform .22s ease-out}' +
-    '@media (prefers-reduced-motion:reduce){.kbo{animation:none}.kbl.dock{transition:none}}' +
+    '@media (prefers-reduced-motion:reduce){.kbo{animation:none}}' +
     '.kbp{position:fixed;z-index:1000;top:14px;right:14px;width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;border-radius:24px;display:none;box-shadow:0 18px 50px rgba(0,0,0,.55)}' +
     '.kbp.on{display:block}' +
     '.kbp .chb{margin:0}.kbp .chh{display:none}' +
@@ -68,46 +67,20 @@
       if (bn && innerWidth <= 760 && bn.getBoundingClientRect().height) {   // 폰 아래 탭 바로 위에 고정(스크롤해도 그 자리, 2026-12-12 사용자 지시)
         if (L.parentNode !== document.body) document.body.appendChild(L);
         L.classList.remove('mob', 'kin'); L.classList.add('dock'); document.documentElement.classList.add('kbdock');
-        L.style.bottom = Math.max(0, innerHeight - bn.getBoundingClientRect().top) + 6 + 'px';
-        later(60); return;
+        L.style.bottom = Math.max(0, innerHeight - bn.getBoundingClientRect().top) + 6 + 'px';   // 자리는 늘 오른쪽 아래 한 곳(2026-12-13 확정). 글자를 피해 옮기지 않는다(2026-12-27 사용자 지시)
+        return;
       }
-      L.classList.remove('mob', 'dock'); document.documentElement.classList.remove('kbdock'); L.style.bottom = L.style.transform = ''; L.classList.add('kin');
+      L.classList.remove('mob', 'dock'); document.documentElement.classList.remove('kbdock'); L.style.bottom = ''; L.classList.add('kin');
       if (tb && L.previousElementSibling !== tb) tb.parentNode.insertBefore(L, tb.nextSibling);
       else if (!tb) L.classList.add('mob');
       return;
     }
-    L.classList.remove('mob', 'kin', 'dock'); document.documentElement.classList.remove('kbdock'); L.style.bottom = L.style.transform = ''; if (L.parentNode !== document.body) document.body.appendChild(L);
+    L.classList.remove('mob', 'kin', 'dock'); document.documentElement.classList.remove('kbdock'); L.style.bottom = ''; if (L.parentNode !== document.body) document.body.appendChild(L);
     var r = n.getBoundingClientRect(), p = n.parentElement.getBoundingClientRect(), cs = getComputedStyle(n.parentElement);
     var right = p.right - parseFloat(cs.paddingRight || 0);
     var top = r.top + scrollY + (r.height - L.offsetHeight) / 2;
     if (right - L.offsetWidth < r.right + 8) { top = r.bottom + scrollY + 4; }   // 탭 줄이 꽉 차면 그 아래 오른쪽
     L.style.top = Math.round(top) + 'px'; L.style.left = Math.round(right - L.offsetWidth + scrollX) + 'px';
-  }
-  /* 폰: 화면이 멈춘 자리에서 단추가 글자(오른쪽 달성률 · 증감)를 가리면 아래 탭 바로 위 같은 띠 안의 빈 자리로 비켜섬(2026-12-27).
-     모양과 기본 자리(오른쪽 끝)는 그대로이고, 오른쪽이 비면 제자리로 돌아온다. 움직이는 동안(스크롤 중)에는 옮기지 않는다 */
-  var LT = 0;
-  function later(ms) { clearTimeout(LT); LT = setTimeout(dodge, ms); }
-  function dodge() {
-    if (!L.classList.contains('dock') || P.classList.contains('on')) return;
-    var W = 56, x0 = innerWidth - 14 - W, y0 = innerHeight - (parseFloat(L.style.bottom) || 0) - W, UP = 72, seen = [], T = [], x, y, e;
-    L.style.pointerEvents = 'none';
-    for (y = Math.max(2, y0 - UP - 6); y < y0 + W; y += 8) for (x = 4; x < innerWidth; x += 11) { e = document.elementFromPoint(x, y); if (e && seen.indexOf(e) < 0) seen.push(e); }
-    L.style.pointerEvents = '';
-    seen.forEach(function (el) {
-      for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) {
-        var g = document.createRange(); g.selectNodeContents(n); [].forEach.call(g.getClientRects(), function (r) { if (r.width > 1) T.push([r.left - 2, r.top + 3, r.right + 2, r.bottom - 3]); });   // 줄 높이 여백 3px씩은 글자가 아님
-      }
-    });
-    var ov = function (r, l, t, R, b) { var w = Math.min(r[2], R) - Math.max(r[0], l), h = Math.min(r[3], b) - Math.max(r[1], t); return w > 0 && h > 0 ? w * h : 0; };
-    var hit = function (l, t) {   // 둥근 단추(반지름 28px)와 오른쪽 위 AI 딱지가 덮는 글자 넓이
-      var s = 0, cx = l + 28, cy = t + 28;
-      T.forEach(function (r) { var dx = Math.max(r[0] - cx, 0, cx - r[2]), dy = Math.max(r[1] - cy, 0, cy - r[3]); if (dx * dx + dy * dy < 841) s += Math.max(6, ov(r, l, t, l + W, t + W)); else s += ov(r, l + 36, t - 7, l + W + 9, t + 14); });
-      return s;
-    };
-    var base = hit(x0, y0), best = [x0, 0, base], cost = base ? 1000 + base : 0;
-    if (base) for (var up = 0; up <= UP; up += 6) for (x = x0; x >= 14; x -= 6) { var h = hit(x, y0 - up), c = (h ? 1000 + h : 0) + (x0 - x + up) * .5; if (c < cost) { cost = c; best = [x, up, h]; } }
-    if (best[2] > 24) best = [x0, 0];   // 어디에 두어도 글자를 가리는 빽빽한 표에서는 제자리에 둠(가운데로 가서 다른 숫자를 가리지 않게)
-    L.style.transform = best[0] === x0 && !best[1] ? '' : 'translate(' + (best[0] - x0) + 'px,' + -best[1] + 'px)';
   }
   function open() {
     var C = window.__kaaChat || (window.__kaaChat = { open: false, msgs: [], draft: '', busy: false });
@@ -124,7 +97,7 @@
   function start() {
     document.body.appendChild(L); document.body.appendChild(P);
     var c = document.createElement('script'); c.src = B + 'chat.js?v=1227c'; c.defer = true; c.onload = function () { if (window.__kaaGlobe) window.__kaaGlobe(L.querySelector('canvas')); }; document.body.appendChild(c);
-    place(); addEventListener('resize', place); addEventListener('orientationchange', function () { setTimeout(place, 200); }); document.addEventListener('change', function () { setTimeout(place, 30); }); addEventListener('scroll', function () { later(160); }, { passive: true, capture: true }); document.addEventListener('click', function () { later(320); });
+    place(); addEventListener('resize', place); addEventListener('orientationchange', function () { setTimeout(place, 200); }); document.addEventListener('change', function () { setTimeout(place, 30); });
     setTimeout(place, 400); setTimeout(place, 1800);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
