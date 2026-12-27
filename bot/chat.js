@@ -1909,7 +1909,7 @@
   function llmLoad(go) {   // 문장 AI(Gemini, llm.js): PC · 휴대폰 모두 대화를 열면 자동으로 켠다
     if (window.__kaaLLM) { if (go) window.__kaaLLM.start(); return; }
     if (llmLoad.p) return;
-    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1227b'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1227c'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     llmLoad.p.then(function () { if (go && window.__kaaLLM) window.__kaaLLM.start(); });
   }
   function aiLoad(go) {
@@ -3824,7 +3824,7 @@
       return null;
     }
     // ② 1대당 이익 · 구분별 매출이익
-    if (/상품마진/.test(z)) { var nt = E.note && E.note['전체'], sm2 = nt && nt.match(/상품마진 ([\d,]+원)(?:\((.+?)\))?/); if (sm2) return qx_kai_out(x, 'sup', qx_kai_b('출품대행 낙찰 1대당 상품마진 ' + sm2[1], sm2[2] ? '(' + sm2[2] + ')' : '') + '<p>출품 구조 분석에서 출품대행 매출이익을 추정할 때 경매 수수료에 더하는 단가입니다. 1대당 이익은 "출품대행 1대당 이익"으로 물어봐 주세요.</p>', qx_kai_src(P)); }
+    if (/상품마진/.test(z) && !/\d\s*월|이번\s*달|예상|산식/.test(z)) return qx_kai_out(x, 'sup', qx_kai_b('출품대행 1대당 상품마진은 재무 기준 단가라 카봇 자료에 없습니다', '') + '<p>1대당 이익은 "출품대행 1대당 이익"으로, 단가 확인은 재무회계팀에 문의해 주세요.</p>', qx_kai_src(P));
     if (G) {
       var pickR = G.pick(P.k), buy = G.buy, sv = G.sv, La = buy ? '판매' : sv ? '낙찰 · 판매' : '낙찰', Lb = buy ? '매입' : sv ? '차량' : '출품', L1 = (G.u2 ? Lb : La) + ' 1대당'; if (!pickR.length) return null;
       if (pickR.length > 1 && (more || /어디|뭐가|무엇이|누가|높은|제일|가장|중에/.test(z))) pickR.sort(function (p, q) { return G.v(q[1]) - G.v(p[1]); });
