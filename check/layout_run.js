@@ -12,7 +12,7 @@ async function scanOne(browser, url, local) {
   for (const w of L.WIDTHS.slice()) await one(w);
   return L.summarize(byW);
   async function one(w) {
-    const p = await browser.newPage({viewport: {width: w, height: L.HEIGHT}});
+    const p = await browser.newPage({viewport: {width: w, height: L.hOf(w)}});
     try {
       if (local) await p.route(/^https?:/, r => (process.env.LAYOUT_NET && /fonts|jsdelivr|cdnjs|unpkg/.test(r.request().url())) ? r.continue() : r.abort());   // 로컬 파일: 바깥 요청 차단(LAYOUT_NET=1이면 글꼴은 받아 실제 글꼴로 점검)
       await p.goto(url, {waitUntil: local ? 'domcontentloaded' : 'load', timeout: 60000});

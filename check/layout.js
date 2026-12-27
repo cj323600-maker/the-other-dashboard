@@ -23,6 +23,8 @@
     ["check", "보고서 점검 프로그램", "the-other-dashboard/check/"],
     ["access", "접속 기록", "the-other-dashboard/access/"]];
   var WIDTHS = [320, 390, 768, 1280, 1526, 1920], HEIGHT = 900;   // 2026-12-05: 노트북 폭 1,280 · 1,526 추가(1,500 대체)
+  // 2026-12-27: 노트북 두 폭은 실제 창 높이(1,280 × 620 · 1,526 × 678)로 봄. 낮은 화면에서만 켜지는 배치의 넘침을 900px 높이로는 못 잡던 것
+  function hOf(w) { return w === 1280 ? 620 : w === 1526 ? 678 : HEIGHT; }
   var KIND = {hov: "쪽 가로 넘침", out: "화면 밖 요소", cell: "표 칸 밖 글자", clip: "잘린 글자", side: "칸 안에서 옆으로 밀리는 표", word: "쓰지 않기로 한 표현", brk: "낱말 중간 줄바꿈", esc: "카드 밖으로 나간 글자"};
   var BANNED = /우리 (경매|회원|시세|회사|데이터)|묵은 차|· 이 화면|지금 보는 화면|FC\(시너지\)|산식 v\d/g;   // 2026-12-05: 사용자 지시로 금지한 표현(규칙이 늘면 여기에 추가)
 
@@ -162,7 +164,7 @@
     });
     return {bad: bad, items: items};
   }
-  var api = {prep: prep, H: H, PAGES: PAGES, WIDTHS: WIDTHS, HEIGHT: HEIGHT, KIND: KIND, measure: measure, scanWindow: scanWindow, summarize: summarize};
+  var api = {prep: prep, H: H, PAGES: PAGES, WIDTHS: WIDTHS, HEIGHT: HEIGHT, hOf: hOf, KIND: KIND, measure: measure, scanWindow: scanWindow, summarize: summarize};
 
   // ① 브라우저(점검 화면): 숨긴 창(iframe)에 게시본을 폭별로 띄워 검사. 같은 주소(github.io)라 안쪽을 읽을 수 있음.
   api.browserScan = function (page, onStep) {
@@ -172,7 +174,7 @@
         return new Promise(function (res) {
           var f = document.createElement("iframe");
           f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
-          f.style.cssText = "position:fixed;left:-30000px;top:0;width:" + wd + "px;height:" + HEIGHT + "px;border:0;opacity:0;pointer-events:none";
+          f.style.cssText = "position:fixed;left:-30000px;top:0;width:" + wd + "px;height:" + hOf(wd) + "px;border:0;opacity:0;pointer-events:none";
           var done = false, fin = function (r) { if (done) return; done = true; try { f.remove(); } catch (e) {} acc.push(r); if (onStep) onStep(page, wd); res(acc); };
           var to = setTimeout(function () { fin({w: wd, err: "시간 초과"}); }, 40000);
           f.onload = function () {
