@@ -30,7 +30,7 @@ async function scanOne(browser, url, local) {
 
 (async () => {
   const args = process.argv.slice(2);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(args[0] === '--files' ? {args: ['--font-render-hinting=full']} : {});   // 2026-12-27: 배포 전 로컬 점검의 글자 폭을 GitHub 점검에 가깝게 맞춤(KAI · 포털 홈의 1,280px 넘침은 이 인자로 로컬에서도 나옴. 12/27 아침 주보 공매 표 2px 건은 이 인자로도 나오지 않아 게시 뒤 GitHub 점검을 꼭 확인)
   if (args[0] === '--files') {
     let bad = 0;
     for (const a of args.slice(1)) {
