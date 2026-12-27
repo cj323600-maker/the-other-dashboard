@@ -8,6 +8,16 @@ const SRC = fs.readFileSync(path.join(__dirname, 'layout.js'), 'utf8');
 let chromium;
 try { ({chromium} = require('playwright')); } catch (e) { console.error('playwright 없음: npm i playwright && npx playwright install chromium'); process.exit(2); }
 
+// 2026-12-28 01:39: 글꼴 배포 서버(jsdelivr)가 점검 컴퓨터를 막아 11개 화면을 재지 못함 → 화면이 부르는 Pretendard 1.3.9를 저장소에 둔 같은 판(check/font, npm 배포본)으로 내어 줌. 다른 판 · 다른 주소의 글꼴은 그대로 밖에서 받음
+const FD = path.join(__dirname, 'font');
+async function fontLocal(p) {
+  await p.route(/\/pretendard@v?1\.3\.9\//, r => {
+    const n = path.basename(new URL(r.request().url()).pathname), css = /dynamic-subset(\.min)?\.css$/.test(n), f = path.join(FD, css ? 'pretendardvariable-dynamic-subset.css' : n);
+    if ((css && !/^pretendardvariable-/.test(n)) || !fs.existsSync(f)) return r.fallback();
+    return r.fulfill({path: f, contentType: css ? 'text/css' : 'font/woff2', headers: {'access-control-allow-origin': '*'}});
+  });
+}
+
 async function scanOne(browser, url, local) {
   const byW = [], again = new Set(), ft = {};
   for (const w of L.WIDTHS.slice()) await one(w);
@@ -16,6 +26,7 @@ async function scanOne(browser, url, local) {
     const p = await browser.newPage({viewport: {width: w, height: L.hOf(w)}});
     try {
       if (local) await p.route(/^https?:/, r => (process.env.LAYOUT_NET && /fonts|jsdelivr|cdnjs|unpkg/.test(r.request().url())) ? r.continue() : r.abort());   // 로컬 파일: 바깥 요청 차단(LAYOUT_NET=1이면 글꼴은 받아 실제 글꼴로 점검)
+      await fontLocal(p);
       await p.goto(url, {waitUntil: local ? 'domcontentloaded' : 'load', timeout: 60000});
       await p.waitForTimeout(3500);
       await p.addScriptTag({content: SRC});
