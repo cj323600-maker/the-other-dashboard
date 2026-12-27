@@ -1,8 +1,9 @@
 // 규격 점검 자동 실행(node + playwright). 엔진은 check/layout.js(점검 화면과 같은 파일).
 // 게시본: node check/layout_run.js <계기: push|schedule|workflow_dispatch|local>   → check/layout.json 에 기록
+// 배포 전 느려짐 점검만: node check/speed.js                                  → 이 컴퓨터의 파일로 봄, 이상이 있으면 종료 코드 1
 // 로컬 파일: node check/layout_run.js --files 이름=경로.html …                     → 화면에 결과만 출력(기록 안 함), 이상이 있으면 종료 코드 1
 const fs = require('fs'), path = require('path');
-const L = require('./layout.js');
+const L = require('./layout.js'), SP = require('./speed.js');
 const SRC = fs.readFileSync(path.join(__dirname, 'layout.js'), 'utf8');
 let chromium;
 try { ({chromium} = require('playwright')); } catch (e) { console.error('playwright 없음: npm i playwright && npx playwright install chromium'); process.exit(2); }
@@ -51,6 +52,8 @@ async function scanOne(browser, url, local) {
   const worker = async () => { while (q.length) { const pg = q.shift(); const s = await scanOne(browser, L.H + pg[2] + (pg[2].includes('?') ? '&' : '?') + 'lc=1&t=' + Date.now(), false); pages.push({k: pg[0], name: pg[1], bad: s.bad, items: s.items.slice(0, 20)}); } };
   await Promise.all([worker(), worker(), worker()]);
   pages.sort((a, b) => L.PAGES.findIndex(x => x[0] === a.k) - L.PAGES.findIndex(x => x[0] === b.k));
+  // 2026-12-27: 화면은 그대로인데 뒤에서 일을 많이 하는 문제(지구본 · 되풀이 받기 · 카봇 AI)도 같은 계기로 봄(check/speed.js). 점검 자체가 실패하면 건너뜀
+  try { const sp = await SP.speed(browser); for (const k of Object.keys(sp)) { const p = pages.find(x => x.k === k); if (p) { p.bad += sp[k].length; p.items = sp[k].concat(p.items).slice(0, 20); } } } catch (e) { console.log('느려짐 점검 건너뜀', String(e.message || e).slice(0, 120)); }
   await browser.close();
   const c = {pages: pages.length, ok: pages.filter(p => !p.bad).length, bad: pages.filter(p => p.bad).length};
   const rec = {at: new Date().toISOString(), trigger: trig, widths: L.WIDTHS, c, pages};

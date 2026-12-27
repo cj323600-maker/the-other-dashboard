@@ -24,7 +24,7 @@ index.html의 MODS 목록과 같은 순서 · 이름이다. 메뉴를 바꾸면 
 | 관리 | 일간보고 예측통계 정기점검 | `predcheck/index.html` | 일보/tools/pred_page.py | - |
 
 - 카봇(KAA BOT)은 `bot/`(홈 카드와 일간 · 주간 · 월간보고의 단추). `matching/`은 옛 주소로 들어온 사람을 Matching-dashboard로 보내는 이동용 파일과 지난 보고서 1건만 있다.
-- 자동 점검: `.github/workflows/check.yml`(10분마다 · 파일이 올라올 때)과 이 주기를 지키는 `keeper.yml`. 게시본 8개의 갱신 · 숫자 대조(`check/engine.js`)와 화면 규격(`check/layout.js`), 접속 기록 점검(`check/track_health.js`)을 함께 돌려 `check/latest.json` · `check/layout.json` · `track/health.json`에 남긴다.
+- 자동 점검: `.github/workflows/check.yml`(10분마다 · 파일이 올라올 때)과 이 주기를 지키는 `keeper.yml`. 게시본 8개의 갱신 · 숫자 대조(`check/engine.js`)와 화면 규격(`check/layout.js`), 느려짐 점검(`check/speed.js`), 접속 기록 점검(`check/track_health.js`)을 함께 돌려 `check/latest.json` · `check/layout.json` · `track/health.json`에 남긴다.
 - 해가 바뀔 때 · 공휴일 · 경매일 예외: 공휴일 목록(HOL)과 수요일이 아닌 회차 목록(AX, 2027년 4/1 · 5/6 · 7/1 목요일, 9/15 없음)은 `check/engine.js`와 `index.html` 두 곳에 같은 값으로 있다. 화면의 월/일에 연도가 없으면 오늘보다 뒤인 날짜를 전년으로 읽는다.
 
 - 화면 구성(2026-11-11 포털형): 왼쪽 고정 메뉴(보고·분석·시장·관리), 상단 바(날짜·다음 경매), 보고서는 ERP 안에서 보기(최신본·지난 보고서 탭, 새 창 열기), 폰은 ☰ 메뉴
@@ -53,6 +53,8 @@ index.html의 MODS 목록과 같은 순서 · 이름이다. 메뉴를 바꾸면 
 ## 보고서 점검 프로그램 강화 · 2026-11-14
 - 이름 "보고서 점검 프로그램". 점검 규칙은 check/engine.js 하나(브라우저 · node 공용).
 - 실시간: ERP 포털이 열려 있으면 열 때와 10분마다 백그라운드 점검, 왼쪽 메뉴에 깜빡이는 점(초록 = 이상 없음, 빨강 + 숫자 = 불일치 · 갱신 필요 건수, 회색 = 점검 중). 점검 화면을 열어 두면 1분마다 게시본 8개의 Last-Modified를 보고 바뀌면 바로 다시 점검.
+- 2026-12-27: 되풀이 점검은 게시 시각(Last-Modified)만 먼저 묻고 바뀐 보고서만 다시 받음(engine.js keep). 포털은 열 때 받은 글을 점검에 함께 쓰고, 보이지 않는 탭은 쉬었다가 돌아올 때 10분이 지났으면 바로 점검. 보고서를 못 받으면(회선 끊김) 앞 결과를 두고 20초 뒤 다시 보고, 두 번 이어질 때만 경고. node 자동 점검(run.js)은 전처럼 매번 통째로 받음.
+- 2026-12-27: 느려짐 점검(check/speed.js) = 카봇 지구본 그리기 횟수 · 포털의 되풀이 받기 · 회선이 잠깐 끊긴 때의 거짓 경고 · 카봇 AI가 별도 작업에서 한 벌만 켜지는지. 배포 전 `NODE_PATH=<playwright가 있는 node_modules> node check/speed.js`.
 - 자동 점검: .github/workflows/check.yml이 이 저장소에 파일이 올라올 때(보고서 · 보관본 배포, 게시 반영 150초 대기)와 10분마다 node check/run.js를 실행해 check/history.json(최근 300회) · latest.json에 기록. 정시 점검은 결과가 직전과 같고 6시간이 안 지났으면 기록 생략. 점검 화면 아래 "자동 점검 기록"에 최근 30회 표시.
 - 배포 후 직접 점검: cd the-other-dashboard && NODE_USE_ENV_PROXY=1 node check/run.js local
 

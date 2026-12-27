@@ -1914,13 +1914,14 @@
     llmLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'llm.js?v=1227e'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     llmLoad.p.then(function () { if (go && window.__kaaLLM) window.__kaaLLM.start(); });
   }
-  function aiLoad(go) {
-    llmLoad(go);
+  function aiLoad(go) { llmLoad(go); aiOnly(go); }
+  function aiOnly(go) {   // 뜻 맞추기 AI(ai.js)만. 포털 안에서 열린 보고서도 바깥 창의 이것을 불러 함께 씀(2026-12-27)
     if (window.__kaaAI) { if (go) window.__kaaAI.start(); return; }
     if (aiLoad.p) { if (go) aiLoad.p.then(function () { window.__kaaAI && window.__kaaAI.start(); }); return; }
-    aiLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'ai.js?v=1213g'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    aiLoad.p = new Promise(function (ok) { var sc = document.createElement('script'); sc.src = BASE + 'ai.js?v=1227a'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
     aiLoad.p.then(function () { if (go && window.__kaaAI) window.__kaaAI.start(); });
   }
+  window.__kaaAiLoad = aiOnly;
   function aiPill() {
     var A = window.__kaaLLM, st = A ? A.state : 'off', S = 'align-self:center;margin-right:8px;padding:3px 10px;border-radius:999px;font-style:normal;font-weight:700;font-size:12.5px;line-height:1.3;white-space:nowrap;';
     if (st === 'ready') return '';
@@ -5563,19 +5564,31 @@
     document.querySelectorAll('section.chb').forEach(function (s) { render(s); if (focus) { var i = s.querySelector('.cbf input'); if (i && matchMedia('(hover:hover)').matches) i.focus(); } });
   }
 
-  /* 점 지구 */
+  /* 점 지구. 2026-12-27: 화면이 바뀔 때마다(초당 60번) 그리던 것을 초당 20번으로 줄이고, 닫힌 대화 창 · 화면 밖 · 가려진 지구는 보일 때까지 멈춤(가만히 둔 화면이 쉬지 않고 CPU를 쓰던 것).
+     도는 각도는 흐른 시간으로 정해(초당 0.36) 빠르기는 그대로이고 여러 지구가 같은 모양으로 돎 */
   function globe(c) {
     if (c.__on) return; c.__on = 1;
-    var x = c.getContext('2d'), W = c.width, R = W * (+c.getAttribute('data-r') || 0.36), KZ = +c.getAttribute('data-k') || 1, P = [], t = (window.__kaaGlobeT || 0), red = matchMedia('(prefers-reduced-motion: reduce)').matches, N = W > 200 ? 2200 : 700;
+    var x = c.getContext('2d'), W = c.width, R = W * (+c.getAttribute('data-r') || 0.36), KZ = +c.getAttribute('data-k') || 1, P = [], red = matchMedia('(prefers-reduced-motion: reduce)').matches, N = W > 200 ? 2200 : 700;
     for (var i = 0; i < N; i++) { var y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996, lat = Math.asin(y), lon = a % (Math.PI * 2); P.push([Math.cos(a) * r, y, Math.sin(a) * r, (Math.sin(lon * 2.3 + .4) * Math.cos(lat * 2.6) + .45 * Math.sin(lon * 5 + lat * 3)) > .35]); }
-    (function draw() {
-      if (!document.body.contains(c)) return;
-      x.clearRect(0, 0, W, W);
-      var g = x.createRadialGradient(W / 2, W / 2, R * .2, W / 2, W / 2, R * 1.4); g.addColorStop(0, 'rgba(78,161,255,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, W);
-      var s = Math.sin(t), k = Math.cos(t), f = W / 440;
-      for (var i = 0; i < P.length; i++) { var p = P[i], X = p[0] * k - p[2] * s, Z = p[0] * s + p[2] * k; if (Z < -.15) continue; var d = (Z + 1) / 2; x.fillStyle = p[3] ? 'rgba(150,205,255,' + (.45 + .55 * d) + ')' : 'rgba(90,150,230,' + (.1 + .22 * d) + ')'; var sz = (p[3] ? 3.2 : 1.8) * (.55 + .7 * d) * Math.max(f, .55) * KZ; x.fillRect(W / 2 + X * R - sz / 2, W / 2 - p[1] * R - sz / 2, sz, sz); }
-      if (!red) { t += .006; window.__kaaGlobeT = t; requestAnimationFrame(draw); }
-    })();
+    var C1 = [], C0 = []; for (i = 0; i < 256; i++) { C1.push('rgba(150,205,255,' + (.45 + .55 * i / 255) + ')'); C0.push('rgba(90,150,230,' + (.1 + .22 * i / 255) + ')'); }
+    var g = x.createRadialGradient(W / 2, W / 2, R * .2, W / 2, W / 2, R * 1.4); g.addColorStop(0, 'rgba(78,161,255,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    function draw() {
+      var now = performance.now(), t = red ? 0 : (now - (window.__kaaGlobe0 || (window.__kaaGlobe0 = now))) * .00036;
+      x.clearRect(0, 0, W, W); x.fillStyle = g; x.fillRect(0, 0, W, W);
+      var s = Math.sin(t), k = Math.cos(t), f = Math.max(W / 440, .55);
+      for (var i = 0; i < N; i++) { var p = P[i], Z = p[0] * s + p[2] * k; if (Z < -.15) continue; var X = p[0] * k - p[2] * s, d = (Z + 1) / 2; x.fillStyle = (p[3] ? C1 : C0)[Math.round(d * 255)]; var sz = (p[3] ? 3.2 : 1.8) * (.55 + .7 * d) * f * KZ; x.fillRect(W / 2 + X * R - sz / 2, W / 2 - p[1] * R - sz / 2, sz, sz); }
+    }
+    draw(); if (red) return;
+    var on = true, wait = 0, io = window.IntersectionObserver ? new IntersectionObserver(function (es) { on = es[es.length - 1].isIntersecting; if (!document.body.contains(c)) io.disconnect(); else if (on) next(0); }) : null;
+    function next(ms) { if (!wait) wait = setTimeout(function () { requestAnimationFrame(step); }, ms); }
+    function step() {
+      wait = 0;
+      if (!document.body.contains(c)) { if (io) io.disconnect(); return; }
+      if (io ? !on : !c.getClientRects().length) { if (!io) next(500); return; }   // 다시 보이면 io가 깨움
+      if (getComputedStyle(c).visibility === 'hidden') { next(100); return; }   // 대화 창이 열려 단추가 숨은 동안(닫으면 바로 이어 돌게 0.1초마다 봄)
+      draw(); next(34);
+    }
+    if (io) io.observe(c); next(34);
   }
 
   window.__kaaGlobe = globe;   // 떠 있는 창(float.js) 단추 구가 같은 그림을 씀
