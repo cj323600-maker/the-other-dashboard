@@ -1249,7 +1249,7 @@
     if (rr && rr[0] === LR[0]) o.latest = 1;
     if (notLatest && (hits.length || regs.length || ex)) perNote = '<p class="cbm">국가별 값은 ' + cumT() + ' · 직전 달과 이번 달 회차당 평균 · 최근 회차(' + md(LR[0]) + ')만 게시돼 있어 ' + cumT() + '으로 답합니다.</p>';
     var m = q.match(/(?:탑|top|상위)\s*(\d{1,2})|(\d{1,2})\s*(?:위까지|등까지|개만|개국|개 나라|나라)/i); if (m) o.topN = Math.min(+(m[1] || m[2]), 30);
-    if (!hits.length && ex && WORLD.test(q)) { var wn = q.match(WORLD)[0]; return '<p><b>' + esc(wn) + '은(는) 수출 회원사 국가 목록에 없습니다.</b></p><p>회원사 분석의 수출 회원사 국가는 ' + ctable().rows.filter(function (r) { return !/미확정|^기타$/.test(r[0]); }).length + '개국입니다. 상위 국가는 "수출 국가 순위"로 볼 수 있습니다.</p>'; }
+    if (!hits.length && ex && WORLD.test(q)) { var wn = q.match(WORLD)[0]; return '<p><b>' + esc(wn) + eun28(wn) + ' 수출 회원사 국가 목록에 없습니다.</b></p><p>회원사 분석의 수출 회원사 국가는 ' + ctable().rows.filter(function (r) { return !/미확정|^기타$/.test(r[0]); }).length + '개국입니다. 상위 국가는 "수출 국가 순위"로 볼 수 있습니다.</p>'; }
     var whatCar = /무슨\s*차|어떤\s*차|뭐\s*(를)?\s*(사|가져|많이)|차종|인기\s*(차|모델)|많이\s*(사는|사가는|팔리는|나가는)\s*차|모델/.test(q);
     if (hits.length && cars) return perNote + ansCarCell(cars, hits);
     if (hits.length && whatCar) return perNote + (ansCountryCars(hits, q) || '');
@@ -1314,7 +1314,7 @@
     }
     var conds = [], rows = V.rows.slice(), m;
     if ((m = q.match(/출품\s*번호\s*(\d{3,4})|(\d{3,4})\s*번(?:\s*차)?/))) { var no = m[1] || m[2], one = rows.filter(function (r) { return String(r[0]) === no; })[0];
-      if (!one) return '<p><b>출품번호 ' + no + '은(는) ' + stkBase() + ' 목록에 없습니다(' + esc(J.last) + ' 경매 기준).</b></p><p>' + (stkMiss() || '낙찰됐거나 다음 경매에 새로 출품된 차일 수 있습니다. 출품번호는 경매 회차마다 새로 붙습니다.') + '</p>';
+      if (!one) return '<p><b>출품번호 ' + no + eun28(no) + ' ' + stkBase() + ' 목록에 없습니다(' + esc(J.last) + ' 경매 기준).</b></p><p>' + (stkMiss() || '낙찰됐거나 다음 경매에 새로 출품된 차일 수 있습니다. 출품번호는 경매 회차마다 새로 붙습니다.') + '</p>';
       return kp('출품번호 ' + no + ' · ' + one[1], [one[7] ? ['희망가', n0(one[6]) + '만원', (one[8] >= 0 ? '+' : '▼') + Math.abs(one[8]) + '%', '낙찰가 중앙값 ' + n0(one[7]) + '만원 대비', one[8] > 0 ? 'dn' : 'up'] : ['희망가', n0(one[6]) + '만원', '', '기준 낙찰가 없음 · 비교할 낙찰 차량 없음', 'nt'], ['최근 기간 유찰', one[5] + '회'], ['판정', one[13], '', one[13] === SVD[2] ? '최근 8개 회차 낙찰보다 15% 넘게 낮아 상태를 먼저 확인할 차' : one[13] === SVD[3] ? (one[7] ? '기준 낙찰가보다 15% 넘게 높은 차' : '비교할 낙찰 차가 없는 차') : '', 'nt'], ['출품 팀', one[10], '', one[9], 'nt']], one[2] + ' · ' + one[3] + ' · 주행 ' + one[4] + '만 km · ' + one[11] + ' · 평가 ' + one[12] + (qx_matchup_gz(one[0]) ? ' · 경매 고지 ' + qx_matchup_gz(one[0]) : '')) + src(V.desc); }
     var jd = /가격\s*조정/.test(q) ? '가격 조정' : /회원\s*부족/.test(q) ? '회원 부족' : /차량\s*상태\s*확인|상태\s*확인/.test(q) ? '차량 상태 확인' : /가격\s*가이드\s*(?:없|어려)/.test(q) ? '가격 가이드 어려움' : /판단\s*불가/.test(q) ? '가격 가이드 어려움' : /표본\s*부족/.test(q) ? '표본 부족' : /관찰/.test(q) ? '관찰' : '';
     var Ts = teamsHit(q).filter(function (t) { return !/제휴/.test(t[0]); }), fu = FUEL.filter(function (f) { return f[0].test(q); })[0], cars = carsHit(q.replace(/가격\s*가이드\s*(?:없음|어려움)|가격\s*조정|회원\s*부족|차량\s*상태\s*확인|판단\s*불가|표본\s*부족|관찰|평가\s*등급\s*[a-f]{1,2}(?![a-z])|(?:^|[^a-z])[a-f]{1,2}\s*등급/gi, ' '));
@@ -1771,7 +1771,7 @@
     var ex0 = exportIntent(q, o); if (ex0) return ex0;
     if (!docish) for (i = 0; i < NOORG.length; i++) if (NOORG[i][0].test(q) && !T && /실적|출품|낙찰|목표|달성|성적|어때/.test(q)) {
       var da = docAnswer(q, o);
-      return '<p><b>' + NOORG[i][1] + '은(는) 출품 실적을 집계하는 단위가 아닙니다.</b> 출품 · 낙찰 실적은 출품영업 · FC · 법인영업 · 플랫폼매입 · 코오롱인증중고차(시너지) 5개 팀 기준입니다.</p>' + (typeof da === 'string' && da ? '<p class="cbm">게시 화면에서 ' + NOORG[i][1].replace(/팀$/, '') + ' 글자가 든 줄은 아래와 같습니다.</p>' + da : '');
+      return '<p><b>' + NOORG[i][1] + eun28(NOORG[i][1]) + ' 출품 실적을 집계하는 단위가 아닙니다.</b> 출품 · 낙찰 실적은 출품영업 · FC · 법인영업 · 플랫폼매입 · 코오롱인증중고차(시너지) 5개 팀 기준입니다.</p>' + (typeof da === 'string' && da ? '<p class="cbm">게시 화면에서 ' + NOORG[i][1].replace(/팀$/, '') + ' 글자가 든 줄은 아래와 같습니다.</p>' + da : '');
     }
     if (!Ts.length && FINW.test(q) && !/지난|보관|\d\s*주차|저번|전주|원인|왜|총평|결론|시사점|팀/.test(q)) {
       if (/주보|주간\s*보고/.test(q)) { var wb = blockDoc('주간보고', /^\d+월 \d주차 · 경매 \d/, 8, (linesOf('주간보고')[3] || '').replace(/\s*\(.*$/, '') + ' · 실적 / 주 목표'); if (wb) return wb + (blockDoc('주간보고', /^\d+월 누적\s*\(/, 8, '월 누적 · 실적 / 월 목표') || ''); }
@@ -2584,7 +2584,7 @@
     if ((/연속\s*(?:으로\s*)?낙찰|낙찰\s*연속|몇\s*(?:주|회차|회)\s*(?:째\s*)?연속|연속\s*몇\s*(?:주|회)/.test(x) || (/초회|처음/.test(x) && /낙찰률/.test(x) && /년\s*식/.test(x))) && !/유찰|재고|희망가|팀/.test(x) && (car = qx_matchup_car(x))) {
       var qn = x.replace(/\s+/g, ''); if (T.rows.some(function (r) { return qn.indexOf(String(r[1]).replace(/\s+/g, '')) >= 0; })) return null;   // 이름을 다 쓴 질문은 원래 답이 맞음
       var H = T.rows.filter(function (r) { return qx_matchup_is(r[1], car); }).sort(function (a, b) { return b[5] - a[5] || b[2] - a[2]; }), lb = qx_matchup_lab(car, x);
-      if (!H.length) return '<p><b>' + esc(lb) + '은(는) 공급 부족 차량 리스트 ' + n0(T.rows.length) + '종에 없습니다.</b> 연속 낙찰 회차 수는 이 리스트에 오른 차종만 게시됩니다.</p>' + S0;
+      if (!H.length) return '<p><b>' + esc(lb) + eun28(lb) + ' 공급 부족 차량 리스트 ' + n0(T.rows.length) + '종에 없습니다.</b> 연속 낙찰 회차 수는 이 리스트에 오른 차종만 게시됩니다.</p>' + S0;
       if (H.length === 1) { var h = H[0]; return kp(h[1] + ' · ' + (/낙찰률/.test(x) && !/연속/.test(x) ? '초회 낙찰률 ' + p1(h[4]) : '연속 낙찰 ' + h[5] + '회차'), [['연속 낙찰', h[5] + '회차', '', h[0], 'nt'], ['초회 차량 낙찰률', p1(h[4]), '', n0(h[3]) + '대 중 ' + n0(h[2]) + '대 낙찰', 'nt'], ['낙찰 많은 쪽', h[6]]]) + S0; }
       return '<p><b>' + esc(lb) + ' · 공급 부족 리스트 ' + n0(H.length) + '종, 연속 낙찰 최대 ' + H[0][5] + '회차(' + esc(H[0][1]) + ')</b></p>' + table(['차종 · 연식', '연속 낙찰', '초회 낙찰률(%)', '초회 낙찰(대)', '초회 차량(대)'], H.slice(0, 8).map(function (r) { return [r[1], r[5] + '회차', p1(r[4]), r[2], r[3]]; })) + S0;
     }
@@ -4952,6 +4952,7 @@
   function pre28(q) {
     var x = String(q || '').replace(/\s+/g, ' ').trim(), mu = /매치\s*업|매칭|match|오더|요청/i.test(x), S1 = src('MATCH-UP 프로젝트 요청 리스트 · 사용 안내'), P = function (b, s) { ST.ctx = { q: String(q) }; return { h: '<p><b>' + b + '</b></p>' + (s ? '<p>' + s + '</p>' : '') + S1 }; };
     if (/kai|카이(?!엔)|라이브|낙찰\s*취소|출품\s*취소/i.test(x)) return null;
+    if (/요청/.test(x) && /절차|순서|단계|흐름/.test(x) && !/전화|연락|희망가|공매|건수|몇/.test(x)) x += ' 어떻게 처리해';
     if (/요청/.test(x) && !/요청\s*(?:희망가|대상|기한|차량|제외)|희망가|몇\s*대|공매|메일|문자/.test(x)) {
       if (/몇\s*건|건수|대기|밀린|쌓인|남은\s*요청/.test(x)) return P('요청 건수는 요청 리스트에서 바로 확인됩니다.', '왼쪽 메뉴 요청 리스트에서 내 팀을 고르면 수락 대기 · 진행 · 완료 건수가 나옵니다. 카봇은 실시간 요청 기록을 읽지 않아 건수를 답하지 않습니다.');
       if (/엑셀|내려\s*받|다운/.test(x)) return P('요청 리스트에서 요청을 열고 엑셀로 내려받기를 누르면 그 요청의 차량 목록이 저장됩니다.', '팀 전체 목록은 가격 조정 필요 재고 같은 각 목록 화면의 엑셀로 내려받기를 씁니다.');
@@ -4962,7 +4963,8 @@
       if (/누가|어떻게|방법|어디서|어디에|하는\s*법|받으면|왔는데|왔어/.test(x) && /보내|올리|받|처리|쓰|왔|하|확인|보|봐/.test(x)) return P('요청은 목록의 요청 단추로 보내고, 받은 팀이 요청 리스트에서 처리합니다.', '수락 대기에서 수락이나 거절을 누르고, 진행하면서 통화 결과를 적고, 끝나면 완료를 누릅니다. 이번 오더의 회신 기한은 ' + dueT() + '입니다.');
     }
     if (mu && /사용\s*법|사용\s*방법|쓰는\s*법|어떻게\s*(?:써|쓰|사용)|어디서\s*(?:봐|보)|화면\s*어디/.test(x)) return P('포털 왼쪽 메뉴의 MATCH-UP 프로젝트에서 내 팀을 고르면 그 팀 할 일이 나옵니다.', '영업팀은 가격 조정 필요 재고, 회원운영팀은 기존 회원 활성화 · 신규 회원 모집, 경매운영팀은 차량 상태 확인을 봅니다. 요청은 요청 리스트에서 수락 · 진행 · 완료 순서로 적습니다. 자세한 내용은 사용 안내에 있습니다.');
-    if (mu && /판정\s*기준|나누는\s*기준|구분\s*기준/.test(x) && !/언제|바뀐|변경|몇\s*대/.test(x)) { var g = docOf('매칭테이블 사용 안내'), gt = g ? g.text : '', gn = function (k) { var m = gt.match(new RegExp('\\n' + k + '\\n([\\d,]+)대')); return m ? m[1] + '대' : '-'; }; if (/기준 낙찰가/.test(gt)) { ST.ctx = { q: String(q) }; return { h: '<p><b>희망가를 기준 낙찰가(가장 비슷한 낙찰 차)와 비교해 네 가지로 나눕니다.</b></p>' + table(['판정', '기준', '대수'], [['가격 조정', '기준 낙찰가보다 0~15% 높음', gn('가격 조정')], ['회원 부족', '대부분 기준 낙찰가와 같거나 낮음', gn('회원 부족')], ['차량 상태 확인', '최근 8개 회차 낙찰보다 15% 넘게 낮음', gn('차량 상태 확인')], ['가격 가이드 어려움', '15% 넘게 높거나 비교할 낙찰 차 없음', gn('가격 가이드 어려움')]]) + src('MATCH-UP 프로젝트 사용 안내') }; } }
+    if (/판정/.test(x) && /기준/.test(x) && /언제|바뀌|바뀐|변경/.test(x) && !/몇\s*대/.test(x)) return P('판정 기준은 12/23 오더부터 바뀌었습니다.', '가장 비슷한 낙찰 차 한 대의 낙찰가에 조건 차이를 반영한 값을 기준 낙찰가로 쓰고, 위아래 15%로 나눕니다. 12/16 오더까지는 이전 기준입니다.');
+    if ((mu || /판정/.test(x)) && /판정\s*(?:하는\s*)?기준|나누는\s*기준|구분\s*기준/.test(x) && !/언제|바뀐|변경|몇\s*대|낙찰률|일보|달성/.test(x)) { var g = docOf('매칭테이블 사용 안내'), gt = g ? g.text : '', gn = function (k) { var m = gt.match(new RegExp('\\n' + k + '\\n([\\d,]+)대')); return m ? m[1] + '대' : '-'; }; if (/기준 낙찰가/.test(gt)) { ST.ctx = { q: String(q) }; return { h: '<p><b>희망가를 기준 낙찰가(가장 비슷한 낙찰 차)와 비교해 네 가지로 나눕니다.</b></p>' + table(['판정', '기준', '대수'], [['가격 조정', '기준 낙찰가보다 0~15% 높음', gn('가격 조정')], ['회원 부족', '대부분 기준 낙찰가와 같거나 낮음', gn('회원 부족')], ['차량 상태 확인', '최근 8개 회차 낙찰보다 15% 넘게 낮음', gn('차량 상태 확인')], ['가격 가이드 어려움', '15% 넘게 높거나 비교할 낙찰 차 없음', gn('가격 가이드 어려움')]]) + src('MATCH-UP 프로젝트 사용 안내') }; } }
     if (mu && /부족한\s*차|모자란\s*차|부족\s*차종/.test(x) && !/회원\s*부족|몇\s*개소/.test(x)) return { q: '공급 부족 차량 알려줘' };
     if (/오더|요청\s*대상/.test(x) && /이번|금주|이번\s*주|현재|지금|12\s*\/\s*23/.test(x) && /몇\s*대/.test(x) && !/내린|내려|이행|효과|확보|공급|부족|들어|낙찰|지난|남은|팀|FC|영업|매입|시너지|비활성|신규|공매|부재자|상태/i.test(x)) return { q: '이번 오더 요청 대상 몇 대야' };
     if (/오더/.test(x) && /확보/.test(x) && !/지난|12\s*\/\s*16/.test(x)) return P('이번 오더의 공급 부족 차량 확보 결과는 ' + mdY(nextAuc()) + ' 경매 뒤 집계됩니다.', '대상 차종은 "공급 부족 차량 알려줘"로 볼 수 있습니다.');
@@ -4970,17 +4972,20 @@
     if (/공매/.test(x) && /법인\s*영업/.test(x) && !/매출|이익|후상담|팀별|비교|대비|비중|비율|경매운영|회원/.test(x)) return { q: x.replace(/법인\s*영업\s*(?:팀|부)?\s*(?:의|에서|은|는|이|가)?\s*/g, '').replace(/^공매\s*(?:몇\s*대야?|현황|상황)\S*$/, '공매 진행 중인 차 몇 대야').replace(/진행\s*상황/, '진행 중인 차 몇 대') };
     if (/(?:낙찰|구매|거래)\s*(?:이|가|한|을)?\s*(?:없는|없던|안\s*한)|안\s*산|끊긴|이탈/.test(x) && /회원/.test(x) && !/비활성|활성|국가|나라|팀|\d+\s*\/\s*\d+|번호|목록\s*엑셀/.test(x)) {
       if (/수출/.test(x) && !/내수/.test(x)) return { q: '끊긴 수출 회원사 몇 개소야' };
-      if (!/수출|내수/.test(x) && /끊긴|이탈/.test(x)) { var ha = answer('끊긴 수출 회원사 몇 개소야'), hb = answer('끊긴 내수 회원사 몇 개소야'); ST.ctx = { q: String(q) }; if (typeof ha === 'string' && typeof hb === 'string') return { h: ha + hb }; }
+      if (!/수출|내수/.test(x) && (/끊긴|이탈/.test(x) || /3\s*개월/.test(x) && /낙찰/.test(x))) { var ha = answer('끊긴 수출 회원사 몇 개소야'), hb = answer('끊긴 내수 회원사 몇 개소야'); ST.ctx = { q: String(q) }; if (typeof ha === 'string' && typeof hb === 'string') return { h: ha + hb }; }
     }
     if (/(신규\s*회원|모집|후보\s*상사)/.test(x) && /전화|연락|통화/.test(x) && /어디|누구|먼저|부터|몇|순서/.test(x)) { var hn = answerB('신규 회원 모집 후보 몇 개소야'); ST.ctx = { q: String(q) }; if (typeof hn === 'string') return { h: hn + '<p>연락 순서는 신규 회원 모집 화면의 같은 재고 많은 순을 따르면 됩니다. 전화번호는 카봇이 다루지 않습니다.</p>' }; }
     if (/비활성/.test(x) && /전화/.test(x) && /어디|누구|먼저|부터|순서/.test(x)) return { q: '비활성 회원사 어디부터 연락해' };
     if (/남은|남았/.test(x) && /유찰\s*(?:재고|차)/.test(x) && /몇\s*대|대수|얼마/.test(x) && !teamsHit(x).length && !/공매|판정|가격|희망가|회원|상태|월|다음|수요일|자사|매입|장기|회\s*이상|수입|국산|출품처|업체|차종|kai|일반|12\s*\/\s*30|예상|예측/.test(x)) return { q: '유찰 재고 중 반출된 차 몇 대야' };
     if (/반출/.test(x) && mu && /몇\s*대|대수/.test(x) && !/공매|가격\s*조정|희망가|검토/.test(x)) return { q: '유찰 재고 중 반출된 차 몇 대야' };
     if (/월보|월간\s*보고/.test(x) && /언제|며칠/.test(x) && /나와|나오|올라|발행|게시|돼|되/.test(x)) { var mm = kst(), lm = (KB.tables['팀별 매출이익'] || { rows: [] }).rows.filter(function (r) { return r[0] === '월' && String(r[1]) < mm.y + '-' + ('0' + mm.mo).slice(-2); }).map(function (r) { return r[1]; }).sort().pop(); return { h: tk('월간보고는 월이 끝나고 재무 확정이 나온 뒤 올라갑니다.' + (lm ? ' 지금 게시된 마감본은 ' + lm.slice(0, 4) + '년 ' + (+lm.slice(5)) + '월입니다.' : '') + ' 마감 전 숫자는 "이번 달 누적 실적"으로 물어봐 주세요.') }; }
-    var fm = x.match(/^(?:(20\d\d)\s*년\s*)?(\d{1,2})\s*월\s*(?:의\s*)?(?:첫|첫\s*번째|1\s*회차)\s*경매\s*(?:는|은|날짜|일|가)?\s*(?:언제|며칠|날짜|있)?\S*$/); if (fm) { var k8 = kst(), y8 = +(fm[1] || (+fm[2] < k8.mo ? k8.y + 1 : k8.y)), m8 = +fm[2]; if (m8 >= 1 && m8 <= 12) { var d8 = new Date(y8, m8 - 1, 1); d8.setDate(1 + (3 - d8.getDay() + 7) % 7); return { h: tk(y8 + '년 ' + m8 + '월 첫 경매는 ' + m8 + '/' + d8.getDate() + '(수)입니다. 매주 수요일 일정 기준이며 휴무로 바뀌면 경매지원팀이 공지합니다.') }; } }
+    { var ms = x.match(/(\d{1,2})\s*월/); if (ms && /점유율/.test(x) && /몇\s*(?:위|등)|순위|등수/.test(x) && !/누적|연도|20\d\d|올해|작년/.test(x)) { var h7 = answer(ms[1] + '월 경매장별 점유율'), tk7 = typeof h7 === 'string' ? h7.replace(/<[^>]+>/g, '|').split('|').map(function (z) { return z.trim(); }).filter(Boolean) : [], nm7 = tk7.map(function (z, i) { return /^출품/.test(tk7[i + 1] || '') && !/^(?:출품|낙찰|점유율)|전체|합계|[\d%]/.test(z) ? i : -1; }).filter(function (i) { return i >= 0; }), rk = nm7.map(function (i) { return tk7[i]; }).indexOf('코오롱오토옥션') + 1, rs = null; if (rk) { for (var i7 = nm7[rk - 1] + 1; i7 < (nm7[rk] || tk7.length); i7++) if (/^점유율/.test(tk7[i7]) && /%/.test(tk7[i7 + 1] || '')) { rs = tk7[i7 + 1]; break; } } ST.ctx = { q: String(q) }; if (typeof h7 === 'string') return { h: (rk && rs ? '<p><b>코오롱오토옥션 ' + ms[1] + '월 출품 점유율은 ' + rs + ', ' + n0(nm7.length) + '개 경매장 가운데 ' + rk + '위입니다.</b></p>' : '') + h7 }; } }
+    var fm = x.match(/^(?:(20\d\d)\s*년\s*)?(\d{1,2})\s*월\s*(?:의\s*)?(?:첫|첫\s*번째|1\s*회차)\s*경매\s*(?:는|은|날짜|일|가)?\s*(?:언제|며칠|날짜|있)?\S*$/); if (fm && !/출품|낙찰|실적|결과|매출|유찰|목표|예상|성적|대비|어땠|몇\s*대/.test(x)) { var k8 = kst(), y8 = +(fm[1] || (+fm[2] < k8.mo && !/였|했|지난/.test(x) ? k8.y + 1 : k8.y)), m8 = +fm[2]; if (m8 >= 1 && m8 <= 12) { var d8 = new Date(y8, m8 - 1, 1); d8.setDate(1 + (3 - d8.getDay() + 7) % 7); return { h: tk(y8 + '년 ' + m8 + '월 첫 경매는 ' + m8 + '/' + d8.getDate() + '(수)입니다. 매주 수요일 일정 기준이며 휴무로 바뀌면 경매지원팀이 공지합니다.') }; } }
+    if (/신정/.test(x) && /쉬|휴/.test(x)) x = x.replace(/신정\s*(?:에|때|은|날)?/, '1/1 ');
     if (/휴일|쉬는\s*날|쉬어|쉬나|쉬니|공휴일|빨간\s*날|휴무/.test(x) && !/카봇|너|연말|수출|러시아|키르기스|카자흐|몽골|베트남|나라|국가|연휴\s*일정/.test(x) && /이번\s*주|다음\s*주|언제|있|며칠|\d{1,2}\s*[\/월]\s*\d{1,2}|요일/.test(x) && !/출품|낙찰|실적|매출/.test(x)) { var hr = hol28(x); if (hr) return { h: hr }; }
     return null;
   }
+  function eun28(w) { var s = String(w).replace(/[^가-힣A-Za-z0-9]/g, ''), c = s.slice(-1), k = c.charCodeAt(0); if (k >= 0xAC00 && k <= 0xD7A3) return (k - 0xAC00) % 28 ? '은' : '는'; if (/[0-9]/.test(c)) return /[013678]/.test(c) ? '은' : '는'; return /[lmnr]/i.test(c) ? '은' : '는'; }
   function dueT() { var d = docOf('매칭테이블 사용 안내'), m = d && d.text.match(/(\d+\/\d+\([^)]\) 낮 12시)/); return m ? m[1] : '경매 전날(화) 낮 12시'; }
   /* 공휴일 = 일보/run18/_설정/공휴일.csv 와 같은 목록 */
   var HO28 = [['2026-12-25', '크리스마스'], ['2027-01-01', '신정'], ['2027-02-08', '설날 연휴'], ['2027-02-09', '대체공휴일(설날)'], ['2027-03-01', '삼일절'], ['2027-05-05', '어린이날'], ['2027-05-13', '부처님오신날'], ['2027-08-16', '대체공휴일(광복절)'], ['2027-09-14', '추석 연휴'], ['2027-09-15', '추석'], ['2027-09-16', '추석 연휴'], ['2027-10-04', '대체공휴일(개천절)'], ['2027-10-11', '대체공휴일(한글날)'], ['2027-12-27', '대체공휴일(크리스마스)']];
