@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-27T15:57:41.945Z",
+  "at": "2026-12-27T16:07:35.910Z",
   "trigger": "workflow_dispatch",
   "widths": [
    320,
@@ -12,8 +12,8 @@
   ],
   "c": {
    "pages": 23,
-   "ok": 22,
-   "bad": 1
+   "ok": 23,
+   "bad": 0
   },
   "pages": [
    {
@@ -49,10 +49,8 @@
    {
     "k": "matching_m",
     "name": "MATCH-UP 프로젝트(첫 화면)",
-    "bad": 1,
-    "items": [
-     "320px 팀 관제 사무실(안쪽 화면) 탭: 쪽 가로 넘침 280px, 화면 밖 요소 6곳(img 80px · strong 'We're having a really ba' 100px)"
-    ]
+    "bad": 0,
+    "items": []
    },
    {
     "k": "matching_g",
@@ -159,16 +157,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-26T10:14:14.711Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 20,
-    "ok": 20,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-26T10:30:38.686Z",
    "trigger": "push",
@@ -2187,6 +2175,16 @@
    "bad": [
     "MATCH-UP 프로젝트(첫 화면)"
    ]
+  },
+  {
+   "at": "2026-12-27T16:07:35.910Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 23,
+    "ok": 23,
+    "bad": 0
+   },
+   "bad": []
   }
  ]
 }
