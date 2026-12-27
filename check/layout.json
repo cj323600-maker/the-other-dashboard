@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-27T23:39:21.353Z",
-  "trigger": "workflow_dispatch",
+  "at": "2026-12-27T23:47:17.376Z",
+  "trigger": "push",
   "widths": [
    320,
    390,
@@ -12,8 +12,8 @@
   ],
   "c": {
    "pages": 23,
-   "ok": 23,
-   "bad": 0
+   "ok": 22,
+   "bad": 1
   },
   "pages": [
    {
@@ -139,8 +139,10 @@
    {
     "k": "portal",
     "name": "ERP 포털 홈",
-    "bad": 0,
-    "items": []
+    "bad": 1,
+    "items": [
+     "느려짐: 보이지 않는 탭에서도 보고서 점검이 돎(16번 요청)"
+    ]
    },
    {
     "k": "check",
@@ -157,16 +159,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-26T19:11:41.253Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 20,
-    "ok": 20,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-26T19:21:32.003Z",
    "trigger": "workflow_dispatch",
@@ -2201,6 +2193,18 @@
     "bad": 0
    },
    "bad": []
+  },
+  {
+   "at": "2026-12-27T23:47:17.376Z",
+   "trigger": "push",
+   "c": {
+    "pages": 23,
+    "ok": 22,
+    "bad": 1
+   },
+   "bad": [
+    "ERP 포털 홈"
+   ]
   }
  ]
 }
