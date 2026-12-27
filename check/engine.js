@@ -16,6 +16,20 @@ var WK = "일월화수목금토";
 var day = function (s) { return new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); };   // 2026-12-27: new Date("2026-12-23")은 세계 표준시 0시(한국 9시)라 같은 날끼리 비교가 어긋남 → 그날 0시로
 // 2026-12-25: 공휴일을 영업일로 세어 "일간보고 갱신 필요"가 뜨던 것. 목록 = 일보/run18/_설정/공휴일.csv(바뀌면 여기와 포털 index.html HOL도)
 var HOL = "2026-12-25 2027-01-01 2027-02-08 2027-02-09 2027-03-01 2027-05-05 2027-05-13 2027-08-16 2027-09-14 2027-09-15 2027-09-16 2027-10-04 2027-10-11 2027-12-27";
+// 2026-12-27: 주간보고에 옮긴 일간보고 탭. 이름으로 탭을 찾아 화면 글자만 뽑음
+var DTAB = ["타 경매장", "공매", "국제 동향"];
+function box(s, i) {
+  var t = /^<([a-z0-9]+)/.exec(s.slice(i, i + 20))[1], re = new RegExp("<" + t + "\\b[^>]*>|</" + t + ">", "g"), n = 0, m; re.lastIndex = i;
+  while ((m = re.exec(s))) { if (m[0].charAt(1) === "/") n--; else if (m[0].slice(-2) !== "/>") n++; if (!n) return re.lastIndex; }
+  return s.length;
+}
+function tabText(s, nm) {
+  var L = /<label for="tb(\d+)"[^>]*>\s*([^<]*?)\s*<\/label>/g, m, k = null, o = ""; while ((m = L.exec(s))) if (m[2] === nm) { k = m[1]; break; }
+  if (!k) return null;
+  var re = new RegExp('<(?:div|details|section)\\b[^>]*class="[^"]*\\btp' + k + '\\b[^"]*"[^>]*>', "g");
+  while ((m = re.exec(s))) { var e = box(s, m.index); o += " " + s.slice(m.index, e); re.lastIndex = e; }
+  return o ? text(o.replace(/<!--[\s\S]*?-->/g, " ")).trim() : null;
+}
 function off(x) { return x.getDay() % 6 === 0 || HOL.indexOf(iso(x)) >= 0; }
 function run(get, now) {
   now = now || new Date();
@@ -74,6 +88,10 @@ function run(get, now) {
       var wt = S.weekly && S.weekly.match(/<title>[^<]*?(\d{1,2})월 (\d)주차/);
       if (wt && wkd && (+wt[1] !== +wkd[1] || +wt[2] !== nth(wkd[1], wkd[2]))) wbad.push("제목 " + wt[1] + "월 " + wt[2] + "주차 → " + (+wkd[1]) + "월 " + nth(wkd[1], wkd[2]) + "주차");
       addFresh("주간보고 주차 표기", wbad.length ? wbad.slice(0, 2).join(" · ") : "경매일과 일치", "경매일 기준 주차", wbad.length ? "bad" : "ok", "제목 · 머리 줄 · 카드의 M월 N주차 = 그 달 몇 번째 회차인지"); }
+    // 2026-12-27: 일보를 올리면 주보의 옮긴 탭도 바로 다시 옮긴다(12/27 아침 주보만 옛 값이던 것). 일보 기준일 당일 20시 전에는 올리는 중으로 봄
+    if (S.daily && S.weekly) { var tdf = [], tno = [], tdd = T.daily.match(/기준일 (\d{4})\.(\d\d)\.(\d\d)/); DTAB.forEach(function (nm) { var a = tabText(S.daily, nm), b = tabText(S.weekly, nm); if (!a || !b) tno.push(nm + (a ? "(주간보고에 없음)" : "(일간보고에 없음)")); else if (a !== b) tdf.push(nm); });
+      var tup = tdd && tdd[1] + "-" + tdd[2] + "-" + tdd[3] === iso(today) && now.getHours() < 20;
+      addFresh("주간보고에 옮긴 일간보고 탭", tno.length ? "찾지 못함: " + tno.join(" · ") : tdf.length ? tdf.join(" · ") + " 다름" : "3개 탭 같음", "일간보고와 같은 글자", tno.length ? "bad" : tdf.length ? (tup ? "wait" : "bad") : "ok", DTAB.join(" · ") + " 탭"); }
     // 2026-12-27: 해까지 붙여 비교(월 숫자만 보면 2월에 12월 마감본이 그대로여도 최신으로 나옴)
     var mo = T.monthly && T.monthly.match(/(?:(\d{4})년 )?(\d{1,2})월 마감/), pm = new Date(today.getFullYear(), today.getMonth() - (today.getDate() >= 6 ? 1 : 2), 1);
     var moK = mo ? (mo[1] || String(pm.getFullYear() - (+mo[2] - pm.getMonth() - 1 > 6 ? 1 : 0))) + "-" + pad(+mo[2]) : null, pmK = pm.getFullYear() + "-" + pad(pm.getMonth() + 1);

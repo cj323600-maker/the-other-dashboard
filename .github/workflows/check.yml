@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 2026-12-27: 대기하던 실행이 옛 커밋에서 시작해 결과 파일이 직전 기록과 섞이던 것 → 늘 최신 main에서 시작
       - uses: actions/setup-node@v4
         with:
           node-version: '20'

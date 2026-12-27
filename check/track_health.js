@@ -30,6 +30,9 @@ const kst = ms => new Date(ms + 9 * 3600e3).toISOString().replace('T', ' ').slic
     if (s.indexOf(NT) < 0) bad.push('받는 곳 이름 없음');
     SKIP.forEach(v => { if (s.indexOf(v) < 0) bad.push('본인 기기 ' + v + ' 제외 빠짐'); });
     const m = s.match(/function ntfy\(g\)[\s\S]*?\n  \}/); if (m && /\b(ip|city|org|name):/.test(m[0])) bad.push('개인 특정 항목(IP · 도시 · 통신사 · 이름)을 보내는 코드 있음');
+    // 2026-12-27: 화면 이름 목록에 없어 '기타 화면'으로 쌓이는 화면(12월 supply 등 39건)
+    const nmS = (s.match(/var NAMES = (\[[\s\S]*?\]\]);/) || [])[1]; if (!nmS) bad.push('화면 이름 목록을 읽지 못함');
+    else { const NM = new Function('return ' + nmS)(), etc = PAGES.filter(p => !NM.some(x => x[0].test('/' + p[1]))).map(p => p[0]); if (etc.length) bad.push("'기타 화면'으로 쌓이는 화면 " + etc.length + '개: ' + etc.join(' · ')); }
     // 2026-12-14: KAA Bot 질문 글은 암호문으로만 보내야 함(원문 전송 금지)
     if (s.indexOf('window.__kaaBotQ') >= 0) { if (!/RSA-OAEP/.test(s) || !/AES-GCM/.test(s)) bad.push('봇 질문 암호화 코드 없음'); if (/t: "q"[^}]*\b(q|text|txt|t): (q|txt|t)\b/.test(s)) bad.push('봇 질문 원문을 보내는 코드 있음'); }
     add('기록 프로그램(track.js)', bad.length ? 'bad' : 'ok', bad.length ? bad.join(' · ') : '문법 · 받는 곳 · 본인 기기 제외 · 개인 특정 항목 미전송 · 봇 질문 암호화 확인');
