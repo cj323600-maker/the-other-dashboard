@@ -75,7 +75,8 @@ async function load(){
  const F={};(c&&c.F||[]).forEach(x=>F[x.t]=x);const la=t=>F[t]?F[t].last.replace(/\s*(경매|판|기준)$/,''):'-',jb=t=>F[t]&&F[t].j=='bad'?'bad':'';
  const Z=OPSX(s,c);$('#sub').innerHTML=`${MD(s.made)} ${s.made.slice(11)} 기준${Z.old?` · <b class="bad">${Z.old}</b>`:''}`;
  const lt=l&&l.latest?Date.parse(l.latest.at):0,ht=h&&h.at||0,at=A.t?Date.parse(A.t):0,mt=M.at?Date.parse(M.at.replace(' ','T')+':00+09:00'):0,late=(ms,hr)=>ms&&Date.now()-ms>hr*36e5?OPSX_AGO(ms):'';
- const CK=[['숫자 대조',cb,late(lt,2)],['화면 규격',lb,late(lt,2)],['접속 기록',hb,late(ht,2)],['카봇 답',ab,late(at,14)],['MATCH-UP',mb,late(mt,6)]],stop=CK.filter(x=>x[2]).length;
+ const KH=new Date(Date.now()+324e5),BH=[0,6].includes(KH.getUTCDay())||(KH.getUTCDay()===1&&KH.getUTCHours()<12)?64:20;
+ const CK=[['숫자 대조',cb,late(lt,2)],['화면 규격',lb,late(lt,2)],['접속 기록',hb,late(ht,2)],['카봇 답',ab,late(at,BH)],['MATCH-UP',mb,late(mt,6)]],stop=CK.filter(x=>x[2]).length;
  const er=(N(X.ex)/N(T.ex)*100).toFixed(1);
  $('#kp').innerHTML=[[`${MD(X.date)} 경매 출품`,`${X.ex}<small> / ${T.ex}대</small>`,`<span class="${er>=100?'ok':'bad'}">주 목표 달성률 ${er}%</span>`],
   [`${Z.over?MD(X.date)+' ':''}예상 낙찰 · 매출이익`,`${X.win}<small>대 · </small>${X.gp}<small>억원</small>`,`<span>주 목표 ${T.win}대 · ${T.gp}억원</span>`],
