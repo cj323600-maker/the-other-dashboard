@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-28T21:39:31.817Z",
-  "trigger": "push",
+  "at": "2026-12-28T21:55:45.213Z",
+  "trigger": "workflow_dispatch",
   "widths": [
    320,
    390,
@@ -157,32 +157,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-27T16:19:27.434Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 23,
-    "ok": 18,
-    "bad": 5
-   },
-   "bad": [
-    "MATCH-UP 프로젝트(요청 리스트 탭)",
-    "MATCH-UP 프로젝트(현재 유찰 재고 탭)",
-    "MATCH-UP 프로젝트(오더 성과 탭)",
-    "국내 경매장 시장",
-    "출품 구조 분석"
-   ]
-  },
-  {
-   "at": "2026-12-27T16:27:55.690Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 23,
-    "ok": 23,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-27T16:39:58.991Z",
    "trigger": "push",
@@ -2182,6 +2156,26 @@
   {
    "at": "2026-12-28T21:39:31.817Z",
    "trigger": "push",
+   "c": {
+    "pages": 23,
+    "ok": 23,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-28T21:46:07.678Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 23,
+    "ok": 23,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-28T21:55:45.213Z",
+   "trigger": "workflow_dispatch",
    "c": {
     "pages": 23,
     "ok": 23,
