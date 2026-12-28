@@ -30,8 +30,8 @@ function tabText(s, nm) {
   while ((m = re.exec(s))) { var e = box(s, m.index); o += " " + s.slice(m.index, e); re.lastIndex = e; }
   return o ? text(o.replace(/<!--[\s\S]*?-->/g, " ")).trim() : null;
 }
-// 2026-12-27 새해 대비: 27년 사업계획 Ver3.1 달력에서 수요일이 아닌 회차(그 주 수요일 → 실제 경매일, 빈 값 = 그 주 경매 없음). 바뀌면 포털 index.html의 AX도 같이 고친다
-var AX = {"2027-03-31": "2027-04-01", "2027-05-05": "2027-05-06", "2027-06-30": "2027-07-01", "2027-09-15": ""};
+// 2026-12-27 새해 대비: 27년 사업계획 Ver4.0 달력에서 수요일이 아닌 회차(그 주 수요일 → 실제 경매일, 빈 값 = 그 주 경매 없음). 바뀌면 포털 index.html의 AX도 같이 고친다
+var AX = {"2027-05-05": "2027-05-06", "2027-09-15": ""};
 function loc(s) { return new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); }   // 날짜 글자 → 그날 0시(new Date("2027-01-06")은 한국에서 오전 9시가 되어 목요일 판정이 어긋남)
 function plus(d, k) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + k); }
 function aucBy(d) { for (var w = plus(d, -((d.getDay() - 3 + 7) % 7)); ; w = plus(w, -7)) { var a = AX[iso(w)]; a = a === undefined ? iso(w) : a; if (a && a <= iso(d)) return loc(a); } }   // d까지(당일 포함) 가장 늦은 경매일
@@ -129,12 +129,12 @@ function run(get, now) {
       var exS = mm && mk && mm[0] !== mk[0] && ex && em;   // 해가 바뀐 뒤 한 화면만 올해부터 셀 때(누적을 시작한 날이 다르면 같은 숫자가 아님)
       addNum((mm && mm[0].slice(0, 4) !== mmD.slice(0, 4) ? "" : (mmD ? mmD.slice(0, 4) : Y) + "년 ") + "수출 회원사 낙찰", "회원사 분석 = 수출시장 환경모니터 · 단위 대" + (exS ? " · 누적 기간이 달라(" + span(mm) + " · " + span(mk) + ") 대조하지 않음" : exW ? " · " + md(mmD) + " · " + md(mkD) + " 회차까지로 서로 다름" : ""), [{s: "회원사 분석", v: ex && num(ex[1])}, {s: "환경모니터", v: em && num(em[1])}], 0, exS ? "info" : exW ? "wait" : undefined);
     }
-    var dg = T.daily && T.daily.match(/전사 매출이익 재무 확정 .*? ([\d.]+) ([\d.]+) [▲▼]/), wg = T.weekly && T.weekly.match(/낙찰 [\d,]+ \/ [\d,]+대 ?\([\d.]+%\) · 매출이익 ([\d.]+) \/ [\d.]+억원/);
+    var dg = T.daily && T.daily.match(/전사 매출이익 재무 (?:추정|확정) .*? ([\d.]+) ([\d.]+) [▲▼]/), wg = T.weekly && T.weekly.match(/낙찰 [\d,]+ \/ [\d,]+대 ?\([\d.]+%\) · 매출이익 ([\d.]+) \/ [\d.]+억원/);
     // 2026-11-19: 주보가 재무 입력 전("입력 대기")이면 불일치가 아니라 갱신 대기로 본다(재무회계팀 입력은 경매 다음 날 오후)
     var wwait = !!(T.weekly && /매출이익 · 영업이익 입력 대기|재무 확정 입력 대기|W3 입력 대기/.test(T.weekly));
     var gIso = dd ? dd[1] + "-" + dd[2] + "-" + dd[3] : null, gDue = gIso ? new Date(+dd[1], +dd[2] - 1, +dd[3] + 1, 18, 0) : null;
     var gWait = !!(gIso && wd && gIso > wd && isAuc(new Date(+dd[1], +dd[2] - 1, +dd[3])) && now < gDue && !(dg && wg && +dg[2] === +wg[1]));   // 경매일 일보는 그 주 예상까지 넣음, 주보는 재무 확정(다음 날 16시) 뒤
-    addNum("이번 달 누적 매출이익(재무 확정)", "일보 월 누적 전사 = 주보 월 누적 · 단위 억원" + (wwait && !wg ? " · 주보 재무 입력 대기" : "") + (gWait ? " · " + md(gIso) + " 경매분은 재무 확정 후 주보 반영(" + md(iso(gDue)) + " 18시까지 대기)" : ""), [{s: "일보", v: dg && +dg[2]}, {s: "주보", v: wg ? +wg[1] : (wwait ? "입력 대기" : null)}], 2, (wwait && !wg) || gWait || (!dg && T.daily && /이번 달 경매가 끝난 회차가 아직 없습니다/.test(T.daily)) ? "wait" : undefined);
+    addNum("이번 달 누적 매출이익(재무 추정)", "일보 월 누적 전사 = 주보 월 누적 · 단위 억원" + (wwait && !wg ? " · 주보 재무 입력 대기" : "") + (gWait ? " · " + md(gIso) + " 경매분은 재무 확정 후 주보 반영(" + md(iso(gDue)) + " 18시까지 대기)" : ""), [{s: "일보", v: dg && +dg[2]}, {s: "주보", v: wg ? +wg[1] : (wwait ? "입력 대기" : null)}], 2, (wwait && !wg) || gWait || (!dg && T.daily && /이번 달 경매가 끝난 회차가 아직 없습니다/.test(T.daily)) ? "wait" : undefined);
     var di = T.daily && T.daily.match(/재무 재고 평가액 ?\((\d+\/\d+)\) ?([\d.]+)억원/), wi = T.weekly && T.weekly.match(/재고 평가액 (\d[\d,]*\.\d\d)억원/);  // 2026-12-03: 카드 값(소수 둘째 자리)만 읽음. 재무 입력 대기 주보에서는 그래프 점 설명(소수 첫째 자리)이 잡혀 불일치로 뜨던 것 수정
     addNum("재무 재고 평가액", "일보 재고 자산 각주 = 주보 · 단위 억원" + (wwait && !wi ? " · 주보 재무 입력 대기" : ""), [{s: "일보" + (di ? "(" + di[1] + ")" : ""), v: di && +di[2]}, {s: "주보", v: wi ? +wi[1] : (wwait ? "입력 대기" : null)}], 2, wwait && !wi ? "wait" : undefined);
     var c = {ok: 0, bad: 0, wait: 0, info: 0}; R.concat(F).forEach(function (x) { c[x.j]++; });

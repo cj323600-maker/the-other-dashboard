@@ -441,7 +441,7 @@ today();
 var AUC=null,HOL="2026-12-25 2027-01-01 2027-02-08 2027-02-09 2027-03-01 2027-05-05 2027-05-13 2027-08-16 2027-09-14 2027-09-15 2027-09-16 2027-10-04 2027-10-11 2027-12-27";// 2026-12-25: 공휴일(일보/run18/_설정/공휴일.csv와 같은 목록)은 영업일에서 뺌
 function offDay(x){return x.getDay()%6===0||HOL.indexOf(x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()))>=0;}
 // 2026-12-27: 수요일이 아닌 회차(그 주 수요일 → 실제 경매일, 빈 값 = 그 주 경매 없음). check/engine.js의 AX와 같은 목록
-var AX={"2027-03-31":"2027-04-01","2027-05-05":"2027-05-06","2027-06-30":"2027-07-01","2027-09-15":""};
+var AX={"2027-05-05":"2027-05-06","2027-09-15":""};
 function nextAuc(t0){for(var w=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-((t0.getDay()-3+7)%7));;w=new Date(w.getFullYear(),w.getMonth(),w.getDate()+7)){var a=AX[w.getFullYear()+"-"+pad(w.getMonth()+1)+"-"+pad(w.getDate())],x=a===undefined?w:a?new Date(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8)):null;if(x&&x>=t0)return x;}}
 /* 2026-12-27: 경매일(월/일)에는 일보 기준일의 해를 붙이고(새해에 '12/30'이 올해 12월로 읽혀 D-247이 되던 것), 끝난 경매는 다음 회차로 넘김.
    경매 당일은 18시부터 끝난 것으로 봄(MATCH-UP과 같은 기준). 다음 회차 = 끝난 경매 5일 뒤부터 처음 오는 수요일(화요일 회차 뒤에도 맞음) */
@@ -746,5 +746,5 @@ function tick(){var o=now;now=new Date();today();renderAuction("");if(now.toDate
 })();
 </script>
 <script src="track/track.js"></script>
-<script src="bot/chat.js?v=1228j" defer></script></body>
+<script src="bot/chat.js?v=1228k" defer></script></body>
 </html>
