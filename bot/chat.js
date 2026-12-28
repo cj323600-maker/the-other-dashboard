@@ -1053,8 +1053,8 @@
   }
   /* 전사 매출이익(보고서 첫 묶음). 팀 합계에서 에누리 · 성능점검 원가 등을 뺀 값이라 팀 합계와 다름 */
   function boardFin(B) {
-    var L = linesOf(B.name), m = null; for (var i = 3; i < 13 && !m; i++) m = (L[i] || '').match(/^매출이익(?: 예상)?\s*\((재무 확정|재무|전사 매출이익)\)[^\d]*(?:범위 [\d.~]+억원)?\s*([\d.]+) \/ ([\d.]+)억원\s*([\d.]+%)/);
-    return m ? ['전사 매출이익' + (B.fc ? ' 예상' : '(재무 확정)'), m[2] + '억원', '달성률 ' + m[4], '목표 ' + m[3] + '억원 · 팀 합계에서 에누리 등을 뺀 값', parseFloat(m[4]) >= 100 ? 'up' : 'dn'] : null;
+    var L = linesOf(B.name), m = null; for (var i = 3; i < 13 && !m; i++) m = (L[i] || '').match(/^매출이익(?: 예상)?\s*\((재무 확정|재무 추정|재무|전사 매출이익)\)[^\d]*(?:범위 [\d.~]+억원)?\s*([\d.]+) \/ ([\d.]+)억원\s*([\d.]+%)/);
+    return m ? ['전사 매출이익' + (B.fc ? ' 예상' : m[1] === '재무 추정' ? '(재무 추정)' : '(재무 확정)'), m[2] + '억원', '달성률 ' + m[4], '목표 ' + m[3] + '억원 · 팀 합계에서 에누리 등을 뺀 값', parseFloat(m[4]) >= 100 ? 'up' : 'dn'] : null;
   }
   function bRow(B, T) { return B.rows.filter(function (r) { return r.nm === T[0]; })[0]; }
   function pct(a, b) { return b ? p1(a / b * 100) : '-'; }
@@ -1431,8 +1431,8 @@
     if (wOld && ((rr && rr[0] === LR[0]) || (!wk && !rr && !o.month && /이번\s*주|주보|주간|주\s*목표|회차|경매/.test(q)))) { var dl = linesOf('일간보고').filter(function (l) { return /^매출이익\s*예상.*억원/.test(l); })[0]; return '<p><b>' + ld + ' 경매 주의 매출이익 · 영업이익 · 매출액은 아직 재무 확정 전입니다(경매 다음 날 주간보고에 반영).</b></p>' + (dl ? lst([{ l: dl.replace(/^매출이익\s*예상/, ld + ' 매출이익 예상').replace(/(\))([\d.]+)/, '$1 $2'), d: '일간보고' }]) : '') + '<p>가장 최근 확정 주는 아래와 같습니다.</p>' + wBlk(); }
     if (rr && R.length > 1 && rr[0] === R[R.length - 2][0]) {   // 2026-12-24: 직전 주 = 주간보고 전사 지표 표의 두 번째 값(재무 확정 뒤에는 문장 형식이 달라져 엉뚱한 줄을 읽던 것)
       var pv3 = ['매출이익', '영업이익', '매출액'].map(function (n) { var h = W.join('\n').match(new RegExp('(?:^|\\n)' + n + '\\s*\\(억원\\)\\s*·\\s*([\\d.]+)\\s*·\\s*([\\d.]+)\\s*·')); return h ? [n, h[2] + '억원', '', '', 'nt'] : null; });
-      if (pv3.every(Boolean)) return kp(weekOrd(rr) + ' · 경매 ' + md(rr[0]) + ' 재무 확정', pv3) + src('주간보고');
-      var fl = W.join('\n').match(new RegExp(weekOrd(rr) + ' 매출이익 ([\\d.]+)억원 · 영업이익 ([\\d.]+)억원')); if (fl) return kp(weekOrd(rr) + ' · 경매 ' + md(rr[0]) + ' 재무 확정', [['매출이익', fl[1] + '억원', '', '', 'nt'], ['영업이익', fl[2] + '억원', '', '', 'nt']]) + src('주간보고'); var pl = W.filter(function (l) { return /매출이익.+억원\s*에서\s*[\d.]+억원/.test(l); })[0]; if (pl) return '<p><b>' + md(rr[0]) + ' 회차 주(' + weekOrd(rr) + ') 재무 실적 · 이번 주와 비교</b></p>' + lst([{ l: pl, d: '주간보고(직전 주 대비)' }]); }
+      if (pv3.every(Boolean)) return kp(weekOrd(rr) + ' · 경매 ' + md(rr[0]) + ' 재무 추정', pv3) + src('주간보고');
+      var fl = W.join('\n').match(new RegExp(weekOrd(rr) + ' 매출이익 ([\\d.]+)억원 · 영업이익 ([\\d.]+)억원')); if (fl) return kp(weekOrd(rr) + ' · 경매 ' + md(rr[0]) + ' 재무 추정', [['매출이익', fl[1] + '억원', '', '', 'nt'], ['영업이익', fl[2] + '억원', '', '', 'nt']]) + src('주간보고'); var pl = W.filter(function (l) { return /매출이익.+억원\s*에서\s*[\d.]+억원/.test(l); })[0]; if (pl) return '<p><b>' + md(rr[0]) + ' 회차 주(' + weekOrd(rr) + ') 재무 실적 · 이번 주와 비교</b></p>' + lst([{ l: pl, d: '주간보고(직전 주 대비)' }]); }
     if (rr && rr[0] !== LR[0]) { var q2 = weekOrd(rr) + ' 주보 ' + (q.match(FINW) || ['매출이익'])[0].replace(/\s/g, ''); return docAnswer(q2, parse(q2)); }   // 지난 회차 = 보관 주보
     if (rr || /이번\s*주|주보|주간|주\s*목표|회차|경매/.test(q) && !o.month) return blockDoc('주간보고', /^\d+월 \d주차 · 경매 \d/, 8, (W[3] || '').replace(/\s*\(.*$/, '') + ' · 실적 / 주 목표');
     if (o.month && o.month !== LM) {
@@ -3002,12 +3002,12 @@
       if (rnd(P.t) && (nxt || !PR.some(function (r) { return rnd(r.g[1]); }))) am = null;   // 2.2억 = 2.19억원을 반올림해 말한 경우
       else {
         var W = linesOf('주간보고'), wl = W.filter(function (l) { return /^\d+월 \d주차 매출이익 [\d.]+억원/.test(l); })[0], wm = wl && wl.match(/^(\d+월 \d주차) 매출이익 ([\d.]+)억원/), hit = PR.filter(function (r) { return near(r.g[1]); })[0], pre = !hit && PR.filter(function (r) { return near(r.g[0]); })[0], cu = null, ci = W.findIndex(function (l) { return /^\d+월 누적\s*\(실적/.test(l); }); if (!hit && !pre) hit = PR.filter(function (r) { return rnd(r.g[1]); })[0];
-        if (ci >= 0) for (var z = ci + 1; z < Math.min(ci + 8, W.length); z++) { var cm = W[z].match(/^매출이익\s*\(재무 확정\)([\d.]+) \/ ([\d.]+)억원/); if (cm) { cu = [W[ci].match(/^\d+월/)[0], cm[1], cm[2]]; break; } }
-        if (wm && near(wm[2])) { var we = W.join(' ').match(/확정 전 예상 ([\d.]+)억원, 재무 확정/); return qx_reports_head(am + '억원은 ' + wm[1] + ' 매출이익으로, 재무회계팀이 주간으로 확정한 값입니다.') + '<p>' + esc((we ? '확정 전 예상은 ' + we[1] + '억원이었습니다. ' : '') + '예상 산식의 ' + tail) + '</p>' + src('주간보고 ' + wm[1]); }
+        if (ci >= 0) for (var z = ci + 1; z < Math.min(ci + 8, W.length); z++) { var cm = W[z].match(/^매출이익\s*\(재무 (?:확정|추정)\)([\d.]+) \/ ([\d.]+)억원/); if (cm) { cu = [W[ci].match(/^\d+월/)[0], cm[1], cm[2]]; break; } }
+        if (wm && near(wm[2])) { var we = W.join(' ').match(/확정 전 예상 ([\d.]+)억원, 재무 (?:확정|추정)/); return qx_reports_head(am + '억원은 ' + wm[1] + ' 매출이익으로, 재무회계팀의 주간 추정 값입니다.') + '<p>' + esc((we ? '확정 전 예상은 ' + we[1] + '억원이었습니다. ' : '') + '예상 산식의 ' + tail) + '</p>' + src('주간보고 ' + wm[1]); }
         var wo = function (r) { var q = rounds().filter(function (z) { return z[0] === r.iso; })[0]; return q ? weekOrd(q) : ''; };
         if (hit) return qx_reports_head((near(hit.g[1]) ? am + '억원은 ' : am + '억원에 맞는 값은 ') + wo(hit) + '(' + md(hit.iso) + ' 경매) 매출이익' + (near(hit.g[1]) ? '으로' : ' ' + hit.g[1] + '억원으로') + ', 재무회계팀이 주간으로 확정한 값입니다.') + '<p>' + esc('경매 전날 예상은 ' + hit.g[0] + '억원이었습니다(오차 ' + hit.eg + '). 예상 산식의 ' + tail) + '</p>' + src('일간보고 예측통계 정기점검 회차별 성적(매출이익 예상 / 재무 확정)');
         if (pre) return qx_reports_head(am + '억원은 ' + md(pre.iso) + ' 경매의 매출이익 예상(경매 전날 일간보고)입니다. 재무 확정은 ' + pre.g[1] + '억원입니다.') + '<p>' + esc('예상 산식의 ' + tail) + '</p>' + src('일간보고 예측통계 정기점검 회차별 성적(매출이익 예상 / 재무 확정)');
-        if (cu && near(cu[1])) return qx_reports_head(am + '억원은 ' + cu[0] + ' 누적 매출이익(재무 확정)으로, 월 목표 ' + cu[2] + '억원의 ' + p1(+cu[1] / +cu[2] * 100) + '입니다.') + '<p>' + esc('회차별 재무 주간 확정 매출이익을 더한 값입니다. 예상 산식의 ' + tail) + '</p>' + src('주간보고 월 누적');
+        if (cu && near(cu[1])) return qx_reports_head(am + '억원은 ' + cu[0] + ' 누적 매출이익(재무 추정)으로, 월 목표 ' + cu[2] + '억원의 ' + p1(+cu[1] / +cu[2] * 100) + '입니다.') + '<p>' + esc('회차별 재무 주간 추정 매출이익을 더한 값입니다. 예상 산식의 ' + tail) + '</p>' + src('주간보고 월 누적');
         return null;
       }
     }
