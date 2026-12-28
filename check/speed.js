@@ -31,8 +31,8 @@ async function speed(browser, route) {
     await p.clock.fastForward(10 * 60000 + 1000); await p.waitForTimeout(8000);
     const A = G.splice(0), g = A.filter(m => m === 'GET').length; if (g > 3) L.push('느려짐: 켜 둔 홈이 10분마다 바뀌지 않은 보고서를 다시 받음(' + g + '개)'); if (!A.length) L.push('켜 둔 홈의 10분 점검이 돌지 않음');
     const vis = v => p.evaluate(v => { Object.defineProperty(document, 'hidden', {configurable: true, get: () => !v}); document.dispatchEvent(new Event('visibilitychange')); }, v), was = await p.$('.cban.ok'), cut = r => r.abort();
-    await vis(false); await p.route(REP, cut);   // 덮어 둔 노트북: 숨은 채 10분이 지나고, 다시 열린 순간에는 회선이 아직 없음
-    await p.clock.fastForward(10 * 60000 + 1000); await p.waitForTimeout(4000); if (G.length) L.push('느려짐: 보이지 않는 탭에서도 보고서 점검이 돎(' + G.length + '번 요청)');
+    await vis(false); await p.route(REP, cut);   // 덮어 둔 노트북: 숨은 채 날이 바뀌고(2026-12-28: 자정에 숨은 탭이 보고서를 모두 다시 받던 것. 점검이 도는 시각에 따라 걸리고 안 걸리던 것을 늘 자정을 넘기게 함), 다시 열린 순간에는 회선이 아직 없음
+    await p.clock.fastForward(await p.evaluate(() => { const n = new Date(); return Math.max(10 * 60000 + 1000, new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 11) - n); })); await p.waitForTimeout(4000); if (G.length) L.push('느려짐: 보이지 않는 탭에서도 보고서 점검이 돎(' + G.length + '번 요청)');
     await vis(true); await p.waitForTimeout(4000); if (was && await p.$('.cban.bad')) L.push('회선이 잠깐 끊긴 것을 홈에 보고서 점검 경고로 띄움');
     await p.unroute(REP, cut); G.length = 0; await p.clock.fastForward(21000); await p.waitForTimeout(6000); if (!G.length) L.push('회선이 돌아와도 홈의 점검이 바로 돌지 않음');
     return L;

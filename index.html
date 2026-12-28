@@ -742,7 +742,7 @@ var LOADED=0;function loadAll(){LOADED=Date.now();
 loadAll();
 /* 2026-12-27: 탭을 켜 둔 채 날이 바뀌면 어제 날짜 · 어제 일보가 그대로 남던 것. 10분마다 · 탭으로 돌아올 때 날짜와 다음 경매를 다시 계산하고, 날이 바뀌었거나 3시간이 지났으면 보고서를 다시 읽음 */
 function tick(){var o=now;now=new Date();today();renderAuction("");if(now.toDateString()!==o.toDateString()||Date.now()-LOADED>3*3600000)loadAll();}
-setInterval(tick,10*60*1000);document.addEventListener("visibilitychange",function(){if(document.hidden)return;tick();if(window.RCHECK&&Date.now()-CHKT>=CHKMS)runChk();});window.addEventListener("online",function(){if(CHKF)runChk();});
+/* 2026-12-28: 숨은 탭은 10분 시계도 쉼(자정 · 3시간마다 뒤에서 보고서를 모두 다시 받던 것). 탭으로 돌아올 때 아래에서 한 번에 다시 계산 */setInterval(function(){if(!document.hidden)tick();},10*60*1000);document.addEventListener("visibilitychange",function(){if(document.hidden)return;tick();if(window.RCHECK&&Date.now()-CHKT>=CHKMS)runChk();});window.addEventListener("online",function(){if(CHKF)runChk();});
 })();
 </script>
 <script src="track/track.js"></script>
