@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-29T04:37:06.438Z",
-  "trigger": "workflow_dispatch",
+  "at": "2026-12-29T04:55:29.562Z",
+  "trigger": "push",
   "widths": [
    320,
    390,
@@ -54,7 +54,7 @@
    },
    {
     "k": "matching_g",
-    "name": "MATCH-UP 프로젝트(사용 안내)",
+    "name": "MATCH-UP 프로젝트(요약)",
     "bad": 0,
     "items": []
    },
@@ -157,26 +157,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-27T22:19:43.479Z",
-   "trigger": "push",
-   "c": {
-    "pages": 23,
-    "ok": 23,
-    "bad": 0
-   },
-   "bad": []
-  },
-  {
-   "at": "2026-12-27T22:27:46.039Z",
-   "trigger": "push",
-   "c": {
-    "pages": 23,
-    "ok": 23,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-27T22:35:38.137Z",
    "trigger": "push",
@@ -2164,6 +2144,26 @@
   {
    "at": "2026-12-29T04:37:06.438Z",
    "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 23,
+    "ok": 23,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-29T04:47:28.181Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 23,
+    "ok": 23,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-29T04:55:29.562Z",
+   "trigger": "push",
    "c": {
     "pages": 23,
     "ok": 23,
