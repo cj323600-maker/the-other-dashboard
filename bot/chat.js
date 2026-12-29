@@ -2214,10 +2214,10 @@
   function ansLong(q) {   // 2026-12-15 13시: 가격 조정 필요 재고 화면의 팀별 장기재고(5회차 이상)
     var J = KB.tables['유찰 재고 판정별'];
     if (/장기\s*재고|오래\s*(?:된|남은)?\s*(?:재고|차|유찰\s*재고)/.test(q)) {   // 2026-12-15 13시: 가격 조정 필요 재고 화면의 팀별 장기재고(5회차 이상)
-      var LD = (KB.docs.filter(function (x) { return /현재 유찰 재고/.test(x.name); })[0] || {}).text || '', LR2 = [], LJ = LD.replace(/\s+/g, ' ');
+      var LD = (KB.docs.filter(function (x) { return /현재 유찰 재고/.test(x.name); })[0] || {}).text || '', LR2 = [], LJ = LD.replace(/\s+/g, ' '), LGN = (/장기재고\s*\|?\s*(\d)회차 이상/.exec((KB.docs.filter(function (x) { return x.name === '매칭테이블 요약'; })[0] || {}).text || '') || [])[1] || '5';   // 2026-12-29: 2027년 오더부터 4회차 이상(기준은 요약 화면에서 읽음)
       LJ.replace(/(출품영업|FC|법인영업|플랫폼매입|코오롱인증중고차\(시너지\)) ?([\d,]+대) ?[\d,]+대 중 ([\d.]+)% ?(?:팀(?: 전체)? 유찰 재고 중)? ?장기재고 ?(?:\(5회차 이상\))? ?([\d,]+)대/g, function (m0, t1, n1, p1b, l1) { if (!LR2.some(function (r) { return r[0] === t1; })) LR2.push([t1, n1, l1]); });   // 2026-12-24: 줄 나눔이 바뀌어도 읽게 한 줄로 이어서 찾음
       if (LR2.length) { var LT = LR2.reduce(function (s2, r) { return s2 + +r[2].replace(/,/g, ''); }, 0);
-        return kp('현재 유찰 재고 중 장기재고(5회차 이상) ' + n0(LT) + '대 · ' + J.last + ' 경매 기준', LR2.map(function (r) { return [r[0], r[2] + '대', '', '가격 조정 필요 재고 ' + r[1], 'nt']; }), '장기재고 = 최근 8개 회차에 5회차 이상 출품되고도 안 팔린 차') + src('MATCH-UP 프로젝트 가격 조정 필요 재고(' + J.last + ' 경매 기준)'); }
+        return kp('현재 유찰 재고 중 장기재고(' + LGN + '회차 이상) ' + n0(LT) + '대 · ' + J.last + ' 경매 기준', LR2.map(function (r) { return [r[0], r[2] + '대', '', '가격 조정 필요 재고 ' + r[1], 'nt']; }), '장기재고 = 최근 8개 회차에 ' + LGN + '회차 이상 출품되고도 안 팔린 차') + src('MATCH-UP 프로젝트 가격 조정 필요 재고(' + J.last + ' 경매 기준)'); }
     }
     if (/유찰/.test(q) && /(?:많이|많은|많았던|제일|가장|최다|순위|순으로|오래)/.test(q) && /(?:차|차량|재고|대)/.test(q) && !/희망가|비싼|낙찰가/.test(q) && !/(?:팀|회차|공매|국가|월|분기|년|차종|모델|연식)/.test(q.replace(/유찰\s*재고/g, ''))) {   // 2026-12-17: 유찰 많이 된 차 = 현재 유찰 재고를 최근 기간 유찰 횟수 순으로
       var VT = KB.tables['현재 유찰 재고 차량'], VC = VT.cols, VR = VT.rows.slice(), vi = function (n) { return VC.indexOf(n); };
