@@ -12,7 +12,7 @@
     ["daily", "일간보고", "Daily-dashboard/"], ["weekly", "주간보고", "week-dashboard/"], ["monthly", "월간보고", "Month-dashboard/"],
     ["member", "회원사 분석", "Country-dashboard/"], ["trend", "출품 및 낙찰 추이", "Auction-dashboard/"],
     ["matching_m", "MATCH-UP 프로젝트(첫 화면)", "Matching-dashboard/"],
-    ["matching_g", "MATCH-UP 프로젝트(사용 안내)", "Matching-dashboard/guide.html"],
+    ["matching_g", "MATCH-UP 프로젝트(요약)", "Matching-dashboard/guide.html"],
     ["matching_r", "MATCH-UP 프로젝트(요청 리스트 탭)", "Matching-dashboard/request.html"],
     ["matching_s", "MATCH-UP 프로젝트(현재 유찰 재고 탭)", "Matching-dashboard/stock.html"],
     ["matching_k", "MATCH-UP 프로젝트(오더 성과 탭)", "Matching-dashboard/kpi.html"], ["matching_b", "MATCH-UP 프로젝트(내린 폭별 결과)", "Matching-dashboard/band.html"],
