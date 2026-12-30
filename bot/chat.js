@@ -3100,35 +3100,38 @@
 
   /* ---- 예상 매출이익 산출 근거 ---- */
   function qx_reports_calc(x) {
-    var s = String(x).replace(/\s+/g, ''), L = linesOf('일간보고'), i = L.findIndex(function (l) { return /^항목 · 금액\s*\(억원\) · 산출 근거/.test(l); }); if (i < 0) return null;
+    var s = String(x).replace(/\s+/g, ''), L = linesOf('일간보고'), i = L.findIndex(function (l) { return /^항목 · 금액\s*\(억원\) · 산출 근거/.test(l); }), X0 = i < 0 && (L.slice(0, 40).join('\n').match(/^매출이익 예상 \(전사 매출이익\) · 범위 ([\d.]+~[\d.]+)억원\s*([\d.]+) \/ ([\d.]+)억원/m) || null); if (i < 0 && !X0) return null;   /* 2026-12-30 일간보고에서 산출 근거 탭을 뺌(추이 탭으로 교체): 예상 · 범위 · 목표만 답함 */
     var how = /어떻게(?:계산|산출|나온|나왔|구한|구했|잡은|잡았|만든|된)|(?:계산|산출)(?:근거|방법|방식|식|내역|과정|했|한)|산식|뭘로계산|근거/.test(s), est = /예상|예측|잡[았은]|봤|뺐|빼[고는]|뺀|반영|넣[었은]|들어[갔간가]|포함/.test(s), ask = /얼마|금액|몇억|몇만|몇원/.test(s) || est, IT = null;
     var no = /기준|요율|1대당|대당|신청|방법|공매|후상담|성약|목표|누적|작년|올해|이번달|지난달|매출액|수수료매출|주보(?!다)|주간|월보(?!다)|월간|확정|실적|오더|업체별|매칭|회원/.test(s) || /\d월(?!말)/.test(s), sg = /상품(?:매출총)?이익/.test(s) && est;
     if (!no && sg) IT = /플랫폼/.test(s) ? /^플랫폼매입 상품/ : /법인/.test(s) ? /^법인영업 상품/ : null;
     if (!no && !teamsHit(x).length) IT = /성능점검/.test(s) && /수수료|비용|얼마|금액/.test(s) ? /성능점검/ : /매도비/.test(s) && ask ? /^매도비/ : /에누리/.test(s) && ask ? /에누리/ : /상품마진/.test(s) && ask ? /상품마진/ : /(?:연회비|진단비|잔가보장|탁송|치장)/.test(s) && est && /예상|매출이익|잡|봤|넣|반영/.test(s) ? /연회비|진단비/ : /수수료/.test(s) && est && /예상|예측|잡[았은]|봤/.test(s) && !/매출이익예상산출/.test(s) ? /^경매 수수료/ : null;
     if (!IT && !(how && /이익|억/.test(s))) return null;
     if (!IT && (/낙찰대수|낙찰예상|영업이익|누적|팀|fc|출품영업|법인영업|플랫폼|시너지|월말|재고|인센티브|주보(?!다)|주간|월보(?!다)|월간|수수료매출|공매|후상담|오더/i.test(s) || /\d월(?!말)/.test(s))) return null;
-    var P = {}, it = []; for (var j = i + 1; j < L.length; j++) { var m = L[j].match(/^(.+?) · ([+−\-]?[\d.]+)(?: ·|$)\s*(.*)$/); if (!m) break; var v = qx_reports_n(m[2].replace(/^\+/, '')); if (/^①/.test(m[1])) P.a = m[2]; else if (/^②/.test(m[1])) P.b = m[2]; else if (/^예상 전사/.test(m[1])) { P.t = m[2]; break; } else it.push([m[1], v, m[3]]); }
-    if (!P.t || !it.length) return null;
+    var P = {}, it = []; for (var j = i + 1; j < L.length; j++) { var m = L[j].match(/^(.+?) · ([+−\-]?[\d.]+)(?: ·|$)\s*(.*)$/); if (!m || X0) break; var v = qx_reports_n(m[2].replace(/^\+/, '')); if (/^①/.test(m[1])) P.a = m[2]; else if (/^②/.test(m[1])) P.b = m[2]; else if (/^예상 전사/.test(m[1])) { P.t = m[2]; break; } else it.push([m[1], v, m[3]]); }
+    if (X0) P.t = X0[2]; if (!P.t || (!X0 && !it.length)) return null;
     var na = L.slice(0, 6).join(' ').match(/경매일 (\d+\/\d+)/), day = na ? na[1] : '', base = qx_reports_base(), sr = src('일간보고 전사 매출이익 산출 근거(' + base + ' 기준)'), w = qx_reports_when(x);
+    var x0a = X0 ? '<p>' + esc('예상 범위는 ' + X0[1] + '억원, 목표는 ' + X0[3] + '억원입니다. 항목별 산출 근거는 일간보고에 싣지 않습니다.') + '</p>' : ''; if (X0) sr = src('일간보고 매출이익 예상(' + base + ' 기준)');
+    if (IT && X0) return (w.md && w.md.join('/') !== day) || ((w.wk || w.prev || w.now) && !w.up) ? null : qx_reports_head('매출이익 예상의 항목별 금액은 게시하지 않습니다.') + '<p>' + esc(day + ' 경매 예상 매출이익은 ' + P.t + '억원, 범위는 ' + X0[1] + '억원, 목표는 ' + X0[3] + '억원입니다.') + '</p>' + sr;
     if (IT) { if (w.md && w.md.join('/') !== day) return null; if ((w.wk || w.prev || w.now) && !w.up) return null; var g = it.filter(function (r) { return IT.test(r[0]); })[0]; if (!g) return null; var gn = (g[2].match(/출품 [\d,]+대/) || [''])[0], nm = g[0].replace(/\s*\([^)]*\)\s*/g, ''), am0 = (g[1] < 0 ? '▼' : '+') + Math.abs(g[1]).toFixed(3) + '억원';
       return qx_reports_head(day + ' 경매 매출이익 예상에 반영된 ' + qx_reports_jo(nm, '은', '는') + ' ' + am0 + '입니다' + (gn ? '(' + (/성능/.test(nm) ? '실시 ' : '') + gn + ' 기준)' : '') + '.') + '<p>' + esc((g[1] < 0 ? '매출이익에서 빼는 항목이며, ' : '매출이익에 더하는 항목이며, ') + '항목별 산식 합계는 ' + (P.a || P.t) + '억원, 예상 매출이익은 ' + P.t + '억원입니다.') + '</p>' + sr; }
     var amX = '', am = (s.match(/(\d+\.\d+)억/) || [])[1], byAm = !!am, dg = am ? am.split('.')[1].length : 0, near = function (v) { return Math.abs(+am - qx_reports_n(v)) < 0.004; }, rnd = function (v) { return dg === 1 && Math.abs(Math.round(qx_reports_n(v) * 10) / 10 - +am) < 0.004; };
     if (am && !near(P.t)) {
-      var PR = qx_reports_predAll().filter(function (r) { return r.g && r.iso <= lastDate(); }).reverse(), nxt = /예상|예측|다음|이번(?:회차|경매|에)/.test(s), tail = '항목별 금액은 다음 경매(' + day + ') 예상 ' + P.t + '억원에 대해서만 게시돼 있습니다.';
+      var PR = qx_reports_predAll().filter(function (r) { return r.g && r.iso <= lastDate(); }).reverse(), nxt = /예상|예측|다음|이번(?:회차|경매|에)/.test(s), tail = X0 ? '항목별 금액은 게시하지 않습니다. 다음 경매(' + day + ') 예상은 ' + P.t + '억원입니다.' : '항목별 금액은 다음 경매(' + day + ') 예상 ' + P.t + '억원에 대해서만 게시돼 있습니다.';
       if (rnd(P.t) && (nxt || !PR.some(function (r) { return rnd(r.g[1]); }))) am = null;   // 2.2억 = 2.19억원을 반올림해 말한 경우
       else {
         var W = linesOf('주간보고'), wl = W.filter(function (l) { return /^\d+월 \d주차 매출이익 [\d.]+억원/.test(l); })[0], wm = wl && wl.match(/^(\d+월 \d주차) 매출이익 ([\d.]+)억원/), hit = PR.filter(function (r) { return near(r.g[1]); })[0], pre = !hit && PR.filter(function (r) { return near(r.g[0]); })[0], cu = null, ci = W.findIndex(function (l) { return /^\d+월 누적\s*\(실적/.test(l); }); if (!hit && !pre) hit = PR.filter(function (r) { return rnd(r.g[1]); })[0];
         if (ci >= 0) for (var z = ci + 1; z < Math.min(ci + 8, W.length); z++) { var cm = W[z].match(/^매출이익\s*\(재무 (?:확정|추정)\)([\d.]+) \/ ([\d.]+)억원/); if (cm) { cu = [W[ci].match(/^\d+월/)[0], cm[1], cm[2]]; break; } }
-        if (wm && near(wm[2])) { var we = W.join(' ').match(/확정 전 예상 ([\d.]+)억원, 재무 (?:확정|추정)/); return qx_reports_head(am + '억원은 ' + wm[1] + ' 매출이익으로, 재무회계팀의 주간 추정 값입니다.') + '<p>' + esc((we ? '확정 전 예상은 ' + we[1] + '억원이었습니다. ' : '') + '예상 산식의 ' + tail) + '</p>' + src('주간보고 ' + wm[1]); }
+        if (wm && near(wm[2])) { var we = W.join(' ').match(/확정 전 예상 ([\d.]+)억원, 재무 (?:확정|추정)/); return qx_reports_head(am + '억원은 ' + wm[1] + ' 매출이익으로, 재무회계팀의 주간 추정 값입니다.') + '<p>' + esc((we ? '확정 전 예상은 ' + we[1] + '억원이었습니다. ' : '') + '' + tail) + '</p>' + src('주간보고 ' + wm[1]); }
         var wo = function (r) { var q = rounds().filter(function (z) { return z[0] === r.iso; })[0]; return q ? weekOrd(q) : ''; };
-        if (hit) return qx_reports_head((near(hit.g[1]) ? am + '억원은 ' : am + '억원에 맞는 값은 ') + wo(hit) + '(' + md(hit.iso) + ' 경매) 매출이익' + (near(hit.g[1]) ? '으로' : ' ' + hit.g[1] + '억원으로') + ', 재무회계팀이 주간으로 확정한 값입니다.') + '<p>' + esc('경매 전날 예상은 ' + hit.g[0] + '억원이었습니다(오차 ' + hit.eg + '). 예상 산식의 ' + tail) + '</p>' + src('일간보고 예측통계 정기점검 회차별 성적(매출이익 예상 / 재무 추정)');
-        if (pre) return qx_reports_head(am + '억원은 ' + md(pre.iso) + ' 경매의 매출이익 예상(경매 전날 일간보고)입니다. 재무 추정은 ' + pre.g[1] + '억원입니다.') + '<p>' + esc('예상 산식의 ' + tail) + '</p>' + src('일간보고 예측통계 정기점검 회차별 성적(매출이익 예상 / 재무 추정)');
-        if (cu && near(cu[1])) return qx_reports_head(am + '억원은 ' + cu[0] + ' 누적 매출이익(재무 추정)으로, 월 목표 ' + cu[2] + '억원의 ' + p1(+cu[1] / +cu[2] * 100) + '입니다.') + '<p>' + esc('회차별 재무 주간 추정 매출이익을 더한 값입니다. 예상 산식의 ' + tail) + '</p>' + src('주간보고 월 누적');
+        if (hit) return qx_reports_head((near(hit.g[1]) ? am + '억원은 ' : am + '억원에 맞는 값은 ') + wo(hit) + '(' + md(hit.iso) + ' 경매) 매출이익' + (near(hit.g[1]) ? '으로' : ' ' + hit.g[1] + '억원으로') + ', 재무회계팀이 주간으로 확정한 값입니다.') + '<p>' + esc('경매 전날 예상은 ' + hit.g[0] + '억원이었습니다(오차 ' + hit.eg + '). ' + tail) + '</p>' + src('일간보고 예측통계 정기점검 회차별 성적(매출이익 예상 / 재무 추정)');
+        if (pre) return qx_reports_head(am + '억원은 ' + md(pre.iso) + ' 경매의 매출이익 예상(경매 전날 일간보고)입니다. 재무 추정은 ' + pre.g[1] + '억원입니다.') + '<p>' + esc('' + tail) + '</p>' + src('일간보고 예측통계 정기점검 회차별 성적(매출이익 예상 / 재무 추정)');
+        if (cu && near(cu[1])) return qx_reports_head(am + '억원은 ' + cu[0] + ' 누적 매출이익(재무 추정)으로, 월 목표 ' + cu[2] + '억원의 ' + p1(+cu[1] / +cu[2] * 100) + '입니다.') + '<p>' + esc('회차별 재무 주간 추정 매출이익을 더한 값입니다. ' + tail) + '</p>' + src('주간보고 월 누적');
         if (how && !w.md && !w.month && !w.wk && !/작년|재작년|20\d\d/.test(s)) { amX = am; am = null; } else return null;
       }
     }
     if (!byAm && !/예상|예측/.test(s)) return null;
     if ((w.md && w.md.join('/') !== day) || w.month || (w.wk && !w.up)) return null;
+    if (X0) return (amX ? '<p>' + esc(amX + '억원은 지금 게시된 값에 없습니다.') + '</p>' : '') + qx_reports_head(day + ' 경매 예상 매출이익은 ' + P.t + '억원입니다.') + x0a + sr;
     var av = P.a && P.b && Math.abs((+P.a + +P.b) / 2 - +P.t) < 0.0061;
     return (amX ? '<p>' + esc(amX + '억원은 지금 게시된 값에 없습니다. 게시된 ' + day + ' 예상은 ' + P.t + '억원(' + base + ' 일간보고)이라 그 근거를 보여 드립니다.') + '</p>' : '') + qx_reports_head(day + ' 예상 전사 매출이익 ' + P.t + '억원은 ' + (P.a && P.b ? '① 항목별 산식 합계 ' + P.a + '억원과 ② 바텀업 회귀식 ' + P.b + '억원' + (av ? '의 평균입니다.' : '을 결합한 값입니다.') : '항목별 산식 합계입니다.')) +
       '<p>' + esc('항목별 산식 합계 ' + (P.a || P.t) + '억원의 내역입니다.') + '</p>' + table(['항목', '금액(억원)'], it.slice(0, 10).map(function (r) { return [r[0], (r[1] < 0 ? '▼' : '+') + Math.abs(r[1]).toFixed(3)]; })) + '<p class="cbkc">② 바텀업 회귀식 = 재무 확정 실적에 맞춘 통계식 · 항목별 계산 기준은 일간보고 산출 근거 표에 있습니다.</p>' + sr;
