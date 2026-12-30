@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-30T01:32:46.183Z",
+  "at": "2026-12-30T02:17:45.814Z",
   "trigger": "workflow_dispatch",
   "widths": [
    320,
@@ -12,8 +12,8 @@
   ],
   "c": {
    "pages": 23,
-   "ok": 23,
-   "bad": 0
+   "ok": 22,
+   "bad": 1
   },
   "pages": [
    {
@@ -61,8 +61,11 @@
    {
     "k": "matching_r",
     "name": "MATCH-UP 프로젝트(요청 리스트 탭)",
-    "bad": 0,
-    "items": []
+    "bad": 2,
+    "items": [
+     "320px: 낱말 중간 줄바꿈 1곳(b '경매운영팀' '경매운영팀')",
+     "768px: 낱말 중간 줄바꿈 1곳(em.dn '▼2,605만원' '만원')"
+    ]
    },
    {
     "k": "matching_s",
@@ -157,56 +160,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-28T18:33:45.604Z",
-   "trigger": "push",
-   "c": {
-    "pages": 23,
-    "ok": 23,
-    "bad": 0
-   },
-   "bad": []
-  },
-  {
-   "at": "2026-12-28T18:41:37.196Z",
-   "trigger": "push",
-   "c": {
-    "pages": 23,
-    "ok": 23,
-    "bad": 0
-   },
-   "bad": []
-  },
-  {
-   "at": "2026-12-28T18:49:54.355Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 23,
-    "ok": 23,
-    "bad": 0
-   },
-   "bad": []
-  },
-  {
-   "at": "2026-12-28T18:59:49.448Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 23,
-    "ok": 23,
-    "bad": 0
-   },
-   "bad": []
-  },
-  {
-   "at": "2026-12-28T19:10:17.407Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 23,
-    "ok": 23,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-28T19:20:15.809Z",
    "trigger": "workflow_dispatch",
@@ -2194,6 +2147,64 @@
     "bad": 0
    },
    "bad": []
+  },
+  {
+   "at": "2026-12-30T01:40:38.518Z",
+   "trigger": "push",
+   "c": {
+    "pages": 23,
+    "ok": 23,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-30T01:48:53.849Z",
+   "trigger": "push",
+   "c": {
+    "pages": 23,
+    "ok": 22,
+    "bad": 1
+   },
+   "bad": [
+    "MATCH-UP 프로젝트(요청 리스트 탭)"
+   ]
+  },
+  {
+   "at": "2026-12-30T01:57:47.299Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 23,
+    "ok": 22,
+    "bad": 1
+   },
+   "bad": [
+    "MATCH-UP 프로젝트(요청 리스트 탭)"
+   ]
+  },
+  {
+   "at": "2026-12-30T02:08:20.637Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 23,
+    "ok": 22,
+    "bad": 1
+   },
+   "bad": [
+    "MATCH-UP 프로젝트(요청 리스트 탭)"
+   ]
+  },
+  {
+   "at": "2026-12-30T02:17:45.814Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 23,
+    "ok": 22,
+    "bad": 1
+   },
+   "bad": [
+    "MATCH-UP 프로젝트(요청 리스트 탭)"
+   ]
   }
  ]
 }
