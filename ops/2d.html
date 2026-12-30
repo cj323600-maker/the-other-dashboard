@@ -381,7 +381,7 @@ const TOP=el('g',{});Z.forEach(z=>{const l=ZG[z.k].querySelector('.lb');TOP.appe
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(tick)})();
 let D={},CUR='rep',RB={};
 const RBI={rep:['리포트봇','보고서 책임매니저','일간 · 주간 · 월간보고 생성 · 게시'],ana:['애널리스트봇','분석 책임매니저','회원사 분석 · 출품 및 낙찰 추이'],
- mkt:['마켓봇','시장 분석 매니저','수출시장 환경모니터 · 국내 경매장 시장'],kai:['선적봇','수출 재고 선별 매니저','KAI 라이브 옥션 재고 선별 · 수출업체 조건 맞춤'],pred:['예측봇','예측 책임매니저','낙찰 · 매출이익 예측, 매시 23분 정기점검'],sup:['구조봇','출품 구조 분석 매니저','업체 구분별 출품대행 · 자사 · 유도, 법인 서비스'],
+ mkt:['마켓봇','시장 분석 매니저','수출시장 환경모니터 · 국내 경매장 시장'],kai:['선적봇','수출 재고 선별 매니저','KAI 라이브 옥션 재고 선별 · 수출업체 조건 맞춤'],pred:['예측봇','예측 책임매니저','낙찰 · 매출이익 예측, 하루 3번 정기점검'],sup:['구조봇','출품 구조 분석 매니저','업체 구분별 출품대행 · 자사 · 유도, 법인 서비스'],
  mt:['매칭봇','재고 매칭 매니저','유찰 재고 판정 · 회원사 매칭 · 요청 리스트'],bot:['카봇','질의응답 책임매니저','ERP 질문 답변 · 2시간마다 자가 점검'],chk:['감시봇','점검 책임매니저','숫자 · 화면 · 접속 · AI 점검, 오류 즉시 수정']};
 const bar=(n,v,t)=>`<div class="ab"><span>${n}</span><b>${t}</b>${v==null?'':`<i><u style="width:${Math.max(2,Math.min(100,v))}%"></u></i>`}</div>`;   /* 비율 능력치만 막대, 개수는 숫자만 */const ST={ok:['정상','t-ok','#1FA45A'],run:['점검 중','t-run','#3B6CF6'],wait:['원천 대기','t-wait','#E8962C'],bad:['오류 있음','t-bad','#C42B1C']};
 function pick(k,open){CUR=k;if(open){const dt=document.getElementById('det'),zr=ZG[k]&&ZG[k].getBoundingClientRect();dt.classList.toggle('lft',!!zr&&zr.left+zr.width/2>innerWidth/2);dt.classList.add('show');if(typeof setNav=='function')setNav(k)}Object.entries(LB).forEach(([kk,o])=>o.dot.parentNode.classList.toggle('on',kk==k));const z=Z.find(q=>q.k==k),d=D[k]||{};
@@ -427,7 +427,7 @@ async function load(){
  $('#jobs').innerHTML=s.jobs.map((j,i)=>`<div><b>${j.when}</b><span>${j.name}</span><em class="tag ${i==0?(err?'t-bad':'t-ok'):i==2?(ab?'t-bad':'t-ok'):(pr.todo?'t-wait':'t-ok')}" style="margin:0;font-style:normal">${i==0?(err?'오류 '+err+'건':'이상 없음'):i==1?'할 일 '+pr.todo+'건':'실패 '+(ab?a.latest.fail:0)}</em></div>`).join('')+`<div><b>예측 성적</b><span>낙찰 최근 4개 회차 오차 ${pr.win.e4}% · 3% 안 ${pr.win.in4}/${pr.win.n4}회</span><em></em></div>`;
  $('#trkt').textContent=N.date.slice(5).replace('-','/')+' 경매 회차';
  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),done=today>N.date;
- $('#steps').innerHTML=[['원천 받기','평일 18시'],['일간보고 생성','원천 받은 뒤'],['예측 점검','매시 23분'],['경매 결과',N.date.slice(5).replace('-','/')+' 18시'],['주간보고 확정','경매 다음 날 16시']].map((x,i)=>`<div class="st ${i<2||(i<4&&done)?'ok2':i==2&&!done?'now':i==4&&done?'now':''}"><i>${i<2||(i<4&&done)?'✓':i+1}</i><b>${x[0]}</b>${x[1]}</div>`).join('');
+ $('#steps').innerHTML=[['원천 받기','평일 18시'],['일간보고 생성','원천 받은 뒤'],['예측 점검','하루 3번'],['경매 결과',N.date.slice(5).replace('-','/')+' 18시'],['주간보고 확정','경매 다음 날 16시']].map((x,i)=>`<div class="st ${i<2||(i<4&&done)?'ok2':i==2&&!done?'now':i==4&&done?'now':''}"><i>${i<2||(i<4&&done)?'✓':i+1}</i><b>${x[0]}</b>${x[1]}</div>`).join('');
  pick(CUR)}
 load();setInterval(load,60000);
 setInterval(()=>{$('#clk').textContent='실시간 · '+new Date(Date.now()+9*3600e3).toISOString().slice(11,16)},1000);
