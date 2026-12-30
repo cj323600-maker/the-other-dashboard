@@ -60,10 +60,10 @@ async function load(){
   ['출품 구조실',[['출품대행 비중',s.sup.dae,'%','../#supply',''],['법인 거래처 차량',s.sup.corp,'대','../#supply','']]],
   ['카봇실',[['점검 질문',A.total?f(Math.round(A.total/1e4)):'-','만 개','../',ab?'bad':''],['틀린 답',f(A.fail||0),'개','../',ab?'bad':'']]]];
  const room=r=>{const b=r[1].filter(d=>d[4]=='bad').length,w=r[1].some(d=>d[4]=='wait'),k=b?'bad':w?'wait':'ok';return `<section class="rc"><h2><span class="dot ${k}"></span>${r[0]}<em class="${k}">${b?'오류 '+b+'건':w?'할 일 '+P.todo+'건':'정상'}</em></h2>${r[1].map(d=>`<a class="${d[4]}" href="${d[3]}" target="_top">${d[0]}<b>${d[1]}<small>${d[2]}</small></b></a>`).join('')}</section>`};
- // 점검이 멈춰 있으면 건수 대신 마지막 점검이 언제였는지(자동 점검 10분마다 → 2시간, 카봇 평일 아침 · 저녁 → 20시간(주말 · 월요일 오전 64시간), MATCH-UP 매시 → 6시간)
+ // 점검이 멈춰 있으면 건수 대신 마지막 점검이 언제였는지(자동 점검 10분마다 → 2시간, 카봇 평일 아침 · 저녁 → 20시간(주말 · 월요일 오전 64시간), MATCH-UP 하루 10번(밤에는 9시간 간격) → 11시간)
  const lt=l&&l.latest?Date.parse(l.latest.at):0,ht=h&&h.at||0,at=A.t?Date.parse(A.t):0,mt=M.at?Date.parse(M.at.replace(' ','T')+':00+09:00'):0,late=(ms,hr)=>ms&&Date.now()-ms>hr*36e5?OPSX_AGO(ms):'';
  const KH=new Date(Date.now()+324e5),BH=[0,6].includes(KH.getUTCDay())||(KH.getUTCDay()===1&&KH.getUTCHours()<12)?64:20;
- const CK=[['숫자 대조',cb,late(lt,2)],['화면 규격',lb,late(lt,2)],['접속 기록',hb,late(ht,2)],['카봇 답',ab,late(at,BH)],['MATCH-UP',mb,late(mt,6)]],stop=CK.filter(x=>x[2]).length;
+ const CK=[['숫자 대조',cb,late(lt,2)],['화면 규격',lb,late(lt,2)],['접속 기록',hb,late(ht,2)],['카봇 답',ab,late(at,BH)],['MATCH-UP',mb,late(mt,11)]],stop=CK.filter(x=>x[2]).length;
  const h1=R.map(room).join(''),ho=h1+JSON.stringify([CK,Z,s.made]);if(ho===H0)return;H0=ho;
  $('#lbs').innerHTML=h1;$('#rl').innerHTML=h1;
  $('#pn').innerHTML=`<div class="bk kp"><div><div class="t">${MD(X.date)} 경매 출품</div><div class="v">${X.ex}<small> / ${T.ex}대</small></div><div class="d ${er>=100?'ok':'bad'}">주 목표 달성률 ${er}%</div></div><div><div class="t">점검 오류</div><div class="v ${err?'bad':''}">${err}<small>건 / 5가지</small></div><div class="d ${err||stop?'bad':'ok'}">${err?'고치는 중':stop?'점검 멈춤 '+stop+'가지':'이상 없음'}</div></div><div><div class="t">${Z.over?MD(X.date)+' ':''}예상 낙찰 · 매출이익</div><div class="v">${X.win}<small> / ${T.win}대 · </small>${X.gp}<small> / ${T.gp}억원</small></div></div></div>

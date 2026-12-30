@@ -200,7 +200,7 @@ async function load(){
   pred:[bar('낙찰 예측 정확도',100-pr.win.e4,pw(100-pr.win.e4)+'%'),bar('매출이익 예측 정확도',100-pr.gp.e4,pw(100-pr.gp.e4)+'%'),bar('3% 안 회차',pr.win.in4/pr.win.n4*100,pr.win.in4+' / '+pr.win.n4+'회')],
   mt:[bar('관리 유찰 재고',null,s.stock+'대'),bar('기본 기간',null,'최근 8개 회차')],
   bot:[bar('점검 정답률',acc,(Math.floor(acc*100)/100).toFixed(2)+'%'),bar('점검 질문 수',null,a?.latest?f(a.latest.total)+'개':'-'),bar('업무 질문 목표',null,f(s.goal)+'개')],
-  chk:[bar('점검 통과',(4-nz)/4*100,(4-nz)+' / 4종'),bar('자동 점검 주기',null,'10분마다'),bar('오류 즉시 수정',null,'매시 40분')]};
+  chk:[bar('점검 통과',(4-nz)/4*100,(4-nz)+' / 4종'),bar('자동 점검 주기',null,'10분마다'),bar('오류 우선 수정',null,'하루 10번')]};
  Object.entries(D).forEach(([k,d])=>{LB[k].dot.setAttribute('fill',ST[d.st][2])});
  LB.mt.s2.textContent='유찰 재고 '+s.stock+'대';LB.bot.s2.textContent='판 '+s.bot.ver+' · 실패 '+(ab?a.latest.fail:0);LB.chk.s2.textContent='오류 '+err+'건';LB.mkt.s2.textContent='수출 낙찰 '+s.mkt.expo+'대';LB.kai.s2.textContent='유찰 재고 '+s.kai.stock+'대';LB.pred.s2.textContent='낙찰 오차 '+pr.win.e4+'%';LB.sup.s2.textContent='출품대행 '+s.sup.dae+'%';
  fitLB();$('#zl').innerHTML='<h3>구역 상태</h3>'+Z.map(z=>`<div onclick="pick('${z.k}',1)"><i style="background:${z.ac}"></i><span>${z.n} · ${LB[z.k].s2.textContent}</span><em class="tag ${ST[D[z.k].st][1]}" style="margin:0;font-style:normal">${ST[D[z.k].st][0]}</em></div>`).join('');

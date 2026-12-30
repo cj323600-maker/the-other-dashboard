@@ -232,7 +232,7 @@ async function load(){
   kai:{st:'ok',tag:s.kai.base+' 경매 종료 기준',rows:[['유찰 재고(FC · 코인중)',s.kai.stock+'대'],['조건 일치 업체 있는 차',s.kai.cond+'대'],['선택 차량',s.kai.sel+'대']]},
   pred:{st:pr.todo?'wait':'ok',tag:pr.todo?'할 일 '+pr.todo+'건':'정기점검 정상',rows:[['다음 경매 예상 낙찰',N.win+'대'],['예상 매출이익',N.gp+'억원'],['낙찰 오차(최근 4개 회차)',pr.win.e4+'%'],['매출이익 오차(최근 4개 회차)',pr.gp.e4+'%']]},
   sup:{st:'ok',tag:s.sup.rd+' 회차 기준',rows:[['출품전문점 · FC 출품',s.sup.ex+'대'],['출품대행 비중',s.sup.dae+'%'],['법인영업 거래처 차량',s.sup.corp+'대']]},
-  mt:{st:M&&M.bad?'bad':'ok',tag:M?'시간마다 점검 '+M.at.slice(5).replace('-','/'):'최근 회차 반영',rows:[['현재 유찰 재고',s.stock+'대'],['기본 기간','최근 8개 회차']].concat(M?[['시간마다 점검 통과',M.pass+' / '+M.total+'가지'+(M.bad?' · 이상 '+M.bad+'건':'')]]:[])},
+  mt:{st:M&&M.bad?'bad':'ok',tag:M?'시간마다 점검 '+M.at.slice(5).replace('-','/'):'최근 회차 반영',rows:[['현재 유찰 재고',s.stock+'대'],['기본 기간','최근 8개 회차']].concat(M?[['정기 점검 통과',M.pass+' / '+M.total+'가지'+(M.bad?' · 이상 '+M.bad+'건':'')]]:[])},
   bot:{st:ab?'bad':'ok',tag:ab?'AI 점검 실패 '+a.latest.fail+'개':'AI 점검 통과',rows:[['판 번호',s.bot.ver],['점검 질문',a?.latest?f(a.latest.total)+'개':'-'],['업무 질문 목표',f(s.goal)+'개']]},
   chk:{st:err?'bad':'ok',rows:[['숫자 대조',cb+'건'],['화면 규격',lb+'건'],['접속 기록',hb+'건'],['AI 점검',ab+'건'],['예측 할 일',pr.todo+'건']]}};
  const pw=x=>Math.round(x*10)/10,acc=a?.latest?100-a.latest.fail/a.latest.total*100:100,nz=[cb,lb,hb,ab].filter(x=>x>0).length;
@@ -244,7 +244,7 @@ async function load(){
   pred:[bar('낙찰 예측 정확도',100-pr.win.e4,pw(100-pr.win.e4)+'%'),bar('매출이익 예측 정확도',100-pr.gp.e4,pw(100-pr.gp.e4)+'%'),bar('3% 안 회차',pr.win.in4/pr.win.n4*100,pr.win.in4+' / '+pr.win.n4+'회')],
   mt:[bar('관리 유찰 재고',null,s.stock+'대'),bar('기본 기간',null,'최근 8개 회차')],
   bot:[bar('점검 정답률',acc,(Math.floor(acc*100)/100).toFixed(2)+'%'),bar('점검 질문 수',null,a?.latest?f(a.latest.total)+'개':'-'),bar('업무 질문 목표',null,f(s.goal)+'개')],
-  chk:[bar('점검 통과',(4-nz)/4*100,(4-nz)+' / 4종'),bar('자동 점검 주기',null,'10분마다'),bar('오류 즉시 수정',null,'매시 40분')]};
+  chk:[bar('점검 통과',(4-nz)/4*100,(4-nz)+' / 4종'),bar('자동 점검 주기',null,'10분마다'),bar('오류 우선 수정',null,'하루 10번')]};
  Object.entries(D).forEach(([k,d])=>{LB[k].dot.setAttribute('fill',ST[d.st][2])});
  LB.mt.s2.textContent='유찰 재고 '+s.stock+'대';LB.bot.s2.textContent='판 '+s.bot.ver+' · 실패 '+(ab?a.latest.fail:0);LB.chk.s2.textContent='오류 '+err+'건';LB.mkt.s2.textContent='수출 낙찰 '+s.mkt.expo+'대';LB.kai.s2.textContent='유찰 재고 '+s.kai.stock+'대';LB.pred.s2.textContent='낙찰 오차 '+pr.win.e4+'%';LB.sup.s2.textContent='출품대행 '+s.sup.dae+'%';
  fitLB();$('#zl').innerHTML='<h3>구역 상태</h3>'+Z.map(z=>`<div onclick="pick('${z.k}',1)"><i style="background:${z.ac}"></i><span>${z.n} · ${LB[z.k].s2.textContent}</span><em class="tag ${ST[D[z.k].st][1]}" style="margin:0;font-style:normal">${ST[D[z.k].st][0]}</em></div>`).join('');
