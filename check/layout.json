@@ -1,7 +1,7 @@
 {
  "latest": {
-  "at": "2026-12-31T06:34:08.981Z",
-  "trigger": "push",
+  "at": "2026-12-31T06:41:08.947Z",
+  "trigger": "workflow_dispatch",
   "widths": [
    320,
    390,
@@ -12,8 +12,8 @@
   ],
   "c": {
    "pages": 23,
-   "ok": 23,
-   "bad": 0
+   "ok": 22,
+   "bad": 1
   },
   "pages": [
    {
@@ -145,8 +145,10 @@
    {
     "k": "check",
     "name": "보고서 점검 프로그램",
-    "bad": 0,
-    "items": []
+    "bad": 1,
+    "items": [
+     "320px: 쪽 가로 넘침 3px, 화면 밖 요소 1곳(th '결과' 3px)"
+    ]
    },
    {
     "k": "access",
@@ -157,16 +159,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-29T23:17:29.629Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 23,
-    "ok": 23,
-    "bad": 0
-   },
-   "bad": []
-  },
   {
    "at": "2026-12-29T23:27:15.374Z",
    "trigger": "workflow_dispatch",
@@ -2174,6 +2166,18 @@
     "bad": 0
    },
    "bad": []
+  },
+  {
+   "at": "2026-12-31T06:41:08.947Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 23,
+    "ok": 22,
+    "bad": 1
+   },
+   "bad": [
+    "보고서 점검 프로그램"
+   ]
   }
  ]
 }
