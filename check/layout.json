@@ -1,6 +1,6 @@
 {
  "latest": {
-  "at": "2026-12-31T10:02:39.305Z",
+  "at": "2026-12-31T10:12:04.686Z",
   "trigger": "workflow_dispatch",
   "widths": [
    320,
@@ -157,18 +157,6 @@
   ]
  },
  "runs": [
-  {
-   "at": "2026-12-30T02:43:00.158Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "pages": 23,
-    "ok": 22,
-    "bad": 1
-   },
-   "bad": [
-    "MATCH-UP 프로젝트(요청 리스트 탭)"
-   ]
-  },
   {
    "at": "2026-12-30T02:53:09.811Z",
    "trigger": "workflow_dispatch",
@@ -2157,6 +2145,16 @@
   },
   {
    "at": "2026-12-31T10:02:39.305Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "pages": 23,
+    "ok": 23,
+    "bad": 0
+   },
+   "bad": []
+  },
+  {
+   "at": "2026-12-31T10:12:04.686Z",
    "trigger": "workflow_dispatch",
    "c": {
     "pages": 23,
