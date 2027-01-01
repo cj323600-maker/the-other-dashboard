@@ -1,18 +1,6 @@
 {
  "runs": [
   {
-   "at": "2026-12-30T19:18:19.236Z",
-   "trigger": "workflow_dispatch",
-   "c": {
-    "ok": 15,
-    "bad": 0,
-    "wait": 1,
-    "info": 4
-   },
-   "bad": [],
-   "L": "2026-12-30"
-  },
-  {
    "at": "2026-12-30T19:28:10.895Z",
    "trigger": "workflow_dispatch",
    "c": {
@@ -4020,6 +4008,20 @@
   },
   {
    "at": "2027-01-01T21:48:35.443Z",
+   "trigger": "workflow_dispatch",
+   "c": {
+    "ok": 15,
+    "bad": 1,
+    "wait": 1,
+    "info": 3
+   },
+   "bad": [
+    "일간보고"
+   ],
+   "L": "2026-12-30"
+  },
+  {
+   "at": "2027-01-01T21:59:00.153Z",
    "trigger": "workflow_dispatch",
    "c": {
     "ok": 15,
